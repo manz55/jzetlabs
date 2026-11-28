@@ -1,280 +1,361 @@
-/*
- * Demo: "Constructora Los Cedros" (empresa inventada, datos de ejemplo).
- *
- * Problema -> respuesta (lo que más falla al llevar planilla en Excel en Guatemala):
- * - No hay control real de los días en cada obra -> marcaje con PIN, foto y ubicación.
- * - Horas extra mal calculadas, reclamos después -> se calculan solas por media hora, a hora y media.
- * - Bonificación de Q250 mal aplicada -> va en su propia columna y no paga IGSS.
- * - IGSS: 4.83% del trabajador y 12.67% del patrono -> calculado por mes, con fecha límite.
- * - Aguinaldo, Bono 14, vacaciones e indemnización sin provisionar -> lo acumulado de cada uno, al día.
- * - Nadie sabe de dónde sale el pago -> cada quetzal con su explicación.
- * - Vales, permisos y vacaciones por mensajes -> solicitudes con aprobar o rechazar.
- * - Cada trabajador debe ver solo lo suyo -> portal con código y PIN.
- *
- * Los montos legales son de referencia para la demo; en un cliente real se revisan con su contador.
- */
-import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 
-export const AZUL = "#173a5e";
-export const AMARILLO = "#f2b400";
-export const FONDO = "#f4f5f7";
-export const BORDE = "#e1e5ea";
-export const TEXTO = "#1b2430";
-export const SUAVE = "#5b6675";
-export const ROJO = "#b83a2e";
-export const VERDE = "#2e7d4f";
-export const NARANJA = "#a86200";
+export const LETRAS = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
 
-export const qz = (n: number) => `Q${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const TEMA = {
+  "--font-titulo": '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif',
+  "--color-tinta": "#0F172A",
+  "--color-acento": "#0F766E",
+  fontFamily: '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif',
+  fontVariantNumeric: "lining-nums tabular-nums",
+} as CSSProperties;
 
-export type Obra = { id: string; nombre: string; lugar: string };
-export const OBRAS: Obra[] = [
-  { id: "torre", nombre: "Torre Vista", lugar: "Zona 16, Cayalá" },
-  { id: "bodega", nombre: "Bodega San Cristóbal", lugar: "Mixco" },
-  { id: "casa", nombre: "Casa familia Ruiz", lugar: "Villa Nueva" },
-];
-export const obraDe = (id: string) => OBRAS.find((o) => o.id === id)!;
-/* Posición de cada obra en el mapa de la demo (0 a 100) y la oficina */
-export const EN_MAPA: Record<string, { x: number; y: number }> = { torre: { x: 74, y: 30 }, bodega: { x: 22, y: 38 }, casa: { x: 44, y: 80 }, oficina: { x: 56, y: 48 } };
+export const foto = (id: string, ancho = 900, alto = 620) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${ancho}&h=${alto}&q=76`;
 
-export type Trabajador = {
+export const FOTOS = {
+  equipo: foto("1758518731706-be5d5230e5a5", 1200, 900),
+  contabilidad: foto("1761914410572-02614b575847"),
+  analista: foto("1781268034959-8706486c22a4"),
+  colaboradores: foto("1681949287382-052ea3954a51"),
+  oficina: foto("1746021375306-9dec0f637732", 1100, 760),
+};
+
+export const EMPRESA = "Grupo Altavista, S.A.";
+export const DOMICILIO = "Diagonal 6, zona 10, Ciudad de Guatemala";
+
+export const BONIFICACION_MENSUAL = 250;
+export const TASA_IGSS_LABORAL = 0.0483;
+export const TASA_IGSS_PATRONAL = 0.1067;
+export const TASA_IRTRA = 0.01;
+export const TASA_INTECAP = 0.01;
+export const HORAS_ORDINARIAS_MES = 240;
+export const RECARGO_HORA_EXTRA = 1.5;
+export const MAXIMO_HORAS_QUINCENA = 60;
+export const MAXIMO_HORAS_MES = 120;
+
+export const SECCIONES = [
+  { id: "funcionalidades", nombre: "Funcionalidades" },
+  { id: "calculadora-laboral", nombre: "Calculadora Laboral" },
+  { id: "planes", nombre: "Planes" },
+  { id: "seguridad", nombre: "Seguridad" },
+] as const;
+
+export const AREAS = ["Administración", "Operaciones", "Ventas"] as const;
+export type Area = (typeof AREAS)[number];
+
+export const BANCOS = ["BI", "BAC", "G&T"] as const;
+export type Banco = (typeof BANCOS)[number];
+
+export const NOMBRE_BANCO: Record<Banco, string> = {
+  BI: "Banco Industrial",
+  BAC: "BAC Credomatic",
+  "G&T": "Banco G&T Continental",
+};
+
+export const PLANES = [
+  {
+    id: "pyme",
+    nombre: "Pyme",
+    alcance: "Hasta 15 colaboradores",
+    precio: 395,
+    desde: false,
+    incluye: ["Quincenas con IGSS y Bonificación Incentivo", "Boletas digitales", "Archivo para un banco", "1 usuario de planilla"],
+    destacado: false,
+  },
+  {
+    id: "empresa",
+    nombre: "Empresa",
+    alcance: "Hasta 60 colaboradores",
+    precio: 895,
+    desde: false,
+    incluye: ["Todo lo del plan Pyme", "Archivos para BI, BAC y G&T", "Portal del colaborador y aprobaciones", "Provisiones de Aguinaldo y Bono 14", "3 usuarios de planilla"],
+    destacado: true,
+  },
+  {
+    id: "corporativo",
+    nombre: "Corporativo",
+    alcance: "Más de 60 colaboradores",
+    precio: 1850,
+    desde: true,
+    incluye: ["Todo lo del plan Empresa", "Varias razones sociales y centros de costo", "Exportación para contabilidad", "Usuarios y permisos por área", "Acompañamiento en la migración"],
+    destacado: false,
+  },
+] as const;
+
+export type PlanId = (typeof PLANES)[number]["id"];
+
+export const redondear = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+export const sumar = (montos: number[]) => redondear(montos.reduce((total, m) => total + m, 0));
+
+export const qz = (n: number) =>
+  `Q${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+export const pagoHorasExtra = (salario: number, horas: number) =>
+  redondear((salario / HORAS_ORDINARIAS_MES) * RECARGO_HORA_EXTRA * horas);
+
+export function calcularMes(salario: number, horas: number) {
+  const extra = pagoHorasExtra(salario, horas);
+  const afecto = redondear(salario + extra);
+  const bonificacion = salario > 0 ? BONIFICACION_MENSUAL : 0;
+  const igss = redondear(afecto * TASA_IGSS_LABORAL);
+  const liquido = redondear(afecto + bonificacion - igss);
+  const igssPatronal = redondear(afecto * TASA_IGSS_PATRONAL);
+  const irtra = redondear(afecto * TASA_IRTRA);
+  const intecap = redondear(afecto * TASA_INTECAP);
+  const aguinaldo = redondear(salario / 12);
+  const bono14 = redondear(salario / 12);
+  const cuotas = sumar([igssPatronal, irtra, intecap]);
+  return {
+    salario,
+    extra,
+    bonificacion,
+    igss,
+    liquido,
+    igssPatronal,
+    irtra,
+    intecap,
+    cuotas,
+    aguinaldo,
+    bono14,
+    costoTotal: sumar([afecto, bonificacion, cuotas, aguinaldo, bono14]),
+  };
+}
+
+export function calcularQuincena(salario: number, horas: number) {
+  const base = redondear(salario / 2);
+  const bonificacion = BONIFICACION_MENSUAL / 2;
+  const extra = pagoHorasExtra(salario, horas);
+  const igss = redondear((base + extra) * TASA_IGSS_LABORAL);
+  return { base, bonificacion, extra, igss, liquido: redondear(base + bonificacion + extra - igss) };
+}
+
+const dosCifras = (n: number) => String(n).padStart(2, "0");
+
+export const aISO = (d: Date) => `${d.getFullYear()}-${dosCifras(d.getMonth() + 1)}-${dosCifras(d.getDate())}`;
+
+export function deISO(iso: string) {
+  const [anio, mes, dia] = iso.split("-").map(Number);
+  return new Date(anio, mes - 1, dia);
+}
+
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+export const fechaCorta = (iso: string) => {
+  const d = deISO(iso);
+  return `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`;
+};
+
+export const fechaLarga = (iso: string) => {
+  const d = deISO(iso);
+  return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+};
+
+export type Periodo = {
   id: string;
-  codigo: string;
+  mes: string;
+  nombre: string;
+  rango: string;
+  inicio: string;
+  fin: string;
+  pago: string;
+};
+
+export function quincenaDe(fecha: Date): Periodo {
+  const anio = fecha.getFullYear();
+  const mes = fecha.getMonth();
+  const numero = fecha.getDate() <= 15 ? 1 : 2;
+  const inicio = new Date(anio, mes, numero === 1 ? 1 : 16);
+  const fin = numero === 1 ? new Date(anio, mes, 15) : new Date(anio, mes + 1, 0);
+  const pago = new Date(fin);
+  while (pago.getDay() === 0 || pago.getDay() === 6) pago.setDate(pago.getDate() - 1);
+  return {
+    id: `${anio}-${dosCifras(mes + 1)}-${numero}`,
+    mes: `${anio}-${dosCifras(mes + 1)}`,
+    nombre: `${numero === 1 ? "1.ª" : "2.ª"} quincena de ${MESES[mes]} ${anio}`,
+    rango: `${inicio.getDate()} al ${fin.getDate()} de ${MESES[mes]} ${anio}`,
+    inicio: aISO(inicio),
+    fin: aISO(fin),
+    pago: aISO(pago),
+  };
+}
+
+function quincenasAnteriores(desde: Periodo, cuantas: number) {
+  const lista: Periodo[] = [];
+  let cursor = desde;
+  for (let i = 0; i < cuantas; i++) {
+    const dia = deISO(cursor.inicio);
+    dia.setDate(dia.getDate() - 1);
+    cursor = quincenaDe(dia);
+    lista.push(cursor);
+  }
+  return lista;
+}
+
+export const HOY = aISO(new Date());
+export const PERIODO = quincenaDe(new Date());
+export const PERIODOS_PAGADOS = quincenasAnteriores(PERIODO, 5);
+
+const MILISEGUNDOS_DIA = 86_400_000;
+
+function acumuladoAnual(salario: number, ingreso: string, mesDeInicio: number) {
+  const hoy = deISO(HOY);
+  const anio = hoy.getMonth() >= mesDeInicio ? hoy.getFullYear() : hoy.getFullYear() - 1;
+  const desde = Math.max(new Date(anio, mesDeInicio, 1).getTime(), deISO(ingreso).getTime());
+  const dias = Math.min(365, Math.max(0, Math.round((hoy.getTime() - desde) / MILISEGUNDOS_DIA) + 1));
+  return redondear((salario * dias) / 365);
+}
+
+export const aguinaldoAcumulado = (c: Colaborador) => acumuladoAnual(c.salario, c.ingreso, 11);
+export const bono14Acumulado = (c: Colaborador) => acumuladoAnual(c.salario, c.ingreso, 6);
+
+export function siguienteDiaHabil(iso: string) {
+  const d = deISO(iso);
+  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+  return aISO(d);
+}
+
+export function ultimoDiaDeVacaciones(desde: string, dias: number) {
+  const d = deISO(siguienteDiaHabil(desde));
+  let contados = 1;
+  while (contados < dias) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() !== 0 && d.getDay() !== 6) contados++;
+  }
+  return aISO(d);
+}
+
+export function sumarDias(iso: string, dias: number) {
+  const d = deISO(iso);
+  d.setDate(d.getDate() + dias);
+  return aISO(d);
+}
+
+export type Colaborador = {
+  id: string;
   nombre: string;
   puesto: string;
-  obra: string;
-  diario: number;
-  ingreso: string; // fecha de ingreso
-  vacTomadas: number; // días de vacaciones ya gozados en su periodo
-  dpi: string;
+  area: Area;
+  banco: Banco;
+  cuenta: string;
+  salario: number;
+  ingreso: string;
+  vacaciones: number;
+  horasExtra: number;
+  horasPrevias: number[];
+  pagadaEl: string | null;
 };
-export const TRABAJADORES: Trabajador[] = [
-  { id: "me", codigo: "101", nombre: "Marvin Estrada", puesto: "Maestro de obra", obra: "torre", diario: 260, ingreso: "2019-03-04", vacTomadas: 5, dpi: "2541 •••• 0101" },
-  { id: "ko", codigo: "102", nombre: "Kevin Orellana", puesto: "Albañil", obra: "torre", diario: 160, ingreso: "2022-07-11", vacTomadas: 0, dpi: "2987 •••• 0108" },
-  { id: "dm", codigo: "103", nombre: "Diego Marroquín", puesto: "Albañil", obra: "torre", diario: 160, ingreso: "2023-01-16", vacTomadas: 8, dpi: "3012 •••• 0101" },
-  { id: "bt", codigo: "104", nombre: "Brayan Tzoc", puesto: "Ayudante", obra: "torre", diario: 115, ingreso: "2026-02-02", vacTomadas: 0, dpi: "3355 •••• 0106" },
-  { id: "jb", codigo: "105", nombre: "Josué Barrios", puesto: "Electricista", obra: "torre", diario: 190, ingreso: "2021-09-20", vacTomadas: 10, dpi: "2765 •••• 0115" },
-  { id: "ra", codigo: "106", nombre: "Rony Ajú", puesto: "Albañil", obra: "bodega", diario: 160, ingreso: "2024-04-08", vacTomadas: 0, dpi: "3121 •••• 0802" },
-  { id: "wc", codigo: "107", nombre: "Wilmer Chávez", puesto: "Plomero", obra: "bodega", diario: 180, ingreso: "2020-11-23", vacTomadas: 15, dpi: "2690 •••• 0108" },
-  { id: "ec", codigo: "108", nombre: "Edgar Coc", puesto: "Ayudante", obra: "bodega", diario: 115, ingreso: "2025-06-02", vacTomadas: 0, dpi: "3402 •••• 1601" },
-  { id: "el", codigo: "109", nombre: "Esteban López", puesto: "Bodeguero", obra: "bodega", diario: 125, ingreso: "2018-05-14", vacTomadas: 12, dpi: "2455 •••• 0101" },
-  { id: "fs", codigo: "110", nombre: "Fredy Sic", puesto: "Albañil", obra: "casa", diario: 160, ingreso: "2023-08-21", vacTomadas: 3, dpi: "3077 •••• 0410" },
-  { id: "mp", codigo: "111", nombre: "Mario Pérez", puesto: "Ayudante", obra: "casa", diario: 115, ingreso: "2025-10-06", vacTomadas: 0, dpi: "3467 •••• 0108" },
-  { id: "ot", codigo: "112", nombre: "Óscar Tun", puesto: "Piloto", obra: "casa", diario: 145, ingreso: "2022-02-14", vacTomadas: 6, dpi: "2933 •••• 1701" },
+
+export const iniciales = (nombre: string) =>
+  nombre
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
+
+const ficha = (
+  id: string,
+  nombre: string,
+  puesto: string,
+  area: Area,
+  banco: Banco,
+  cuenta: string,
+  salario: number,
+  ingreso: string,
+  vacaciones: number,
+  horasExtra: number,
+  horasPrevias: number[],
+): Colaborador => ({ id, nombre, puesto, area, banco, cuenta, salario, ingreso, vacaciones, horasExtra, horasPrevias, pagadaEl: null });
+
+export const COLABORADORES_INICIALES: Colaborador[] = [
+  ficha("mariana-lopez", "Mariana López", "Analista Contable", "Administración", "BI", "163-008214-7", 6800, "2023-03-06", 11, 4, [6, 0, 3, 5, 0]),
+  ficha("ana-morales", "Ana Lucía Morales", "Coordinadora de RR.HH.", "Administración", "G&T", "066-014877-2", 9500, "2020-01-13", 12, 0, [0, 0, 0, 0, 0]),
+  ficha("pablo-mendez", "Pablo Méndez", "Contador General", "Administración", "BAC", "904-221506-8", 12500, "2018-11-05", 8, 0, [0, 4, 0, 0, 2]),
+  ficha("sofia-hernandez", "Sofía Hernández", "Asistente Administrativa", "Administración", "BI", "163-011390-4", 4900, "2024-09-09", 10, 2, [0, 3, 0, 2, 0]),
+  ficha("carlos-perez", "Carlos Pérez Ramírez", "Supervisor de Bodega", "Operaciones", "BAC", "904-187342-1", 7200, "2021-08-16", 14, 8, [10, 6, 9, 4, 8]),
+  ficha("jose-xicara", "José Antonio Xicará", "Piloto de Reparto", "Operaciones", "BI", "027-090455-6", 4600, "2024-02-05", 9, 12, [14, 10, 12, 8, 11]),
+  ficha("luis-chavez", "Luis Fernando Chávez", "Auxiliar de Bodega", "Operaciones", "BI", "027-104628-0", 4300, "2025-06-02", 15, 6, [8, 5, 7, 6, 4]),
+  ficha("marvin-tzunun", "Marvin Tzunún", "Técnico de Mantenimiento", "Operaciones", "BAC", "904-205918-3", 5800, "2022-04-18", 13, 10, [6, 12, 8, 9, 7]),
+  ficha("diego-ruiz", "Diego Alejandro Ruiz", "Jefe de Ventas", "Ventas", "G&T", "066-009521-5", 11800, "2019-05-20", 15, 0, [0, 0, 0, 0, 0]),
+  ficha("gabriela-castillo", "Gabriela Castillo", "Ejecutiva de Ventas", "Ventas", "BAC", "904-231774-9", 5400, "2022-10-03", 7, 2, [4, 0, 6, 2, 3]),
+  ficha("karla-estrada", "Karla Estrada", "Asesora de Mostrador", "Ventas", "BI", "163-020087-1", 4400, "2025-01-13", 6, 5, [3, 7, 4, 5, 6]),
+  ficha("brenda-orozco", "Brenda Orozco", "Ejecutiva de Cuentas", "Ventas", "G&T", "066-017263-8", 6200, "2023-07-10", 11, 3, [2, 0, 4, 1, 0]),
 ];
-export const PIN_EJEMPLO = "1234";
 
-/* Referencias legales usadas en la demo */
-export const BONIF_MES = 250; // bonificación incentivo (Decreto 37-2001), no paga IGSS
-export const BONIF_SEMANA = (BONIF_MES * 12) / 52;
-export const IGSS_LAB = 0.0483;
-export const IGSS_PAT = 0.1267; // incluye IRTRA e INTECAP
-export const DIAS_MES = 30;
+export type EstadoSolicitud = "pendiente" | "aprobada" | "rechazada";
 
-/* ───── fechas ───── */
-const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-export const fecha = (f: string) => new Date(f + "T12:00");
-export const diaCorto = (f: string) => DIAS_CORTOS[fecha(f).getDay()];
-export const fechaLarga = (f: string) => `${fecha(f).getDate()} de ${MESES[fecha(f).getMonth()]} de ${fecha(f).getFullYear()}`;
-export const mesNombre = (d: Date) => MESES[d.getMonth()];
-export const hora = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-export const hoyIso = () => iso(new Date());
-export const ahoraMin = () => {
-  const n = new Date();
-  return n.getHours() * 60 + n.getMinutes();
+type SolicitudBase = {
+  id: string;
+  colaboradorId: string;
+  creada: string;
+  estado: EstadoSolicitud;
+  resuelta: string | null;
 };
-const entre = (a: Date, b: Date) => Math.max(0, Math.round((b.getTime() - a.getTime()) / 86400000));
 
-/* Lunes a sábado de la semana actual (si hoy es domingo, la que acaba de pasar) */
-export function semana(): string[] {
-  const hoy = new Date();
-  const lunes = new Date(hoy);
-  const d = hoy.getDay();
-  lunes.setDate(hoy.getDate() - (d === 0 ? 6 : d - 1));
-  return Array.from({ length: 6 }, (_, i) => {
-    const x = new Date(lunes);
-    x.setDate(lunes.getDate() + i);
-    return iso(x);
-  });
-}
+export type SolicitudVacaciones = SolicitudBase & { tipo: "vacaciones"; dias: number; desde: string };
+export type SolicitudConstancia = SolicitudBase & { tipo: "constancia"; dirigida: string };
+export type Solicitud = SolicitudVacaciones | SolicitudConstancia;
+export type NuevaSolicitud =
+  | Pick<SolicitudVacaciones, "tipo" | "colaboradorId" | "dias" | "desde">
+  | Pick<SolicitudConstancia, "tipo" | "colaboradorId" | "dirigida">;
 
-/* Jornada: lunes a viernes 7:00 a 16:00 (8 h con almuerzo), sábado 7:00 a 11:00 */
-export const jornada = (f: string) => (fecha(f).getDay() === 6 ? { entra: 420, sale: 660 } : { entra: 420, sale: 960 });
+export const SOLICITUDES_INICIALES: Solicitud[] = [
+  { id: "RH-1042", tipo: "vacaciones", colaboradorId: "marvin-tzunun", creada: sumarDias(HOY, -1), estado: "pendiente", resuelta: null, dias: 5, desde: siguienteDiaHabil(sumarDias(HOY, 16)) },
+  { id: "RH-1041", tipo: "constancia", colaboradorId: "gabriela-castillo", creada: sumarDias(HOY, -2), estado: "pendiente", resuelta: null, dirigida: "Banco Industrial" },
+  { id: "RH-1040", tipo: "vacaciones", colaboradorId: "carlos-perez", creada: sumarDias(HOY, -3), estado: "pendiente", resuelta: null, dias: 3, desde: siguienteDiaHabil(sumarDias(HOY, 9)) },
+  { id: "RH-1033", tipo: "constancia", colaboradorId: "mariana-lopez", creada: sumarDias(HOY, -24), estado: "aprobada", resuelta: sumarDias(HOY, -23), dirigida: "BAC Credomatic" },
+];
 
-/* ───── marcas ───── */
-export type Marca = { entrada: number; salida: number | null; lejos?: boolean };
-export type Dia = { fecha: string; marca: Marca | null };
-
-function marcaDeEjemplo(t: Trabajador, f: string, esHoy: boolean): Marca | null {
-  const dow = fecha(f).getDay();
-  const n = (t.id.charCodeAt(0) * 31 + t.id.charCodeAt(1) * 7 + fecha(f).getDate() * 13) % 100;
-  const j = jornada(f);
-  if (t.id === "wc" && dow === 1) return null; // Wilmer faltó el lunes
-  if (t.id === "mp" && dow === 3) return null; // Mario no llegó el miércoles
-  let entrada = j.entra - 12 + (n % 14);
-  if (t.id === "bt" && (dow === 2 || dow === 4)) entrada = j.entra + 38 + (n % 10); // Brayan llega tarde
-  let salida = j.sale + (n % 9);
-  if (["me", "jb", "ko"].includes(t.id) && dow !== 6) salida = j.sale + 90 + (n % 40); // horas extra en la torre
-  const lejos = t.id === "ot" && (dow === 2 || esHoy); // Óscar marca lejos de su obra
-  if (esHoy) {
-    const ahora = ahoraMin();
-    if (ahora < entrada) return null;
-    return { entrada, salida: ahora >= salida ? salida : null, lejos };
-  }
-  return { entrada, salida, lejos };
-}
-
-/* ───── solicitudes del trabajador ───── */
-export type Tipo = "vale" | "permiso" | "vacaciones";
-export type Estado = "pendiente" | "aprobada" | "rechazada";
-export type Solicitud = { id: string; trabajador: string; tipo: Tipo; detalle: string; monto?: number; dias?: number; fecha: string; estado: Estado };
-
-type Guardado = { marcas: Record<string, Record<string, Marca>>; solicitudes: Solicitud[]; cerradas: string[] };
-const CLAVE = "planilla:v2";
-function inicial(): Guardado {
-  const s = semana();
+export function boletaDe(c: Colaborador, periodo: Periodo) {
+  const indice = PERIODOS_PAGADOS.findIndex((p) => p.id === periodo.id);
+  const horas = indice === -1 ? c.horasExtra : (c.horasPrevias[indice] ?? 0);
   return {
-    marcas: {},
-    solicitudes: [
-      { id: "s1", trabajador: "ko", tipo: "vale", detalle: "Medicina para su hija", monto: 200, fecha: s[1], estado: "aprobada" },
-      { id: "s2", trabajador: "ec", tipo: "vale", detalle: "Pasaje de la semana", monto: 150, fecha: s[2], estado: "pendiente" },
-      { id: "s3", trabajador: "bt", tipo: "permiso", detalle: "Cita en el IGSS el viernes en la mañana", fecha: s[2], estado: "pendiente" },
-      { id: "s4", trabajador: "ra", tipo: "vacaciones", detalle: "Del 22 al 24 de diciembre", dias: 3, fecha: s[0], estado: "pendiente" },
-    ],
-    cerradas: [],
+    periodo,
+    horas,
+    ...calcularQuincena(c.salario, horas),
+    pagadaEl: indice === -1 ? (c.pagadaEl ?? periodo.pago) : periodo.pago,
   };
 }
 
-export function usePlanilla() {
-  const [g, setG] = useState<Guardado>(() => {
-    try {
-      return JSON.parse(localStorage.getItem(CLAVE) || "null") ?? inicial();
-    } catch {
-      return inicial();
-    }
+export type Boleta = ReturnType<typeof boletaDe>;
+
+export function boletasPagadas(c: Colaborador) {
+  const periodos = c.pagadaEl ? [PERIODO, ...PERIODOS_PAGADOS] : PERIODOS_PAGADOS;
+  return periodos.filter((p) => p.fin >= c.ingreso).map((p) => boletaDe(c, p));
+}
+
+export function aporteIgssDelMes(c: Colaborador) {
+  const afecto = (horas: number) => c.salario / 2 + pagoHorasExtra(c.salario, horas);
+  const anteriores = PERIODOS_PAGADOS.filter((p) => p.mes === PERIODO.mes && p.fin >= c.ingreso).map((p) =>
+    afecto(boletaDe(c, p).horas),
+  );
+  const porVenir = PERIODO.id.endsWith("-1") ? [c.salario / 2] : [];
+  const base = sumar([...anteriores, afecto(c.horasExtra), ...porVenir]);
+  return { laboral: redondear(base * TASA_IGSS_LABORAL), patronal: redondear(base * TASA_IGSS_PATRONAL) };
+}
+
+export const resumenBoleta = (c: Colaborador, b: Boleta) =>
+  [
+    `Boleta de pago · ${EMPRESA}`,
+    `${c.nombre} · ${c.puesto}`,
+    b.periodo.nombre,
+    `Salario base: ${qz(b.base)}`,
+    `Bonificación Incentivo: ${qz(b.bonificacion)}`,
+    `Horas extras (${b.horas}): ${qz(b.extra)}`,
+    `IGSS laboral 4.83%: -${qz(b.igss)}`,
+    `Líquido recibido: ${qz(b.liquido)}`,
+    `Depositado en ${NOMBRE_BANCO[c.banco]} el ${fechaCorta(b.pagadaEl)}`,
+  ].join("\n");
+
+export function archivoDeDispersion(banco: Banco, colaboradores: Colaborador[]) {
+  const filas = colaboradores.map((c, i) => {
+    const { liquido } = calcularQuincena(c.salario, c.horasExtra);
+    return [i + 1, c.cuenta, c.nombre, liquido.toFixed(2), "GTQ", `Planilla ${PERIODO.id}`].join(",");
   });
-  useEffect(() => {
-    localStorage.setItem(CLAVE, JSON.stringify(g));
-  }, [g]);
-
-  const dias = semana();
-  const hoy = hoyIso();
-
-  const diasDe = (t: Trabajador): Dia[] =>
-    dias.map((f) => {
-      if (f > hoy) return { fecha: f, marca: null };
-      const propia = g.marcas[t.id]?.[f];
-      return { fecha: f, marca: propia ?? marcaDeEjemplo(t, f, f === hoy) };
-    });
-  const hoyDe = (t: Trabajador) => diasDe(t).find((d) => d.fecha === hoy)?.marca ?? null;
-
-  const marcar = (t: Trabajador): { tipo: "entrada" | "salida"; min: number } => {
-    const ahora = ahoraMin();
-    const actual = hoyDe(t);
-    const sale = !!actual && actual.salida === null;
-    const nueva: Marca = sale ? { ...actual!, salida: ahora } : { entrada: ahora, salida: null };
-    setG((x) => ({ ...x, marcas: { ...x.marcas, [t.id]: { ...(x.marcas[t.id] ?? {}), [hoy]: nueva } } }));
-    return { tipo: sale ? "salida" : "entrada", min: ahora };
+  return {
+    nombre: `dispersion-${banco.replace("&", "y").toLowerCase()}-${PERIODO.id}.csv`,
+    contenido: ["linea,cuenta,beneficiario,monto,moneda,concepto", ...filas].join("\r\n"),
   };
-
-  const pedir = (s: Omit<Solicitud, "id" | "fecha" | "estado">) =>
-    setG((x) => ({ ...x, solicitudes: [{ ...s, id: String(Date.now()), fecha: hoy, estado: "pendiente" }, ...x.solicitudes] }));
-  const resolver = (id: string, estado: Estado) => setG((x) => ({ ...x, solicitudes: x.solicitudes.map((s) => (s.id === id ? { ...s, estado } : s)) }));
-  const cerrar = () => setG((x) => ({ ...x, cerradas: [...x.cerradas, dias[0]] }));
-  const reiniciar = () => setG(inicial());
-
-  return { dias, hoy, diasDe, hoyDe, marcar, solicitudes: g.solicitudes, pedir, resolver, cerrada: g.cerradas.includes(dias[0]), cerrar, reiniciar };
-}
-export type Planilla = ReturnType<typeof usePlanilla>;
-
-/* ───── cálculo de la semana, con cada parte separada para explicarla ───── */
-export function semanaDe(t: Trabajador, dias: Dia[], solicitudes: Solicitud[]) {
-  const hoy = hoyIso();
-  const trabajados = dias.filter((d) => d.marca);
-  let minExtra = 0;
-  let tardes = 0;
-  for (const d of trabajados) {
-    const j = jornada(d.fecha);
-    if (d.marca!.entrada > j.entra + 10) tardes++;
-    if (d.marca!.salida !== null) minExtra += Math.max(0, d.marca!.salida - j.sale);
-  }
-  const horasExtra = Math.floor(minExtra / 30) / 2;
-  const faltas = dias.filter((d) => !d.marca && d.fecha < hoy).length;
-  const pendientes = dias.filter((d) => d.fecha > hoy).length;
-  const semanaCompleta = dias.every((d) => d.marca);
-  const septimoEstado: "si" | "no" | "pendiente" = semanaCompleta ? "si" : faltas > 0 ? "no" : "pendiente";
-  const ordinario = trabajados.length * t.diario;
-  const septimo = semanaCompleta ? t.diario : 0;
-  const extras = horasExtra * (t.diario / 8) * 1.5;
-  const afecto = ordinario + septimo + extras;
-  const bonificacion = (BONIF_SEMANA * trabajados.length) / 6;
-  const igss = afecto * IGSS_LAB;
-  const vales = solicitudes.filter((s) => s.trabajador === t.id && s.tipo === "vale" && s.estado === "aprobada");
-  const descVales = vales.reduce((a, s) => a + (s.monto ?? 0), 0);
-  const liquido = afecto + bonificacion - igss - descVales;
-  const lejos = trabajados.filter((d) => d.marca?.lejos).length;
-  return { diasTrab: trabajados.length, horasExtra, tardes, faltas, pendientes, septimoEstado, ordinario, septimo, extras, afecto, bonificacion, igss, vales, descVales, liquido, lejos };
-}
-
-/* ───── prestaciones acumuladas a hoy ───── */
-export function prestacionesDe(t: Trabajador) {
-  const hoy = new Date();
-  const ingreso = fecha(t.ingreso);
-  const mensual = t.diario * DIAS_MES;
-  const anio = hoy.getFullYear();
-  // Aguinaldo: del 1 de diciembre al 30 de noviembre, se paga a más tardar el 15 de diciembre
-  const iniAgu = new Date(hoy.getMonth() === 11 ? anio : anio - 1, 11, 1);
-  const diasAgu = Math.min(365, entre(ingreso > iniAgu ? ingreso : iniAgu, hoy));
-  const aguinaldo = (mensual * diasAgu) / 365;
-  const pagoAgu = new Date(hoy.getMonth() === 11 && hoy.getDate() > 15 ? anio + 1 : anio, 11, 15);
-  // Bono 14: del 1 de julio al 30 de junio, se paga a más tardar el 15 de julio
-  const iniB14 = new Date(hoy.getMonth() >= 6 ? anio : anio - 1, 6, 1);
-  const diasB14 = Math.min(365, entre(ingreso > iniB14 ? ingreso : iniB14, hoy));
-  const bono14 = (mensual * diasB14) / 365;
-  const pagoB14 = new Date(hoy.getMonth() >= 6 ? anio + 1 : anio, 6, 15);
-  // Vacaciones: 15 días hábiles por año trabajado, desde su último aniversario
-  const aniv = new Date(anio, ingreso.getMonth(), ingreso.getDate());
-  const ultimoAniv = aniv > hoy ? new Date(anio - 1, ingreso.getMonth(), ingreso.getDate()) : aniv;
-  const desdeAniv = entre(ultimoAniv > ingreso ? ultimoAniv : ingreso, hoy);
-  const vacGanadas = Math.floor(((15 * desdeAniv) / 365) * 10) / 10;
-  const vacDisponibles = Math.max(0, Math.round((vacGanadas - t.vacTomadas) * 10) / 10);
-  // Indemnización estimada: un salario por año, con la sexta parte de aguinaldo y Bono 14
-  const diasTotales = entre(ingreso, hoy);
-  const anios = diasTotales / 365;
-  const indemnizacion = mensual * (1 + 1 / 6 + 1 / 6) * anios;
-  return { mensual, diasAgu, aguinaldo, pagoAgu, diasB14, bono14, pagoB14, vacGanadas, vacDisponibles, anios, indemnizacion };
-}
-
-/* IGSS del mes (estimado: 26 días trabajados por mes) */
-export function igssMes(t: Trabajador) {
-  const base = t.diario * 26;
-  return { base, laboral: base * IGSS_LAB, patronal: base * IGSS_PAT };
-}
-export function fechaLimiteIgss() {
-  const h = new Date();
-  return new Date(h.getFullYear(), h.getMonth() + 1, 20);
-}
-export const antiguedad = (t: Trabajador) => {
-  const a = entre(fecha(t.ingreso), new Date()) / 365;
-  if (a < 1) return `${Math.max(1, Math.round(a * 12))} meses`;
-  return `${Math.floor(a)} ${Math.floor(a) === 1 ? "año" : "años"}`;
-};
-export const iniciales = (n: string) => n.split(" ").map((p) => p[0]).slice(0, 2).join("");
-
-/* Boletas de semanas anteriores (inventadas pero estables) */
-export function boletasAnteriores(t: Trabajador) {
-  const lunes = fecha(semana()[0]);
-  return [1, 2, 3, 4].map((k) => {
-    const ini = new Date(lunes);
-    ini.setDate(lunes.getDate() - 7 * k);
-    const fin = new Date(ini);
-    fin.setDate(ini.getDate() + 5);
-    const dias = t.id === "wc" && k === 2 ? 5 : 6;
-    const extra = ["me", "jb", "ko"].includes(t.id) ? 4 + k : 0;
-    const afecto = dias * t.diario + (dias === 6 ? t.diario : 0) + extra * (t.diario / 8) * 1.5;
-    const liquido = afecto + BONIF_SEMANA * (dias / 6) - afecto * IGSS_LAB;
-    return { ini: iso(ini), fin: iso(fin), dias, liquido };
-  });
 }

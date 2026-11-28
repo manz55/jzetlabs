@@ -1,0 +1,100 @@
+@reference "../../index.css";
+
+@layer components {
+  .cn-boton {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100;
+  }
+
+  .cn-primario {
+    @apply bg-[#0F766E] text-white hover:bg-[#115E59] disabled:hover:bg-[#0F766E];
+  }
+
+  .cn-marino {
+    @apply bg-[#1E3A8A] text-white hover:bg-[#172E6E] disabled:hover:bg-[#1E3A8A];
+  }
+
+  .cn-borde {
+    @apply border border-slate-300 bg-white text-[#0F172A] hover:border-slate-400 hover:bg-[#F1F5F9];
+  }
+
+  .cn-tarjeta {
+    @apply rounded-2xl border border-slate-200 bg-white;
+  }
+
+  .cn-etiqueta {
+    @apply mb-1.5 block text-[0.8rem] font-bold text-slate-600;
+  }
+
+  .cn-campo {
+    @apply min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-[0.95rem] font-semibold text-[#0F172A] placeholder:font-medium placeholder:text-slate-400;
+  }
+
+  .cn-pildora {
+    @apply inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 text-[0.8rem] font-bold text-slate-600 transition hover:border-slate-400 hover:text-[#0F172A];
+  }
+
+  .cn-pildora[aria-pressed="true"] {
+    @apply border-[#0F172A] bg-[#0F172A] text-white;
+  }
+
+  .cn-ancla {
+    scroll-margin-top: 7.75rem;
+  }
+
+  @media (min-width: 64rem) {
+    .cn-ancla {
+      scroll-margin-top: 7rem;
+    }
+  }
+
+  .cn-entra {
+    animation: cn-entra 0.36s ease-out both;
+  }
+
+  @keyframes cn-entra {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  .cn-dialogo {
+    @apply m-auto max-h-[92dvh] w-[min(100%-1.5rem,var(--cn-ancho))] overflow-y-auto rounded-2xl border-0 bg-white p-0 text-[#0F172A] shadow-2xl;
+  }
+
+  .cn-dialogo::backdrop {
+    background: rgb(15 23 42 / 0.55);
+  }
+
+  .cn-impresion {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cn-entra {
+    animation: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html:has(.cn-impresion),
+  body:has(> .cn-impresion) {
+    overflow: visible;
+    background: #fff;
+  }
+
+  body:has(> .cn-impresion) > :not(.cn-impresion) {
+    display: none !important;
+  }
+
+  .cn-impresion {
+    display: block;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

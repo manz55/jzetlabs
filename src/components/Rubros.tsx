@@ -150,13 +150,13 @@ const VARIANTES_EMPRESAS: Variante[] = [
   {
     id: "personal",
     nombre: "Personal y planilla",
-    foto: marcaje,
-    problema: "La planilla a mano toma días.",
-    hoy: ["Asistencia en papel y WhatsApp.", "Horas extra sumadas a mano."],
-    sistema: ["Ve quién llegó y quién faltó.", "La planilla sale sola.", "Las boletas quedan listas."],
+    foto: "https://images.unsplash.com/photo-1758518731706-be5d5230e5a5?auto=format&fit=crop&w=640&h=800&q=76",
+    problema: "La planilla en Excel toma días.",
+    hoy: ["Quincenas armadas a mano.", "Boletas y vacaciones en papel."],
+    sistema: ["La quincena se calcula sola.", "Cada quien ve su boleta.", "Usted aprueba vacaciones."],
     visual: "foto",
-    demo: { texto: "Ver la página", tipo: "asistencia" },
-    panel: { texto: "Ver el panel", href: "/demos/planilla/#empleado" },
+    demo: { texto: "Ver la página", tipo: "planilla" },
+    panel: { texto: "Ver el panel", href: "/demos/planilla/#panel" },
   },
   {
     id: "taller",
@@ -254,13 +254,13 @@ const PANEL_INFO: Record<string, { n: string; c: string[]; f: string }> = {
   restaurante: { n: "Panel de Brasa & Maíz", c: ["#18181B", "#C2410C", "#F2EDE4"], f: "Playfair Display" },
   tiempo: { n: "Panel de Costa Serena", c: ["#0e3b3a", "#d9693f", "#d9eee8"], f: "DM Serif Display" },
   distribuidora: { n: "Panel de El Progreso", c: ["#0F172A", "#1E3A8A", "#D97706"], f: "Plus Jakarta Sans" },
-  asistencia: { n: "Panel de Los Cedros", c: ["#173a5e", "#f2b400", "#f4f5f7"], f: "Instrument Sans" },
+  planilla: { n: "Panel de Clave Nómina", c: ["#0F172A", "#0F766E", "#F1F5F9"], f: "Plus Jakarta Sans" },
   taller: { n: "Panel de Autotech", c: ["#0F172A", "#EA580C", "#F8FAFC"], f: "Plus Jakarta Sans" },
   gimnasios: { n: "Panel de IronPeak", c: ["#0F172A", "#15803D", "#F8FAFC"], f: "Plus Jakarta Sans" },
   eventos: { n: "Panel de Casa Imperial", c: ["#1C1917", "#A16207", "#FAF8F5"], f: "Playfair Display" },
 };
 
-const RUTA_DEMO: Record<string, string> = { distribuidora: "/demos/distribuidora/", asistencia: "/demos/planilla/", clinica: "/demos/clinica/", pediatria: "/demos/pediatria/", medicina: "/demos/medicina/", perfil: "/demos/perfil-belleza/", salon: "/demos/salon/", boutique: "/demos/boutique/", ropa: "/demos/ropa/", cosmeticos: "/demos/cosmeticos/", celulares: "/demos/celulares/", restaurante: "/demos/restaurante/", tiempo: "/demos/tiempo-compartido/", oftalmologia: "/demos/oftalmologia/", veterinaria: "/demos/veterinaria/", taller: "/demos/taller-mecanico/" };
+const RUTA_DEMO: Record<string, string> = { distribuidora: "/demos/distribuidora/", planilla: "/demos/planilla/", clinica: "/demos/clinica/", pediatria: "/demos/pediatria/", medicina: "/demos/medicina/", perfil: "/demos/perfil-belleza/", salon: "/demos/salon/", boutique: "/demos/boutique/", ropa: "/demos/ropa/", cosmeticos: "/demos/cosmeticos/", celulares: "/demos/celulares/", restaurante: "/demos/restaurante/", tiempo: "/demos/tiempo-compartido/", oftalmologia: "/demos/oftalmologia/", veterinaria: "/demos/veterinaria/", taller: "/demos/taller-mecanico/" };
 
 /* Tipos de negocio: tarjetas que se ven claramente como opciones para escoger */
 function TarjetasFoco({ variantes, elegida, alElegir }: { variantes: Variante[]; elegida: number; alElegir: (i: number) => void }) {
@@ -354,7 +354,7 @@ const RUBROS: Rubro[] = [
     ],
     img: marcaje,
     alt: "Cuadrilla de trabajadores en una obra",
-    demo: { texto: "Ver el panel de la oficina", href: "/demos/planilla/" }, demo2: { texto: "Ver el portal del empleado", href: "/demos/planilla/#empleado" },
+    demo: { texto: "Ver el panel de la oficina", href: "/demos/planilla/#panel" }, demo2: { texto: "Ver el portal del empleado", href: "/demos/planilla/#portal" },
   },
   {
     id: "clinicas",
