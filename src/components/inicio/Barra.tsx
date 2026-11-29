@@ -1,81 +1,112 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 const ENLACES = [
-  { href: "#sistemas", texto: "Sistemas en Vivo" },
-  { href: "#trabajos", texto: "Proyectos Reales" },
-  { href: "#ingenieria", texto: "Ingeniería y Proceso" },
+  { href: "#demos", texto: "Sistemas en Vivo" },
+  { href: "#trabajos", texto: "Proyectos" },
+  { href: "#como-trabajamos", texto: "Cómo Trabajamos" },
   { href: "/precios", texto: "Planes" },
 ];
 
+function useSeccionVisible() {
+  const [seccion, setSeccion] = useState("");
+
+  useEffect(() => {
+    const medir = () => {
+      const linea = window.innerHeight * 0.4;
+      const actual = [...document.querySelectorAll<HTMLElement>("main section[id], section#contacto")].find((el) => {
+        const { top, bottom } = el.getBoundingClientRect();
+        return top <= linea && bottom > linea;
+      });
+      setSeccion(actual ? `#${actual.id}` : "");
+    };
+    medir();
+    window.addEventListener("scroll", medir, { passive: true });
+    window.addEventListener("resize", medir);
+    return () => {
+      window.removeEventListener("scroll", medir);
+      window.removeEventListener("resize", medir);
+    };
+  }, []);
+
+  return seccion;
+}
+
 export function Barra({ alAgendar }: { alAgendar: () => void }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const seccion = useSeccionVisible();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-[#FAFAF9]/95 backdrop-blur">
-      <div className="jz-ancho flex h-[4.5rem] items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-3">
+    <header className="sticky top-3 z-40 mt-3 px-3 sm:px-5">
+      <motion.div layoutRoot className="relative mx-auto max-w-6xl rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur-md">
+        <div className="flex h-16 items-center justify-between gap-4 pl-4 pr-2.5 sm:pl-5">
           <Logo />
-          <span className="hidden whitespace-nowrap rounded-full border border-zinc-200 bg-white px-2.5 py-1 text-[0.72rem] font-semibold text-zinc-600 sm:inline-block lg:hidden xl:inline-block">
-            Guatemala · Software &amp; Web
-          </span>
-        </div>
 
-        <nav aria-label="Principal" className="hidden items-center rounded-full border border-zinc-200 bg-white p-1 lg:flex">
-          {ENLACES.map((enlace) => (
-            <a key={enlace.href} href={enlace.href} className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[0.87rem] font-semibold text-zinc-600 transition-colors hover:bg-[#F5F5F4] hover:text-[#18181B]">
-              {enlace.texto}
-            </a>
-          ))}
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-3">
-          <a href="/precios" className="hidden whitespace-nowrap text-[0.87rem] font-semibold text-[#18181B] underline-offset-4 hover:underline min-[1180px]:inline">
-            Planes y Precios
-          </a>
-          <button type="button" onClick={alAgendar} className="jz-boton jz-boton-chico jz-boton-cobre !hidden sm:!inline-flex">
-            Agendar diagnóstico
-          </button>
-          <button
-            type="button"
-            onClick={() => setMenuAbierto((abierto) => !abierto)}
-            aria-expanded={menuAbierto}
-            aria-controls="menu-movil"
-            aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"}
-            className="grid h-11 w-11 place-items-center rounded-lg border border-zinc-300 bg-white text-[#18181B] lg:hidden"
-          >
-            {menuAbierto ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
-          </button>
-        </div>
-      </div>
-
-      {menuAbierto && (
-        <nav id="menu-movil" aria-label="Menú" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-zinc-200 bg-[#FAFAF9] lg:hidden">
-          <div className="jz-ancho grid pb-5 pt-2">
+          <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
             {ENLACES.map((enlace) => (
               <a
                 key={enlace.href}
                 href={enlace.href}
-                onClick={() => setMenuAbierto(false)}
-                className="border-b border-zinc-200 py-3.5 font-semibold text-[#18181B]"
+                aria-current={seccion === enlace.href ? "location" : undefined}
+                className={`relative whitespace-nowrap rounded-lg px-3.5 py-2 text-[0.875rem] font-semibold transition-colors ${seccion === enlace.href ? "text-[#0F172A]" : "text-slate-600 hover:text-[#0F172A]"}`}
               >
-                {enlace.href === "/precios" ? "Planes y Precios" : enlace.texto}
+                {seccion === enlace.href && <motion.span layoutId="seccion-activa" aria-hidden className="absolute inset-0 rounded-lg bg-slate-100" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+                <span className="relative">{enlace.texto}</span>
               </a>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMenuAbierto(false);
-                alAgendar();
-              }}
-              className="jz-boton jz-boton-cobre mt-4"
-            >
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" onClick={alAgendar} className="jz-boton jz-boton-chico jz-boton-obsidiana !hidden sm:!inline-flex">
               Agendar diagnóstico
             </button>
+            <button
+              type="button"
+              onClick={() => setMenuAbierto((abierto) => !abierto)}
+              aria-expanded={menuAbierto}
+              aria-controls="menu-movil"
+              aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"}
+              className="grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-[#0F172A] lg:hidden"
+            >
+              {menuAbierto ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
+            </button>
           </div>
-        </nav>
-      )}
+        </div>
+
+        <AnimatePresence initial={false}>
+          {menuAbierto && (
+            <motion.nav
+              id="menu-movil"
+              aria-label="Menú"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.22 }}
+              className="absolute inset-x-0 top-full mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg lg:hidden"
+            >
+              <div className="grid max-h-[calc(100dvh-7rem)] overflow-y-auto px-4 pb-4 pt-1">
+                {ENLACES.map((enlace) => (
+                  <a key={enlace.href} href={enlace.href} onClick={() => setMenuAbierto(false)} className="border-b border-slate-100 py-3.5 font-semibold text-[#0F172A]">
+                    {enlace.texto}
+                  </a>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuAbierto(false);
+                    alAgendar();
+                  }}
+                  className="jz-boton jz-boton-obsidiana mt-4"
+                >
+                  Agendar diagnóstico
+                </button>
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </motion.div>
     </header>
   );
 }
