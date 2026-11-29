@@ -1,32 +1,33 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+import { AL_VERSE, ENTRADA } from "./movimiento";
+import { quetzales } from "./formato";
 
-export function PuntoVivo({ className = "" }: { className?: string }) {
-  return (
-    <span aria-hidden className={`relative flex h-2 w-2 shrink-0 ${className}`}>
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-75" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#10B981]" />
-    </span>
-  );
-}
-
-export function Contador({ valor, prefijo = "" }: { valor: number; prefijo?: string }) {
+export function Contador({ valor, moneda = false, decimales = 0 }: { valor: number; moneda?: boolean; decimales?: number }) {
   const sinMovimiento = useReducedMotion();
   const actual = useMotionValue(valor);
-  const texto = useTransform(actual, (v) => `${prefijo}${Math.round(v).toLocaleString("en-US")}`);
+  const texto = useTransform(actual, (v) => (moneda ? quetzales(v, decimales) : Math.round(v).toLocaleString("en-US")));
 
   useEffect(() => {
     if (sinMovimiento) {
       actual.set(valor);
       return;
     }
-    const control = animate(actual, valor, { duration: 0.8, ease: "easeOut" });
+    const control = animate(actual, valor, { duration: 0.5, ease: "easeOut" });
     return () => control.stop();
   }, [actual, sinMovimiento, valor]);
 
   return <motion.span className="tabular-nums">{texto}</motion.span>;
 }
 
-export function Antetitulo({ children }: { children: string }) {
-  return <p className="text-[0.75rem] font-bold uppercase tracking-[0.14em] text-[#2563EB]">{children}</p>;
+export function Encabezado({ id, antetitulo, titulo, children }: { id: string; antetitulo: string; titulo: string; children?: ReactNode }) {
+  return (
+    <motion.div {...AL_VERSE} variants={ENTRADA} className="max-w-2xl">
+      <p className="text-[0.75rem] font-bold uppercase tracking-[0.14em] text-[#1D4ED8]">{antetitulo}</p>
+      <h2 id={id} className="mt-3 text-[2rem] font-extrabold leading-tight sm:text-[2.6rem]">
+        {titulo}
+      </h2>
+      {children && <p className="mt-4 text-[1.05rem] font-medium text-slate-600">{children}</p>}
+    </motion.div>
+  );
 }

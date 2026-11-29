@@ -1,14 +1,9 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, MessageCircle, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
-
-const ENLACES = [
-  { href: "#demos", texto: "Sistemas en Vivo" },
-  { href: "#trabajos", texto: "Proyectos" },
-  { href: "#como-trabajamos", texto: "Cómo Trabajamos" },
-  { href: "/precios", texto: "Planes" },
-];
+import { WA_HOLA } from "@/data/site";
+import { ENLACES } from "./enlaces";
 
 function useSeccionVisible() {
   const [seccion, setSeccion] = useState("");
@@ -16,7 +11,7 @@ function useSeccionVisible() {
   useEffect(() => {
     const medir = () => {
       const linea = window.innerHeight * 0.4;
-      const actual = [...document.querySelectorAll<HTMLElement>("main section[id], section#contacto")].find((el) => {
+      const actual = [...document.querySelectorAll<HTMLElement>("main section[id]")].find((el) => {
         const { top, bottom } = el.getBoundingClientRect();
         return top <= linea && bottom > linea;
       });
@@ -34,79 +29,70 @@ function useSeccionVisible() {
   return seccion;
 }
 
-export function Barra({ alAgendar }: { alAgendar: () => void }) {
+export function Barra() {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const seccion = useSeccionVisible();
 
   return (
-    <header className="sticky top-3 z-40 mt-3 px-3 sm:px-5">
-      <motion.div layoutRoot className="relative mx-auto max-w-6xl rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur-md">
-        <div className="flex h-16 items-center justify-between gap-4 pl-4 pr-2.5 sm:pl-5">
-          <Logo />
+    <motion.header layoutRoot className="sticky top-0 z-40 border-b border-slate-200 bg-white">
+      <div className="jz-ancho flex h-[4.5rem] items-center justify-between gap-4">
+        <Logo />
 
-          <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
-            {ENLACES.map((enlace) => (
-              <a
-                key={enlace.href}
-                href={enlace.href}
-                aria-current={seccion === enlace.href ? "location" : undefined}
-                className={`relative whitespace-nowrap rounded-lg px-3.5 py-2 text-[0.875rem] font-semibold transition-colors ${seccion === enlace.href ? "text-[#0F172A]" : "text-slate-600 hover:text-[#0F172A]"}`}
-              >
-                {seccion === enlace.href && <motion.span layoutId="seccion-activa" aria-hidden className="absolute inset-0 rounded-lg bg-slate-100" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
-                <span className="relative">{enlace.texto}</span>
-              </a>
-            ))}
-          </nav>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <button type="button" onClick={alAgendar} className="jz-boton jz-boton-chico jz-boton-obsidiana !hidden sm:!inline-flex">
-              Agendar diagnóstico
-            </button>
-            <button
-              type="button"
-              onClick={() => setMenuAbierto((abierto) => !abierto)}
-              aria-expanded={menuAbierto}
-              aria-controls="menu-movil"
-              aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"}
-              className="grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-[#0F172A] lg:hidden"
+        <nav aria-label="Principal" className="hidden h-full items-stretch gap-1 lg:flex">
+          {ENLACES.map((enlace) => (
+            <a
+              key={enlace.href}
+              href={enlace.href}
+              aria-current={seccion === enlace.href ? "location" : undefined}
+              className={`relative flex items-center whitespace-nowrap px-3.5 text-[0.9rem] font-bold transition-colors ${seccion === enlace.href ? "text-[#09090B]" : "text-slate-500 hover:text-[#09090B]"}`}
             >
-              {menuAbierto ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
-            </button>
-          </div>
+              {enlace.texto}
+              {seccion === enlace.href && <motion.span layoutId="seccion-activa" aria-hidden className="absolute inset-x-3.5 -bottom-px h-0.5 bg-[#1D4ED8]" />}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <a href={WA_HOLA} target="_blank" rel="noopener noreferrer" className="jz-boton jz-boton-chico jz-boton-tinta !hidden sm:!inline-flex">
+            <MessageCircle size={16} aria-hidden /> WhatsApp
+          </a>
+          <button
+            type="button"
+            onClick={() => setMenuAbierto((abierto) => !abierto)}
+            aria-expanded={menuAbierto}
+            aria-controls="menu-movil"
+            aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"}
+            className="grid h-11 w-11 place-items-center rounded-lg border border-slate-200 bg-white text-[#09090B] lg:hidden"
+          >
+            {menuAbierto ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
+          </button>
         </div>
+      </div>
 
-        <AnimatePresence initial={false}>
-          {menuAbierto && (
-            <motion.nav
-              id="menu-movil"
-              aria-label="Menú"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.22 }}
-              className="absolute inset-x-0 top-full mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg lg:hidden"
-            >
-              <div className="grid max-h-[calc(100dvh-7rem)] overflow-y-auto px-4 pb-4 pt-1">
-                {ENLACES.map((enlace) => (
-                  <a key={enlace.href} href={enlace.href} onClick={() => setMenuAbierto(false)} className="border-b border-slate-100 py-3.5 font-semibold text-[#0F172A]">
-                    {enlace.texto}
-                  </a>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuAbierto(false);
-                    alAgendar();
-                  }}
-                  className="jz-boton jz-boton-obsidiana mt-4"
-                >
-                  Agendar diagnóstico
-                </button>
-              </div>
-            </motion.nav>
-          )}
-        </AnimatePresence>
-      </motion.div>
-    </header>
+      <AnimatePresence initial={false}>
+        {menuAbierto && (
+          <motion.nav
+            id="menu-movil"
+            aria-label="Menú"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-y border-slate-200 bg-white lg:hidden"
+          >
+            <div className="jz-ancho grid pb-5 pt-1">
+              {ENLACES.map((enlace) => (
+                <a key={enlace.href} href={enlace.href} onClick={() => setMenuAbierto(false)} className="border-b border-slate-100 py-3.5 font-bold text-[#09090B]">
+                  {enlace.texto}
+                </a>
+              ))}
+              <a href={WA_HOLA} target="_blank" rel="noopener noreferrer" onClick={() => setMenuAbierto(false)} className="jz-boton jz-boton-tinta mt-4">
+                <MessageCircle size={18} aria-hidden /> Hablar por WhatsApp
+              </a>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </motion.header>
   );
 }

@@ -22,7 +22,7 @@ export function Pie() {
             <a href="/precios" className="hover:text-white">
               Precios y planes
             </a>
-            <a href="/#trabajos" className="hover:text-white">
+            <a href="/#proyectos" className="hover:text-white">
               Proyectos
             </a>
             <a href={WA_DIAGNOSTICO} target="_blank" rel="noopener noreferrer" className="hover:text-white">
