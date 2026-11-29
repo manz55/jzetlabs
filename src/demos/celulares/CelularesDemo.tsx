@@ -33,9 +33,9 @@ const VISTAS = [
 ] as const;
 
 const TITULOS: Record<Vista, string> = {
-  tienda: "Nexus Mobile GT · Demo de Jzet Labs",
-  reparaciones: "Taller técnico · Nexus Mobile GT",
-  admin: "Panel Admin · Nexus Mobile GT",
+  tienda: "Nexus Mobile GT | Demo de Jzet Labs",
+  reparaciones: "Taller técnico, Nexus Mobile GT",
+  admin: "Panel Admin, Nexus Mobile GT",
 };
 
 export default function CelularesDemo() {

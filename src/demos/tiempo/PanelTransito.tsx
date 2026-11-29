@@ -68,10 +68,10 @@ export default function PanelTransito({
                     {desde.nombreCorto} {desde.codigo}
                     <ArrowRight size={14} className="text-[#f59e0b]" />
                     {hacia.nombreCorto} {hacia.codigo}
-                    <span>· #{socio.contrato}</span>
+                    <span>Contrato #{socio.contrato}</span>
                   </p>
                   <p className="mt-1.5 text-[0.92rem] leading-relaxed">
-                    <b>Aviso Inter-Sede:</b> {socio.familia} · {plural(destino.huespedes.length, "huésped", "huéspedes")} (
+                    <b>Aviso Inter-Sede:</b> {socio.familia}, {plural(destino.huespedes.length, "huésped", "huéspedes")} (
                     {documentoCompleto(responsable)}) {salidaDeOrigen(origen)}{" "}
                     <b>
                       Coralis {desde.pais} ({desde.nombreCorto})

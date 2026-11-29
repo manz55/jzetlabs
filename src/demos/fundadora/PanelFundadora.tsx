@@ -30,7 +30,7 @@ const PERSONAS_INICIAL: Persona[] = [
   { id: "e", n: "Karla Orozco", de: "Instagram", etapa: 2, nota: "Semana 2 de 12. Trabajando su oferta.", siguiente: "Sesión viernes 9:00", monto: 2400, tel: "5512 8890" },
   { id: "f", n: "Paola Méndez", de: "Taller de agosto", etapa: 3, nota: "Terminó. Dejó una reseña muy bonita.", siguiente: "Pedirle testimonio en video", monto: 2400, tel: "5598 4410" },
 ];
-const SEMANA = [["Lun", "Contestar a Mariela y Daniela"], ["Mar", "Sesión con Lucía · 10:00"], ["Jue", "Llamada con Andrea · 4:00 pm"], ["Vie", "Sesión con Karla · 9:00"]];
+const SEMANA = [["Lun", "Contestar a Mariela y Daniela"], ["Mar", "Sesión con Lucía, 10:00"], ["Jue", "Llamada con Andrea, 4:00 pm"], ["Vie", "Sesión con Karla, 9:00"]];
 const MESES = [{ t: "Jul", v: 2400 }, { t: "Ago", v: 4800 }, { t: "Sep", v: 4800 }, { t: "Oct", v: 7200 }, { t: "Nov", v: 7200 }];
 
 function Btn({ children, alTocar, color = TINTA, ancho = false }: { children: ReactNode; alTocar: () => void; color?: string; ancho?: boolean }) {

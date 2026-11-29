@@ -133,7 +133,7 @@ export default function Pedido({ abierto, alCerrar, carro, poner, datos: d, camb
         <div className="ik-oscuro flex items-center justify-between gap-3 bg-[#0F172A] px-4 py-3 text-white">
           <div>
             <h2 id="ik-pedido-titulo" className="text-[1.25rem]">{vista ? "Orden lista para enviar" : "Su pedido"}</h2>
-            <p className="ik-num text-[0.75rem] text-slate-300">{lineas.length} {lineas.length === 1 ? "referencia" : "referencias"} · {qz(sub)}</p>
+            <p className="ik-num text-[0.75rem] text-slate-300">{lineas.length} {lineas.length === 1 ? "referencia" : "referencias"}, {qz(sub)}</p>
           </div>
           <button type="button" onClick={cerrar} aria-label="Cerrar el pedido" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-white/15">
             <X size={22} />
@@ -153,7 +153,7 @@ export default function Pedido({ abierto, alCerrar, carro, poner, datos: d, camb
                       <li key={p.id} className="flex justify-between gap-3 py-2">
                         <span className="min-w-0">
                           <b className="block leading-snug">{p.nombre}</b>
-                          <span className="ik-num ik-gris text-[0.74rem]">{p.sku} · {n} {unidades(p, n)} × {qz(p.precio)}</span>
+                          <span className="ik-num ik-gris text-[0.74rem]">{p.sku}, {n} {unidades(p, n)} × {qz(p.precio)}</span>
                         </span>
                         <span className="ik-num shrink-0 font-bold">{qz(subtotal)}</span>
                       </li>
@@ -212,7 +212,7 @@ export default function Pedido({ abierto, alCerrar, carro, poner, datos: d, camb
                         <Foto p={p} decorativa className="block h-14 w-14 shrink-0 rounded-lg bg-slate-100 object-cover" />
                         <p className="min-w-0 flex-1 text-[0.92rem] font-bold leading-snug">
                           {p.nombre}
-                          <span className="ik-num ik-gris block text-[0.72rem] font-medium">{p.sku} · {qz(p.precio)}</span>
+                          <span className="ik-num ik-gris block text-[0.72rem] font-medium">{p.sku}, {qz(p.precio)}</span>
                         </p>
                         <button type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#C81E1E]" onClick={() => poner(p.id, 0)} aria-label={`Quitar ${p.nombre}`}>
                           <Trash2 size={17} />
@@ -251,7 +251,7 @@ export default function Pedido({ abierto, alCerrar, carro, poner, datos: d, camb
                     <Campo id="ik-zona" titulo="Zona de la obra" error={errores.zona}>
                       <select id="ik-zona" className="ik-campo" value={d.zona} onChange={(e) => editar("zona", e.target.value)} {...aria("zona")}>
                         <option value="">Seleccione una zona</option>
-                        {ZONAS.map((z) => <option key={z.id} value={z.id}>{z.nombre} · {qz(z.flete)}</option>)}
+                        {ZONAS.map((z) => <option key={z.id} value={z.id}>{z.nombre}, {qz(z.flete)}</option>)}
                         <option value={FUERA}>Otra ubicación</option>
                       </select>
                     </Campo>

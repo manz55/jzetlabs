@@ -30,10 +30,10 @@ export function Carne({ club, socio, alRenovar }: { club: Club; socio: Socio; al
   return (
     <article aria-label="Carné digital de entrada" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <div className="bg-[#0F172A] px-6 py-5 text-white sm:px-7">
-        <p className="text-[0.72rem] font-bold tracking-[0.18em] text-green-300">CARNÉ DIGITAL · N.º {socio.id}</p>
+        <p className="text-[0.72rem] font-bold tracking-[0.18em] text-green-300">CARNÉ DIGITAL, N.º {socio.id}</p>
         <h2 className="mt-2 break-words text-[1.45rem] font-extrabold leading-tight text-white">{socio.nombre}</h2>
         <p className="mt-1.5 text-[0.9rem] text-slate-300">
-          {planDe(socio.plan).nombre} · {sedeDe(socio.sede).nombre}
+          {planDe(socio.plan).nombre}, {sedeDe(socio.sede).nombre}
         </p>
       </div>
       <div role="status" className={`flex items-center justify-center gap-2.5 px-4 py-4 text-center text-white ${banda.clase}`}>
@@ -50,7 +50,7 @@ export function Carne({ club, socio, alRenovar }: { club: Club; socio: Socio; al
 
         <p className="mt-5 flex items-start justify-center gap-2 text-center text-[0.86rem] font-semibold text-slate-600">
           <Fingerprint size={18} aria-hidden className="mt-0.5 shrink-0 text-[#15803D]" />
-          <span className="min-w-0">{socio.huella ? `QR App + Huella Biométrica #${socio.id}` : "QR App · huella por registrar en recepción"}</span>
+          <span className="min-w-0">{socio.huella ? `QR App + Huella Biométrica #${socio.id}` : "QR App, huella por registrar en recepción"}</span>
         </p>
 
         <div className="mt-4 border-t border-slate-200 pt-5 text-center">
@@ -58,7 +58,7 @@ export function Carne({ club, socio, alRenovar }: { club: Club; socio: Socio; al
             <>
               <p className="text-[2.8rem] font-extrabold leading-none text-[#0F172A]">{socio.dias}</p>
               <p className="mt-2 font-semibold text-slate-600">
-                {socio.dias === 1 ? "día restante" : "días restantes"} · hasta el {fechaEn(socio.dias)}
+                {socio.dias === 1 ? "día restante" : "días restantes"}, hasta el {fechaEn(socio.dias)}
               </p>
             </>
           ) : (
@@ -101,7 +101,7 @@ export function Carne({ club, socio, alRenovar }: { club: Club; socio: Socio; al
               {hoy.map((l) => (
                 <li key={l.n} className="flex items-center justify-between gap-2 rounded-lg bg-[#F8FAFC] px-3.5 py-3 text-[0.85rem]">
                   <span className="min-w-0">
-                    <b className="text-[#0F172A]">{l.hora}</b> · {l.metodo}
+                    <b className="text-[#0F172A]">{l.hora}</b>, {l.metodo}
                   </span>
                   <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[0.76rem] font-extrabold ${RESPUESTA[l.resultado].clase}`}>{RESPUESTA[l.resultado].chip}</span>
                 </li>

@@ -21,7 +21,7 @@ export function Dock({ elegidos, suc, alSuc, alElegirHora, alVaciar }: { elegido
           <Cifra valor={totalDe(elegidos)} dinero />
         </b>
         <span>
-          {elegidos.length} {elegidos.length === 1 ? "servicio" : "servicios"} · {tiempo(duraDe(elegidos))}
+          {elegidos.length} {elegidos.length === 1 ? "servicio" : "servicios"}, {tiempo(duraDe(elegidos))}
         </span>
         <small>{nombresDe(elegidos)}</small>
       </div>
@@ -107,7 +107,7 @@ export function Reserva({
 
   const comprobante = lista
     ? [
-        `Comprobante de cita ${lista.folio} · Atelier L’Art`,
+        `Comprobante de cita ${lista.folio}, Atelier L’Art`,
         `Clienta: ${nombreLimpio}`,
         `Servicios: ${nombresDe(lista.servicios)}`,
         `${fechaLarga(lista.fecha)}, ${hora12(lista.hora)}`,
@@ -221,7 +221,7 @@ export function Reserva({
                         <span>
                           <b>{e.nombre}</b>
                           <small>
-                            {e.rol} · {e.anios} años
+                            {e.rol}, {e.anios} años
                           </small>
                         </span>
                       </label>

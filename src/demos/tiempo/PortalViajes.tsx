@@ -135,7 +135,7 @@ function Reservas({
             {anteriores.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[0.8rem]">
                 <span className="font-semibold">
-                  {e.villa} <span className="c-suave font-medium">· {rangoFechas(e.entrada, e.salida)}</span>
+                  {e.villa}<span className="c-suave font-medium">, {rangoFechas(e.entrada, e.salida)}</span>
                 </span>
                 <InsigniaEstadia estado={e.estado} />
               </li>
@@ -167,7 +167,7 @@ function TarjetaReserva({
             <div className="min-w-0">
               <h3 className="c-serif text-[1.2rem] leading-tight">{estadia.villa}</h3>
               <p className="c-suave text-[0.8rem]">
-                {resort.nombre} · {estadia.id}
+                {resort.nombre}, {estadia.id}
               </p>
             </div>
             <InsigniaEstadia estado={estadia.estado} />
@@ -175,7 +175,7 @@ function TarjetaReserva({
           <ul className="mt-3 grid gap-1.5 text-[0.82rem]">
             <li className="flex items-start gap-2 font-bold">
               <CalendarDays size={15} className="mt-0.5 shrink-0 text-[var(--turquesa)]" />
-              {rangoFechas(estadia.entrada, estadia.salida)} ·{" "}
+              {rangoFechas(estadia.entrada, estadia.salida)},{" "}
               {estadia.puntos > 0 ? `${numero(estadia.puntos)} pts` : "pagada con dinero"}
             </li>
             <li className="flex items-start gap-2">
@@ -219,7 +219,7 @@ function TarjetaReserva({
       )}
       {porPagar && (
         <p className="border-t border-[var(--linea)] bg-[#fffbeb] px-4 py-3 text-[0.8rem] font-bold text-[#92400e] sm:px-5">
-          Falta pagar {enMoneda(porPagar, porPagar.moneda)} · {porPagar.metodo}
+          Falta pagar {enMoneda(porPagar, porPagar.moneda)}, {porPagar.metodo}
         </p>
       )}
       <div className="grid gap-2 border-t border-[var(--linea)] bg-[var(--arena)] p-3 sm:grid-cols-2 sm:px-5">
@@ -293,7 +293,7 @@ function PaseDeInvitado({ club, socio, onSolicitar }: PropsPortal & { onSolicita
             {cedibles.length === 0 && <option value="">Sin reservas disponibles para ceder</option>}
             {cedibles.map((e) => (
               <option key={e.id} value={e.id}>
-                {e.villa} · {rangoFechas(e.entrada, e.salida)}
+                {e.villa}, {rangoFechas(e.entrada, e.salida)}
               </option>
             ))}
           </select>

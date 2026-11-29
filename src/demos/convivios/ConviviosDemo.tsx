@@ -19,9 +19,9 @@ const TEMA = {
 } as CSSProperties;
 
 const TITULOS: Record<Vista, string> = {
-  menu: "TICKETFEST · Demo de Jzet Labs",
-  caja: "Caja y Despacho · TICKETFEST",
-  admin: "Admin y Cierre · TICKETFEST",
+  menu: "TICKETFEST | Demo de Jzet Labs",
+  caja: "Caja y Despacho, TICKETFEST",
+  admin: "Admin y Cierre, TICKETFEST",
 };
 
 const leerVista = (): Vista => (["#caja", "#despacho"].includes(location.hash) ? "caja" : ["#cierre", "#gestion-menu"].includes(location.hash) ? "admin" : "menu");

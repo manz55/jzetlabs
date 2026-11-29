@@ -34,7 +34,7 @@ export const CASOS: Caso[] = [
   {
     nombre: "EFAMIC",
     categoria: "sistema",
-    tipo: "Sistema interno · Contratista de mantenimiento y construcción",
+    tipo: "Sistema interno, Contratista de mantenimiento y construcción",
     resumen: "El personal marca desde su teléfono y la planilla se genera automáticamente con esos marcajes.",
     resultado: { destacado: "De 3–5 días a minutos", detalle: "Así se redujo el cierre de planilla." },
     escritorio: efamicEscritorio,
@@ -43,7 +43,7 @@ export const CASOS: Caso[] = [
   {
     nombre: "Maestros de Niños",
     categoria: "sistema",
-    tipo: "Sistema privado · Ministerio y eventos",
+    tipo: "Sistema privado, Ministerio y eventos",
     resumen: "Control de asistencia digital por edades, con gafetes numerados y reportes.",
     resultado: { destacado: "Reportes inmediatos", detalle: "Cada ingreso queda registrado por grupo de edad en el momento." },
     escritorio: maestrosEscritorio,
@@ -52,7 +52,7 @@ export const CASOS: Caso[] = [
   {
     nombre: "GomiDeli",
     categoria: "web",
-    tipo: "Tienda en línea · Catálogo interactivo",
+    tipo: "Tienda en línea, Catálogo interactivo",
     resumen: "El cliente elige sus productos de forma visual desde el móvil.",
     resultado: { destacado: "Orden lista para enviar", detalle: "El pedido llega armado al WhatsApp del negocio, en un solo mensaje." },
     escritorio: gomideliEscritorio,

@@ -1,5 +1,5 @@
 /*
- * Demo: Atelier L'Art · Salón & Colorimetría (salón inventado). Tres vistas en la misma dirección
+ * Demo: Atelier L'Art, Salón & Colorimetría (salón inventado). Tres vistas en la misma dirección
  * que comparten datos en vivo: Servicios y Citas, Expediente Capilar (#expediente) y Panel Salón
  * (#panel). De lo compartido entre demos solo usa la banda superior.
  */
@@ -18,9 +18,9 @@ import { Dock, Reserva } from "./Reserva";
 const leer = (): Vista => (location.hash === "#panel" ? "panel" : location.hash === "#expediente" ? "expediente" : "servicios");
 
 const TITULOS: Record<Vista, string> = {
-  servicios: "Atelier L’Art · Demo de Jzet Labs",
-  expediente: "Expediente Capilar · Atelier L’Art",
-  panel: "Panel Salón · Atelier L’Art",
+  servicios: "Atelier L’Art | Demo de Jzet Labs",
+  expediente: "Expediente Capilar, Atelier L’Art",
+  panel: "Panel Salón, Atelier L’Art",
 };
 
 export default function SalonDemo() {

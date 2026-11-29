@@ -107,12 +107,12 @@ export function AgendaDelDia({ clinica, dia, alDia, resaltada, alCobrar, alAvisa
               <div className="min-w-0">
                 <p className="truncate font-bold text-[#0F172A]">{paciente?.nombre}</p>
                 <p className="text-xs leading-snug">
-                  {nombreServicio(c.servicioId)} · {esExamen(c.servicioId) ? `Orden ${folioTexto(c.folio)}` : MEDICOS[c.servicioId].nombre}
+                  {nombreServicio(c.servicioId)}, {esExamen(c.servicioId) ? `Orden ${folioTexto(c.folio)}` : MEDICOS[c.servicioId].nombre}
                 </p>
               </div>
               <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:col-start-auto md:block">
                 <p className="text-sm font-extrabold text-[#0F172A]">
-                  {qz(precioServicio(c.servicioId))} <span className="text-xs font-semibold text-[#475569]">· {nombrePago(c.pago)}</span>
+                  {qz(precioServicio(c.servicioId))}<span className="text-xs font-semibold text-[#475569]">, {nombrePago(c.pago)}</span>
                 </p>
                 {c.pago !== "particular" ? (
                   <p className="text-xs font-semibold text-[#92400E]">Por cobrar al seguro</p>

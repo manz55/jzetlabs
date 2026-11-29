@@ -76,7 +76,7 @@ export default function Cabecera({ vista, ahora, alElegir, alBuscar, alBoletin }
               <CloudSun size={14} aria-hidden />
               <span>
                 {CLIMA.ciudad} <b>{CLIMA.grados}°</b>
-                <span className="cc-solo-ancho"> · {CLIMA.cielo}</span>
+                <span className="cc-solo-ancho">, {CLIMA.cielo}</span>
               </span>
             </li>
           </ul>

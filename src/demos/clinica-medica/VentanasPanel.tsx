@@ -56,7 +56,7 @@ export function IngresarMuestra({ clinica, alAvisar, alCerrar }: Comunes) {
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#EFF6FF] p-3">
                 <span className="min-w-0 text-sm">
                   <strong className="block text-[#0F172A]">{clinica.paciente(c.pacienteId)?.nombre}</strong>
-                  {c.hora} · {nombreServicio(c.servicioId)}
+                  {c.hora}, {nombreServicio(c.servicioId)}
                 </span>
                 <button
                   type="button"
@@ -89,7 +89,7 @@ export function IngresarMuestra({ clinica, alAvisar, alCerrar }: Comunes) {
             <option value="">Paciente nuevo</option>
             {clinica.pacientes.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.nombre} · {p.edad} años
+                {p.nombre}, {p.edad} años
               </option>
             ))}
           </select>
@@ -122,7 +122,7 @@ export function IngresarMuestra({ clinica, alAvisar, alCerrar }: Comunes) {
             <select className="cm-control" value={servicioId} onChange={(e) => setServicio(e.target.value as ExamenId)}>
               {IDS_EXAMEN.map((id) => (
                 <option key={id} value={id}>
-                  {EXAMENES[id].nombre} · {qz(EXAMENES[id].precio)}
+                  {EXAMENES[id].nombre}, {qz(EXAMENES[id].precio)}
                 </option>
               ))}
             </select>
@@ -192,7 +192,7 @@ export function EnviarResultados({ clinica, alAvisar, alCerrar }: Comunes) {
 export function Cobrar({ clinica, cita, alAvisar, alCerrar }: Comunes & { cita: Cita }) {
   const paciente = clinica.paciente(cita.pacienteId);
   return (
-    <Ventana titulo={`Cobrar ${qz(precioServicio(cita.servicioId))}`} detalle={`${paciente?.nombre} · ${nombreServicio(cita.servicioId)} · ${nombrePago(cita.pago)}`} alCerrar={alCerrar}>
+    <Ventana titulo={`Cobrar ${qz(precioServicio(cita.servicioId))}`} detalle={`${paciente?.nombre}, ${nombreServicio(cita.servicioId)}, ${nombrePago(cita.pago)}`} alCerrar={alCerrar}>
       <p className="mb-2 text-sm font-bold text-[#0F172A]">¿Cómo pagó?</p>
       <div className="grid gap-2 sm:grid-cols-2">
         {METODOS.map((m) => (

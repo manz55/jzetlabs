@@ -100,7 +100,7 @@ export function nuevaReserva(
     id: `PAG-${String(club.pagos.length + 1).padStart(4, "0")}`,
     socioId: estadia.socioId,
     estadiaId: estadia.id,
-    concepto: `Reserva ${estadia.id} · ${estadia.villa}`,
+    concepto: `Reserva ${estadia.id}, ${estadia.villa}`,
     moneda: cobro.moneda,
     usd: liquidacion.usd,
     q: liquidacion.q,

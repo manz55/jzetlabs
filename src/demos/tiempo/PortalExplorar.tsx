@@ -94,8 +94,8 @@ export default function PortalExplorar({
 
       {!error && resultados.length > 0 && (
         <p role="status" className="text-[0.88rem] font-bold">
-          {rangoFechas(entrada, salida)} · {plural(resultados[0].cotizacion.noches, "noche")} ·{" "}
-          {plural(resultados.length, "destino")} · usted tiene {numero(disponibles)} pts
+          {rangoFechas(entrada, salida)}, {plural(resultados[0].cotizacion.noches, "noche")},{" "}
+          {plural(resultados.length, "destino")}, usted tiene {numero(disponibles)} pts
         </p>
       )}
 
@@ -108,7 +108,7 @@ export default function PortalExplorar({
             libres.length === 0 ? "Sin villas libres en esas fechas" : socio.restringido ? "Reservas restringidas" : null;
           const precio =
             pago === "dinero"
-              ? `${dolares(dinero.usd)} · ${quetzales(dinero.q)}`
+              ? `${dolares(dinero.usd)}, ${quetzales(dinero.q)}`
               : pago === "mixto" && falta > 0
                 ? `${numero(disponibles)} pts + ${dolares(dineroDe(falta).usd)}`
                 : `${numero(puntos)} pts`;
@@ -129,7 +129,7 @@ export default function PortalExplorar({
                 <div>
                   <h3 className="c-serif text-[1.2rem] leading-tight">{resort.nombre}</h3>
                   <p className="c-suave text-[0.78rem]">
-                    {resort.pais} · {resort.subtitulo}
+                    {resort.pais}, {resort.subtitulo}
                   </p>
                 </div>
                 <p className="flex flex-wrap items-center gap-2">

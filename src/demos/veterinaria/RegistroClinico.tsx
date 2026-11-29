@@ -56,7 +56,7 @@ export function RegistroClinico({ clinica, mascotaInicial, alCerrar, alAvisar }:
             <select value={mascota.id} onChange={(e) => setMascotaId(e.target.value)} className="hv-campo">
               {clinica.mascotas.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.nombre} · {m.dueno}
+                  {m.nombre}, {m.dueno}
                 </option>
               ))}
             </select>
@@ -73,7 +73,7 @@ export function RegistroClinico({ clinica, mascotaInicial, alCerrar, alAvisar }:
             <select value={medico} onChange={(e) => setMedico(e.target.value)} className="hv-campo">
               {MEDICOS.map((m) => (
                 <option key={m.nombre} value={m.nombre}>
-                  {m.nombre} · Col. {m.colegiado}
+                  {m.nombre}, Col. {m.colegiado}
                 </option>
               ))}
             </select>

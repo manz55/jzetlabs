@@ -78,7 +78,7 @@ export const ESTILOS = `
 .cc-titular a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .cc-bajada { color: ${SUAVE}; }
 .cc-meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: .55rem; font-size: .76rem; color: ${SUAVE}; font-variant-numeric: tabular-nums; }
-.cc-meta > span + span::before, .cc-meta > time + span::before { content: "·"; margin-right: .55rem; }
+.cc-meta > span + span::before, .cc-meta > time + span::before { content: ""; width: 1px; height: .75em; background: currentColor; opacity: .45; margin-right: .55rem; display: inline-block; }
 .cc-meta-autor { color: ${TINTA}; font-weight: 700; }
 .cc-meta-lectura svg { display: inline; vertical-align: -2px; margin-right: .15rem; }
 .cc-foto { display: block; width: 100%; overflow: hidden; background: ${LINEA}; }

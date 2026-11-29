@@ -6,7 +6,7 @@ import { ESTADOS, EXTRAS, IDS_EXTRA, SERVICIOS, fechaRelativa, hora12, hoyIso, q
 import type { ClinicaViva } from "./estado";
 
 const PASOS: Estado[] = ["espera", "atencion", "lista"];
-const cuando = (h: Horario) => `${fechaRelativa(h.fecha)} · ${hora12(h.hora)}`;
+const cuando = (h: Horario) => `${fechaRelativa(h.fecha)}, ${hora12(h.hora)}`;
 
 function Etapas({ cita }: { cita: Cita }) {
   const actual = porConfirmar(cita) ? -1 : PASOS.indexOf(cita.estado);
@@ -89,7 +89,7 @@ export function TarjetaCita({ clinica, mascota, alSolicitar, alCambiar, alAvisar
               <div className="mt-4 rounded-2xl border border-[#FCD34D] bg-[#FFFBEB] p-4">
                 <p className="flex items-start gap-2 text-sm font-extrabold text-[#92400E]">
                   <Clock3 size={17} aria-hidden className="mt-0.5 shrink-0" />
-                  {porConfirmar(cita) ? "Cita solicitada" : "Cambio solicitado"} · Esperando confirmación de clínica
+                  {porConfirmar(cita) ? "Cita solicitada" : "Cambio solicitado"}, Esperando confirmación de clínica
                 </p>
                 {!porConfirmar(cita) && <p className="mt-1 pl-6 text-sm text-[#78350F]">Pediste: {cuando(solicitud)}</p>}
                 <button type="button" onClick={() => clinica.retirarSolicitud(cita.id)} className="hv-boton mt-2 text-[#92400E] underline underline-offset-4 hover:bg-[#FEF3C7]">

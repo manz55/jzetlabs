@@ -115,7 +115,7 @@ export default function ModalGestion({
       <form noValidate onSubmit={enviar} className="grid gap-4 p-5 pt-6 sm:p-6">
         <CabezaModal
           titulo="Gestionar mi reserva"
-          detalle={`${estadia.villa} · ${resort.nombre} · ${rangoFechas(estadia.entrada, estadia.salida)}`}
+          detalle={`${estadia.villa}, ${resort.nombre}, ${rangoFechas(estadia.entrada, estadia.salida)}`}
         />
         <div role="group" aria-label="Tipo de gestión" className="grid grid-cols-2 gap-2">
           {GESTIONES.map(({ id, texto, icono: Icono }) => (
@@ -178,7 +178,7 @@ export default function ModalGestion({
                 <span className="min-w-0 flex-1">
                   <span className="block text-[0.9rem] font-bold">{opcion.nombre}</span>
                   <span className="c-suave block text-[0.74rem]">
-                    {opcion.premium ? "Villa premium" : "Villa más amplia"} · hasta {opcion.huespedes} huéspedes
+                    {opcion.premium ? "Villa premium" : "Villa más amplia"}, hasta {opcion.huespedes} huéspedes
                   </span>
                 </span>
                 <b className="shrink-0 text-[0.86rem]">+{numero(costo)} pts</b>
@@ -193,7 +193,7 @@ export default function ModalGestion({
               <select className="c-campo" value={miembro ? quien : OTRA_PERSONA} onChange={(e) => setQuien(e.target.value)}>
                 {disponiblesParaViajar.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.nombre} · {p.parentesco} · {p.edad} años
+                    {p.nombre}, {p.parentesco}, {p.edad} años
                   </option>
                 ))}
                 <option value={OTRA_PERSONA}>Otra persona</option>

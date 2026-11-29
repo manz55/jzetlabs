@@ -65,8 +65,8 @@ export function Inscripcion({ club, planInicial, alCerrar, alListo, alPase }: { 
               Su carné ya está <b className="text-[#15803D]">activo</b> hasta el {fechaEn(30)}.
             </p>
             <p className="text-[0.93rem] text-slate-600">
-              {plan.nombre} · {qz(plan.precio)}
-              {planId === "duo" && " · La segunda persona se registra en recepción."}
+              {plan.nombre}, {qz(plan.precio)}
+              {planId === "duo" && ". La segunda persona se registra en recepción."}
             </p>
             <div className="mt-6 grid gap-2.5">
               <button type="button" onClick={alPase} className={VERDE}>

@@ -156,7 +156,7 @@ export function Bandeja({ abierta, v, alCerrar, alCatalogo }: { abierta: boolean
                         <Foto p={p} className="vx-mini" decorativa />
                         <div>
                           <b>{p.nombre}</b>
-                          <small>Talla {nombreTalla(l.talla)} · {qz(estado.precios[l.id])}</small>
+                          <small>Talla {nombreTalla(l.talla)}, {qz(estado.precios[l.id])}</small>
                           <Cantidad que={p.nombre} valor={l.cantidad} tope={libres(estado, l.id, l.talla) < 1} alCambiar={(n) => v.ponerLinea(l.id, l.talla, n)} />
                           {sinCupo(estado, l) && <p className="vx-error">Ya no hay existencia suficiente. Reduce la cantidad.</p>}
                         </div>

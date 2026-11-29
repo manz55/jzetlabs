@@ -58,7 +58,7 @@ function Agenda({ n, c, alListo }: { n: Nexus; c: Cotizacion; alListo: (id: stri
       <div className="nx-agenda-resumen">
         <p>
           <b>
-            {falla(c.falla).nombre} · {c.modelo}
+            {falla(c.falla).nombre}, {c.modelo}
           </b>
           <small>{c.recoleccion ? "Recolección con mensajero asegurado" : "Entrega en el taller de Zona 10"}</small>
         </p>
@@ -190,7 +190,7 @@ export function Cotizador({ n, alAgendada }: { n: Nexus; alAgendada: (id: string
               <span>
                 <b>{nombreCalidad(q, cual)}</b>
                 <small>
-                  {qz(precioCon(base, q, cual))} · {garantiaDe(cual, q).split(" en ")[0]} de garantía
+                  {qz(precioCon(base, q, cual))}, {garantiaDe(cual, q).split(" en ")[0]} de garantía
                 </small>
               </span>
             </button>
@@ -218,7 +218,7 @@ export function Cotizador({ n, alAgendada }: { n: Nexus; alAgendada: (id: string
 
       <div className="nx-cotizacion nx-oscuro">
         <p className="nx-cotizacion-que">
-          {falla(cual).nombre} · {elegido.nombre}
+          {falla(cual).nombre}, {elegido.nombre}
         </p>
         <div className="nx-cotizacion-cifras" aria-live="polite" aria-atomic>
           <p className="nx-cotizacion-precio">

@@ -14,9 +14,9 @@ import { Especialidades, Laboratorio, Medicos, SegurosUbicacion } from "./Seccio
 import "./clinica-medica.css";
 
 const TITULOS: Record<Vista, string> = {
-  inicio: "Centro Médico Altamira · Demo de Jzet Labs",
-  portal: "Portal del Paciente · Altamira",
-  panel: "Panel Médico y Caja · Altamira",
+  inicio: "Centro Médico Altamira | Demo de Jzet Labs",
+  portal: "Portal del Paciente, Altamira",
+  panel: "Panel Médico y Caja, Altamira",
 };
 
 const DIRECCIONES: Record<Vista, string> = { inicio: "", portal: "#portal", panel: "#panel" };

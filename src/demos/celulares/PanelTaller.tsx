@@ -22,13 +22,13 @@ function Orden({ r, n, alVer }: { r: Reparacion; n: Nexus; alVer: (id: string) =
         </span>
       </div>
       <h3>
-        {r.modelo} · {r.cliente}
+        {r.modelo}, {r.cliente}
       </h3>
       <p className="nx-suave">
         {falla(r.falla).nombre}
-        {r.falla === "humedad" ? "" : ` · ${nombreCalidad(r.calidad, r.falla)}`} · {qz(totalTaller(r))} · {r.tiempo}
+        {r.falla === "humedad" ? "" : `, ${nombreCalidad(r.calidad, r.falla)}`}, {qz(totalTaller(r))}, {r.tiempo}
       </p>
-      {(r.telefono || r.imei) && <p className="nx-suave">{[r.telefono && `Tel. ${r.telefono}`, r.imei && `IMEI …${r.imei}`].filter(Boolean).join(" · ")}</p>}
+      {(r.telefono || r.imei) && <p className="nx-suave">{[r.telefono && `Tel. ${r.telefono}`, r.imei && `IMEI …${r.imei}`].filter(Boolean).join(", ")}</p>}
       {r.recoleccion && (
         <p className="nx-recoleccion">
           <Truck size={16} aria-hidden /> Recolección con mensajero

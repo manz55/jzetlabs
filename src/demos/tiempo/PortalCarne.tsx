@@ -9,7 +9,7 @@ import { errorDeDocumento, errorDeEdad, errorDeNombre } from "./validaciones";
 import { CabezaModal, CodigoQR, LogoCoralis } from "./piezas";
 import type { PropsPortal } from "./VistaPortal";
 
-const estadoDelCarne = (socio: Socio) => (enMora(socio) ? "Activo · Cuota pendiente" : "Activo · Al día");
+const estadoDelCarne = (socio: Socio) => (enMora(socio) ? "Activo, Cuota pendiente" : "Activo, Al día");
 const codigoDeRecepcion = (socio: Socio, persona: Persona) =>
   `CRL-${socio.contrato.split("-").at(-1)}-${String(socio.grupo.indexOf(persona) + 1).padStart(2, "0")}`;
 
@@ -38,7 +38,7 @@ export default function PortalCarne({ club, socio, despachar, avisar }: PropsPor
           <p className="mt-2 text-center text-[0.82rem] font-bold tracking-[0.18em] text-white/75">{codigoDeRecepcion(socio, persona)}</p>
           <p className="c-serif mt-4 text-[1.5rem] leading-tight">{persona.nombre}</p>
           <p className="text-[0.8rem] text-white/65">
-            {esTitular ? "Titular del contrato" : `${persona.parentesco} · autorizado`} · {persona.edad} años
+            {esTitular ? "Titular del contrato" : `${persona.parentesco}, autorizado`}, {persona.edad} años
           </p>
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/15 pt-4">
             {[
@@ -185,7 +185,7 @@ function GrupoFamiliar({
             <div className="min-w-0">
               <p className="text-[0.9rem] font-bold">{p.nombre}</p>
               <p className="c-suave text-[0.78rem]">
-                {p.parentesco} · {p.edad} años · {documentoCompleto(p)}
+                {p.parentesco}, {p.edad} años, {documentoCompleto(p)}
               </p>
             </div>
             <button
@@ -221,14 +221,14 @@ function ModalCompartir({
     .filter((e) => e.socioId === socio.id && e.estado !== "checkout" && e.huespedes.some((p) => p.id === persona.id))
     .sort((a, b) => a.entrada.localeCompare(b.entrada))[0];
   const mensaje = [
-    "CORALIS · Pase para recepción",
+    "CORALIS, Pase para recepción",
     `Nombre: ${persona.nombre}`,
-    `${documentoCompleto(persona)} · ${persona.edad} años`,
-    `Contrato: #${socio.contrato} · ${socio.nivel}`,
+    `${documentoCompleto(persona)}, ${persona.edad} años`,
+    `Contrato: #${socio.contrato}, ${socio.nivel}`,
     `Estado: ${estadoDelCarne(socio)}`,
     ...(reserva
       ? [
-          `Reserva: ${reserva.id} · ${reserva.villa}`,
+          `Reserva: ${reserva.id}, ${reserva.villa}`,
           `Fechas: ${rangoFechas(reserva.entrada, reserva.salida)}`,
           `Viajan: ${reserva.huespedes.length} (${edadesDe(reserva.huespedes)})`,
         ]

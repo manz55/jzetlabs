@@ -110,7 +110,7 @@ export default function FerreteriaDemo() {
       <div className="border-b border-slate-200 bg-[#F8FAFC] text-[0.78rem] font-semibold">
         <div className="ik-ancho flex flex-wrap items-center justify-center gap-x-6 gap-y-1 py-2 sm:justify-between">
           <p className="flex items-center gap-1.5"><Truck size={14} aria-hidden className="text-[#C81E1E]" /> Despacho en 4 horas en Carretera a El Salvador</p>
-          <p className="ik-gris hidden items-center gap-1.5 sm:flex"><Clock size={14} aria-hidden /> Lunes a viernes 7:00 a 17:30 · Sábado 7:00 a 13:00</p>
+          <p className="ik-gris hidden items-center gap-1.5 sm:flex"><Clock size={14} aria-hidden /> Lunes a viernes 7:00 a 17:30, Sábado 7:00 a 13:00</p>
         </div>
       </div>
 
@@ -184,7 +184,7 @@ function Portada({ buscar }: { buscar: (t: string) => void }) {
       <div className="ik-ancho py-10 md:py-16">
         <div className="grid items-center gap-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div>
-            <p className="ik-sobre">Distribuidor de materiales de construcción · Guatemala</p>
+            <p className="ik-sobre">Distribuidor de materiales de construcción, Guatemala</p>
             <h1 className="mt-3 text-balance text-[2.35rem] sm:text-[3.3rem] xl:text-[3.7rem]">Abastecemos su obra sin atrasos.</h1>
             <p className="ik-gris mt-4 max-w-xl text-[1.04rem] leading-relaxed">
               Acero, cemento, herramienta y tubería con existencia verificada en bodega. Arme su orden en minutos, reciba factura FEL inmediata y programe el flete hasta su proyecto.

@@ -97,8 +97,8 @@ export function AgendaClinica({ clinica, activo, alElegir, alAvisar }: Props) {
                 </p>
                 <p className="text-xs leading-snug">
                   {esCita
-                    ? `${SERVICIOS[f.cita.servicio].corto}${f.cita.area ? ` · ${f.cita.area}` : ""}`
-                    : `Aro ${aroPorId(f.orden.aroId)?.nombre} · ${f.orden.lente}`}
+                    ? `${SERVICIOS[f.cita.servicio].corto}${f.cita.area ? `, ${f.cita.area}` : ""}`
+                    : `Aro ${aroPorId(f.orden.aroId)?.nombre}, ${f.orden.lente}`}
                 </p>
                 {esCita && f.cita.aros.length > 0 && <p className="text-xs font-bold text-[#92400E]">Probará: {f.cita.aros.map((a) => aroPorId(a)?.nombre).join(", ")}</p>}
                 {esCita && f.cita.cambio && (

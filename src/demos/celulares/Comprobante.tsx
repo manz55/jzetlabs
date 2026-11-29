@@ -50,7 +50,7 @@ function Contenido({ r }: { r: Reparacion }) {
       <div className="nx-recibo-cabeza">
         <div>
           <b>Nexus Mobile GT</b>
-          <small>Taller técnico · Zona 10, Ciudad de Guatemala</small>
+          <small>Taller técnico, Zona 10, Ciudad de Guatemala</small>
           <p>
             Orden <strong>{r.id}</strong>
           </p>
@@ -70,7 +70,7 @@ function Contenido({ r }: { r: Reparacion }) {
           <b>Estado al recibir: </b>
           {insignias(r)
             .map((x) => `${x.nombre}: ${x.valor}`)
-            .join(" · ")}
+            .join(", ")}
         </p>
       )}
       <dl className="nx-recibo-montos">

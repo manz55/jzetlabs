@@ -48,7 +48,7 @@ function Aprobacion({ n, r }: { n: Nexus; r: Reparacion }) {
       </p>
       <small>
         {falla(r.falla).nombre}
-        {r.falla === "humedad" ? "" : ` con repuesto ${nombreCalidad(r.calidad, r.falla)}`} · {garantiaDe(r.falla, r.calidad)}. No cambiamos ninguna pieza sin tu autorización.
+        {r.falla === "humedad" ? "" : ` con repuesto ${nombreCalidad(r.calidad, r.falla)}`}, {garantiaDe(r.falla, r.calidad)}. No cambiamos ninguna pieza sin tu autorización.
       </small>
       <button type="button" className="nx-btn nx-azul nx-lleno" onClick={() => n.aprobar(r.id)}>
         <ThumbsUp size={18} aria-hidden /> Aprobar presupuesto ({qz(totalTaller(r))}) y autorizar reparación
@@ -70,7 +70,7 @@ function Avance({ n, r }: { n: Nexus; r: Reparacion }) {
           <p className="nx-suave">Orden {r.id}</p>
           <h3>{r.modelo}</h3>
           <p>
-            {falla(r.falla).nombre} · a nombre de {r.cliente.split(" ")[0]}
+            {falla(r.falla).nombre}, a nombre de {r.cliente.split(" ")[0]}
           </p>
         </div>
         <span className="nx-estado" data-tono={r.estado >= 4 ? "lleno" : "azul"}>
@@ -147,7 +147,7 @@ function Avance({ n, r }: { n: Nexus; r: Reparacion }) {
                 <b>{nombre}</b>
                 <small>
                   {estado === "actual" ? "En curso" : estado === "hecho" ? "Completado" : "Pendiente"}
-                  {r.historial[paso] ? ` · ${fechaCorta(r.historial[paso]!)}` : ""}
+                  {r.historial[paso] ? `, ${fechaCorta(r.historial[paso]!)}` : ""}
                 </small>
                 {paso === 2 && estado !== "pendiente" && (
                   <p className="nx-notas">

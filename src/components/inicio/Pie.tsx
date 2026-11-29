@@ -29,7 +29,7 @@ export function Pie() {
             </li>
           </ul>
         </div>
-        <p className="mt-8 border-t border-zinc-800 pt-6 text-[0.84rem] tabular-nums text-zinc-500">© {new Date().getFullYear()} Jzet Labs · Guatemala</p>
+        <p className="mt-8 border-t border-zinc-800 pt-6 text-[0.84rem] tabular-nums text-zinc-500">© {new Date().getFullYear()} Jzet Labs, Guatemala</p>
       </div>
     </footer>
   );

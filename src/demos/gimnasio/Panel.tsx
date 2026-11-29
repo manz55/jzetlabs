@@ -60,7 +60,7 @@ export function Panel({ club, filtro, alFiltrar, alVer }: { club: Club; filtro: 
   const cifras = [
     { icono: Users, nombre: "Socios activos", valor: String(socios.length - deben.length), nota: "con mensualidad vigente" },
     { icono: LogIn, nombre: "Entradas hoy", valor: String(club.lecturas.filter((l) => l.resultado !== "rechazo").length), nota: "en las dos sedes" },
-    { icono: CircleAlert, nombre: "Por cobrar / vencidos", valor: qz(porCobrar), nota: `${deben.length === 1 ? "1 socio debe" : `${deben.length} socios deben`}${conTolerancia ? ` · ${conTolerancia} con tolerancia` : ""}` },
+    { icono: CircleAlert, nombre: "Por cobrar / vencidos", valor: qz(porCobrar), nota: `${deben.length === 1 ? "1 socio debe" : `${deben.length} socios deben`}${conTolerancia ? `, ${conTolerancia} con tolerancia` : ""}` },
     { icono: Wallet, nombre: "Ingresos del mes", valor: qz(club.ingresos), nota: "cobrado este mes" },
   ];
 

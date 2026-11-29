@@ -75,7 +75,7 @@ export function Cita({ taller, servicioInicial, tipo, alTipo, alCerrar, alVer }:
       nota="El precio final se confirma por escrito antes de empezar a trabajar."
       pie={
         <button type="submit" form="at-cita" className="at-btn at-naranja at-lleno">
-          Confirmar cita · {qz(costo)}
+          Confirmar cita, {qz(costo)}
         </button>
       }
     >

@@ -15,9 +15,9 @@ const leer = (): Vista => (location.hash === "#mi-evento" ? "evento" : ["#panel"
 const seccionDeLaDireccion = () => SECCIONES.find((s) => `#${s.id}` === location.hash)?.id ?? "";
 
 const TITULOS: Record<Vista, string> = {
-  renta: "Casa Imperial · Demo de Jzet Labs",
-  evento: "Mi Evento · Casa Imperial",
-  panel: "Panel Logística · Casa Imperial",
+  renta: "Casa Imperial | Demo de Jzet Labs",
+  evento: "Mi Evento, Casa Imperial",
+  panel: "Panel Logística, Casa Imperial",
 };
 
 export default function EventosDemo() {

@@ -206,7 +206,7 @@ export const SABER_MAS: Opcion[] = [
   { valor: "Cómo ganar dinero extra vendiendo" },
 ];
 /* Lo que la consultora lleva a la reunión (productos de ejemplo, sin marca) */
-/* precio: lo que paga la clienta · costo: lo que le cuesta a la consultora (de ejemplo) */
+/* precio: lo que paga la clienta, costo: lo que le cuesta a la consultora (de ejemplo) */
 export type Producto = { id: string; nombre: string; corto: string; precio: number; costo: number; marca: string; foto: string; piel?: boolean; uso: string[] };
 export const MARCAS = [
   { nombre: "Lumière", que: "Cuidado de la piel" },

@@ -38,9 +38,9 @@ const ENLACES = [
 ];
 
 const TITULOS: Record<Vista, string> = {
-  inicio: "Centro Pediátrico Los Álamos · Demo de Jzet Labs",
-  portal: "Portal Padres · Centro Pediátrico Los Álamos",
-  panel: "Panel Pediatra · Centro Pediátrico Los Álamos",
+  inicio: "Centro Pediátrico Los Álamos | Demo de Jzet Labs",
+  portal: "Portal Padres, Centro Pediátrico Los Álamos",
+  panel: "Panel Pediatra, Centro Pediátrico Los Álamos",
 };
 
 export default function PediatriaDemo() {

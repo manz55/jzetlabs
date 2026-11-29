@@ -10,7 +10,7 @@ export const SERVICIOS_IDS = Object.keys(SERVICIOS) as ServicioId[];
 
 export const ASEGURADORAS = ["El Roble", "G&T", "Pan-American", "MAPFRE"] as const;
 export type Pago = "Particular" | (typeof ASEGURADORAS)[number];
-export const textoPago = (p: Pago) => (p === "Particular" ? "Particular" : `Seguro · ${p}`);
+export const textoPago = (p: Pago) => (p === "Particular" ? "Particular" : `Seguro, ${p}`);
 
 export type EstadoCita = "espera" | "examen" | "atendida";
 export const ESTADOS_CITA: Record<EstadoCita, string> = { espera: "En espera", examen: "En examen", atendida: "Atendida" };
@@ -76,7 +76,7 @@ export type Paciente = {
   graduacion: Graduacion | null;
 };
 
-export const PROFESIONALES = ["Dr. Luis Fernando Orellana · Oftalmólogo", "Dra. Andrea Mazariegos · Optometrista"];
+export const PROFESIONALES = ["Dr. Luis Fernando Orellana, Oftalmólogo", "Dra. Andrea Mazariegos, Optometrista"];
 
 export const CRISTALES = [
   "Monofocal en policarbonato con antirreflejo y filtro de luz azul",
@@ -127,7 +127,7 @@ export const FOTOS = {
 export const urlFoto = (id: string, ancho: number, alto: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${ancho}&h=${alto}&q=75`;
 
 export const SEDE = {
-  corta: "Sede Zona 10 · Plaza Médica",
+  corta: "Sede Zona 10, Plaza Médica",
   direccion: "Plaza Médica, zona 10, Ciudad de Guatemala",
   mapa: "https://www.google.com/maps/search/?api=1&query=Zona+10+Ciudad+de+Guatemala",
   horarios: [

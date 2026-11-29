@@ -74,7 +74,7 @@ export default function PortalDatos({ socio, despachar, avisar }: Omit<PropsPort
       <div>
         <h2 className="c-serif text-[1.35rem]">Mis datos</h2>
         <p className="c-suave text-[0.8rem]">
-          {titular.nombre} · {documentoCompleto(titular)} · {socio.pais}
+          {titular.nombre}, {documentoCompleto(titular)}, {socio.pais}
         </p>
       </div>
       <Pildoras etiqueta="Sección de datos" activa={seccion} onElegir={setSeccion} opciones={SECCIONES} />

@@ -185,7 +185,7 @@ function Horarios({ club, socio, alPase }: { club: Club; socio: Socio; alPase: (
       <div className="mt-4 flex items-start gap-3 rounded-lg bg-[#F8FAFC] px-4 py-3 text-[0.93rem]">
         <User size={18} aria-hidden className="mt-1 shrink-0 text-[#15803D]" />
         <p className="min-w-0">
-          Las reservas quedan a nombre de <b className="text-[#0F172A]">{socio.nombre}</b> · {planDe(socio.plan).nombre}.{" "}
+          Las reservas quedan a nombre de <b className="text-[#0F172A]">{socio.nombre}</b>, {planDe(socio.plan).nombre}.{" "}
           <button type="button" onClick={alPase} className="cursor-pointer font-bold text-[#15803D] underline underline-offset-4">
             Ver mi pase
           </button>
@@ -217,7 +217,7 @@ function Horarios({ club, socio, alPase }: { club: Club; socio: Socio; alPase: (
               <h3 className="mt-1.5 text-[1.15rem] font-extrabold">{c.nombre}</h3>
               <p className="text-[0.93rem] text-slate-600">Coach {c.coach}</p>
               <p className="text-[0.93rem] text-slate-600">
-                {c.sala} · {sedeDe(c.sede).nombre}
+                {c.sala}, {sedeDe(c.sede).nombre}
               </p>
               <div className="mt-auto pt-4">
                 <p className="flex items-baseline justify-between gap-2 text-[0.9rem]">
@@ -237,7 +237,7 @@ function Horarios({ club, socio, alPase }: { club: Club; socio: Socio; alPase: (
                   <button type="button" disabled={lleno} aria-pressed={mia} onClick={() => club.alternarReserva(socio.id, c.id)} className={`${mia ? BORDE : VERDE} mt-3 w-full disabled:!bg-slate-200 disabled:!text-slate-500`}>
                     {mia ? (
                       <>
-                        <Check size={18} aria-hidden className="text-[#15803D]" /> Reservado · Cancelar
+                        <Check size={18} aria-hidden className="text-[#15803D]" /> Reservado, Cancelar
                       </>
                     ) : lleno ? (
                       "Clase llena"

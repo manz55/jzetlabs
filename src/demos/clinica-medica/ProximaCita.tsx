@@ -25,7 +25,7 @@ export function ProximaCita({ clinica, cita, alAvisar }: { clinica: Altamira; ci
       <p className="font-bold text-[#0F172A]">{cita.hora} horas</p>
       <p className="mt-2 text-sm">{esExamen(cita.servicioId) ? EXAMENES[cita.servicioId].preparacion : MEDICOS[cita.servicioId].nombre}</p>
       <p className="text-sm">
-        {nombrePago(cita.pago)} · {qz(precioServicio(cita.servicioId))}
+        {nombrePago(cita.pago)}, {qz(precioServicio(cita.servicioId))}
       </p>
       <p className="mt-2 flex items-center gap-1.5 text-sm">
         <MapPin size={14} aria-hidden className="shrink-0 text-[#15803D]" /> {SEDE.corta}

@@ -93,7 +93,7 @@ export function Nav({ vista, alVista, alSeccion, alAgendar }: { vista: Vista; al
               <MapPin size={13} aria-hidden className="shrink-0 max-sm:hidden" />
               <span className="max-sm:text-right">
                 <span className="max-sm:block max-sm:whitespace-nowrap">{SEDE.torre}</span>
-                <span className="max-sm:hidden"> · </span>
+                <span className="max-sm:hidden">, </span>
                 <span className="max-sm:block">{SEDE.nivel}</span>
               </span>
             </p>

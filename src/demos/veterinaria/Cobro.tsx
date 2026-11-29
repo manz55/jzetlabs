@@ -8,7 +8,7 @@ function Cuenta({ clinica, pendiente, alAvisar }: { clinica: ClinicaViva; pendie
   const conceptos = [
     ...pendiente.citas.map((c) => ({
       id: c.id,
-      texto: [`${clinica.mascota(c.mascotaId)?.nombre} · ${SERVICIOS[c.servicio].nombre}`, ...(c.extras ?? []).map((e) => EXTRAS[e].nombre.toLowerCase())].join(" + "),
+      texto: [`${clinica.mascota(c.mascotaId)?.nombre}, ${SERVICIOS[c.servicio].nombre}`, ...(c.extras ?? []).map((e) => EXTRAS[e].nombre.toLowerCase())].join(" + "),
       monto: precioCita(c),
     })),
     ...pendiente.cargos.map((c) => ({ id: c.id, texto: PRODUCTOS.find((p) => p.id === c.productoId)?.nombre ?? "", monto: precioDe(c) })),
@@ -39,7 +39,7 @@ function Cuenta({ clinica, pendiente, alAvisar }: { clinica: ClinicaViva; pendie
           type="button"
           onClick={() => {
             clinica.cobrar(pendiente.dueno, metodo);
-            alAvisar(`Cobrado ${qz(pendiente.total)} a ${pendiente.dueno} · ${metodo}.`);
+            alAvisar(`Cobrado ${qz(pendiente.total)} a ${pendiente.dueno}, ${metodo}.`);
           }}
           className="hv-boton hv-turquesa"
         >

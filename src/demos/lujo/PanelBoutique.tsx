@@ -76,7 +76,7 @@ export default function PanelBoutique({ d, setD, inicial, alSalir }: { d: Datos;
                     <tr key={p.id} className="border-t" style={{ borderColor: FILETE }}>
                       <td className="py-2 pr-2 italic opacity-60" style={{ fontFamily: TITULO, fontSize: "1.1rem" }}>{p.id.slice(1)}</td>
                       <td className="pr-3"><img src={p.foto} alt="" className="h-14 w-11 object-cover" /></td>
-                      <td className="max-w-[16rem] py-2 pr-3"><b className="block leading-tight">{p.nombre}</b><span className="text-[0.8rem] opacity-60">{p.categoria}{p.talla ? ` · talla ${p.talla}` : ""} · {p.condicion}</span></td>
+                      <td className="max-w-[16rem] py-2 pr-3"><b className="block leading-tight">{p.nombre}</b><span className="text-[0.8rem] opacity-60">{p.categoria}{p.talla ? `, talla ${p.talla}` : ""}, {p.condicion}</span></td>
                       <td className="pr-3 text-[0.85rem]">{propias(p) ? "Propia" : p.duena}{e === "apartada" && d.apartadoPor[p.id] && <span className="block" style={{ color: BRONCE }}>Apartó {d.apartadoPor[p.id]}</span>}</td>
                       <td className="text-right tabular-nums line-through opacity-45">{qz(p.original)}</td>
                       <td className="text-right text-[1.05rem] font-bold tabular-nums">{qz(p.precio)}</td>
@@ -97,7 +97,7 @@ export default function PanelBoutique({ d, setD, inicial, alSalir }: { d: Datos;
               {apartadas.map((p, i) => (
                 <li key={p.id} className="flex gap-4 p-4" style={{ border: `1px solid ${FILETE}`, background: "#fffdf8" }}>
                   <img src={p.foto} alt="" className="h-28 w-22 shrink-0 object-cover" style={{ width: 88 }} />
-                  <div className="min-w-0 flex-1"><p className="text-[1.3rem] italic leading-tight" style={{ fontFamily: TITULO }}>{p.nombre}</p><p className="text-[0.88rem]">Apartó <b>{d.apartadoPor[p.id] ?? "una clienta"}</b> · abono {qz(Math.round(p.precio * 0.2))} de {qz(p.precio)}</p><p className="text-[0.85rem] font-bold" style={{ color: i === 0 ? ROJO : BRONCE }}>Vence en {i === 0 ? 2 : 5} días</p>
+                  <div className="min-w-0 flex-1"><p className="text-[1.3rem] italic leading-tight" style={{ fontFamily: TITULO }}>{p.nombre}</p><p className="text-[0.88rem]">Apartó <b>{d.apartadoPor[p.id] ?? "una clienta"}</b>, abono {qz(Math.round(p.precio * 0.2))} de {qz(p.precio)}</p><p className="text-[0.85rem] font-bold" style={{ color: i === 0 ? ROJO : BRONCE }}>Vence en {i === 0 ? 2 : 5} días</p>
                     <div className="mt-2 flex flex-wrap gap-2"><Btn alTocar={() => setMsg(`Hola, ${(d.apartadoPor[p.id] ?? "").split(" ")[0] || "buenas"}. Te escribimos de Maison Solène. Tu apartado de «${p.nombre}» vence en ${i === 0 ? 2 : 5} días. Quedan ${qz(p.precio - Math.round(p.precio * 0.2))} para completar. ¿Pasas por ella esta semana?`)}>Recordarle</Btn><Btn alTocar={() => poner(p.id, "vendida")} solido><Check size={14} /> Se concretó</Btn></div></div>
                 </li>
               ))}
@@ -117,7 +117,7 @@ export default function PanelBoutique({ d, setD, inicial, alSalir }: { d: Datos;
                 return (
                   <article key={n} className="p-4" style={{ border: `1px solid ${FILETE}`, background: "#fffdf8" }}>
                     <p className="text-[1.4rem] italic leading-tight" style={{ fontFamily: TITULO }}>{n}</p>
-                    <p className="text-[0.88rem] opacity-70">{suyas.length} piezas dejadas · {vend.length} vendidas</p>
+                    <p className="text-[0.88rem] opacity-70">{suyas.length} piezas dejadas, {vend.length} vendidas</p>
                     <div className="mt-2 flex items-end justify-between gap-3"><p><span className={`block text-[0.68rem] ${versal} opacity-60`}>Se le debe</span><b className="text-[1.8rem] leading-none" style={{ fontFamily: TITULO, color: total ? ROJO : VERDE }}>{qz(total)}</b></p>
                       {total > 0 ? <Btn alTocar={() => setD((x) => ({ ...x, pagadas: [...x.pagadas, ...pend.map((p) => p.id)] }))} solido><Check size={14} /> Marcar pagado</Btn> : <span className="font-bold" style={{ color: VERDE }}>Al día</span>}</div>
                   </article>
@@ -134,7 +134,7 @@ export default function PanelBoutique({ d, setD, inicial, alSalir }: { d: Datos;
               {d.solicitudes.map((s) => (
                 <li key={s.id} className="p-4" style={{ border: `1px solid ${FILETE}`, background: "#fffdf8" }}>
                   <p className="text-[1.3rem] italic leading-tight" style={{ fontFamily: TITULO }}>{s.pieza}</p>
-                  <p className="text-[0.88rem] opacity-70">{s.nombre} · {s.categoria} · le costó {qz(s.pagado)}</p>
+                  <p className="text-[0.88rem] opacity-70">{s.nombre}, {s.categoria}, le costó {qz(s.pagado)}</p>
                   {s.estado === "nueva" ? <div className="mt-3 flex gap-2"><Btn alTocar={() => setD((x) => ({ ...x, solicitudes: x.solicitudes.map((y) => (y.id === s.id ? { ...y, estado: "aceptada" } : y)) }))} solido><Check size={14} /> Aceptar</Btn><Btn alTocar={() => setD((x) => ({ ...x, solicitudes: x.solicitudes.map((y) => (y.id === s.id ? { ...y, estado: "rechazada" } : y)) }))}><X size={14} /> No entra</Btn></div> : <p className="mt-2 font-bold" style={{ color: s.estado === "aceptada" ? VERDE : "#777" }}>{s.estado === "aceptada" ? "Aceptada: coordinar revisión" : "No entra"}</p>}
                 </li>
               ))}

@@ -21,7 +21,7 @@ export function Ficha({ club, socio, alCerrar, alVer }: { club: Club; socio: Soc
   }
 
   return (
-    <Ventana titulo={socio.nombre} sub={`N.º ${socio.id} · ${planDe(socio.plan).nombre} · ${qz(planDe(socio.plan).precio)} · ${sedeDe(socio.sede).nombre}`} alCerrar={alCerrar}>
+    <Ventana titulo={socio.nombre} sub={`N.º ${socio.id}, ${planDe(socio.plan).nombre}, ${qz(planDe(socio.plan).precio)}, ${sedeDe(socio.sede).nombre}`} alCerrar={alCerrar}>
       <form onSubmit={guardar} noValidate className="grid min-w-0 gap-5">
         <p className="rounded-xl bg-[#F8FAFC] px-4 py-3 text-[0.92rem]">
           <b className="text-[#0F172A]">{textoDias(socio.dias)}.</b> {metodoDebito({ ...socio, debito })}.

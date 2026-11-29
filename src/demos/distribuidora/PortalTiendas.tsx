@@ -144,7 +144,7 @@ export function PortalTiendas({
                 >
                   {ordenesComercio.map((o) => (
                     <option key={o.id} value={o.id}>
-                      {o.id} · {qz(o.total)} ({o.fechaTexto})
+                      {o.id}, {qz(o.total)} ({o.fechaTexto})
                     </option>
                   ))}
                 </select>
@@ -178,7 +178,7 @@ export function PortalTiendas({
                     </span>
                     <div>
                       <p className="text-sm font-extrabold text-[#0F172A]">
-                        {ordenActiva.fechaTexto} · {ordenActiva.metodoPago}
+                        {ordenActiva.fechaTexto}, {ordenActiva.metodoPago}
                       </p>
                       <p className="text-xs font-semibold text-slate-500">
                         Entrega: {ordenActiva.direccion}
@@ -252,10 +252,10 @@ export function PortalTiendas({
                         Unidad y piloto asignado
                       </p>
                       <p className="text-sm font-extrabold text-[#0F172A]">
-                        {ruta.camion} · Piloto: {ruta.piloto}
+                        {ruta.camion}, Piloto: {ruta.piloto}
                       </p>
                       <p className="text-xs text-slate-600">
-                        {ruta.nombreCorto} · Días: {ruta.dias}
+                        {ruta.nombreCorto}, Días: {ruta.dias}
                       </p>
                     </div>
                   </div>
@@ -283,7 +283,7 @@ export function PortalTiendas({
                               {prod?.nombre ?? l.productoId}
                             </p>
                             <p className="text-xs text-slate-500">
-                              {prod?.presentacion} ·{" "}
+                              {prod?.presentacion},{" "}
                               <span className="tabular-nums">{qz(l.precioUnitario)}</span> c/u
                             </p>
                           </div>
@@ -398,11 +398,11 @@ export function PortalTiendas({
                     >
                       <div className="min-w-0">
                         <p className="font-extrabold text-[#0F172A] tabular-nums">
-                          {f.id} · <span className="font-semibold text-slate-600">{f.ordenId}</span>
+                          {f.id}, <span className="font-semibold text-slate-600">{f.ordenId}</span>
                         </p>
                         <p className="text-xs text-slate-500">
-                          {f.fecha} · {f.metodoPago}
-                          {f.boleta ? ` · Boleta ${f.boleta}` : ""}
+                          {f.fecha}, {f.metodoPago}
+                          {f.boleta ? `, Boleta ${f.boleta}` : ""}
                         </p>
                       </div>
                       <div className="flex items-center gap-2.5">

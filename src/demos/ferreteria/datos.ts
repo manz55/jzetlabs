@@ -64,18 +64,18 @@ export type Producto = {
 const U: [string, string] = ["unidad", "unidades"];
 
 export const PRODUCTOS: Producto[] = [
-  { id: "cemento", sku: "IT-OG-001", cat: "Obra gris", nombre: "Cemento Progreso UGC", medida: "42.5 kg · 4060 PSI", uso: "Fundición, levantado y repello", unidad: ["saco", "sacos"], precio: 82, hay: 320 },
-  { id: "varilla", sku: "IT-OG-014", cat: "Obra gris", nombre: "Varilla corrugada 3/8\" grado 40", medida: "9.5 mm · 6 m · legítima", uso: "Losas, columnas y soleras", unidad: ["varilla", "varillas"], precio: 31, hay: 600 },
+  { id: "cemento", sku: "IT-OG-001", cat: "Obra gris", nombre: "Cemento Progreso UGC", medida: "42.5 kg, 4060 PSI", uso: "Fundición, levantado y repello", unidad: ["saco", "sacos"], precio: 82, hay: 320 },
+  { id: "varilla", sku: "IT-OG-014", cat: "Obra gris", nombre: "Varilla corrugada 3/8\" grado 40", medida: "9.5 mm, 6 m, legítima", uso: "Losas, columnas y soleras", unidad: ["varilla", "varillas"], precio: 31, hay: 600 },
   { id: "block", sku: "IT-OG-030", cat: "Obra gris", nombre: "Block 14 × 19 × 39 cm", medida: "12.5 unidades por m²", uso: "Muros y paredes perimetrales", unidad: ["block", "blocks"], precio: 6.5, hay: 2400 },
-  { id: "lamina", sku: "IT-TE-401", cat: "Techos", nombre: "Lámina troquelada aluzinc cal. 26", medida: "12 pies (3.66 m) · ancho útil 1 m", uso: "Cubiertas de casas y bodegas", unidad: ["lámina", "láminas"], precio: 199, hay: 240 },
-  { id: "costanera", sku: "IT-TE-415", cat: "Techos", nombre: "Costanera galvanizada 4 × 2\"", medida: "1.0 mm · 6 m", uso: "Estructura para techo de lámina", unidad: ["costanera", "costaneras"], precio: 130, hay: 180 },
-  { id: "tornillo", sku: "IT-TE-430", cat: "Techos", nombre: "Tornillo punta broca para lámina", medida: "2\" · arandela de hule", uso: "Fijación de lámina a costanera", unidad: ["tornillo", "tornillos"], precio: 0.85, hay: 5000 },
-  { id: "taladro", sku: "IT-HE-102", cat: "Herramienta eléctrica", nombre: "Taladro percutor DeWalt", medida: "Inalámbrico · 18 V · 1/2\"", uso: "Concreto, block, madera y metal", unidad: U, precio: 899, hay: 14 },
+  { id: "lamina", sku: "IT-TE-401", cat: "Techos", nombre: "Lámina troquelada aluzinc cal. 26", medida: "12 pies (3.66 m), ancho útil 1 m", uso: "Cubiertas de casas y bodegas", unidad: ["lámina", "láminas"], precio: 199, hay: 240 },
+  { id: "costanera", sku: "IT-TE-415", cat: "Techos", nombre: "Costanera galvanizada 4 × 2\"", medida: "1.0 mm, 6 m", uso: "Estructura para techo de lámina", unidad: ["costanera", "costaneras"], precio: 130, hay: 180 },
+  { id: "tornillo", sku: "IT-TE-430", cat: "Techos", nombre: "Tornillo punta broca para lámina", medida: "2\", arandela de hule", uso: "Fijación de lámina a costanera", unidad: ["tornillo", "tornillos"], precio: 0.85, hay: 5000 },
+  { id: "taladro", sku: "IT-HE-102", cat: "Herramienta eléctrica", nombre: "Taladro percutor DeWalt", medida: "Inalámbrico, 18 V, 1/2\"", uso: "Concreto, block, madera y metal", unidad: U, precio: 899, hay: 14 },
   { id: "pulidora", sku: "IT-HE-118", cat: "Herramienta eléctrica", nombre: "Pulidora angular DeWalt 4½\"", medida: "Disco de 115 mm", uso: "Corte y desbaste de metal", unidad: U, precio: 549, hay: 4 },
   { id: "carretilla", sku: "IT-HM-205", cat: "Herramienta manual", nombre: "Carretilla de obra Truper", medida: "Llanta neumática", uso: "Acarreo de mezcla y ripio", unidad: U, precio: 425, hay: 11 },
   { id: "pala", sku: "IT-HM-211", cat: "Herramienta manual", nombre: "Pala redonda Truper", medida: "Mango de madera con puño", uso: "Excavación y mezcla", unidad: U, precio: 79, hay: 35 },
   { id: "cinta", sku: "IT-HM-240", cat: "Herramienta manual", nombre: "Cinta métrica Truper", medida: "8 m", uso: "Trazo y medición en obra", unidad: U, precio: 48, hay: 52 },
-  { id: "tubo", sku: "IT-PL-301", cat: "Plomería", nombre: "Tubería PVC Tigre 1/2\"", medida: "Presión · tramo de 6 m", uso: "Instalación de agua fría", unidad: ["tubo", "tubos"], precio: 32, hay: 180 },
+  { id: "tubo", sku: "IT-PL-301", cat: "Plomería", nombre: "Tubería PVC Tigre 1/2\"", medida: "Presión, tramo de 6 m", uso: "Instalación de agua fría", unidad: ["tubo", "tubos"], precio: 32, hay: 180 },
   { id: "llave", sku: "IT-PL-322", cat: "Plomería", nombre: "Llave de chorro de bronce", medida: "Rosca de 1/2\"", uso: "Tomas de agua en patio y pila", unidad: U, precio: 38, hay: 27 },
 ];
 
@@ -168,7 +168,7 @@ export function textoDeOrden(o: Orden, carro: Carro, d: DatosPedido) {
     `Fecha: ${o.fecha}`,
     "",
     "*Detalle*",
-    ...lineasDe(carro).map((l) => `${l.n} ${unidades(l.p, l.n)} · ${l.p.nombre} [${l.p.sku}] a ${qz(l.p.precio)} = ${qz(l.subtotal)}`),
+    ...lineasDe(carro).map((l) => `${l.n} ${unidades(l.p, l.n)}, ${l.p.nombre} [${l.p.sku}] a ${qz(l.p.precio)} = ${qz(l.subtotal)}`),
     "",
     `Materiales (IVA incluido): ${qz(sub)}`,
     d.entrega === "obra" ? `Flete a obra: ${qz(flete)}` : "Retiro en sala de ventas: sin costo",

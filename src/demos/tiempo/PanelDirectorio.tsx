@@ -62,12 +62,12 @@ export default function PanelDirectorio({
                       <p className="whitespace-nowrap font-bold">#{s.contrato}</p>
                       <p className="c-suave text-[0.76rem]">{s.familia}</p>
                       <p className="c-suave text-[0.72rem]">
-                        {titularDe(s).nombre} · {s.telefono} · {plural(s.grupo.length, "autorizado")}
+                        {titularDe(s).nombre}, {s.telefono}, {plural(s.grupo.length, "autorizado")}
                       </p>
                       <p className="c-suave text-[0.72rem]">NIT {s.facturacion.nit}</p>
                       {s.emergencia.nombre && (
                         <p className="c-suave text-[0.72rem]">
-                          Emergencia: {s.emergencia.nombre} · {s.emergencia.telefono}
+                          Emergencia: {s.emergencia.nombre}, {s.emergencia.telefono}
                         </p>
                       )}
                       {s.inscripcion && <span className="c-insignia c-azul mt-1">Alta en línea</span>}

@@ -18,7 +18,7 @@ export const enlaceWhatsApp = (s: Socio) => `https://wa.me/?text=${encodeURIComp
 export function enlaceCorreo(s: Socio) {
   const plan = planDe(s.plan);
   const alDia = s.dias > 7;
-  const asunto = `Estado de su membresía IronPeak · N.º ${s.id}`;
+  const asunto = `Estado de su membresía IronPeak, N.º ${s.id}`;
   const cuerpo = [
     `Estimado(a) ${s.nombre}:`,
     "",
@@ -32,7 +32,7 @@ export function enlaceCorreo(s: Socio) {
     `Puede pagar en línea en ${enlacePago(s)} o en recepción.`,
     "",
     "Atentamente,",
-    "Recepción · IronPeak Performance Club",
+    "Recepción, IronPeak Performance Club",
   ].join("\r\n");
   return `mailto:${encodeURIComponent(s.correo).replace("%40", "@")}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
 }

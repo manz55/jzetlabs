@@ -39,7 +39,7 @@ export function Inicio({ b, filtro, alFiltrar, alReservar, alDomicilio, alAgrega
             <li>
               <Clock size={16} aria-hidden />
               <span>
-                <b>{abierto ? "Abierto ahora" : "Cerrado ahora"}</b> · hoy de {hoy.abre}:00 a {hoy.cierra}:00
+                <b>{abierto ? "Abierto ahora" : "Cerrado ahora"}</b>, hoy de {hoy.abre}:00 a {hoy.cierra}:00
               </span>
             </li>
             <li>

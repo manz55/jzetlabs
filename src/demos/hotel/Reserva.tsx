@@ -22,7 +22,7 @@ export function Capsula({ estancia, habitacion, extras, visible, alContinuar }: 
     <aside className="pv-capsula pv-oscuro" data-visible={visible} aria-label="Su reserva">
       <div className="min-w-0">
         <p className="pv-num truncate text-[0.8rem] text-white/75">
-          {textoNoches(c.noches)} · {fechaBreve(estancia.llegada)} al {fechaBreve(estancia.salida)}
+          {textoNoches(c.noches)}, {fechaBreve(estancia.llegada)} al {fechaBreve(estancia.salida)}
         </p>
         <p className="truncate font-semibold leading-snug">{habitacion ? habitacion.nombre : "Falta elegir habitación"}</p>
       </div>
@@ -240,7 +240,7 @@ export function Ventana({
                       <span className="min-w-0">
                         <span className="pv-opcion-nombre">{h.nombre}</span>
                         <span className="pv-suave block text-[0.82rem] leading-snug">
-                          {h.cama} · {h.metros} m² · hasta {h.personas}
+                          {h.cama}, {h.metros} m², hasta {h.personas}
                         </span>
                         <span className="pv-num mt-1 block leading-snug">
                           <b className="text-[1.05rem]">{tarifa(h.tarifa)}</b> <span className="pv-suave text-[0.82rem]">por noche</span>
@@ -283,7 +283,7 @@ export function Ventana({
             <>
               <div className="mt-2">
                 <Resumen titulo="Fechas" alCambiar={() => setPaso(0)}>
-                  {fechaCorta(estancia.llegada)} al {fechaCorta(estancia.salida)} · {textoHuespedes(estancia.huespedes)}
+                  {fechaCorta(estancia.llegada)} al {fechaCorta(estancia.salida)}, {textoHuespedes(estancia.huespedes)}
                 </Resumen>
                 <Resumen titulo="Habitación" alCambiar={() => setPaso(1)}>
                   {habitacion.nombre}
@@ -371,7 +371,7 @@ export function Ventana({
           </p>
           <p className="pv-suave pv-num truncate text-[0.82rem]">
             {textoNoches(c.noches)}
-            {habitacion ? " · con impuestos" : ` · ${fechaBreve(estancia.llegada)} al ${fechaBreve(estancia.salida)}`}
+            {habitacion ? ", con impuestos" : `, ${fechaBreve(estancia.llegada)} al ${fechaBreve(estancia.salida)}`}
           </p>
         </div>
         <div className="pv-ventana-botones">

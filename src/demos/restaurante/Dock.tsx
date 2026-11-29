@@ -49,7 +49,7 @@ export function Dock({ b, alAbrir }: { b: Brasa; alAbrir: () => void }) {
           <i ref={cuenta}>{cantidad}</i>
           <span>
             <small>
-              {cantidad === 1 ? "platillo" : "platillos"} · {costoEnvio ? "con envío" : "sin cargo de envío"}
+              {cantidad === 1 ? "platillo" : "platillos"}, {costoEnvio ? "con envío" : "sin cargo de envío"}
             </small>
             <Total valor={total} />
           </span>
@@ -219,7 +219,7 @@ export function Hoja({ b, abierta, alCerrar, alSeguir }: { b: Brasa; abierta: bo
                   <select value={envio} onChange={(e) => b.ponerEnvio(e.target.value as EnvioId)}>
                     {ENVIOS.map((z) => (
                       <option key={z.id} value={z.id}>
-                        {z.nombre} · {qz(z.precio)} · {z.minutos} min aprox.
+                        {z.nombre}, {qz(z.precio)}, {z.minutos} min aprox.
                       </option>
                     ))}
                   </select>

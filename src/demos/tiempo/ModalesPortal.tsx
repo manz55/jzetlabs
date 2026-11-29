@@ -146,7 +146,7 @@ export function ModalPago({
       <form onSubmit={enviar} className="grid gap-4 p-5 pt-6">
         <CabezaModal
           titulo="Reportar comprobante de pago"
-          detalle={`Cuota ${socio.cuota.anio} · $${numero(plan.mantenimientoUSD)} USD · Q${numero(plan.mantenimientoQ)} · ${fechaCorta(HOY)}`}
+          detalle={`Cuota ${socio.cuota.anio}, $${numero(plan.mantenimientoUSD)} USD, Q${numero(plan.mantenimientoQ)}, ${fechaCorta(HOY)}`}
         />
         <label className="c-etiqueta">
           Banco o procesador

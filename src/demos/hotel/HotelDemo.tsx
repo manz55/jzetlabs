@@ -173,7 +173,7 @@ export default function HotelDemo() {
         <section className="pv-portada pv-oscuro">
           <img src={FOTOS.portada} alt="Patio colonial con arcos blancos, faroles encendidos y una fuente" width={1400} height={1650} fetchPriority="high" />
           <div className="pv-ancho pb-20">
-            <p className="text-[0.95rem] font-semibold">{HOTEL} · Antigua Guatemala</p>
+            <p className="text-[0.95rem] font-semibold">{HOTEL}, Antigua Guatemala</p>
             <h1 className="mt-3">Duerma en una casa de patios, en el centro de Antigua</h1>
             <p className="mt-3 max-w-[34rem] text-[1.02rem] text-white/90">A cuatro cuadras del Parque Central, con desayuno chapín incluido y parqueo privado.</p>
           </div>

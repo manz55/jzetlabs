@@ -88,12 +88,12 @@ export function FormularioCita({ clinica, solicitud, alCambiar, alReservar, enPo
           {tipo === "consulta"
             ? IDS_ESPECIALIDAD.map((id) => (
                 <option key={id} value={id}>
-                  {ESPECIALIDADES[id].etiqueta} · {qz(ESPECIALIDADES[id].precio)}
+                  {ESPECIALIDADES[id].etiqueta}, {qz(ESPECIALIDADES[id].precio)}
                 </option>
               ))
             : IDS_EXAMEN.map((id) => (
                 <option key={id} value={id}>
-                  {EXAMENES[id].nombre} · {qz(EXAMENES[id].precio)}
+                  {EXAMENES[id].nombre}, {qz(EXAMENES[id].precio)}
                 </option>
               ))}
         </select>
@@ -102,7 +102,7 @@ export function FormularioCita({ clinica, solicitud, alCambiar, alReservar, enPo
       <p className="-mt-1.5 text-xs leading-snug text-[#475569]">
         {esExamen(servicioId)
           ? `${EXAMENES[servicioId].preparacion}. Resultado en ${EXAMENES[servicioId].horas} horas.`
-          : `${MEDICOS[servicioId].nombre} · ${MEDICOS[servicioId].atiende.toLowerCase()}.`}
+          : `${MEDICOS[servicioId].nombre}, ${MEDICOS[servicioId].atiende.toLowerCase()}.`}
       </p>
 
       <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-3">
@@ -171,7 +171,7 @@ export function FormularioCita({ clinica, solicitud, alCambiar, alReservar, enPo
 
       <button type="submit" className="cm-boton cm-azul !min-h-12 w-full">
         <CalendarCheck size={17} aria-hidden className="shrink-0" />
-        {accion} · {qz(precioServicio(servicioId))}
+        {accion}, {qz(precioServicio(servicioId))}
         <span className="sr-only"> por {nombreServicio(servicioId)}</span>
       </button>
     </form>

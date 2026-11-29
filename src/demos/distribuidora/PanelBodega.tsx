@@ -288,7 +288,7 @@ export function PanelBodega({ store }: { store: DistStore }) {
                         {o.comercioNombre}
                       </p>
                       <p className="truncate text-xs text-slate-500">
-                        {ruta?.sectores ?? o.direccion} · {o.fechaTexto}
+                        {ruta?.sectores ?? o.direccion}, {o.fechaTexto}
                       </p>
                     </div>
 
@@ -371,7 +371,7 @@ export function PanelBodega({ store }: { store: DistStore }) {
                         </span>
                       </div>
                       <p className="mt-1 text-xs text-slate-600">
-                        {r.camion} · {r.piloto}
+                        {r.camion}, {r.piloto}
                       </p>
                       <div className="mt-2.5 flex justify-between text-xs font-bold text-slate-600">
                         <span className="tabular-nums">
@@ -416,7 +416,7 @@ export function PanelBodega({ store }: { store: DistStore }) {
                           {p.nombre}
                         </p>
                         <p className="text-[0.72rem] font-semibold text-[#D97706] tabular-nums">
-                          Quedan {p.stock} cajas · {p.presentacion}
+                          Quedan {p.stock} cajas, {p.presentacion}
                         </p>
                       </div>
                       <button
@@ -543,7 +543,7 @@ function ModalPedidoTelefonico({
                 .filter((p) => p.stock > 0)
                 .map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.nombre} ({p.presentacion} · disp. {p.stock})
+                    {p.nombre} ({p.presentacion}, disp. {p.stock})
                   </option>
                 ))}
             </select>
@@ -652,7 +652,7 @@ function ModalIngresoProveedor({
             >
               {store.productos.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.codigo} · {p.nombre} (actual: {p.stock})
+                  {p.codigo}, {p.nombre} (actual: {p.stock})
                 </option>
               ))}
             </select>
@@ -740,10 +740,10 @@ function ModalManifiesto({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
           <div>
             <h3 id="titulo-manifiesto" className="text-lg font-extrabold text-[#0F172A]">
-              Manifiesto de Carga y Despacho · {ruta.codigo}
+              Manifiesto de Carga y Despacho, {ruta.codigo}
             </h3>
             <p className="text-xs text-slate-600">
-              {ruta.camion} · Piloto: {ruta.piloto} · {ruta.sectores}
+              {ruta.camion}, Piloto: {ruta.piloto}, {ruta.sectores}
             </p>
           </div>
 

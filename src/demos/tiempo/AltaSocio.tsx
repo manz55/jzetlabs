@@ -413,7 +413,7 @@ function Confirmacion({ socio, alEntrar }: { socio: Socio; alEntrar: () => void 
           ["Nivel", socio.nivel],
           ["Puntos en su billetera", numero(socio.movimientos.reduce((t, m) => t + m.puntos, 0))],
           ["Personas autorizadas", String(socio.grupo.length)],
-          ["Inscripción", `${resumen.titulo} · ${resumen.detalle}`],
+          ["Inscripción", `${resumen.titulo}, ${resumen.detalle}`],
         ].map(([etiqueta, valor]) => (
           <div key={etiqueta} className="flex justify-between gap-4">
             <dt className="c-suave shrink-0">{etiqueta}</dt>

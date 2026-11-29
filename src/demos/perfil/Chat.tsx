@@ -55,7 +55,7 @@ export function ChatSofia({ alCerrar }: { alCerrar: () => void }) {
         {msj.map((m, i) => (
           <p key={i} className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-[1.05rem] leading-snug ${m.de === "tu" ? "ml-auto rounded-br-md text-white" : "rounded-bl-md bg-white shadow-sm"}`} style={m.de === "tu" ? { background: TINTA } : undefined}>{m.t}</p>
         ))}
-        {escribe && <p className="w-16 rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-[1.3rem] leading-none shadow-sm" aria-label="Escribiendo">···</p>}
+        {escribe && <p className="w-16 rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-[1.3rem] leading-none shadow-sm" aria-label="Escribiendo">…</p>}
         {msj.length === 1 && (
           <div className="flex flex-wrap gap-2 pt-1">
             {Object.keys(RESPUESTAS).map((q) => <button key={q} type="button" onClick={() => mandar(q)} className="pf-btn min-h-[2.75rem] rounded-full border-2 bg-white px-4 text-[1rem] font-semibold" style={{ borderColor: VINO, color: VINO }}>{q}</button>)}
@@ -67,7 +67,7 @@ export function ChatSofia({ alCerrar }: { alCerrar: () => void }) {
         <input aria-label="Escribe tu mensaje" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escribe aquí" className="min-h-[3rem] min-w-0 flex-1 rounded-full border-2 border-black/15 px-4 text-[1.05rem] outline-none focus:border-black/60" />
         <button type="submit" aria-label="Enviar" disabled={!texto.trim()} className="pf-btn grid h-12 w-12 shrink-0 place-items-center rounded-full text-white disabled:opacity-40" style={{ background: VINO }}><Send size={19} /></button>
       </form>
-      <p className="px-4 pb-3 text-center text-[0.85rem] opacity-55">Chat de ejemplo · en su página real se conecta a Tawk.to o a su WhatsApp</p>
+      <p className="px-4 pb-3 text-center text-[0.85rem] opacity-55">Chat de ejemplo, en su página real se conecta a Tawk.to o a su WhatsApp</p>
     </div>
   );
 }

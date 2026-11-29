@@ -105,7 +105,7 @@ export function Inicio({ perfiles, pedidos, filas, meta, ponerMeta, regaloCada, 
             )}
           </div>
           <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-white" style={{ width: `${Math.min(100, (vendido / meta) * 100)}%` }} /></div>
-          <p className="mt-2 text-[1.05rem] opacity-90">{vendido >= meta ? "¡Meta cumplida!" : `Faltan ${qz(meta - vendido)} · avance del ${Math.round((vendido / meta) * 100)}%`}</p>
+          <p className="mt-2 text-[1.05rem] opacity-90">{vendido >= meta ? "¡Meta cumplida!" : `Faltan ${qz(meta - vendido)}, avance del ${Math.round((vendido / meta) * 100)}%`}</p>
         </div>
         <dl className="grid grid-cols-2 gap-3 self-center">
           <div className="rounded-xl bg-white/15 p-4"><dt className="text-[0.98rem] opacity-85">Ganancia acumulada</dt><dd className="mt-1 text-[1.9rem] font-semibold leading-none" style={{ fontFamily: SERIF }}>{qz(ganancia)}</dd></div>
@@ -132,7 +132,7 @@ export function Inicio({ perfiles, pedidos, filas, meta, ponerMeta, regaloCada, 
               {orden.slice(0, 4).map((p) => (
                 <li key={p.id} className="rounded-xl p-3.5" style={{ background: "#fdf3ed" }}>
                   <div className="flex items-start justify-between gap-3">
-                    <span className="min-w-0 leading-tight"><b className="block truncate text-[1.1rem]">{p.nombre}</b><span className="text-[0.92rem] opacity-65">{p.origen === "pagina" ? "Origen: página web" : "Clienta registrada"} · {qz(p.total)}</span></span>
+                    <span className="min-w-0 leading-tight"><b className="block truncate text-[1.1rem]">{p.nombre}</b><span className="text-[0.92rem] opacity-65">{p.origen === "pagina" ? "Origen: página web" : "Clienta registrada"}, {qz(p.total)}</span></span>
                     <span className="shrink-0 text-right leading-tight"><span className="block text-[0.8rem] opacity-65">Ganas</span><b className="text-[1.3rem]" style={{ fontFamily: SERIF, color: "#1f5a37" }}>{qz(p.ganancia)}</b></span>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -189,7 +189,7 @@ export function Inicio({ perfiles, pedidos, filas, meta, ponerMeta, regaloCada, 
                       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-[1.1rem] font-bold text-white" style={{ background: VINO }}>{(x.nombre[0] ?? "") + (x.apellido[0] ?? "")}</span>
                       <button type="button" onClick={() => abrir(x.id)} className="min-w-0 flex-1 text-left leading-tight">
                         <b className="block truncate text-[1.1rem]">{x.nombre} {x.apellido}</b>
-                        <span className="block text-[0.95rem] opacity-70">{h.compras} compras · {qz(h.total)}</span>
+                        <span className="block text-[0.95rem] opacity-70">{h.compras} compras, {qz(h.total)}</span>
                         <span className="block text-[0.92rem] font-semibold" style={{ color: dias > 45 ? VINO : undefined }}>Última compra: hace {dias} días</span>
                       </button>
                       <button type="button" aria-label={`Escribirle a ${x.nombre}`} onClick={() => avisar(`En su negocio, este botón abre WhatsApp con ${x.nombre}.`)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-white" style={{ background: TINTA }}><MessageCircle size={19} /></button>
@@ -259,7 +259,7 @@ export function Fila({ e, abrirChat }: { e: Entrada; abrirChat: (id: string) => 
       <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-full text-white" style={{ background: e.leido ? TINTA : VINO }}><I size={22} />{!e.leido && <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white" style={{ background: "#e58fa8" }} />}</span>
       <span className="min-w-0 flex-1 leading-tight">
         <span className="flex flex-wrap items-baseline justify-between gap-x-3"><b className="truncate text-[1.1rem]">{e.nombre}</b><span className="shrink-0 text-[0.9rem] opacity-60">{haceTexto(e.fecha)}</span></span>
-        <span className="mt-0.5 block text-[0.88rem] font-bold uppercase tracking-wide" style={{ color: VINO }}>{TIPOS_BANDEJA[e.tipo]}{e.total ? ` · ${qz(e.total)}` : ""}{e.cuando ? ` · ${cuandoTexto(e.cuando)}` : ""}</span>
+        <span className="mt-0.5 block text-[0.88rem] font-bold uppercase tracking-wide" style={{ color: VINO }}>{TIPOS_BANDEJA[e.tipo]}{e.total ? `, ${qz(e.total)}` : ""}{e.cuando ? `, ${cuandoTexto(e.cuando)}` : ""}</span>
         <span className="mt-1 block text-[1.02rem] leading-snug opacity-85">{ultimo ? <>{ultimo.de === "ella" && <b>Tú: </b>}{ultimo.t}</> : e.texto}</span>
         <span className="mt-2.5 flex flex-wrap gap-2">
           <button type="button" onClick={() => abrirChat(e.id)} className={`${boton} text-white`} style={{ background: TINTA }}><MessageCircle size={16} /> {e.hilo && e.hilo.length > 1 ? `Ver chat (${e.hilo.length})` : "Responder"}</button>

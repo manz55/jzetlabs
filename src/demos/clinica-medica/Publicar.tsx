@@ -58,7 +58,7 @@ function FormularioResultado({ cita, paciente, alPublicar }: { cita: Cita; pacie
                 <strong className="block text-[#0F172A]">{p.nombre}</strong>
                 <span className={fuera ? "font-bold text-[#B45309]" : ""}>
                   {textoRango(id, paciente.sexo)} {p.unidad}
-                  {fuera ? " · Fuera de rango" : ""}
+                  {fuera ? ", Fuera de rango" : ""}
                 </span>
               </span>
               <input
@@ -79,12 +79,12 @@ function FormularioResultado({ cita, paciente, alPublicar }: { cita: Cita; pacie
         <select className="cm-control" value={quimico} onChange={(e) => setQuimico(e.target.value)}>
           {QUIMICOS.map((q) => (
             <option key={q} value={q}>
-              {q.split(" · ")[0]}
+              {q.split(", ")[0]}
             </option>
           ))}
         </select>
       </label>
-      <p className="-mt-1.5 text-xs">{quimico.split(" · ").slice(1).join(" · ")}</p>
+      <p className="-mt-1.5 text-xs">{quimico.split(", ").slice(1).join(", ")}</p>
       {error && (
         <p role="alert" className="text-sm font-semibold text-[#B91C1C]">
           {error}
@@ -127,7 +127,7 @@ function FormularioReceta({ clinica, alPublicar }: { clinica: Altamira; alPublic
         <select className="cm-control" value={pacienteId} onChange={(e) => setPaciente(e.target.value)}>
           {clinica.pacientes.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.nombre} · {p.edad} años
+              {p.nombre}, {p.edad} años
             </option>
           ))}
         </select>
@@ -137,7 +137,7 @@ function FormularioReceta({ clinica, alPublicar }: { clinica: Altamira; alPublic
         <select className="cm-control" value={medicoId} onChange={(e) => setMedico(e.target.value as EspecialidadId)}>
           {IDS_ESPECIALIDAD.map((id) => (
             <option key={id} value={id}>
-              {MEDICOS[id].nombre} · {ESPECIALIDADES[id].nombre}
+              {MEDICOS[id].nombre}, {ESPECIALIDADES[id].nombre}
             </option>
           ))}
         </select>
@@ -203,13 +203,13 @@ export function Publicar({ clinica, modo, alModo, alPublicar }: { clinica: Altam
               <select className="cm-control" value={cita.id} onChange={(e) => setElegida(e.target.value)}>
                 {clinica.muestrasEnLab.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {clinica.paciente(c.pacienteId)?.nombre} · {nombreServicio(c.servicioId)}
+                    {clinica.paciente(c.pacienteId)?.nombre}, {nombreServicio(c.servicioId)}
                   </option>
                 ))}
               </select>
             </label>
             <p className="text-xs">
-              Orden {folioTexto(cita.folio)} · muestra del {fechaCorta(cita.fecha)}, {cita.hora}
+              Orden {folioTexto(cita.folio)}, muestra del {fechaCorta(cita.fecha)}, {cita.hora}
             </p>
             <FormularioResultado
               key={cita.id}

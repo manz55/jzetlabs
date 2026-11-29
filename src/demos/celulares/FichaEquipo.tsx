@@ -40,7 +40,7 @@ function Contenido({ n, abierta, comparados, alAgregar, alComparar, alVerOrden }
     ["Cámara frontal", f.frontal],
     ["Batería", f.bateria],
     ["Dual SIM / eSIM", f.sim],
-    ["Almacenamiento", p.capacidades.join(" · ")],
+    ["Almacenamiento", p.capacidades.join(", ")],
   ].filter(([, v]) => v);
 
   return (
@@ -137,7 +137,7 @@ function Contenido({ n, abierta, comparados, alAgregar, alComparar, alVerOrden }
       <div className="nx-ficha-pie">
         <p>
           <b>{qz(precio)}</b>
-          <small>{[cap, color].filter(Boolean).join(" · ")}</small>
+          <small>{[cap, color].filter(Boolean).join(", ")}</small>
         </p>
         <div>
           {enOrden > 0 && (
@@ -146,7 +146,7 @@ function Contenido({ n, abierta, comparados, alAgregar, alComparar, alVerOrden }
             </button>
           )}
           <button type="button" className="nx-btn nx-azul" disabled={agotado || tope} onClick={() => alAgregar(articuloDe(p.id, cap, color))}>
-            {agotado ? (colorAgotado && stock > 0 ? "Elige otro color" : "Sin existencias") : tope ? `En tu orden: ${enOrden} (no hay más)` : enOrden ? <><Check size={17} aria-hidden /> En tu orden ({enOrden}) · Otro</> : <><Plus size={17} aria-hidden /> Agregar a mi orden</>}
+            {agotado ? (colorAgotado && stock > 0 ? "Elige otro color" : "Sin existencias") : tope ? `En tu orden: ${enOrden} (no hay más)` : enOrden ? <><Check size={17} aria-hidden /> En tu orden ({enOrden}). Agregar otro</> : <><Plus size={17} aria-hidden /> Agregar a mi orden</>}
           </button>
         </div>
       </div>
@@ -157,7 +157,7 @@ function Contenido({ n, abierta, comparados, alAgregar, alComparar, alVerOrden }
 export function FichaEquipo(props: Props) {
   const p = props.abierta && producto(props.abierta.id);
   return (
-    <Ventana abierta={!!props.abierta} alCerrar={props.alCerrar} titulo={p ? p.nombre : "Ficha técnica"} sub={p ? `Ficha técnica · ${p.marca}` : undefined} ancha>
+    <Ventana abierta={!!props.abierta} alCerrar={props.alCerrar} titulo={p ? p.nombre : "Ficha técnica"} sub={p ? `Ficha técnica, ${p.marca}` : undefined} ancha>
       {props.abierta && <Contenido key={props.abierta.id} {...props} abierta={props.abierta} />}
     </Ventana>
   );

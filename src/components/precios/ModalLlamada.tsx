@@ -9,12 +9,12 @@ const CAMPOS = [
   { nombre: "telefono", etiqueta: "Teléfono", tipo: "tel", autocompletar: "tel", patron: "[0-9+\\(\\) \\-]{8,18}" },
 ];
 
-export function ModalLlamada({ abierto, alCerrar }: { abierto: boolean; alCerrar: () => void }) {
+export function ModalLlamada({ abierto, proyecto, alCerrar }: { abierto: boolean; proyecto: string; alCerrar: () => void }) {
   function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const datos = new FormData(e.currentTarget);
     const renglones = CAMPOS.map(({ nombre, etiqueta }) => `${etiqueta}: ${String(datos.get(nombre) ?? "").trim()}`);
-    const mensaje = ["Hola, Joshua. Quiero agendar una llamada de 15 minutos.", ...renglones].join("\n");
+    const mensaje = ["Hola, Joshua. Quiero agendar una llamada de 15 minutos.", `Proyecto: ${proyecto}`, ...renglones].join("\n");
     window.open(whatsappLink(mensaje), "_blank", "noopener,noreferrer");
     alCerrar();
   }

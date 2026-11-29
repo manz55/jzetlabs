@@ -61,7 +61,7 @@ export function Directorio({ club, filtro, alFiltrar, alCobrar, alFicha, alVer }
               {s.nombre}
             </button>
             <p className="truncate text-[0.78rem] leading-snug text-slate-600">
-              {planDe(s.plan).nombre} · {sedeDe(s.sede).nombre}
+              {planDe(s.plan).nombre}, {sedeDe(s.sede).nombre}
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-0.5 @3xl:w-36 @3xl:items-start">

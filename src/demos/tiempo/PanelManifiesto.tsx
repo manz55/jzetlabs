@@ -99,7 +99,7 @@ export default function PanelManifiesto({
         </div>
       </div>
       <p role="status" className="c-suave border-b border-[var(--linea)] bg-[var(--arena)] px-4 py-2 text-[0.78rem] font-bold sm:px-5">
-        {plural(visibles.length, "reserva")} · {plural(huespedes, "huésped", "huéspedes")}
+        {plural(visibles.length, "reserva")}, {plural(huespedes, "huésped", "huéspedes")}
       </p>
       {visibles.length === 0 ? (
         <p className="c-suave p-8 text-center text-[0.88rem]">No hay reservas con estos filtros.</p>
@@ -158,7 +158,7 @@ function Fila({
         </p>
         <p className="mt-1 text-[0.95rem] font-bold">{responsable.nombre}</p>
         <p className="c-suave text-[0.76rem] font-semibold">
-          {socio.familia} · #{socio.contrato}
+          {socio.familia}, #{socio.contrato}
         </p>
         <p className="mt-2 flex items-start gap-1.5 text-[0.8rem] font-bold">
           <Users size={14} className="mt-0.5 shrink-0 text-[var(--turquesa)]" />
@@ -167,7 +167,7 @@ function Fila({
         <p className="c-suave text-[0.76rem]">Edades: {edadesDe(estadia.huespedes)}</p>
         <p className="mt-1 flex items-start gap-1.5 text-[0.76rem] font-semibold">
           <BadgeCheck size={14} className="mt-0.5 shrink-0 text-[#166534]" />
-          {documentoCompleto(responsable)} · verificado
+          {documentoCompleto(responsable)}, verificado
         </p>
       </div>
       <div className="min-w-0">
@@ -230,16 +230,16 @@ export function FichaHuespedes({
   return (
     <Modal abierto alCerrar={alCerrar} titulo="Ficha completa de huéspedes" ancho="sm:w-[min(36rem,94vw)]">
       <div className="grid gap-4 p-5 pt-6">
-        <CabezaModal titulo="Ficha completa de huéspedes" detalle={`${estadia.id} · ${estadia.villa} · ${resort.nombre}`} />
+        <CabezaModal titulo="Ficha completa de huéspedes" detalle={`${estadia.id}, ${estadia.villa}, ${resort.nombre}`} />
         <div className="rounded-2xl bg-[var(--crema)] p-4 text-[0.82rem]">
           <p className="font-bold">
-            {socio.familia} · #{socio.contrato} · {socio.nivel}
+            {socio.familia}, #{socio.contrato}, {socio.nivel}
           </p>
           <p className="c-suave">
-            {socio.telefono} · {socio.correo}
+            {socio.telefono}, {socio.correo}
           </p>
           <p className="mt-2 font-semibold">
-            Check-in {ventana.llegada} · Regreso {ventana.regreso}
+            Check-in {ventana.llegada}, Regreso {ventana.regreso}
           </p>
           <p className="font-bold text-[var(--turquesa)]">{tiempoRestante(club, estadia)}</p>
         </div>
@@ -252,7 +252,7 @@ export function FichaHuespedes({
                   {i + 1}. {p.nombre}
                 </p>
                 <p className="c-suave text-[0.76rem]">
-                  {estadia.esInvitado ? "Invitado autorizado" : p.parentesco} · {p.edad} años ·{" "}
+                  {estadia.esInvitado ? "Invitado autorizado" : p.parentesco}, {p.edad} años,{" "}
                   {p.edad >= 18 ? "Adulto" : "Menor"}
                 </p>
               </div>

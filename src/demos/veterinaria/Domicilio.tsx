@@ -64,7 +64,7 @@ export function Domicilio({ clinica, mascota, alAvisar }: { clinica: ClinicaViva
       {enCurso ? (
         <div aria-live="polite" className={`mt-4 rounded-2xl border p-4 ${enCurso.estado === "ruta" ? "border-[#5EEAD4] bg-[#F0FDFA]" : "border-[#FCD34D] bg-[#FFFBEB]"}`}>
           <p className={`text-sm font-extrabold ${enCurso.estado === "ruta" ? "text-[#115E59]" : "text-[#92400E]"}`}>
-            {enCurso.estado === "ruta" ? "En ruta · pagas al recibir" : "Pedido enviado · Esperando despacho de la clínica"}
+            {enCurso.estado === "ruta" ? "En ruta, pagas al recibir" : "Pedido enviado, Esperando despacho de la clínica"}
           </p>
           <ul className="mt-2 grid gap-1 text-sm text-[#0F172A]">
             {enCurso.articulos.map((id) => (
@@ -96,7 +96,7 @@ export function Domicilio({ clinica, mascota, alAvisar }: { clinica: ClinicaViva
             <select aria-label={`Alimento habitual de ${mascota.nombre}`} value={alimento.id} onChange={(e) => clinica.elegirAlimento(mascota.id, e.target.value)} className="hv-campo mt-2 !h-11 !text-sm">
               {alimentos.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.nombre} · {qz(a.precio)}
+                  {a.nombre}, {qz(a.precio)}
                 </option>
               ))}
             </select>
@@ -121,7 +121,7 @@ export function Domicilio({ clinica, mascota, alAvisar }: { clinica: ClinicaViva
             }}
             className="hv-boton hv-turquesa min-h-13 !text-base"
           >
-            <Check size={18} aria-hidden /> Pedir entrega a domicilio · {qz(totalPedido({ articulos: elegidos }))}
+            <Check size={18} aria-hidden /> Pedir entrega a domicilio, {qz(totalPedido({ articulos: elegidos }))}
           </button>
         </div>
       )}

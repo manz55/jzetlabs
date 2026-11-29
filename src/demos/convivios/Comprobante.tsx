@@ -7,7 +7,7 @@ export function Comprobante({ ticket, rol, alSiguiente, alDespacho }: { ticket: 
   const { pago, estado } = ticket;
   const cabecera = {
     porConfirmar: { titulo: "Por confirmar en caja", icono: Clock, color: "bg-[#F59E0B] text-[#18181B]" },
-    pagado: { titulo: `Pagado · ${hora(ticket.fecha)}`, icono: CircleCheck, color: "bg-[#15803D] text-white" },
+    pagado: { titulo: `Pagado, ${hora(ticket.fecha)}`, icono: CircleCheck, color: "bg-[#15803D] text-white" },
     anulado: { titulo: "Anulado en caja", icono: CircleX, color: "bg-[#B91C1C] text-white" },
   }[estado];
   const indicacion = {

@@ -57,7 +57,7 @@ function Marca() {
       <Logo />
       <span className="leading-none">
         <span className="medi-titulo block whitespace-nowrap text-[1.1rem] sm:text-[1.25rem]">Dr. Ricardo Samayoa</span>
-        <span className="mt-0.5 block whitespace-nowrap text-[0.72rem] font-semibold opacity-70"><span className="sm:hidden">Medicina general</span><span className="hidden sm:inline">Medicina general e interna · Mixco</span></span>
+        <span className="mt-0.5 block whitespace-nowrap text-[0.72rem] font-semibold opacity-70"><span className="sm:hidden">Medicina general</span><span className="hidden sm:inline">Medicina general e interna, Mixco</span></span>
       </span>
     </span>
   );
@@ -147,7 +147,7 @@ export default function MedicinaDemo() {
   }, []);
   useEffect(() => {
     history.replaceState(null, "", vista === "pagina" ? location.pathname : `#${vista}`);
-    document.title = vista === "consultorio" ? "Consultorio · Dr. Samayoa" : vista === "control" ? "Mi control · Dr. Samayoa" : "Consultorio Dr. Samayoa · Demo de Jzet Labs";
+    document.title = vista === "consultorio" ? "Consultorio, Dr. Samayoa" : vista === "control" ? "Mi control, Dr. Samayoa" : "Consultorio Dr. Samayoa | Demo de Jzet Labs";
     window.scrollTo(0, 0);
   }, [vista]);
 
@@ -217,7 +217,7 @@ function Pagina({ m, alAgendar }: { m: Med; alAgendar: () => void }) {
                 Ver chequeos y precios
               </a>
             </div>
-            <p className="mt-6 text-[0.92rem] font-semibold opacity-70">Medicina general e interna · Control de presión y diabetes · Colegiado 00000 (ejemplo)</p>
+            <p className="mt-6 text-[0.92rem] font-semibold opacity-70">Medicina general e interna, Control de presión y diabetes, Colegiado 00000 (ejemplo)</p>
           </div>
           <div>
             <img src={presion} alt="El doctor le toma la presión a un paciente" className="h-[400px] w-full rounded-2xl object-cover sm:h-[460px]" />

@@ -56,7 +56,7 @@ export type Equipo = {
 export const EQUIPOS: Equipo[] = [
   { id: "ip16", nombre: "iPhone 16", marca: "Apple", estado: "Seminuevo", color: "Negro", nuevo: true, fotos: [r_ip16, f_ip16], opciones: [{ cap: "256 GB", efectivo: 5650, cuotas: 6900 }],
     specs: [["Pantalla", '6.1" Super Retina XDR'], ["Procesador", "A18"], ["Cámaras", "48 MP + 12 MP gran angular"], ["Batería", "Hasta 22 h de video"], ["Carga", "USB-C"]] },
-  { id: "ip15p", nombre: "iPhone 15 Pro", marca: "Apple", estado: "Seminuevo · eSIM", color: "Titanio natural", fotos: [r_ip15p, f_ip15p], opciones: [{ cap: "256 GB", efectivo: 5799 }],
+  { id: "ip15p", nombre: "iPhone 15 Pro", marca: "Apple", estado: "Seminuevo, eSIM", color: "Titanio natural", fotos: [r_ip15p, f_ip15p], opciones: [{ cap: "256 GB", efectivo: 5799 }],
     specs: [["Pantalla", '6.1" ProMotion 120 Hz'], ["Procesador", "A17 Pro"], ["Cámaras", "48 MP + 12 MP + 12 MP (3x)"], ["Cuerpo", "Titanio"], ["Carga", "USB-C"]] },
   { id: "ip13pm", nombre: "iPhone 13 Pro Max", marca: "Apple", estado: "Seminuevo", color: "Celeste", fotos: [r_ip13pm, f_ip13pm], opciones: [{ cap: "Consulte capacidad", efectivo: 4399 }],
     specs: [["Pantalla", '6.7" ProMotion 120 Hz'], ["Procesador", "A15 Bionic"], ["Cámaras", "12 MP + 12 MP + 12 MP (3x)"], ["Batería", "Hasta 28 h de video"]] },

@@ -43,7 +43,7 @@ export function Pie({ conBarra }: { conBarra: boolean }) {
             <dl className="pa-horario">
               <div>
                 <dt>Lunes a viernes</dt>
-                <dd>8:00 a 12:30 · 14:00 a 17:30</dd>
+                <dd>8:00 a 12:30 y 14:00 a 17:30</dd>
               </div>
               <div>
                 <dt>Sábado</dt>

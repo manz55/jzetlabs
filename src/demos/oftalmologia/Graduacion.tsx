@@ -31,7 +31,7 @@ export function TarjetaGraduacion({ paciente, alAvisar }: { paciente: Paciente; 
           <h2 className="text-2xl">Graduación oftalmológica digital</h2>
           <p className="mt-1 text-sm">
             {paciente.nombre}
-            {paciente.edad ? ` · ${paciente.edad} años` : ""} · {g.profesional}
+            {paciente.edad ? `, ${paciente.edad} años` : ""}, {g.profesional}
           </p>
         </div>
         <p className="cv-chip cv-chip-bien">Vigente hasta {fechaCompleta(g.vence)}</p>

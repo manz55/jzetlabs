@@ -75,13 +75,13 @@ export function Panel({ taller, filtro, alFiltrar, alVer }: { taller: Taller; fi
                     <li key={o.codigo}>
                       <div>
                         <b>
-                          {o.placa} · {o.cita && `${fechaCorta(o.cita.fecha)}, ${o.cita.hora}`}
+                          {o.placa}, {o.cita && `${fechaCorta(o.cita.fecha)}, ${o.cita.hora}`}
                         </b>
                         <span>
-                          {o.cliente} · {o.vehiculo}
+                          {o.cliente}, {o.vehiculo}
                         </span>
                         <span>
-                          {o.servicio} · {qz(o.costo)}
+                          {o.servicio}, {qz(o.costo)}
                         </span>
                       </div>
                       <button type="button" className="at-btn at-pizarra" onClick={() => taller.avanzar(o.codigo)}>
@@ -135,7 +135,7 @@ export function Panel({ taller, filtro, alFiltrar, alVer }: { taller: Taller; fi
           abierta
           alCerrar={() => setMensaje(null)}
           titulo="Actualización para el cliente"
-          nota={`${mensaje.cliente}${mensaje.telefono ? ` · ${mensaje.telefono}` : ""}`}
+          nota={`${mensaje.cliente}${mensaje.telefono ? `, ${mensaje.telefono}` : ""}`}
           pie={
             <a className="at-btn at-naranja at-lleno" href={enlaceWhatsApp(mensajeEstado(mensaje, enlaceDe(mensaje)), mensaje.telefono)} target="_blank" rel="noopener noreferrer">
               <Send size={18} aria-hidden /> Enviar por WhatsApp
@@ -161,7 +161,7 @@ function Tarjeta({ taller, orden: o, alMensaje, alVer }: { taller: Taller; orden
         <div>
           <h3>{o.vehiculo}</h3>
           <p>
-            {o.cliente} · {o.codigo}
+            {o.cliente}, {o.codigo}
           </p>
         </div>
       </header>
@@ -186,7 +186,7 @@ function Tarjeta({ taller, orden: o, alMensaje, alVer }: { taller: Taller; orden
           ))}
         </div>
         <p>
-          <b>{o.etapa} de 5</b> · {nombreEtapa(o.etapa)}
+          <b>{o.etapa} de 5</b>, {nombreEtapa(o.etapa)}
         </p>
       </div>
 
@@ -214,7 +214,7 @@ function Tarjeta({ taller, orden: o, alMensaje, alVer }: { taller: Taller; orden
 
       <details className="at-recepcion" open={o.etapa === 1}>
         <summary>
-          Recepción · {r.km !== null ? `${miles(r.km)} km` : "sin kilometraje"}
+          Recepción, {r.km !== null ? `${miles(r.km)} km` : "sin kilometraje"}
         </summary>
         <div>
           <label className="at-casilla">

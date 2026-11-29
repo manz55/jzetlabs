@@ -71,7 +71,7 @@ export function MiCarne({ clinica, elegidas, alAgregar }: { clinica: Clinica; el
                     <span>
                       <strong>{nombreDosis(a.dosis)}</strong>
                       <small>
-                        {fechaCorta(a.fecha)} · lote {a.lote} · {pediatraPor(a.pediatraId).nombre}
+                        {fechaCorta(a.fecha)}, lote {a.lote}, {pediatraPor(a.pediatraId).nombre}
                       </small>
                     </span>
                     <span className="pa-chip" data-tipo="puesta" style={{ flex: "0 0 auto", display: "inline-flex" }}>

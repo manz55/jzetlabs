@@ -1,5 +1,5 @@
 /*
- * Demo: Autotech · Ingeniería Automotriz (taller inventado). Tres vistas en la misma dirección
+ * Demo: Autotech, Ingeniería Automotriz (taller inventado). Tres vistas en la misma dirección
  * que comparten datos en vivo: Taller y Auxilio, Seguimiento por Placa (#seguimiento o
  * #seguimiento/P-482JKL) y Panel Taller (#panel). De lo compartido entre demos solo usa la banda superior.
  */
@@ -24,9 +24,9 @@ function leer(): { vista: Vista; placa: string } {
 }
 
 const TITULOS: Record<Vista, string> = {
-  taller: "Autotech · Demo de Jzet Labs",
-  seguimiento: "Seguimiento por placa · Autotech",
-  panel: "Panel Taller · Autotech",
+  taller: "Autotech | Demo de Jzet Labs",
+  seguimiento: "Seguimiento por placa, Autotech",
+  panel: "Panel Taller, Autotech",
 };
 
 export default function TallerDemo() {

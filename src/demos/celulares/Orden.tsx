@@ -17,7 +17,7 @@ function Cuota({ total, plazo }: { total: number; plazo: Plazo }) {
       <strong>
         <Cifra valor={total / plazo} formato={qd} />
       </strong>
-      <small>{plazo === 1 ? "Efectivo, transferencia o tarjeta en un solo pago" : `Sin recargo · Total ${qd(total)} con Visacuotas\u00a0/\u00a0Credomatic`}</small>
+      <small>{plazo === 1 ? "Efectivo, transferencia o tarjeta en un solo pago" : `Sin recargo, Total ${qd(total)} con Visacuotas\u00a0/\u00a0Credomatic`}</small>
     </div>
   );
 }
@@ -53,7 +53,7 @@ export function MiOrden({ abierta, n, alCerrar, alCatalogo }: { abierta: boolean
   const total = subtotal - abono + (entrega === "envio" ? COSTO_ENVIO : 0);
 
   return (
-    <Ventana abierta={abierta} alCerrar={cerrar} titulo="Mi Orden" sub={`Nexus Mobile GT · ${enviada?.id ?? n.siguienteOrden}`}>
+    <Ventana abierta={abierta} alCerrar={cerrar} titulo="Mi Orden" sub={`Nexus Mobile GT, ${enviada?.id ?? n.siguienteOrden}`}>
           {enviada ? (
             <div className="nx-ticket-listo">
               <CircleCheck size={44} aria-hidden />
@@ -149,7 +149,7 @@ export function MiOrden({ abierta, n, alCerrar, alCatalogo }: { abierta: boolean
                     <Truck size={20} aria-hidden />
                     <span>
                       <b>Envío asegurado</b>
-                      <small>En la ciudad · +{qz(COSTO_ENVIO)}</small>
+                      <small>En la ciudad, +{qz(COSTO_ENVIO)}</small>
                     </span>
                   </button>
                 </div>

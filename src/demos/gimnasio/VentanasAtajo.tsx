@@ -113,7 +113,7 @@ export function Mostrador({ club, alCerrar, alVerFicha }: { club: Club; alCerrar
           {(
             [
               ["socio", "Nuevo socio", UserPlus],
-              ["visita", `Visita del día · ${qz(PRECIO_VISITA)}`, Ticket],
+              ["visita", `Visita del día, ${qz(PRECIO_VISITA)}`, Ticket],
             ] as const
           ).map(([id, texto, Icono]) => (
             <button
@@ -151,7 +151,7 @@ export function Mostrador({ club, alCerrar, alVerFicha }: { club: Club; alCerrar
                 <select value={plan} onChange={(e) => setPlan(e.target.value as PlanId)} className={CAMPO}>
                   {PLANES.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.nombre} · {qz(p.precio)}
+                      {p.nombre}, {qz(p.precio)}
                     </option>
                   ))}
                 </select>
@@ -223,7 +223,7 @@ export function Masivo({ club, alCerrar }: { club: Club; alCerrar: () => void })
                 <span className="min-w-0 flex-1">
                   <b className="block truncate text-[#0F172A]">{s.nombre}</b>
                   <span className="block text-[0.82rem] text-slate-600">
-                    {qz(planDe(s.plan).precio)} · {textoDias(s.dias)}
+                    {qz(planDe(s.plan).precio)}, {textoDias(s.dias)}
                   </span>
                 </span>
                 <a href={enlaceWhatsApp(s)} target="_blank" rel="noopener noreferrer" onClick={() => club.avisar(s.id, "whatsapp")} className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 px-3 text-[0.82rem] font-bold text-[#0F172A] hover:border-[#15803D]">

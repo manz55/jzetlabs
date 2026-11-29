@@ -16,7 +16,7 @@ type Linea = { key: string; nombre: string; precio: number; n: number };
 const costoDe = (l: Linea) => (l.key.startsWith("promo-") ? PROMOS[Number(l.key.slice(6))].ids.reduce((t, id) => t + (producto(id)?.costo ?? 0), 0) : l.key.startsWith("base-") ? producto("base")!.costo : producto(l.key)?.costo ?? Math.round(l.precio * 0.6)) * l.n;
 
 function Disponible({ n }: { n: number }) {
-  if (n <= 0) return <span className="opacity-70">Bajo pedido · 5 días</span>;
+  if (n <= 0) return <span className="opacity-70">Bajo pedido, 5 días</span>;
   if (n <= 2) return <span style={{ color: VINO }}>{n === 1 ? "Queda 1" : `Quedan ${n}`}</span>;
   return <span style={{ color: "#2f6b45" }}>Entrega el mismo día</span>;
 }
@@ -120,7 +120,7 @@ function Detalle({ p, stock, alCerrar, alAgregar, alVer }: { p: Producto; stock:
               </div>
             </div>
           )}
-          <button type="button" onClick={alAgregar} className="pf-btn mt-7 min-h-[3.75rem] w-full rounded-full text-[1.25rem] font-semibold text-white" style={{ background: TINTA }}>Lo quiero · {qz(p.precio)}</button>
+          <button type="button" onClick={alAgregar} className="pf-btn mt-7 min-h-[3.75rem] w-full rounded-full text-[1.25rem] font-semibold text-white" style={{ background: TINTA }}>Lo quiero, {qz(p.precio)}</button>
         </div>
       </div>
     </Ventana>
@@ -254,7 +254,7 @@ export function Tienda() {
       {piezas > 0 && !verPedido && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t print:hidden" style={{ borderColor: LINEA, background: "rgba(253,230,218,.97)" }}>
           <div className="pf-cont flex items-center justify-between gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
-            <p className="text-[1.15rem]"><b>{piezas}</b> {piezas === 1 ? "producto" : "productos"} · <b>{qz(subtotal)}</b></p>
+            <p className="text-[1.15rem]"><b>{piezas}</b> {piezas === 1 ? "producto" : "productos"}, <b>{qz(subtotal)}</b></p>
             <button type="button" onClick={() => setVerPedido(true)} className={`${boton} gap-2 text-white`} style={{ background: VINO }}><ShoppingBag size={20} /> Ver mi pedido</button>
           </div>
         </div>

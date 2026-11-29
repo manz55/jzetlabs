@@ -72,7 +72,7 @@ function Solicitud({ ticket, alConfirmar, alAnular }: { ticket: Ticket; alConfir
           <Efectivo id={`tf-paga-${ticket.numero}`} total={total} recibido={recibido} alCambiar={setRecibido} />
         ) : (
           <p className="flex items-center gap-2 rounded-xl bg-[#F9F5F0] px-4 py-3 text-sm font-bold text-[#18181B]">
-            <Landmark size={17} aria-hidden className="shrink-0" /> {pago.banco} · {pago.boleta ? `comprobante ${pago.boleta}` : "sin número de comprobante"}
+            <Landmark size={17} aria-hidden className="shrink-0" /> {pago.banco}, {pago.boleta ? `comprobante ${pago.boleta}` : "sin número de comprobante"}
           </p>
         )}
         <button type="button" disabled={Boolean(falta)} onClick={() => alConfirmar(pago.tipo === "efectivo" ? { tipo: "efectivo", recibido: Number(recibido) } : pago)} className="tf-boton tf-verde !min-h-12">

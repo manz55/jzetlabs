@@ -39,10 +39,10 @@ export function filasDeInforme(cita: Cita, paciente: Paciente) {
 }
 
 export function resumenInforme(cita: Cita, paciente: Paciente) {
-  const lineas = filasDeInforme(cita, paciente).map((f) => `- ${f.nombre}: ${f.valor} ${f.unidad} (ref. ${f.referencia}) · ${f.fuera ? "Fuera de rango" : "Normal"}`);
+  const lineas = filasDeInforme(cita, paciente).map((f) => `- ${f.nombre}: ${f.valor} ${f.unidad} (ref. ${f.referencia}), ${f.fuera ? "Fuera de rango" : "Normal"}`);
   return [
     "Centro Médico Altamira",
-    `${nombreServicio(cita.servicioId)} · Orden ${folioTexto(cita.folio)}`,
+    `${nombreServicio(cita.servicioId)}, Orden ${folioTexto(cita.folio)}`,
     `Paciente: ${paciente.nombre}, ${paciente.edad} años`,
     `Muestra: ${fechaCorta(cita.fecha)}`,
     "",

@@ -63,7 +63,7 @@ export function Panel({ imp }: { imp: Imperial }) {
     { icono: CalendarRange, nombre: "Eventos este fin de semana", valor: String(delFinde.length), nota: `${diaCorto(finde[0])} al ${diaCorto(finde[finde.length - 1])}` },
     { icono: Gauge, nombre: "Ocupación de bodega", valor: `${imp.ocupacion(sab)}%`, nota: `comprometido para el sábado ${diaMes(sab)}` },
     { icono: Landmark, nombre: "Depósitos en custodia", valor: qz(custodia.reduce((s, o) => s + cuentas(o.cesta, o.zona).deposito, 0)), nota: `de ${custodia.length} órdenes, se devuelven al revisar` },
-    { icono: HandCoins, nombre: "Saldo por cobrar antes de montaje", valor: qz(conSaldo.reduce((s, o) => s + saldo(o), 0)), nota: `${conSaldo.length} órdenes${revisar ? ` · ${qz(revisar)} por verificar` : ""}` },
+    { icono: HandCoins, nombre: "Saldo por cobrar antes de montaje", valor: qz(conSaldo.reduce((s, o) => s + saldo(o), 0)), nota: `${conSaldo.length} órdenes${revisar ? `, ${qz(revisar)} por verificar` : ""}` },
   ];
 
   const texto = buscar.trim().toLowerCase();
@@ -79,7 +79,7 @@ export function Panel({ imp }: { imp: Imperial }) {
       <div className="mx-auto w-full max-w-[90rem] px-4 sm:px-6">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h1 className="text-[1.6rem] !leading-tight">Panel Logística</h1>
-          <p className="text-[0.88rem] text-[#6B625B] first-letter:uppercase">Bodega y flota · {diaLargo(dia(0))}</p>
+          <p className="text-[0.88rem] text-[#6B625B] first-letter:uppercase">Bodega y flota, {diaLargo(dia(0))}</p>
         </div>
 
         <div role="group" aria-label="Atajos rápidos" className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
@@ -190,7 +190,7 @@ function Fila({ o, imp, alCarga, alRetorno }: { o: Orden; imp: Imperial; alCarga
           {o.origen === "manual" && <span className="ml-1.5 align-middle text-[0.66rem] font-bold text-[#A16207]">TEL/WA</span>}
         </p>
         <p className="truncate text-[0.78rem] text-[#6B625B]">
-          {o.evento} · {o.lugar}, {ZONAS[o.zona].corto}
+          {o.evento}, {o.lugar}, {ZONAS[o.zona].corto}
         </p>
       </div>
       <p className="text-[0.82rem] leading-tight text-[#1C1917]">
@@ -244,14 +244,14 @@ function Flota({ imp }: { imp: Imperial }) {
       <ul className="mt-3 grid gap-2">
         {imp.camiones.map((c) => {
           const o = imp.ordenes.find((x) => x.folio === c.orden);
-          const donde = o && (c.estado === "ruta" || c.estado === "montaje") ? ` ${c.estado === "ruta" ? "a" : "en"} ${ZONAS[o.zona].corto} · ${o.folio}` : "";
+          const donde = o && (c.estado === "ruta" || c.estado === "montaje") ? ` ${c.estado === "ruta" ? "a" : "en"} ${ZONAS[o.zona].corto}, ${o.folio}` : "";
           return (
             <li key={c.id} className="grid grid-cols-[minmax(0,1fr)_8.5rem] items-center gap-x-3 rounded-xl bg-[#FAF8F5] px-3 py-2">
               <p className="min-w-0 truncate text-[0.84rem]">
                 <b className="text-[#1C1917]">
-                  {c.nombre} · {c.ton}
+                  {c.nombre}, {c.ton}
                 </b>
-                <span className="text-[#6B625B]"> · {c.piloto}</span>
+                <span className="text-[#6B625B]">, {c.piloto}</span>
               </p>
               <p className="col-start-1 mt-0.5 flex min-w-0 items-center gap-2 text-[0.78rem] font-semibold text-[#1C1917]">
                 <span aria-hidden className={`size-2 shrink-0 rounded-full ${PUNTO[c.estado]}`} />
@@ -306,7 +306,7 @@ function Alertas({ imp, brillo }: { imp: Imperial; brillo: number }) {
   return (
     <section id="alertas" aria-labelledby="titulo-alertas" className={`scroll-mt-24 rounded-2xl border bg-white p-4 transition ${resaltar ? "border-[#A16207] ring-4 ring-[#A16207]/30" : "border-[#E4DDD3]"}`}>
       <h2 id="titulo-alertas" className="flex items-center gap-2 text-lg">
-        <AlertTriangle size={18} aria-hidden className="text-[#A16207]" /> Stock crítico · sáb {diaMes(sab)}
+        <AlertTriangle size={18} aria-hidden className="text-[#A16207]" /> Stock crítico, sáb {diaMes(sab)}
       </h2>
       <p className="mt-1 text-[0.78rem] text-[#6B625B]">Piezas con más del 80% comprometido.</p>
       {criticas.length === 0 && <p className="mt-3 text-sm">Nada pasa del 80% para ese sábado.</p>}

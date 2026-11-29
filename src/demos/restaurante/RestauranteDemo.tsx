@@ -32,9 +32,9 @@ const VISTAS = [
 ] as const;
 
 const TITULOS: Record<Vista, string> = {
-  menu: "Brasa & Maíz · Demo de Jzet Labs",
-  pedido: "Mi pedido y reserva · Brasa & Maíz",
-  cocina: "Cocina y salón · Brasa & Maíz",
+  menu: "Brasa & Maíz | Demo de Jzet Labs",
+  pedido: "Mi pedido y reserva, Brasa & Maíz",
+  cocina: "Cocina y salón, Brasa & Maíz",
 };
 
 export default function RestauranteDemo() {

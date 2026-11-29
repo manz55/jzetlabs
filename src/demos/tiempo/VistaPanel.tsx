@@ -111,20 +111,20 @@ export default function VistaPanel({
           icono={<BedDouble size={17} />}
           titulo="Ocupación semanal"
           valor={`${semana.porcentaje}%`}
-          detalle={`${semana.ocupadas}/${semana.total} villas · ${plural(enResort, "huésped", "huéspedes")} hoy en resort`}
+          detalle={`${semana.ocupadas}/${semana.total} villas, ${plural(enResort, "huésped", "huéspedes")} hoy en resort`}
         />
         <Indicador icono={<CalendarCheck size={17} />} titulo="Check-ins próximos 7 días" valor={String(llegadas)} detalle={`${llegadasHoy} llegan hoy`} />
         <Indicador
           icono={<Inbox size={17} />}
           titulo="Solicitudes de socios por aprobar"
           valor={String(pendientes.length)}
-          detalle={`Reservas ${cuantas("fecha", "upgrade", "huesped", "transporte", "pase")} · Puntos ${cuantas("recarga")} · Pagos ${cuantas("pago", "efectivo")}`}
+          detalle={`Reservas ${cuantas("fecha", "upgrade", "huesped", "transporte", "pase")}, Puntos ${cuantas("recarga")}, Pagos ${cuantas("pago", "efectivo")}`}
         />
         <Indicador
           icono={<BadgeDollarSign size={17} />}
           titulo="Cuotas de mantenimiento cobradas"
           valor={`Q${numero(cobradoQ)}`}
-          detalle={`$${numero(cobradoUSD)} USD · ${cobrosDelAnio.length} cobros en 2026`}
+          detalle={`$${numero(cobradoUSD)} USD, ${cobrosDelAnio.length} cobros en 2026`}
         />
       </div>
 

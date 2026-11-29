@@ -51,7 +51,7 @@ export function Dock({ imp, plan, cesta, alReservar, alAjustar, alVaciar }: { im
             <b className="block text-base text-white">
               {num(piezas)} {piezas === 1 ? "pieza" : "piezas"}
             </b>
-            {diaCorto(plan.fecha)} · {ZONAS[plan.zona].nombre}
+            {diaCorto(plan.fecha)}, {ZONAS[plan.zona].nombre}
           </p>
           <dl className={`${abierto ? "grid w-full gap-1" : "hidden"} lg:ml-auto lg:flex lg:w-auto lg:gap-6`}>
             {datos.map(([n, v]) => (
@@ -85,7 +85,7 @@ export function Dock({ imp, plan, cesta, alReservar, alAjustar, alVaciar }: { im
         </div>
         {abierto && (
           <p className="px-4 pb-3 text-xs text-[#B8AEA2] lg:hidden">
-            {num(piezas)} piezas · {diaCorto(plan.fecha)} · {ZONAS[plan.zona].nombre}
+            {num(piezas)} piezas, {diaCorto(plan.fecha)}, {ZONAS[plan.zona].nombre}
           </p>
         )}
       </div>
@@ -136,12 +136,12 @@ export function Reserva({ imp, plan, cesta, alCerrar, alConfirmada, alEvento }: 
 
   if (hecha) {
     const texto = [
-      `Casa Imperial · Reserva ${hecha.folio}`,
+      `Casa Imperial, Reserva ${hecha.folio}`,
       `${hecha.evento} de ${hecha.cliente}`,
       `Fecha: ${diaLargo(hecha.fecha)}, ${hecha.hora} h (montaje desde las ${antes(hecha.hora, 6)})`,
       `Lugar: ${hecha.lugar}, ${ZONAS[hecha.zona].nombre}`,
       ...renglones(hecha.cesta).map((r) => `- ${r.n} ${r.art.nombre}`),
-      `Total ${qz(c.total)} · Anticipo ${qz(c.anticipo)} · Saldo al montar ${qz(c.total - c.anticipo)}`,
+      `Total ${qz(c.total)}, Anticipo ${qz(c.anticipo)}, Saldo al montar ${qz(c.total - c.anticipo)}`,
     ].join("\n");
     return (
       <Ventana titulo={`Reserva ${hecha.folio} registrada`} alCerrar={alCerrar}>
@@ -167,7 +167,7 @@ export function Reserva({ imp, plan, cesta, alCerrar, alConfirmada, alEvento }: 
   return (
     <Ventana titulo="Reservar su fecha" alCerrar={alCerrar}>
       <p className="mt-2">
-        {diaLargo(plan.fecha)} · {ZONAS[plan.zona].nombre}
+        {diaLargo(plan.fecha)}, {ZONAS[plan.zona].nombre}
       </p>
       <form onSubmit={confirmar} noValidate className="mt-5 grid gap-4">
         <label className="block min-w-0">

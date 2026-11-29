@@ -119,7 +119,7 @@ export default function Lector({ nota, abierto, paso, alCambiarPaso, alCerrar, a
 
           <article className="cc-nota" key={nota.id}>
             <p className="cc-antetitulo">
-              {nombreSeccion(nota.seccion)} · {nota.antetitulo}
+              {nombreSeccion(nota.seccion)}, {nota.antetitulo}
             </p>
             <h1 ref={titulo} tabIndex={-1}>
               {nota.titulo}
@@ -131,7 +131,7 @@ export default function Lector({ nota, abierto, paso, alCambiarPaso, alCerrar, a
               </span>
               <div>
                 <p className="cc-firma">
-                  {nota.autor} <span>· {nota.cargo}</span>
+                  {nota.autor}<span>, {nota.cargo}</span>
                 </p>
                 <p className="cc-meta">
                   <time dateTime={cuando.toISOString()}>

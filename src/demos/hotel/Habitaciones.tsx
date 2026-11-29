@@ -72,7 +72,7 @@ function Ficha({ h, estancia, elegida, alElegir }: { h: Habitacion; estancia: Es
               `Recibe hasta ${h.personas} personas`
             ) : elegida ? (
               <>
-                <Check size={18} aria-hidden /> Elegida · Continuar <ArrowRight size={17} aria-hidden />
+                <Check size={18} aria-hidden /> Elegida, Continuar <ArrowRight size={17} aria-hidden />
               </>
             ) : (
               "Seleccionar habitación"
@@ -118,7 +118,7 @@ export default function Habitaciones({
         <p className="pv-suave pv-num mt-2" aria-live="polite">
           {cargando
             ? "Consultando sus fechas…"
-            : [`${fechaCorta(estancia.llegada)} al ${fechaCorta(estancia.salida)}`, textoNoches(noches(estancia)), textoHuespedes(estancia.huespedes)].map((x) => x.replace(/ /g, "\u00a0")).join(" · ")}
+            : [`${fechaCorta(estancia.llegada)} al ${fechaCorta(estancia.salida)}`, textoNoches(noches(estancia)), textoHuespedes(estancia.huespedes)].map((x) => x.replace(/ /g, "\u00a0")).join(", ")}
         </p>
         <div className="mt-5 flex gap-2 overflow-x-auto p-1" role="group" aria-label="Filtrar por tipo">
           {FILTROS.map((f) => (

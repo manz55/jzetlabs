@@ -47,11 +47,11 @@ export default function PanelPasteleria({ store, vit }: { store: ReturnType<type
         </div>
         <div className="flex gap-3 px-4 pt-1.5">
           <img src={pa.foto} alt={pa.nombre} className="h-16 w-16 shrink-0 rounded-xl object-cover" />
-          <div className="min-w-0 leading-tight"><p className="text-[1.2rem]" style={{ fontFamily: TITULO }}>{pa.nombre}</p><p className="text-[0.88rem]">{t.porciones} porciones · {por(SABORES, x.sabor).nombre}</p><p className="text-[0.88rem] font-bold">{x.nombre} {x.nuevo && <span className="ml-1 rounded-full px-1.5 py-0.5 text-[0.68rem] text-white" style={{ background: FRAMBUESA }}>en línea</span>}</p></div>
+          <div className="min-w-0 leading-tight"><p className="text-[1.2rem]" style={{ fontFamily: TITULO }}>{pa.nombre}</p><p className="text-[0.88rem]">{t.porciones} porciones, {por(SABORES, x.sabor).nombre}</p><p className="text-[0.88rem] font-bold">{x.nombre} {x.nuevo && <span className="ml-1 rounded-full px-1.5 py-0.5 text-[0.68rem] text-white" style={{ background: FRAMBUESA }}>en línea</span>}</p></div>
         </div>
         <div className="mx-4 mt-2 border-t-2 border-dashed pt-2 text-[0.88rem]" style={{ borderColor: "rgba(255,244,230,.35)" }}>
-          {x.texto && <p><b>Dedicatoria:</b> «{x.texto}»{x.velas ? " · con velas" : ""}</p>}
-          <p><b>{fechaLarga(x.fecha).replace(/^./, (c) => c.toUpperCase())}</b> · {x.horario}</p>
+          {x.texto && <p><b>Dedicatoria:</b> «{x.texto}»{x.velas ? ", con velas" : ""}</p>}
+          <p><b>{fechaLarga(x.fecha).replace(/^./, (c) => c.toUpperCase())}</b>, {x.horario}</p>
           <p>{por(ENTREGAS, x.entrega).nombre}{x.direccion ? `: ${x.direccion}` : ""}</p>
           <p className="mt-1 font-extrabold" style={{ color: saldo > 0 ? FRAMBUESA : "#8be0a8" }}>{saldo > 0 ? `Falta cobrar ${qz(saldo)} de ${qz(x.total)}` : `Pagado ${qz(x.total)}`}</p>
         </div>
@@ -64,7 +64,7 @@ export default function PanelPasteleria({ store, vit }: { store: ReturnType<type
     <div className="panel-demo min-h-[calc(100vh-8rem)]" style={{ background: CACAO, color: CREMA, fontFamily: CUERPO }}>
       <header className="border-b" style={{ borderColor: "rgba(58,31,23,.15)" }}>
         <div className="mx-auto flex max-w-7xl flex-wrap items-end gap-x-8 gap-y-3 px-5 py-5">
-          <div><p className="text-[0.8rem] font-extrabold uppercase tracking-[0.2em] opacity-60">Panel de cocina · {fechaLarga(hoy)}</p><h1 className="text-[2.6rem] leading-none" style={{ fontFamily: TITULO }}>Dulce Abril</h1></div>
+          <div><p className="text-[0.8rem] font-extrabold uppercase tracking-[0.2em] opacity-60">Panel de cocina, {fechaLarga(hoy)}</p><h1 className="text-[2.6rem] leading-none" style={{ fontFamily: TITULO }}>Dulce Abril</h1></div>
           <div className="ml-auto flex gap-6 text-[0.9rem]">{[[String(porHacer.length), "por hornear"], [String(listos.length), "listos"], [qz(cobrado), "cobrado"], [qz(falta), "falta cobrar"]].map(([n, t]) => <p key={t}><b className="block text-[1.7rem] leading-none" style={{ fontFamily: TITULO, color: FRAMBUESA }}>{n}</b><span className="opacity-65">{t}</span></p>)}</div>
         </div>
         <nav aria-label="Cocina" className="mx-auto flex max-w-7xl gap-1 px-4">
@@ -95,12 +95,12 @@ export default function PanelPasteleria({ store, vit }: { store: ReturnType<type
               <section aria-label="Listos para entregar">
                 <h2 className="mb-3 text-[1.5rem]" style={{ fontFamily: TITULO }}>Listos para entregar <span className="text-[1rem] opacity-60">({listos.length})</span></h2>
                 <div className="grid gap-4">{listos.map((x) => ticket(x, <Btn alTocar={() => cambiar(x.id, { estado: "entregado", pagado: x.total })} tipo="mantequilla"><Truck size={16} /> Entregado y pagado</Btn>))}{listos.length === 0 && <p className="opacity-60">Todavía ninguno.</p>}</div>
-                {entregados.length > 0 && <><h3 className="mb-2 mt-6 text-[1.1rem] opacity-80" style={{ fontFamily: TITULO }}>Ya entregados</h3><ul className="grid gap-1.5 text-[0.9rem] opacity-75">{entregados.map((x) => <li key={x.id} className="flex items-center gap-2"><Check size={15} style={{ color: MENTA }} /> {x.nombre} · {por(PASTELES, x.pastel).nombre}</li>)}</ul></>}
+                {entregados.length > 0 && <><h3 className="mb-2 mt-6 text-[1.1rem] opacity-80" style={{ fontFamily: TITULO }}>Ya entregados</h3><ul className="grid gap-1.5 text-[0.9rem] opacity-75">{entregados.map((x) => <li key={x.id} className="flex items-center gap-2"><Check size={15} style={{ color: MENTA }} /> {x.nombre}, {por(PASTELES, x.pastel).nombre}</li>)}</ul></>}
               </section>
               <aside className="rounded-2xl p-4 lg:self-start" style={{ background: CACAO2 }}>
                 <h2 className="text-[1.3rem]" style={{ fontFamily: TITULO }}>Hoja de producción</h2>
                 <p className="text-[0.85rem] opacity-65">Qué hornear para hoy y los próximos 2 días, por sabor.</p>
-                <ul className="mt-3 divide-y" style={{ borderColor: "rgba(58,31,23,.15)" }}>{producir.map(({ s, n, porciones }) => <li key={s.id} className="flex items-baseline justify-between gap-2 py-2.5"><b>{s.nombre}</b><span className="opacity-80">{n} · {porciones} porc.</span></li>)}{producir.length === 0 && <li className="py-3 opacity-60">Nada pendiente.</li>}</ul>
+                <ul className="mt-3 divide-y" style={{ borderColor: "rgba(58,31,23,.15)" }}>{producir.map(({ s, n, porciones }) => <li key={s.id} className="flex items-baseline justify-between gap-2 py-2.5"><b>{s.nombre}</b><span className="opacity-80">{n}, {porciones} porc.</span></li>)}{producir.length === 0 && <li className="py-3 opacity-60">Nada pendiente.</li>}</ul>
               </aside>
             </div>
           </>
@@ -112,7 +112,7 @@ export default function PanelPasteleria({ store, vit }: { store: ReturnType<type
               <h2 className="text-[1.5rem]" style={{ fontFamily: TITULO }}>Saldos por cobrar</h2>
               <ul className="mt-2 divide-y" style={{ borderColor: "rgba(43,24,18,.15)" }}>
                 {pedidos.filter((x) => x.total > x.pagado).sort(orden).map((x) => (
-                  <li key={x.id} className="flex flex-wrap items-center gap-3 py-3"><span className="min-w-[9rem] flex-1"><b>{x.nombre}</b><span className="block text-[0.85rem] opacity-70">{por(PASTELES, x.pastel).nombre} · {fechaLarga(x.fecha)}</span></span><b className="text-[1.15rem]" style={{ color: FRAMBUESA }}>{qz(x.total - x.pagado)}</b><Btn alTocar={() => cambiar(x.id, { pagado: x.total })} tipo="mantequilla"><Check size={16} /> Cobrar saldo</Btn></li>
+                  <li key={x.id} className="flex flex-wrap items-center gap-3 py-3"><span className="min-w-[9rem] flex-1"><b>{x.nombre}</b><span className="block text-[0.85rem] opacity-70">{por(PASTELES, x.pastel).nombre}, {fechaLarga(x.fecha)}</span></span><b className="text-[1.15rem]" style={{ color: FRAMBUESA }}>{qz(x.total - x.pagado)}</b><Btn alTocar={() => cambiar(x.id, { pagado: x.total })} tipo="mantequilla"><Check size={16} /> Cobrar saldo</Btn></li>
                 ))}
                 {pedidos.every((x) => x.total <= x.pagado) && <li className="py-3 opacity-60">Todo cobrado.</li>}
               </ul>
@@ -120,7 +120,7 @@ export default function PanelPasteleria({ store, vit }: { store: ReturnType<type
             <section className="rounded-2xl p-5" style={{ background: CACAO2 }}>
               <h2 className="text-[1.5rem]" style={{ fontFamily: TITULO }}>Entregas a domicilio de hoy</h2>
               <ul className="mt-2 divide-y" style={{ borderColor: "rgba(58,31,23,.15)" }}>
-                {pedidos.filter((x) => x.fecha === hoy && x.entrega !== "recoger").sort(orden).map((x) => <li key={x.id} className="py-3"><b className="block" style={{ color: FRAMBUESA }}>{x.horario}</b><span className="text-[0.92rem]">{x.nombre} · {x.direccion}</span></li>)}
+                {pedidos.filter((x) => x.fecha === hoy && x.entrega !== "recoger").sort(orden).map((x) => <li key={x.id} className="py-3"><b className="block" style={{ color: FRAMBUESA }}>{x.horario}</b><span className="text-[0.92rem]">{x.nombre}, {x.direccion}</span></li>)}
                 {pedidos.every((x) => !(x.fecha === hoy && x.entrega !== "recoger")) && <li className="py-3 opacity-60">Hoy no hay entregas a domicilio.</li>}
               </ul>
             </section>

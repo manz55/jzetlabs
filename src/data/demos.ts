@@ -1,8 +1,11 @@
 export type DemoItem = { nombre: string; href: string; para: string; avisoSiempre?: boolean };
 
-export const GRUPOS_DEMOS: { grupo: string; demos: DemoItem[] }[] = [
+export type CategoriaDemo = "sistema" | "tienda" | "sitio";
+
+export const GRUPOS_DEMOS: { grupo: string; categoria: CategoriaDemo; demos: DemoItem[] }[] = [
   {
     grupo: "Landing pages",
+    categoria: "sitio",
     demos: [
       { nombre: "Fundadora", href: "/demos/fundadora/", para: "Marca personal de una emprendedora" },
       { nombre: "Cosméticos", href: "/demos/cosmeticos/", para: "Marca de maquillaje con cursos" },
@@ -14,6 +17,7 @@ export const GRUPOS_DEMOS: { grupo: string; demos: DemoItem[] }[] = [
   },
   {
     grupo: "Tiendas en línea",
+    categoria: "tienda",
     demos: [
       { nombre: "Celulares", href: "/demos/celulares/", para: "Visacuotas, orden por WhatsApp y taller con rastreo" },
       { nombre: "Tienda de ropa", href: "/demos/ropa/", para: "Catálogo por tallas, outfit con descuento y panel de órdenes" },
@@ -25,6 +29,7 @@ export const GRUPOS_DEMOS: { grupo: string; demos: DemoItem[] }[] = [
   },
   {
     grupo: "Sistemas a medida",
+    categoria: "sistema",
     demos: [
       { nombre: "Distribuidora", href: "/demos/distribuidora/", para: "Pedidos de tiendas, rutas y cobros" },
       { nombre: "Planilla y RR.HH.", href: "/demos/planilla/", para: "Quincenas con IGSS, boletas, vacaciones y archivo para el banco", avisoSiempre: true },

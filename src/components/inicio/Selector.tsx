@@ -10,10 +10,11 @@ type Props<Id extends string> = {
   grupo: string;
   etiqueta: string;
   panelId?: string;
+  columnas?: string;
   apilable?: boolean;
 };
 
-export function Selector<Id extends string>({ opciones, activa, alElegir, grupo, etiqueta, panelId, apilable = false }: Props<Id>) {
+export function Selector<Id extends string>({ opciones, activa, alElegir, grupo, etiqueta, panelId, columnas, apilable = false }: Props<Id>) {
   const botones = useRef<(HTMLButtonElement | null)[]>([]);
   const sonPestanas = Boolean(panelId);
 
@@ -31,7 +32,7 @@ export function Selector<Id extends string>({ opciones, activa, alElegir, grupo,
   }
 
   return (
-    <div role={sonPestanas ? "tablist" : "group"} aria-label={etiqueta} className={`grid w-full gap-1 rounded-xl border border-slate-200 bg-white p-1 ${apilable ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-3"}`}>
+    <div role={sonPestanas ? "tablist" : "group"} aria-label={etiqueta} className={`grid w-full gap-1 rounded-xl border border-slate-200 bg-white p-1 ${columnas ?? (apilable ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-3")}`}>
       {opciones.map(({ id, nombre, cuenta }, i) => {
         const elegida = id === activa;
         return (

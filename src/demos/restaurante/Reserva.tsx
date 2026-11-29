@@ -71,7 +71,7 @@ export function Reserva({ b, zonaInicial, alCerrar, alVer }: { b: Brasa; zonaIni
               {fechaLarga(hecha.fecha)}, {hecha.hora}
             </b>
             <br />
-            {hecha.personas} {hecha.personas === 1 ? "persona" : "personas"} · {zonaDe(hecha.zona).nombre} · {hecha.nombre}
+            {hecha.personas} {hecha.personas === 1 ? "persona" : "personas"}, {zonaDe(hecha.zona).nombre}, {hecha.nombre}
           </p>
           <button
             type="button"
@@ -99,7 +99,7 @@ export function Reserva({ b, zonaInicial, alCerrar, alVer }: { b: Brasa; zonaIni
       nota="Guardamos su mesa 15 minutos."
       pie={
         <button type="submit" form="bm-reserva" className="bm-btn bm-terra bm-lleno">
-          Confirmar reserva{horaValida ? ` · ${horaValida}` : ""}
+          Confirmar reserva{horaValida ? `, ${horaValida}` : ""}
         </button>
       }
     >

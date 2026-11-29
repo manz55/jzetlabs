@@ -51,7 +51,7 @@ export function MiEvento({ imp, folio, alFolio, alCotizar }: { imp: Imperial; fo
           <select value={o.folio} onChange={(e) => alFolio(e.target.value)} className={`${campo} font-semibold`}>
             {mios.map((x) => (
               <option key={x.folio} value={x.folio}>
-                {x.folio} · {x.evento} {x.lugar}
+                {x.folio}, {x.evento} {x.lugar}
               </option>
             ))}
           </select>
@@ -92,10 +92,10 @@ function Banner({ o, camion }: { o: Orden; camion?: Camion }) {
     <section aria-label="Avance de su evento" className="mt-6 overflow-hidden rounded-2xl bg-[#1C1917] p-6 text-[#D6CCBF] sm:p-8">
       <p className="text-sm font-bold text-[#F0CC85]">{o.folio}</p>
       <h2 className="mt-1 text-[clamp(1.6rem,3.4vw,2.4rem)] !leading-tight !text-white">
-        {o.evento} · {o.lugar}
+        {o.evento}, {o.lugar}
       </h2>
       <p className="mt-2 first-letter:uppercase">
-        {diaLargo(o.fecha)} · {ZONAS[o.zona].nombre}
+        {diaLargo(o.fecha)}, {ZONAS[o.zona].nombre}
       </p>
 
       <ol className="mt-7 grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4">
@@ -168,11 +168,11 @@ function Qr({ texto }: { texto: string }) {
 function textoPase(o: Orden, camion?: Camion) {
   const e = o.entrega;
   return [
-    `CASA IMPERIAL · Pase de ingreso ${o.folio}`,
-    `${o.evento} · ${o.lugar}`,
+    `CASA IMPERIAL, Pase de ingreso ${o.folio}`,
+    `${o.evento}, ${o.lugar}`,
     `${diaLargo(o.fecha)}, llegada ${cronograma(o).llegada} h`,
-    camion ? `${camion.nombre} · ${camion.ton} · Placa ${camion.placa}` : "Camión por asignar",
-    camion ? `Piloto: ${camion.pilotoCompleto} · DPI ${camion.dpi}` : "",
+    camion ? `${camion.nombre}, ${camion.ton}, Placa ${camion.placa}` : "Camión por asignar",
+    camion ? `Piloto: ${camion.pilotoCompleto}, DPI ${camion.dpi}` : "",
     e?.recibe ? `Recibe: ${e.recibe}` : "",
     e?.notas ? `Acceso: ${e.notas}` : "",
   ]
@@ -210,7 +210,7 @@ function Garita({ o, camion, imp }: { o: Orden; camion?: Camion; imp: Imperial }
           <dl className="grid content-start gap-3 text-[0.95rem]">
             <div>
               <dt className="text-xs font-bold uppercase tracking-[0.1em] text-[#8A8076]">Vehículo</dt>
-              <dd className="font-bold text-[#1C1917]">{camion ? `${camion.nombre} · ${camion.ton} · Placa ${camion.placa}` : "Se asigna 24 horas antes"}</dd>
+              <dd className="font-bold text-[#1C1917]">{camion ? `${camion.nombre}, ${camion.ton}, Placa ${camion.placa}` : "Se asigna 24 horas antes"}</dd>
             </div>
             <div>
               <dt className="text-xs font-bold uppercase tracking-[0.1em] text-[#8A8076]">Piloto</dt>
@@ -220,7 +220,7 @@ function Garita({ o, camion, imp }: { o: Orden; camion?: Camion; imp: Imperial }
             <div>
               <dt className="text-xs font-bold uppercase tracking-[0.1em] text-[#8A8076]">Ingreso</dt>
               <dd className="font-bold text-[#1C1917]">
-                {diaCorto(o.fecha)}, {cronograma(o).llegada} h · con 3 montadores
+                {diaCorto(o.fecha)}, {cronograma(o).llegada} h, con 3 montadores
               </dd>
             </div>
           </dl>
@@ -344,7 +344,7 @@ function Manifiesto({ o, imp }: { o: Orden; imp: Imperial }) {
               <p className="min-w-0">
                 <b className="block text-[#1C1917]">{r.art.nombre}</b>
                 <span className="text-sm text-[#6B625B]">
-                  {qz(r.art.precio)} c/u{editable ? ` · hasta ${num(max)} ese día` : ""}
+                  {qz(r.art.precio)} c/u{editable ? `, hasta ${num(max)} ese día` : ""}
                 </span>
               </p>
               {editable ? (
@@ -372,7 +372,7 @@ function Manifiesto({ o, imp }: { o: Orden; imp: Imperial }) {
               <option value="">Agregar pieza extra del catálogo…</option>
               {extras.map((id) => (
                 <option key={id} value={id}>
-                  {ARTICULOS[id].nombre} · {qz(ARTICULOS[id].precio)} · {num(imp.libres(o.fecha, id))} libres
+                  {ARTICULOS[id].nombre}, {qz(ARTICULOS[id].precio)}, {num(imp.libres(o.fecha, id))} libres
                 </option>
               ))}
             </select>
@@ -403,7 +403,7 @@ function EstadoCuenta({ o, alPagar }: { o: Orden; alPagar: () => void }) {
         {(
           [
             ["Mobiliario", c.subtotal],
-            [`Flete y montaje · ${ZONAS[o.zona].nombre}`, c.flete],
+            [`Flete y montaje, ${ZONAS[o.zona].nombre}`, c.flete],
             ["Depósito de garantía (15%)", c.deposito],
           ] as const
         ).map(([n, v]) => (
@@ -474,7 +474,7 @@ function EstadoCuenta({ o, alPagar }: { o: Orden; alPagar: () => void }) {
             <li key={p.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
               <span className="min-w-0">
                 <b className="block text-[#1C1917]">{p.medio}</b>
-                {p.ref} · {diaCorto(p.fecha)}
+                {p.ref}, {diaCorto(p.fecha)}
               </span>
               <span className="shrink-0 text-right">
                 <b className="block text-[#1C1917]">{qz(p.monto)}</b>
@@ -522,7 +522,7 @@ function ReportarPago({ o, imp, alCerrar }: { o: Orden; imp: Imperial; alCerrar:
   return (
     <Ventana titulo="Reportar pago" alCerrar={alCerrar}>
       <p className="mt-2">
-        {o.folio} · saldo por pagar <b className="text-[#1C1917]">{qz(falta)}</b>
+        {o.folio}, saldo por pagar <b className="text-[#1C1917]">{qz(falta)}</b>
       </p>
       <form onSubmit={enviar} noValidate className="mt-5 grid gap-5">
         <fieldset className="min-w-0">
@@ -531,7 +531,7 @@ function ReportarPago({ o, imp, alCerrar }: { o: Orden; imp: Imperial; alCerrar:
             {MEDIOS.map((m) => (
               <button key={m} type="button" aria-pressed={m === medio} onClick={() => setMedio(m)} className={`flex min-h-12 min-w-0 items-center gap-2 rounded-lg border px-3 text-left text-sm font-bold transition ${m === medio ? "border-[#1C1917] bg-[#1C1917] text-white" : "border-[#D6CDC1] bg-white text-[#1C1917] hover:border-[#A16207]"}`}>
                 {esTarjeta(m) ? <CreditCard size={17} aria-hidden className="shrink-0" /> : <Landmark size={17} aria-hidden className="shrink-0" />}
-                <span className="min-w-0">{esTarjeta(m) ? `Tarjeta · ${m}` : m}</span>
+                <span className="min-w-0">{esTarjeta(m) ? `Tarjeta, ${m}` : m}</span>
               </button>
             ))}
           </div>
@@ -569,7 +569,7 @@ function HojaReserva({ o, camion, alCerrar }: { o: Orden; camion?: Camion; alCer
     ["Lugar", `${o.lugar}, ${ZONAS[o.zona].nombre}`],
     ["Montaje", `${llegada} a ${listo} h`],
     ["Recolección", `${diaLargo(recoleccion)}, 7:00 a 11:00`],
-    ["Vehículo", camion ? `${camion.nombre} · Placa ${camion.placa} · ${camion.pilotoCompleto}` : "Por asignar"],
+    ["Vehículo", camion ? `${camion.nombre}, Placa ${camion.placa}, ${camion.pilotoCompleto}` : "Por asignar"],
     ["Recibe", o.entrega?.recibe || "Por confirmar"],
     ["Acceso", o.entrega?.notas || "Sin notas"],
   ];

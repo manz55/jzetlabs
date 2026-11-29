@@ -31,9 +31,9 @@ const VISTAS = [
 ] as const;
 
 const TITULOS: Record<Vista, string> = {
-  tienda: "Vértice Studio · Demo de Jzet Labs",
-  outfit: "Arma tu Outfit · Vértice Studio",
-  admin: "Panel Admin · Vértice Studio",
+  tienda: "Vértice Studio | Demo de Jzet Labs",
+  outfit: "Arma tu Outfit, Vértice Studio",
+  admin: "Panel Admin, Vértice Studio",
 };
 
 export default function RopaDemo() {
@@ -169,7 +169,7 @@ export default function RopaDemo() {
         {conBarra && (
           <div className="vx-barra vx-oscuro">
             <div>
-              <small>{aviso || `${unidades} ${unidades === 1 ? "prenda" : "prendas"} · con envío`}</small>
+              <small>{aviso || `${unidades} ${unidades === 1 ? "prenda" : "prendas"}, con envío`}</small>
               <b>{qz(total)}</b>
             </div>
             <button type="button" className="vx-btn vx-blanco" onClick={() => setBandeja(true)}>

@@ -49,10 +49,10 @@ export default function VistaPortal({
         <div className="min-w-0">
           <h1 className="c-serif text-[1.9rem] leading-tight sm:text-[2.4rem]">Hola, {nombre}</h1>
           <p className="c-suave text-[0.86rem] font-semibold">
-            {socio.familia} · Contrato #{socio.contrato} · Nivel {socio.nivel}
+            {socio.familia}, Contrato #{socio.contrato}, Nivel {socio.nivel}
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            <span className={`c-insignia ${mora ? "c-rojo" : "c-verde"}`}>{mora ? "Cuota pendiente" : "Activo · Al día"}</span>
+            <span className={`c-insignia ${mora ? "c-rojo" : "c-verde"}`}>{mora ? "Cuota pendiente" : "Activo, Al día"}</span>
             {socio.restringido && <span className="c-insignia c-rojo">Reservas restringidas</span>}
             <span className="c-insignia c-ambar">{numero(puntosDe(club, socio).disponibles)} puntos disponibles</span>
             <button type="button" className="c-insignia cursor-pointer bg-[var(--dorado)] text-white" onClick={props.onRecargar}>
@@ -65,7 +65,7 @@ export default function VistaPortal({
           <select className="c-campo" value={socio.id} onChange={(e) => onElegirSocio(e.target.value)}>
             {club.socios.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.familia} · #{s.contrato}
+                {s.familia}, #{s.contrato}
               </option>
             ))}
           </select>

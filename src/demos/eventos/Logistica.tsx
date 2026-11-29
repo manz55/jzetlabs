@@ -57,7 +57,7 @@ function SalidaCamion({ o, imp, alSalio }: { o: Orden; imp: Imperial; alSalio: (
           {!opciones.length && <option value="">No hay camión libre</option>}
           {opciones.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.nombre} · {c.ton} · {c.piloto}
+              {c.nombre}, {c.ton}, {c.piloto}
             </option>
           ))}
         </select>
@@ -88,9 +88,9 @@ function SalidaCamion({ o, imp, alSalio }: { o: Orden; imp: Imperial; alSalio: (
 
 export function Checklist({ o, imp, alCerrar }: Base & { o: Orden }) {
   return (
-    <Ventana titulo={`Checklist de carga · ${o.folio}`} alCerrar={alCerrar} ancho="44rem">
+    <Ventana titulo={`Checklist de carga, ${o.folio}`} alCerrar={alCerrar} ancho="44rem">
       <p className="mt-2">
-        {o.evento} · {o.cliente} · {diaCorto(o.fecha)}, {o.hora} h
+        {o.evento}, {o.cliente}, {diaCorto(o.fecha)}, {o.hora} h
       </p>
       <ListaCarga o={o} imp={imp} />
       {o.estado === "reservada" && <SalidaCamion o={o} imp={imp} alSalio={alCerrar} />}
@@ -115,7 +115,7 @@ export function Despacho({ imp, alCerrar }: Base) {
                 const cosas = renglones(x.cesta);
                 return (
                   <option key={x.folio} value={x.folio}>
-                    {x.folio} · {diaCorto(x.fecha)} {x.hora} · {x.cliente} ({cosas.filter((r) => x.cargado.includes(r.id)).length}/{cosas.length} cargado)
+                    {x.folio}, {diaCorto(x.fecha)} {x.hora}, {x.cliente} ({cosas.filter((r) => x.cargado.includes(r.id)).length}/{cosas.length} cargado)
                   </option>
                 );
               })}
@@ -145,10 +145,10 @@ export function Liquidar({ imp, alCerrar, alRevisar }: Base & { alRevisar: (foli
               <button type="button" onClick={() => alRevisar(o.folio)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-[#E4DDD3] bg-white p-4 text-left hover:border-[#A16207]">
                 <span className="min-w-0">
                   <b className="block text-[#1C1917]">
-                    {o.folio} · {o.cliente}
+                    {o.folio}, {o.cliente}
                   </b>
                   <span className="text-sm">
-                    {o.evento} del {diaCorto(o.fecha)} · {ESTADOS[o.estado]}
+                    {o.evento} del {diaCorto(o.fecha)}, {ESTADOS[o.estado]}
                   </span>
                 </span>
                 <span className="shrink-0 text-right text-sm">
@@ -206,9 +206,9 @@ export function Revision({ o, imp, alCerrar }: Base & { o: Orden }) {
   const cerrada = o.estado === "liquidada";
   const poner = (id: ArtId, k: keyof Dano, n: number) => imp.cambiarOrden(o.folio, (x) => ({ ...x, revision: { ...x.revision, [id]: { ...(x.revision[id] ?? { faltan: 0, rotas: 0 }), [k]: n } } }));
   return (
-    <Ventana titulo={`${cerrada ? "Liquidación" : "Revisión de retorno"} · ${o.folio}`} alCerrar={alCerrar} ancho="58rem">
+    <Ventana titulo={`${cerrada ? "Liquidación" : "Revisión de retorno"}, ${o.folio}`} alCerrar={alCerrar} ancho="58rem">
       <p className="mt-2">
-        {o.evento} · {o.cliente} · {diaCorto(o.fecha)}
+        {o.evento}, {o.cliente}, {diaCorto(o.fecha)}
       </p>
       <div className="mt-5 grid items-start gap-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         {cerrada ? (
@@ -223,7 +223,7 @@ export function Revision({ o, imp, alCerrar }: Base & { o: Orden }) {
                   <li key={r.id} className="grid gap-2 py-3 lg:grid-cols-[minmax(0,1fr)_9.5rem_9.5rem] lg:items-end">
                     <p className="min-w-0 text-sm">
                       <b className="block text-[0.95rem] text-[#1C1917]">{r.art.nombre}</b>
-                      Salieron {num(r.n)} · reposición {qz(r.art.reposicion)}
+                      Salieron {num(r.n)}, reposición {qz(r.art.reposicion)}
                     </p>
                     {(["faltan", "rotas"] as const).map((k) => (
                       <div key={k} className="min-w-0 max-lg:grid max-lg:grid-cols-[4rem_minmax(0,1fr)] max-lg:items-center">
@@ -315,7 +315,7 @@ export function NuevaOrden({ imp, alCerrar, alCreada }: Base & { alCreada: (foli
           <select className={campo} value={d.zona} onChange={poner("zona")}>
             {ZONA_IDS.map((z) => (
               <option key={z} value={z}>
-                {ZONAS[z].nombre} · flete {qz(ZONAS[z].flete)}
+                {ZONAS[z].nombre}, flete {qz(ZONAS[z].flete)}
               </option>
             ))}
           </select>
@@ -355,10 +355,10 @@ export function NuevaOrden({ imp, alCerrar, alCreada }: Base & { alCreada: (foli
         )}
 
         <div className="rounded-xl bg-[#F3EFEA] p-4 text-sm sm:col-span-2">
-          <p className="text-[#1C1917]">{renglones(cesta).map((r) => `${num(r.n)} ${r.art.nombre.toLowerCase()}`).join(" · ") || "Sin mobiliario libre"}</p>
+          <p className="text-[#1C1917]">{renglones(cesta).map((r) => `${num(r.n)} ${r.art.nombre.toLowerCase()}`).join(", ") || "Sin mobiliario libre"}</p>
           {cortos.length > 0 && <p className="mt-2 font-semibold text-[#9F2F1E]">No alcanza el {diaCorto(d.fecha)}: {cortos.map((r) => r.art.nombre.toLowerCase()).join(", ")}. Quedó con lo libre.</p>}
           <p className="mt-2 font-bold text-[#1C1917]">
-            Total {qz(c.total)} · Anticipo {qz(c.anticipo)} · Depósito {qz(c.deposito)}
+            Total {qz(c.total)}, Anticipo {qz(c.anticipo)}, Depósito {qz(c.deposito)}
           </p>
         </div>
 

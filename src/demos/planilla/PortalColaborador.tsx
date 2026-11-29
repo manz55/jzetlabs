@@ -237,7 +237,7 @@ function FormularioSolicitud({ colaborador, planilla }: { colaborador: Colaborad
                   ? `Puede pedir de 1 a ${libres} días hábiles.`
                   : !fechaValida
                     ? "Elija una fecha a partir de mañana."
-                    : `Del ${fechaCorta(siguienteDiaHabil(desde))} al ${fechaCorta(ultimoDiaDeVacaciones(desde, dias))} · ${dias} ${dias === 1 ? "día hábil" : "días hábiles"}. Le quedan ${libres - dias}.`}
+                    : `Del ${fechaCorta(siguienteDiaHabil(desde))} al ${fechaCorta(ultimoDiaDeVacaciones(desde, dias))}, ${dias} ${dias === 1 ? "día hábil" : "días hábiles"}. Le quedan ${libres - dias}.`}
             </p>
           </>
         ) : (
@@ -287,10 +287,10 @@ function MisSolicitudes({ colaborador, solicitudes }: { colaborador: Colaborador
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-bold">
-                    {s.tipo === "vacaciones" ? `Vacaciones · ${s.dias} ${s.dias === 1 ? "día" : "días"}` : "Carta de ingresos"}
+                    {s.tipo === "vacaciones" ? `Vacaciones, ${s.dias} ${s.dias === 1 ? "día" : "días"}` : "Carta de ingresos"}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500">
-                    {s.tipo === "vacaciones" ? `Desde el ${fechaCorta(s.desde)}` : s.dirigida} · {s.id}
+                    {s.tipo === "vacaciones" ? `Desde el ${fechaCorta(s.desde)}` : s.dirigida}, {s.id}
                   </p>
                 </div>
                 <span className={`shrink-0 rounded-full px-2.5 py-1 text-[0.72rem] font-bold ${etiquetaPorEstado[s.estado].clase}`}>
@@ -333,14 +333,14 @@ export function PortalColaborador({
     {
       titulo: "Bono 14 acumulado",
       valor: qz(bono14Acumulado(colaborador)),
-      nota: "A la fecha · se paga en julio",
+      nota: "A la fecha, se paga en julio",
       icono: PiggyBank,
       color: "bg-[#1E3A8A]/10 text-[#1E3A8A]",
     },
     {
       titulo: "Aguinaldo acumulado",
       valor: qz(aguinaldoAcumulado(colaborador)),
-      nota: "A la fecha · se paga en diciembre y enero",
+      nota: "A la fecha, se paga en diciembre y enero",
       icono: Gift,
       color: "bg-slate-200 text-[#0F172A]",
     },
@@ -356,7 +356,7 @@ export function PortalColaborador({
           <div className="min-w-0">
             <h1 className="text-2xl font-extrabold">{colaborador.nombre}</h1>
             <p className="text-sm text-slate-600">
-              {colaborador.puesto} · {colaborador.area} · Ingreso {fechaCorta(colaborador.ingreso)}
+              {colaborador.puesto}, {colaborador.area}, Ingreso {fechaCorta(colaborador.ingreso)}
             </p>
           </div>
         </div>
@@ -367,7 +367,7 @@ export function PortalColaborador({
           <select id="colaborador-activo" value={colaborador.id} onChange={(e) => alCambiar(e.target.value)} className="cn-campo">
             {planilla.colaboradores.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.nombre} · {c.puesto}
+                {c.nombre}, {c.puesto}
               </option>
             ))}
           </select>

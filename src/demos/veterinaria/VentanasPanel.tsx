@@ -20,7 +20,7 @@ export function PacienteNuevo({ clinica, alCerrar, alAvisar }: Props) {
   function guardar(e: FormEvent) {
     e.preventDefault();
     const mascota = clinica.registrarPaciente(datos, hora ?? "");
-    alAvisar(`${mascota.nombre} quedó registrado${hora ? ` · agenda de hoy, ${hora12(hora)}` : ""}`);
+    alAvisar(`${mascota.nombre} quedó registrado${hora ? `, agenda de hoy, ${hora12(hora)}` : ""}`);
     alCerrar();
   }
 
@@ -84,7 +84,7 @@ export function CitaGrooming({ clinica, alCerrar, alAvisar }: Props) {
           <select value={mascota.id} onChange={(e) => setMascotaId(e.target.value)} className="hv-campo">
             {clinica.mascotas.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.nombre} · {m.dueno}
+                {m.nombre}, {m.dueno}
               </option>
             ))}
           </select>
@@ -128,7 +128,7 @@ export function Recordatorios({ clinica, alCerrar, alAvisar }: Props) {
               <li key={r.clave} className="rounded-2xl border border-[#E2E8F0] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-extrabold text-[#0F172A]">
-                    {r.mascota.dueno} · {r.mascota.telefono}
+                    {r.mascota.dueno}, {r.mascota.telefono}
                   </p>
                   {r.enviado ? (
                     <span className="hv-chip hv-chip-bien">
@@ -170,10 +170,10 @@ export function ProponerHora({ clinica, cita, alCerrar, alAvisar }: Props & { ci
     <Ventana titulo="Proponer otra hora" alCerrar={alCerrar}>
       <form onSubmit={enviar} className="grid gap-4">
         <p className="text-sm">
-          {mascota?.nombre} · {SERVICIOS[cita.servicio].nombre}
+          {mascota?.nombre}, {SERVICIOS[cita.servicio].nombre}
           {cita.solicitud && (
             <span className="block font-bold text-[#0F172A]">
-              Pidió: {fechaRelativa(cita.solicitud.fecha)} · {hora12(cita.solicitud.hora)}
+              Pidió: {fechaRelativa(cita.solicitud.fecha)}, {hora12(cita.solicitud.hora)}
             </span>
           )}
         </p>

@@ -73,7 +73,7 @@ function Fila({ clinica, cita, alEstado }: { clinica: ClinicaViva; cita: Cita; a
           {IDS_ESTADO.map((e) => (
             <option key={e} value={e}>
               {porConfirmar(cita) ? "Sin confirmar" : ESTADOS[e].panel}
-              {e === "entregada" && cita.cobro ? " · cobrada" : ""}
+              {e === "entregada" && cita.cobro ? ", cobrada" : ""}
             </option>
           ))}
         </select>

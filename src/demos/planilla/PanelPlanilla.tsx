@@ -73,7 +73,7 @@ function Nomina({ planilla, alDispersar }: { planilla: Planilla; alDispersar: ()
             Nómina Activa del Período
           </h2>
           <p className="text-[0.82rem] text-slate-500">
-            {PERIODO.rango} · pago el {fechaCorta(PERIODO.pago)}
+            {PERIODO.rango}, pago el {fechaCorta(PERIODO.pago)}
           </p>
         </div>
         <button type="button" onClick={alDispersar} disabled={pendientes === 0} className="cn-boton cn-primario">
@@ -142,7 +142,7 @@ function Nomina({ planilla, alDispersar }: { planilla: Planilla; alDispersar: ()
               <div className="min-w-0">
                 <p className="text-sm font-bold">{c.nombre}</p>
                 <p className="text-xs text-slate-500">
-                  {c.puesto} · {c.banco}
+                  {c.puesto}, {c.banco}
                 </p>
               </div>
               <EstadoPago colaborador={c} />
@@ -162,7 +162,7 @@ function Nomina({ planilla, alDispersar }: { planilla: Planilla; alDispersar: ()
             <div className="mt-3 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-slate-500 tabular-nums">
                 <HorasExtra colaborador={c} alCambiar={(h) => planilla.cambiarHoras(c.id, h)} />
-                <span>h extra · + {qz(extra)}</span>
+                <span>h extra, + {qz(extra)}</span>
               </div>
               <p className="text-base font-extrabold tabular-nums">{qz(liquido)}</p>
             </div>
@@ -172,7 +172,7 @@ function Nomina({ planilla, alDispersar }: { planilla: Planilla; alDispersar: ()
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-[#F1F5F9] px-5 py-3.5 text-sm sm:px-6">
         <p className="font-bold text-slate-600">
-          {filtro === "Todos" ? "Toda la planilla" : filtro} · {filas.length} {filas.length === 1 ? "colaborador" : "colaboradores"}
+          {filtro === "Todos" ? "Toda la planilla" : filtro}, {filas.length} {filas.length === 1 ? "colaborador" : "colaboradores"}
         </p>
         <p className="font-extrabold tabular-nums">Líquido: {qz(sumar(filas.map((f) => f.liquido)))}</p>
       </div>
@@ -188,7 +188,7 @@ function Bandeja({ planilla }: { planilla: Planilla }) {
 
   const detalle = (s: Solicitud) =>
     s.tipo === "vacaciones"
-      ? `${s.dias} ${s.dias === 1 ? "día hábil" : "días hábiles"} · ${fechaCorta(s.desde)} al ${fechaCorta(ultimoDiaDeVacaciones(s.desde, s.dias))}`
+      ? `${s.dias} ${s.dias === 1 ? "día hábil" : "días hábiles"}, ${fechaCorta(s.desde)} al ${fechaCorta(ultimoDiaDeVacaciones(s.desde, s.dias))}`
       : `Dirigida a: ${s.dirigida}`;
 
   return (
@@ -229,7 +229,7 @@ function Bandeja({ planilla }: { planilla: Planilla }) {
                     {s.tipo === "vacaciones" ? "Vacaciones" : "Constancia"}
                   </span>
                   <span className="text-xs text-slate-400 tabular-nums">
-                    {s.id} · {fechaCorta(s.creada)}
+                    {s.id}, {fechaCorta(s.creada)}
                   </span>
                 </div>
                 <p className="mt-2.5 text-sm font-bold">{colaborador.nombre}</p>
@@ -290,8 +290,8 @@ export function PanelPlanilla({ planilla }: { planilla: Planilla }) {
 
   const indicadores = [
     { titulo: "Total planilla quincenal", valor: qz(total), nota: porPagar > 0 ? `Por dispersar: ${qz(porPagar)}` : "Dispersada por completo", icono: Banknote },
-    { titulo: "Colaboradores activos", valor: String(colaboradores.length), nota: AREAS.map((a) => `${colaboradores.filter((c) => c.area === a).length} en ${a === "Administración" ? "admón." : a.toLowerCase()}`).join(" · "), icono: Users },
-    { titulo: "Aporte IGSS del mes", valor: qz(sumar([laboral, patronal])), nota: `Laboral ${qz(laboral)} · Patronal ${qz(patronal)}`, icono: ShieldCheck },
+    { titulo: "Colaboradores activos", valor: String(colaboradores.length), nota: AREAS.map((a) => `${colaboradores.filter((c) => c.area === a).length} en ${a === "Administración" ? "admón." : a.toLowerCase()}`).join(", "), icono: Users },
+    { titulo: "Aporte IGSS del mes", valor: qz(sumar([laboral, patronal])), nota: `Laboral ${qz(laboral)}, Patronal ${qz(patronal)}`, icono: ShieldCheck },
     {
       titulo: "Solicitudes de vacaciones pendientes",
       valor: String(vacaciones),

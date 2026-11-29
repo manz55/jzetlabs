@@ -81,7 +81,7 @@ export function InventarioTab({ stock, disponible, apartado, sumar, minimo, pone
               {pedir.map((f) => (
                 <li key={f.pr.id} className="flex items-center gap-3 rounded-xl p-3" style={{ background: "#fdf3ed" }}>
                   <img src={f.pr.foto} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
-                  <span className="min-w-0 flex-1 leading-tight"><b className="block truncate text-[1.05rem]">{f.pr.nombre}</b><span className="text-[0.9rem] opacity-65">{qz(f.pr.costo)} c/u · {f.dias <= 0 ? "sin existencias" : `cobertura de ${f.dias} días`}</span></span>
+                  <span className="min-w-0 flex-1 leading-tight"><b className="block truncate text-[1.05rem]">{f.pr.nombre}</b><span className="text-[0.9rem] opacity-65">{qz(f.pr.costo)} c/u, {f.dias <= 0 ? "sin existencias" : `cobertura de ${f.dias} días`}</span></span>
                   <span className="flex shrink-0 items-center gap-1">
                     <button type="button" aria-label={`Uno menos de ${f.pr.nombre}`} onClick={() => setCant({ ...cant, [f.pr.id]: Math.max(0, f.n - 1) })} className="grid h-10 w-10 place-items-center rounded-full border-2 bg-white" style={{ borderColor: "rgba(42,22,51,.25)" }}><Minus size={16} /></button>
                     <span className="w-7 text-center text-[1.15rem] font-bold tabular-nums">{f.n}</span>
@@ -168,7 +168,7 @@ function Tarjeta({ f, apartado, stockReal, sumar }: { f: { pr: Producto; disp: n
     <li className="flex min-w-0 flex-col rounded-2xl bg-white p-4" style={{ border: `1.5px solid ${f.nivel === "ya" ? N.color : LINEA}` }}>
       <div className="flex items-center gap-3">
         <img src={f.pr.foto} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
-        <span className="min-w-0 flex-1 leading-tight"><b className="block text-[1.12rem]">{f.pr.nombre}</b><span className="text-[0.92rem] opacity-65">{f.pr.marca} · {qz(f.pr.precio)}</span></span>
+        <span className="min-w-0 flex-1 leading-tight"><b className="block text-[1.12rem]">{f.pr.nombre}</b><span className="text-[0.92rem] opacity-65">{f.pr.marca}, {qz(f.pr.precio)}</span></span>
         <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[0.85rem] font-bold" style={{ background: N.fondo, color: N.color }}><Icono size={14} /> {N.t}</span>
       </div>
       <div className="mt-3 flex items-end justify-between gap-3">
@@ -179,7 +179,7 @@ function Tarjeta({ f, apartado, stockReal, sumar }: { f: { pr: Producto; disp: n
         </span>
       </div>
       <div className="mt-3 h-3 overflow-hidden rounded-full" style={{ background: LINEA }}><div className="h-full rounded-full" style={{ width: `${Math.max(5, Math.min(100, (f.dias / 45) * 100))}%`, background: N.color }} /></div>
-      <p className="mt-2 text-[0.98rem] leading-snug"><b>{f.dias <= 0 ? "Sin cobertura" : `Cobertura: ${f.dias} días`}</b> · Ventas: {f.ritmo} u./mes{apartado ? ` · ${apartado} apartada${apartado > 1 ? "s" : ""}` : ""}</p>
+      <p className="mt-2 text-[0.98rem] leading-snug"><b>{f.dias <= 0 ? "Sin cobertura" : `Cobertura: ${f.dias} días`}</b>, Ventas: {f.ritmo} u./mes{apartado ? `, ${apartado} apartada${apartado > 1 ? "s" : ""}` : ""}</p>
     </li>
   );
 }

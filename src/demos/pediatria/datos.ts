@@ -128,7 +128,7 @@ export const vacunaPor = (id: string) => VACUNAS.find((v) => v.id === id)!;
 /* cada dosis por separado, para el carné */
 export type Dosis = { clave: string; vacuna: Vacuna; mes: number; numero: number; de: number };
 export const DOSIS: Dosis[] = VACUNAS.flatMap((v) => v.meses.map((mes, i) => ({ clave: `${v.id}-${i + 1}`, vacuna: v, mes, numero: i + 1, de: v.meses.length })));
-export const nombreDosis = (d: Dosis) => (d.de > 1 ? `${d.vacuna.nombre} · dosis ${d.numero} de ${d.de}` : d.vacuna.nombre);
+export const nombreDosis = (d: Dosis) => (d.de > 1 ? `${d.vacuna.nombre}, dosis ${d.numero} de ${d.de}` : d.vacuna.nombre);
 
 /* ---------------- pediatras y motivos ---------------- */
 
@@ -141,10 +141,10 @@ export const pediatraPor = (id: string) => PEDIATRAS.find((p) => p.id === id) ??
 
 export type MotivoId = "control" | "vacunacion" | "sintomas" | "recien";
 export const MOTIVOS: { id: MotivoId; nombre: string; detalle: string; precio: number }[] = [
-  { id: "control", nombre: "Control niño sano", detalle: "Peso, talla, desarrollo y alimentación · 30 min", precio: 350 },
-  { id: "vacunacion", nombre: "Vacunación", detalle: "Revisión previa y aplicación · 30 min. La vacuna se suma aparte", precio: 100 },
-  { id: "sintomas", nombre: "Consulta por síntomas", detalle: "Fiebre, tos, diarrea, dolor de oído · 30 min", precio: 400 },
-  { id: "recien", nombre: "Recién nacido y lactancia", detalle: "Primeras semanas, peso y apoyo para amamantar · 30 min", precio: 425 },
+  { id: "control", nombre: "Control niño sano", detalle: "Peso, talla, desarrollo y alimentación, 30 min", precio: 350 },
+  { id: "vacunacion", nombre: "Vacunación", detalle: "Revisión previa y aplicación, 30 min. La vacuna se suma aparte", precio: 100 },
+  { id: "sintomas", nombre: "Consulta por síntomas", detalle: "Fiebre, tos, diarrea, dolor de oído, 30 min", precio: 400 },
+  { id: "recien", nombre: "Recién nacido y lactancia", detalle: "Primeras semanas, peso y apoyo para amamantar, 30 min", precio: 425 },
 ];
 export const motivoPor = (id: MotivoId) => MOTIVOS.find((m) => m.id === id)!;
 export const totalCita = (motivo: MotivoId, vacunas: string[]) => motivoPor(motivo).precio + vacunas.reduce((s, id) => s + vacunaPor(id).precio, 0);

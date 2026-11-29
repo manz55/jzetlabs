@@ -56,7 +56,7 @@ export function Conversacion({ id, alCerrar, avisar }: { id: string; alCerrar: (
             <label className="grid gap-1 text-[0.95rem] font-semibold"><span className="flex items-center gap-1.5"><MapPin size={16} /> Dónde</span><input value={e.lugar ?? ""} onChange={(ev) => cambiar(e.id, { lugar: ev.target.value })} placeholder="Dirección o lugar" className={campo} style={{ borderColor: "rgba(42,22,51,.25)" }} /></label>
             <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
               <button type="button" onClick={confirmar} className="pf-btn inline-flex min-h-[3rem] items-center gap-2 rounded-full px-6 text-[1.05rem] font-semibold text-white" style={{ background: e.confirmada ? "#2f6b45" : TINTA }}>{e.confirmada && <Check size={18} strokeWidth={3} />}{e.confirmada ? "Cita confirmada" : "Confirmar con la clienta"}</button>
-              <span className="text-[0.95rem] opacity-70">{e.cuando ? `${cuandoTexto(e.cuando)}${e.lugar ? ` · ${e.lugar}` : ""}` : "Aún sin fecha"}</span>
+              <span className="text-[0.95rem] opacity-70">{e.cuando ? `${cuandoTexto(e.cuando)}${e.lugar ? `, ${e.lugar}` : ""}` : "Aún sin fecha"}</span>
             </div>
           </div>
         )}
@@ -65,7 +65,7 @@ export function Conversacion({ id, alCerrar, avisar }: { id: string; alCerrar: (
           {hilo.map((m, i) => (
             <div key={i} className={m.de === "ella" ? "ml-auto max-w-[85%]" : "max-w-[85%]"}>
               <p className={`rounded-2xl px-4 py-2.5 text-[1.05rem] leading-snug ${m.de === "ella" ? "rounded-br-md text-white" : "rounded-bl-md bg-white shadow-sm"}`} style={m.de === "ella" ? { background: TINTA } : undefined}>{m.t}</p>
-              <p className={`mt-0.5 text-[0.8rem] opacity-55 ${m.de === "ella" ? "text-right" : ""}`}>{m.de === "ella" ? "Tú" : e.nombre.split(" ")[0]} · {new Date(m.fecha).toLocaleTimeString("es-GT", { hour: "numeric", minute: "2-digit" })}</p>
+              <p className={`mt-0.5 text-[0.8rem] opacity-55 ${m.de === "ella" ? "text-right" : ""}`}>{m.de === "ella" ? "Tú" : e.nombre.split(" ")[0]}, {new Date(m.fecha).toLocaleTimeString("es-GT", { hour: "numeric", minute: "2-digit" })}</p>
             </div>
           ))}
           <div ref={fin} />

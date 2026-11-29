@@ -42,7 +42,7 @@ export default function MuestraTuStore() {
               <span className="grid h-10 w-10 place-items-center rounded-full text-[0.8rem] font-black" style={{ background: ROJO }}>TU</span>
               <span className="leading-tight">
                 <span className="block text-[1.15rem] font-black tracking-tight">TU STORE</span>
-                <span className="block text-[0.75rem] text-white/60">Tecnología · Xela</span>
+                <span className="block text-[0.75rem] text-white/60">Tecnología, Xela</span>
               </span>
             </a>
             <nav className="hidden gap-1 md:flex">
@@ -86,7 +86,7 @@ export default function MuestraTuStore() {
         <main className="mx-auto max-w-6xl px-4">
           <section id="equipos" className="scroll-mt-28 py-10">
             <h2 className="text-[1.7rem] font-black">Equipos disponibles</h2>
-            <p className="text-black/60">{EQUIPOS.length} equipos · toque uno para ver fotos y especificaciones</p>
+            <p className="text-black/60">{EQUIPOS.length} equipos, toque uno para ver fotos y especificaciones</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {["Todas", "Apple", "Samsung", "Google", "Motorola"].map((m) => (
                 <button key={m} type="button" onClick={() => setMarca(m)} aria-pressed={marca === m} className="rounded-full border-2 px-4 py-2 text-[0.95rem] font-bold" style={marca === m ? { background: NEGRO, color: "#fff", borderColor: NEGRO } : { background: "#fff", borderColor: "#ddd" }}>
@@ -119,7 +119,7 @@ export default function MuestraTuStore() {
                     <div className="p-3">
                       <p className="text-[0.92rem] font-bold leading-tight">{a.nombre}</p>
                       <p className="mt-1 font-black" style={{ color: ROJO }}>{qz(a.precio)}</p>
-                      <button type="button" onClick={() => setMensaje(`Hola Tu Store, quiero este accesorio:\n\n${a.nombre} · ${qz(a.precio)}\n\n¿Lo tienen disponible?`)} className="mt-2 w-full rounded-lg py-2 text-[0.85rem] font-bold text-white" style={{ background: NEGRO }}>
+                      <button type="button" onClick={() => setMensaje(`Hola Tu Store, quiero este accesorio:\n\n${a.nombre}, ${qz(a.precio)}\n\n¿Lo tienen disponible?`)} className="mt-2 w-full rounded-lg py-2 text-[0.85rem] font-bold text-white" style={{ background: NEGRO }}>
                         Lo quiero
                       </button>
                     </div>
@@ -136,10 +136,10 @@ export default function MuestraTuStore() {
         </main>
 
         <footer className="mt-10 bg-[#111] px-4 py-8 text-center text-[0.88rem] text-white/70">
-          <p className="font-black text-white">TU STORE · Tecnología</p>
+          <p className="font-black text-white">TU STORE, Tecnología</p>
           <p className="mt-1">Torre Pradera Xela, kiosko 1, primer nivel</p>
           <button type="button" onClick={() => setTerminos(true)} className="mt-3 underline underline-offset-4">Términos y condiciones</button>
-          <p className="mt-4 text-white/45">Muestra hecha por Joshua Zet · Jzet Labs · jzetlabs.vercel.app</p>
+          <p className="mt-4 text-white/45">Muestra hecha por Joshua Zet | Jzet Labs, jzetlabs.vercel.app</p>
         </footer>
       </div>
 
@@ -162,7 +162,7 @@ function TarjetaEquipo({ e, alAbrir }: { e: Equipo; alAbrir: () => void }) {
         {e.fotos.length > 1 && <span className="absolute bottom-2 right-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[0.7rem] font-bold text-white">{e.fotos.length} fotos</span>}
       </span>
       <span className="flex flex-1 flex-col p-3">
-        <span className="text-[0.75rem] font-semibold text-black/50">{e.marca} · {e.estado}</span>
+        <span className="text-[0.75rem] font-semibold text-black/50">{e.marca}, {e.estado}</span>
         <span className="font-bold leading-tight">{e.nombre}</span>
         <span className="mt-auto pt-2">
           {o.efectivo ? (
@@ -222,7 +222,7 @@ function Ficha({ e, alCerrar, alPedir, alPagar }: { e: Equipo; alCerrar: () => v
           </div>
         )}
         <div className="p-5">
-          <p className="text-[0.82rem] font-semibold text-black/50">{e.marca} · {e.estado} · {e.color}</p>
+          <p className="text-[0.82rem] font-semibold text-black/50">{e.marca}, {e.estado}, {e.color}</p>
           <p className="text-[1.5rem] font-black leading-tight">{e.nombre}</p>
           {e.opciones.length > 1 && (
             <div className="mt-3 flex gap-2">
@@ -236,14 +236,14 @@ function Ficha({ e, alCerrar, alPedir, alPagar }: { e: Equipo; alCerrar: () => v
           <div className="mt-4 rounded-2xl bg-[#f4f4f4] p-4">
             {o.efectivo ? (
               <>
-                <p className="text-[0.85rem] text-black/55">Oferta en efectivo{e.opciones.length === 1 && o.cap !== "Consulte capacidad" ? ` · ${o.cap}` : ""}</p>
+                <p className="text-[0.85rem] text-black/55">Oferta en efectivo{e.opciones.length === 1 && o.cap !== "Consulte capacidad" ? `, ${o.cap}` : ""}</p>
                 <p className="text-[2rem] font-black leading-none" style={{ color: ROJO }}>{qz(o.efectivo)}</p>
                 {o.cuotas && <p className="mt-1 text-[0.95rem] text-black/65">Precio normal o con Visacuotas: {qz(o.cuotas)}</p>}
               </>
             ) : (
               <p className="font-bold">Escríbanos y le damos el precio de oferta.</p>
             )}
-            <p className="mt-2 text-[0.85rem] text-black/60">Envío por Guatex · paga al recibir · revise antes de pagar</p>
+            <p className="mt-2 text-[0.85rem] text-black/60">Envío por Guatex, paga al recibir, revise antes de pagar</p>
           </div>
           <h3 className="mt-5 font-black">Especificaciones</h3>
           <dl className="mt-2 overflow-hidden rounded-xl border" style={{ borderColor: "#e5e5e5" }}>
@@ -259,7 +259,7 @@ function Ficha({ e, alCerrar, alPedir, alPagar }: { e: Equipo; alCerrar: () => v
             type="button"
             onClick={() =>
               alPedir(
-                `Hola Tu Store, quiero este equipo:\n\n${e.nombre}${o.cap !== "Consulte capacidad" ? ` ${o.cap}` : ""} · ${e.color}\n${o.efectivo ? `Precio en efectivo: ${qz(o.efectivo)}` : "Precio: por favor me lo confirman"}${o.cuotas ? `\nCon Visacuotas: ${qz(o.cuotas)}` : ""}\n\n¿Lo tienen disponible? Lo quiero con envío por Guatex y pago al recibir.`,
+                `Hola Tu Store, quiero este equipo:\n\n${e.nombre}${o.cap !== "Consulte capacidad" ? ` ${o.cap}` : ""}, ${e.color}\n${o.efectivo ? `Precio en efectivo: ${qz(o.efectivo)}` : "Precio: por favor me lo confirman"}${o.cuotas ? `\nCon Visacuotas: ${qz(o.cuotas)}` : ""}\n\n¿Lo tienen disponible? Lo quiero con envío por Guatex y pago al recibir.`,
               )
             }
             className="mt-4 w-full rounded-xl py-3.5 font-black text-white"
@@ -365,8 +365,8 @@ function MiPedido() {
         </form>
         {visto && (
           <div className="mt-5">
-            <p className="font-bold">Pedido {visto} · Galaxy S23 Ultra 256 GB</p>
-            <p className="text-[0.88rem] text-black/55">Guía de Guatex: 7420 1185 · llega a Huehuetenango</p>
+            <p className="font-bold">Pedido {visto}, Galaxy S23 Ultra 256 GB</p>
+            <p className="text-[0.88rem] text-black/55">Guía de Guatex: 7420 1185, llega a Huehuetenango</p>
             <ol className="mt-4 grid gap-3">
               {pasos.map((p, i) => (
                 <li key={p} className="flex items-center gap-3">
@@ -525,7 +525,7 @@ function PagoTarjeta({ e, o, alCerrar }: { e: Equipo; o: Opcion; alCerrar: () =>
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }));
   const soloNum = (v: string) => v.replace(/\D/g, "");
   const conEspacios = (v: string) => soloNum(v).slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 ");
-  const equipo = `${e.nombre}${o.cap !== "Consulte capacidad" ? ` ${o.cap}` : ""} · ${e.color}`;
+  const equipo = `${e.nombre}${o.cap !== "Consulte capacidad" ? ` ${o.cap}` : ""}, ${e.color}`;
 
   function pagar(ev: React.FormEvent) {
     ev.preventDefault();
@@ -549,7 +549,7 @@ function PagoTarjeta({ e, o, alCerrar }: { e: Equipo; o: Opcion; alCerrar: () =>
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={paso === "procesando" ? undefined : alCerrar}>
       <div role="dialog" aria-modal="true" aria-label="Pagar con tarjeta" className="max-h-[94vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white sm:rounded-3xl" onClick={(ev) => ev.stopPropagation()}>
         <div className="flex items-center justify-between gap-3 bg-[#111] px-5 py-4 text-white">
-          <span><span className="block text-[0.8rem] text-white/60">TU STORE · pago seguro</span><span className="block font-black">{paso === "listo" ? "Pago recibido" : "Pagar con tarjeta"}</span></span>
+          <span><span className="block text-[0.8rem] text-white/60">TU STORE, pago seguro</span><span className="block font-black">{paso === "listo" ? "Pago recibido" : "Pagar con tarjeta"}</span></span>
           {paso !== "procesando" && <button type="button" onClick={alCerrar} aria-label="Cerrar" className="grid h-10 w-10 place-items-center rounded-full bg-white/10"><X size={18} /></button>}
         </div>
 
@@ -610,7 +610,7 @@ function PagoTarjeta({ e, o, alCerrar }: { e: Equipo; o: Opcion; alCerrar: () =>
             </dl>
             <p className="mt-4 text-[0.9rem] font-black">Así le llega el recibo a {f.correo.trim()}</p>
             <div className="mt-2 rounded-2xl border border-black/10 p-4 text-[0.88rem] leading-relaxed">
-              <p className="font-bold">Recibimos su pago · Pedido {pedido}</p>
+              <p className="font-bold">Recibimos su pago, Pedido {pedido}</p>
               <p className="mt-2">Hola {f.nombre.trim()}, hicimos este cobro a su tarjeta terminada en 4242:</p>
               <p className="mt-2">{equipo}<br />Total: {qz(total)}{plazo > 1 ? ` en ${plazo} cuotas` : ""}<br />{fecha}</p>
               <p className="mt-2">Le escribimos por WhatsApp al {f.telefono.replace(/(\d{4})(\d{4})/, "$1 $2")} para coordinar el envío por Guatex.</p>

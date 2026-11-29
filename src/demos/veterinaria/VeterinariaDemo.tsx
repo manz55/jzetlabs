@@ -18,9 +18,9 @@ import { Urgencias } from "./Urgencias";
 import "./veterinaria.css";
 
 const TITULOS: Record<Vista, string> = {
-  inicio: "Huella Vital · Demo de Jzet Labs",
-  mascotas: "Mis Mascotas · Huella Vital",
-  panel: "Panel Veterinaria · Huella Vital",
+  inicio: "Huella Vital | Demo de Jzet Labs",
+  mascotas: "Mis Mascotas, Huella Vital",
+  panel: "Panel Veterinaria, Huella Vital",
 };
 
 const DIRECCIONES: Record<Vista, string> = { inicio: "", mascotas: "#mis-mascotas", panel: "#panel" };

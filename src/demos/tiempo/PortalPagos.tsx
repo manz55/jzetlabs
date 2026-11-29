@@ -59,7 +59,7 @@ export function Billetera({ club, socio, onTrasladar, onRecargar }: PropsPortal 
         ))}
       </ul>
       <p className="mt-3 border-t border-white/10 pt-3 text-[0.78rem] text-white/70">
-        {numero(puntos.asignados)} pts asignados · Vencen el <b className="text-white">{fechaCorta(socio.puntosVencen)}</b>
+        {numero(puntos.asignados)} pts asignados, Vencen el <b className="text-white">{fechaCorta(socio.puntosVencen)}</b>
       </p>
       {recargas.map((r) => (
         <p key={r.id} className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/10 p-3 text-[0.8rem]">
@@ -151,7 +151,7 @@ export function CuotaAnual({ club, socio, onReportar }: PropsPortal & { onReport
         )}
       </div>
       <p className="mt-3 text-[1.6rem] font-extrabold leading-tight">
-        ${numero(plan.mantenimientoUSD)} USD · Q{numero(plan.mantenimientoQ)}
+        ${numero(plan.mantenimientoUSD)} USD, Q{numero(plan.mantenimientoQ)}
       </p>
       <p className="c-suave mt-1 text-[0.82rem]">
         {mora ? `Venció el ${fechaCorta(venceCuota(anio))}` : `Próximo cobro: ${fechaCorta(proximoCobro)}`}

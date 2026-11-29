@@ -38,7 +38,7 @@ export function Portal({ clinica, activo, alElegir, alAvisar, alAgendar }: Props
         <div role="group" aria-label="Paciente activo" className="cm-pildoras">
           {pacientes.map((p) => (
             <button key={p.id} type="button" aria-pressed={p.id === paciente.id} onClick={() => alElegir(p.id)} className="cm-pildora">
-              {p.nombre} · {p.edad} años
+              {p.nombre}, {p.edad} años
             </button>
           ))}
         </div>
@@ -66,7 +66,7 @@ export function Portal({ clinica, activo, alElegir, alAvisar, alAgendar }: Props
                     <span className="min-w-0">
                       <span className="block font-bold text-[#0F172A]">{nombreServicio(c.servicioId)}</span>
                       <span className="block text-xs">
-                        Orden {folioTexto(c.folio)} · {fechaCorta(c.fecha)}, {c.hora}
+                        Orden {folioTexto(c.folio)}, {fechaCorta(c.fecha)}, {c.hora}
                       </span>
                     </span>
                     <span className="flex items-center gap-2">

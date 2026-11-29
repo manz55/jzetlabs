@@ -1,5 +1,5 @@
 /*
- * Demo: "Dulce Abril · pastelería por encargo" (negocio inventado, datos de ejemplo, fotos de Unsplash).
+ * Demo: "Dulce Abril, pastelería por encargo" (negocio inventado, datos de ejemplo, fotos de Unsplash).
  * Lo que más les cuesta a las pastelerías: enseñar todo lo que hacen y contestar cotizaciones por mensaje.
  * Aquí la clienta ve la vitrina con fotos, escoge tamaño y sabor con el precio a la vista,
  * elige un día con cupo y aparta con la mitad. La pastelería ve en Administración qué preparar,
@@ -49,7 +49,7 @@ export default function PasteleriaDemo() {
   }, []);
   useEffect(() => {
     history.replaceState(null, "", vista === "admin" ? "#admin" : location.pathname);
-    document.title = vista === "admin" ? "Administración · Dulce Abril" : "Dulce Abril · Demo de Jzet Labs";
+    document.title = vista === "admin" ? "Administración, Dulce Abril" : "Dulce Abril | Demo de Jzet Labs";
     window.scrollTo(0, 0);
   }, [vista]);
 
@@ -78,7 +78,7 @@ function Tienda({ store, quedan }: { store: ReturnType<typeof usePedidos>; queda
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <a href="#inicio" className="leading-none">
             <span className="block text-[1.65rem] font-semibold" style={{ fontFamily: SERIF, color: FRAMBUESA }}>Dulce Abril</span>
-            <span className="block text-[0.74rem] opacity-65">pastelería por encargo · zona 13</span>
+            <span className="block text-[0.74rem] opacity-65">pastelería por encargo, zona 13</span>
           </a>
           <nav className="hidden gap-7 font-medium md:flex">
             <a href="#vitrina" className="hover:opacity-60">Pasteles</a>
@@ -329,7 +329,7 @@ function Ficha({ pastel, alCerrar, store }: { pastel: Pastel | null; alCerrar: (
     const t = por(TAMANOS, tamano);
     setVerMsg(true);
     setTexto2(
-      `Pedido nuevo para Dulce Abril:\n${p.nombre}, ${t.nombre.toLowerCase()} (${t.porciones} porciones)\nSabor: ${por(SABORES, sabor).nombre}${texto.trim() ? `\nQue diga: "${texto.trim()}"` : ""}${velas ? "\nCon velas y número" : ""}\n${fechaLarga(fecha)}, ${horario}\n${por(ENTREGAS, entrega).nombre}${direccion ? `: ${direccion}` : ""}\nTotal ${qz(total)} · anticipo ${qz(anticipo)}\n${nombre.trim()}, ${tel}`,
+      `Pedido nuevo para Dulce Abril:\n${p.nombre}, ${t.nombre.toLowerCase()} (${t.porciones} porciones)\nSabor: ${por(SABORES, sabor).nombre}${texto.trim() ? `\nQue diga: "${texto.trim()}"` : ""}${velas ? "\nCon velas y número" : ""}\n${fechaLarga(fecha)}, ${horario}\n${por(ENTREGAS, entrega).nombre}${direccion ? `: ${direccion}` : ""}\nTotal ${qz(total)}, anticipo ${qz(anticipo)}\n${nombre.trim()}, ${tel}`,
     );
   };
 
@@ -420,7 +420,7 @@ function Ficha({ pastel, alCerrar, store }: { pastel: Pastel | null; alCerrar: (
                   })}
                 </div>
                 <p className="mt-2 flex items-center gap-1.5 text-[0.82rem] opacity-65">
-                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: FRAMBUESA }} /> quedan pocos cupos · los lunes cerramos
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: FRAMBUESA }} /> quedan pocos cupos, los lunes cerramos
                 </p>
                 {fecha && (
                   <div className="mt-3 flex flex-wrap gap-2">

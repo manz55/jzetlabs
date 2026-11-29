@@ -58,7 +58,7 @@ export const SECCIONES = [
 export const urlFoto = (id: string, ancho: number, alto: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${ancho}&h=${alto}&q=72`;
 export const qz = (n: number) => `Q${n.toLocaleString("en-US")}`;
 export const codigo = (numero: number) => `#CV-${numero}`;
-export const quien = ({ vecino, casa }: Cliente) => (casa ? `${vecino} · ${/^\d/.test(casa) ? "Casa " : ""}${casa}` : vecino);
+export const quien = ({ vecino, casa }: Cliente) => (casa ? `${vecino}, ${/^\d/.test(casa) ? "Casa " : ""}${casa}` : vecino);
 export const hora = (fecha: number) => new Date(fecha).toLocaleTimeString("es-GT", { hour: "numeric", minute: "2-digit" });
 export const diaLargo = () => new Date().toLocaleDateString("es-GT", { weekday: "long", day: "numeric", month: "long" });
 
@@ -291,7 +291,7 @@ export function reporteWhatsApp(feria: Feria) {
   const porStand = r.stands.map((s) =>
     [
       `*${STANDS[s.id].nombre}: ${qz(s.total)}*`,
-      `Efectivo ${qz(s.efectivo)} · Transferencia ${qz(s.transferencia)}`,
+      `Efectivo ${qz(s.efectivo)}, Transferencia ${qz(s.transferencia)}`,
       ...s.productos.map((p) => `• ${p.nombre}: ${p.vendidas} de ${p.iniciales} vendidas, sobran ${p.sobrantes} (${qz(p.total)})`),
     ].join("\n"),
   );
@@ -302,7 +302,7 @@ export function reporteWhatsApp(feria: Feria) {
     "",
     `*Total recaudado: ${qz(r.total)}*`,
     `Efectivo en caja: ${qz(r.efectivo)}`,
-    `Transferencias: ${qz(r.bi + r.bac)} (BI ${qz(r.bi)} · BAC ${qz(r.bac)})`,
+    `Transferencias: ${qz(r.bi + r.bac)} (BI ${qz(r.bi)}, BAC ${qz(r.bac)})`,
     `Cuadre: ${qz(r.efectivo)} + ${qz(r.bi + r.bac)} = ${qz(r.total)}`,
     `Tickets: ${r.cobrados} cobrados, ${r.entregados} despachados, ${r.pendientes} pendientes`,
     ...(r.porConfirmar ? [`Por confirmar en caja: ${r.porConfirmar} (${qz(r.montoPorConfirmar)}), no incluidos arriba`] : []),

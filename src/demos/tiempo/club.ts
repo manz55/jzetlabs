@@ -175,8 +175,8 @@ export function estadosPermitidos(club: Club, estadia: Estadia): EstadoEstadia[]
 
 export function ventanaDe(estadia: Estadia) {
   return {
-    llegada: `${fechaCorta(estadia.entrada)} · ${HORA_ENTRADA}`,
-    regreso: `${fechaCorta(estadia.salida)} · ${estadia.horaSalida ?? HORA_SALIDA}`,
+    llegada: `${fechaCorta(estadia.entrada)}, ${HORA_ENTRADA}`,
+    regreso: `${fechaCorta(estadia.salida)}, ${estadia.horaSalida ?? HORA_SALIDA}`,
   };
 }
 
@@ -224,7 +224,7 @@ function reservar(club: Club, estadia: Estadia, pago?: Pago): Club {
   if (!pago) return reservado;
   const conPago = { ...reservado, pagos: [...reservado.pagos, pago] };
   if (pago.estado === "pagado") {
-    return mover(conPago, estadia.socioId, `Puntos ganados · reserva ${estadia.id}`, pago.puntosGanados);
+    return mover(conPago, estadia.socioId, `Puntos ganados, reserva ${estadia.id}`, pago.puntosGanados);
   }
   return solicitar(conPago, estadia.socioId, { tipo: "efectivo", estadiaId: estadia.id, pagoId: pago.id });
 }
@@ -298,6 +298,6 @@ export function describirInscripcion(nivel: Nivel, inscripcion: Inscripcion) {
   }
   return {
     titulo: `${inscripcion.meses} cuotas de ${quetzales(Math.ceil((plan.q / inscripcion.meses) * 100) / 100)}`,
-    detalle: `${inscripcion.marca} sin intereses · ${inscripcion.banco} · total ${quetzales(plan.q)}`,
+    detalle: `${inscripcion.marca} sin intereses, ${inscripcion.banco}, total ${quetzales(plan.q)}`,
   };
 }

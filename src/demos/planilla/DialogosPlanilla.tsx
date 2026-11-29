@@ -45,7 +45,7 @@ export function DialogoQuincena({ planilla, alCerrar }: Props) {
   }
 
   return (
-    <Dialogo titulo="Procesar quincena actual" detalle={`${PERIODO.rango} · pago el ${fechaCorta(PERIODO.pago)}`} alCerrar={alCerrar} ancho="32rem">
+    <Dialogo titulo="Procesar quincena actual" detalle={`${PERIODO.rango}, pago el ${fechaCorta(PERIODO.pago)}`} alCerrar={alCerrar} ancho="32rem">
       <dl className="divide-y divide-slate-100 border-y border-slate-200 text-sm tabular-nums">
         {[
           ["Salarios base", qz(sumar(cuentas.map((q) => q.base)))],
@@ -69,7 +69,7 @@ export function DialogoQuincena({ planilla, alCerrar }: Props) {
           return (
             <li key={banco} className="min-w-0 rounded-xl bg-[#F1F5F9] p-3 tabular-nums">
               <p className="text-xs font-bold text-[#1E3A8A]">
-                {banco} · {delBanco.length}
+                {banco}, {delBanco.length}
               </p>
               <p className="mt-1 break-words text-[0.82rem] font-extrabold">{qz(sumar(delBanco.map(liquidoDe)))}</p>
             </li>
@@ -116,7 +116,7 @@ export function DialogoDispersion({ planilla, alCerrar }: Props) {
   }
 
   return (
-    <Dialogo titulo="Generar archivo ACH" detalle={`Un archivo por banco con los pagos pendientes · ${PERIODO.nombre}`} alCerrar={alCerrar} ancho="34rem">
+    <Dialogo titulo="Generar archivo ACH" detalle={`Un archivo por banco con los pagos pendientes, ${PERIODO.nombre}`} alCerrar={alCerrar} ancho="34rem">
       <div className="flex flex-wrap gap-2">
         {BANCOS.map((b) => (
           <button key={b} type="button" aria-pressed={banco === b} onClick={() => setBanco(b)} className="cn-pildora">
@@ -190,7 +190,7 @@ export function DialogoNuevoColaborador({ planilla, alCerrar }: Props) {
           <CheckCircle2 size={44} aria-hidden className="mx-auto text-[#0F766E]" />
           <p className="mt-3 text-lg font-extrabold">{registrado.nombre} ya está en la nómina</p>
           <p className="mt-2 text-sm text-slate-600 tabular-nums">
-            Líquido de esta quincena: {qz(liquidoDe(registrado))} · {registrado.banco}
+            Líquido de esta quincena: {qz(liquidoDe(registrado))}, {registrado.banco}
           </p>
           <button type="button" onClick={alCerrar} className="cn-boton cn-primario mt-5 w-full">
             Volver al panel

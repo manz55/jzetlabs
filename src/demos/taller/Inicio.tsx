@@ -38,7 +38,7 @@ const PASOS = [
 
 const EQUIPOS = [
   { icono: ScanLine, titulo: "Diagnóstico Electrónico Bidireccional", equipo: ["Autel MaxiSys", "Launch X431"], texto: "Lectura de módulos ABS, airbag y transmisión, y programación de cuerpos de aceleración." },
-  { icono: Crosshair, titulo: "Alineación Computarizada 3D y Balanceo", equipo: ["Bancada láser 3D", "Camber · caster · convergencia"], texto: "Ajuste de ángulos con reporte impreso antes y después." },
+  { icono: Crosshair, titulo: "Alineación Computarizada 3D y Balanceo", equipo: ["Bancada láser 3D", "Camber, caster, convergencia"], texto: "Ajuste de ángulos con reporte impreso antes y después." },
   { icono: Activity, titulo: "Laboratorio de Inyección y Osciloscopio", equipo: ["Ultrasonido", "Osciloscopio"], texto: "Prueba de presión de combustible, limpieza de inyectores y medición de sensores en tiempo real." },
   { icono: Snowflake, titulo: "Estación de A/C y Frenos", equipo: ["R134a / R1234yf", "Torno para discos"], texto: "Recuperadora automatizada de gas refrigerante y rectificado de discos en torno." },
 ];
@@ -151,7 +151,7 @@ export function Inicio({
                 </span>
                 <span>
                   <b>Ing. Roberto Méndez</b>
-                  <small>Jefe de Taller · Certificación en Diagnóstico Electrónico</small>
+                  <small>Jefe de Taller, Certificación en Diagnóstico Electrónico</small>
                 </span>
               </p>
               <h3>Nuestras 3 reglas de hierro</h3>
@@ -259,7 +259,7 @@ export function Inicio({
                 </span>
                 <blockquote>{r.texto}</blockquote>
                 <p>
-                  <b>{r.nombre}</b> · {r.carro}
+                  <b>{r.nombre}</b>, {r.carro}
                 </p>
               </li>
             ))}

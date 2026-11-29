@@ -33,7 +33,7 @@ export function Pie() {
             </a>
           </nav>
         </div>
-        <p className="tabular-nums">© {new Date().getFullYear()} Jzet Labs · Guatemala</p>
+        <p className="tabular-nums">© {new Date().getFullYear()} Jzet Labs, Guatemala</p>
       </div>
     </footer>
   );

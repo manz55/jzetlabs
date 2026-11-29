@@ -128,7 +128,7 @@ function Rastreo({ p }: { p: Pedido }) {
         <div>
           <h2>{p.codigo}</h2>
           <p>
-            {p.modo === "domicilio" ? `A domicilio · ${envioDe(p.envio).nombre}` : "Recoge en restaurante"} · pedido a las {reloj(p.creado)}
+            {p.modo === "domicilio" ? `A domicilio, ${envioDe(p.envio).nombre}` : "Recoge en restaurante"}, pedido a las {reloj(p.creado)}
           </p>
         </div>
         <div className="bm-llega">
@@ -225,11 +225,11 @@ function Mesa({ r, b }: { r: Reserva; b: Brasa }) {
           </li>
           <li>
             <Users size={17} aria-hidden /> {r.personas} {r.personas === 1 ? "persona" : "personas"}
-            {r.mesa ? ` · mesa ${r.mesa}` : ""}
+            {r.mesa ? `, mesa ${r.mesa}` : ""}
           </li>
         </ul>
         <p className="bm-nota">
-          {r.codigo} · {r.nombre}
+          {r.codigo}, {r.nombre}
         </p>
 
         {r.estado === "confirmada" && editando === "no" && (

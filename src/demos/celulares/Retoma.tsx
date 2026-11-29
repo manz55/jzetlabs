@@ -105,7 +105,7 @@ export function RetomaOrden({ n }: { n: Nexus }) {
           <RefreshCw size={20} aria-hidden />
           <span>
             <b>
-              {n.retoma.modelo} · {condicion(n.retoma.estado).nombre}
+              {n.retoma.modelo}, {condicion(n.retoma.estado).nombre}
             </b>
             <small>
               {abono === 0

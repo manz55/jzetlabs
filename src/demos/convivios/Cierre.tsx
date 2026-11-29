@@ -39,7 +39,7 @@ export function Cierre({ feria, alCaja, alDespacho, alStock }: { feria: Feria; a
 
   const indicadores = [
     { nombre: "Efectivo en caja", valor: qz(r.efectivo), nota: "Debe coincidir al contar", icono: Banknote },
-    { nombre: "Transferencias BI/BAC", valor: qz(transferencias), nota: `BI ${qz(r.bi)} · BAC ${qz(r.bac)}`, icono: Landmark },
+    { nombre: "Transferencias BI/BAC", valor: qz(transferencias), nota: `BI ${qz(r.bi)}, BAC ${qz(r.bac)}`, icono: Landmark },
   ];
 
   return (
@@ -48,7 +48,7 @@ export function Cierre({ feria, alCaja, alDespacho, alStock }: { feria: Feria; a
         <div className="min-w-0">
           <h1 className="text-2xl font-extrabold sm:text-3xl">Cierre del Evento</h1>
           <p className="mt-1 text-sm font-semibold text-[#6B6560] first-letter:uppercase">
-            {diaLargo()} · cuadre para la junta directiva de {CONVIVIO.lugar}
+            {diaLargo()}, cuadre para la junta directiva de {CONVIVIO.lugar}
           </p>
         </div>
         <div className="flex w-full flex-wrap gap-2 sm:w-auto">

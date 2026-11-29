@@ -206,7 +206,7 @@ function Proxima({ cita, atelier, nombre }: { cita: Cita; atelier: Atelier; nomb
       </div>
       <p>{nombresDe(cita.servicios)}</p>
       <p className="al-suave">
-        {sucursal(cita.suc).nombre} · {estilista(cita.estilista).nombre} · desde {qz(totalDe(cita.servicios))} · {cita.folio}
+        {sucursal(cita.suc).nombre}, {estilista(cita.estilista).nombre}, desde {qz(totalDe(cita.servicios))}, {cita.folio}
       </p>
 
       {cita.estado !== "en-sillon" && modo === "" && (

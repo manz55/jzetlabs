@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { MotionConfig } from "framer-motion";
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, MessageCircle } from "lucide-react";
 import { MarcaViva } from "@/components/marca/MarcaViva";
 import { EMAIL, WA_HOLA, WHATSAPP_DISPLAY } from "@/data/site";
-import { Cifras } from "./Cifras";
+import { CierreDirecto } from "./CierreDirecto";
+import { Configurador, describirEleccion, type Eleccion } from "./Configurador";
 import { ModalLlamada } from "./ModalLlamada";
-import { Planes } from "./Planes";
+import { MuestrasEnVivo } from "./MuestrasEnVivo";
 import "@/components/inicio/inicio.css";
 
 export default function PaginaPrecios() {
+  const [eleccion, setEleccion] = useState<Eleccion>({ plan: "web", modalidad: "unico" });
   const [agendando, setAgendando] = useState(false);
+  const agendar = () => setAgendando(true);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -21,7 +24,7 @@ export default function PaginaPrecios() {
               <a href="/" className="hidden min-h-11 items-center text-slate-500 hover:text-[#09090B] sm:inline-flex">
                 Inicio
               </a>
-              <a href="/#pruebas" className="hidden min-h-11 items-center text-slate-500 hover:text-[#09090B] sm:inline-flex">
+              <a href="#pruebas" className="hidden min-h-11 items-center text-slate-500 hover:text-[#09090B] sm:inline-flex">
                 Pruebas en vivo
               </a>
               <a href={WA_HOLA} target="_blank" rel="noopener noreferrer" className="jz-boton jz-boton-chico jz-boton-tinta">
@@ -33,25 +36,14 @@ export default function PaginaPrecios() {
 
         <main>
           <section className="border-b border-slate-200">
-            <div className="jz-ancho py-12 text-center sm:py-20">
-              <h1 className="mx-auto max-w-4xl text-[2.1rem] font-extrabold leading-[1.12] text-[#09090B] sm:text-[3.1rem]">
-                Inversión clara para su negocio: pago único o suscripción mensual
-              </h1>
-              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                <a href={WA_HOLA} target="_blank" rel="noopener noreferrer" className="jz-boton jz-boton-verde">
-                  <MessageCircle size={21} aria-hidden /> Escribirme por WhatsApp
-                </a>
-                <button type="button" onClick={() => setAgendando(true)} className="jz-boton jz-boton-borde">
-                  <Phone size={18} aria-hidden /> Agendar llamada de 15 min
-                </button>
-              </div>
-              <p className="mt-4 text-[0.9rem] tabular-nums text-slate-500">
-                {WHATSAPP_DISPLAY}
-              </p>
+            <div className="jz-ancho py-7 sm:py-9">
+              <h1 className="text-[1.9rem] font-extrabold leading-[1.12] text-[#09090B] sm:text-[2.6rem]">Arme su proyecto y vea cuánto cuesta</h1>
+              <p className="mt-3 text-[1.05rem] font-medium tabular-nums text-slate-600">Desde Q1,500 en pago único o desde Q350 al mes. El precio final, el alcance y la fecha van por escrito.</p>
             </div>
           </section>
-          <Planes />
-          <Cifras />
+          <Configurador eleccion={eleccion} alElegir={setEleccion} alAgendar={agendar} />
+          <MuestrasEnVivo />
+          <CierreDirecto mensaje={`Hola, Joshua. Quiero platicar sobre: ${describirEleccion(eleccion)}.`} alAgendar={agendar} />
         </main>
 
         <footer className="mt-auto bg-[#09090B] text-zinc-300">
@@ -71,11 +63,11 @@ export default function PaginaPrecios() {
                 </li>
               </ul>
             </div>
-            <p className="mt-6 border-t border-zinc-800 pt-5 text-[0.84rem] tabular-nums text-zinc-500">© {new Date().getFullYear()} Jzet Labs · Guatemala</p>
+            <p className="mt-6 border-t border-zinc-800 pt-5 text-[0.84rem] tabular-nums text-zinc-500">© {new Date().getFullYear()} Jzet Labs, Guatemala</p>
           </div>
         </footer>
 
-        <ModalLlamada abierto={agendando} alCerrar={() => setAgendando(false)} />
+        <ModalLlamada abierto={agendando} proyecto={describirEleccion(eleccion)} alCerrar={() => setAgendando(false)} />
       </div>
     </MotionConfig>
   );

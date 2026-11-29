@@ -61,7 +61,7 @@ export default function MuestraStudioPrivee() {
             <span className="serif grid h-11 w-11 place-items-center rounded-full border text-[1.05rem]" style={{ borderColor: ORO, color: ORO }}>SP</span>
             <span className="leading-tight">
               <span className="serif block text-[1.25rem]">Studio Privée</span>
-              <span className="block text-[0.78rem]" style={{ color: "#7a6d60" }}>Lujo con historia · Guatemala</span>
+              <span className="block text-[0.78rem]" style={{ color: "#7a6d60" }}>Lujo con historia, Guatemala</span>
             </span>
           </a>
           <nav className="hidden gap-1 md:flex">
@@ -96,7 +96,7 @@ export default function MuestraStudioPrivee() {
               <Gift size={18} /> Ideas para regalar
             </button>
           </div>
-          <p className="mt-5 text-[0.95rem] text-[#7a6d60]">Apartas con el 20% · Envíos a toda Guatemala · Empaque de regalo</p>
+          <p className="mt-5 text-[0.95rem] text-[#7a6d60]">Apartas con el 20%, Envíos a toda Guatemala, Empaque de regalo</p>
         </div>
         <img src={PIEZAS[0].fotos[0]} alt="Vestido Wilfred de Aritzia junto a un árbol de Navidad" className="aspect-[4/5] max-h-[620px] w-full rounded-[28px] object-cover md:aspect-[4/5]" />
       </section>
@@ -248,7 +248,7 @@ function Ficha({ p, alCerrar, alApartar, favorita, alFavorita }: { p: Pieza; alC
   function apartar() {
     const lineas = [
       `Hola, soy ${nombre.trim()}. Quiero apartar:`,
-      ...(p.partes ? partes.map((x) => `• ${x.marca ? x.marca + " · " : ""}${x.nombre}${x.talla ? ` (talla ${x.talla})` : ""}: ${x.sp ?? "precio por confirmar"}`) : [`• ${p.marca} · ${p.titulo}${p.talla ? ` (talla ${p.talla})` : ""}: ${p.sp}`]),
+      ...(p.partes ? partes.map((x) => `• ${x.marca ? x.marca + ", " : ""}${x.nombre}${x.talla ? ` (talla ${x.talla})` : ""}: ${x.sp ?? "precio por confirmar"}`) : [`• ${p.marca}, ${p.titulo}${p.talla ? ` (talla ${p.talla})` : ""}: ${p.sp}`]),
       `Total: ${formato(total, m)}${pendiente ? " + lo que esté por confirmar" : ""}`,
       `Anticipo para apartar (20%): ${formato(anticipo, m)}`,
       ...(regalo ? [`Es para regalo${tarjeta.trim() ? `. Tarjeta: “${tarjeta.trim()}”` : ""}`] : []),
@@ -284,7 +284,7 @@ function Ficha({ p, alCerrar, alApartar, favorita, alFavorita }: { p: Pieza; alC
                       <input type="checkbox" className="mt-1 h-5 w-5" checked={elegidas.includes(i)} onChange={() => setElegidas((l) => (l.includes(i) ? l.filter((n) => n !== i) : [...l, i]))} />
                       <span className="flex-1">
                         <span className="block text-[0.98rem]">{x.nombre}</span>
-                        <span className="block text-[0.85rem] text-[#7a6d60]">{[x.marca, x.talla && `Talla ${x.talla}`].filter(Boolean).join(" · ")}</span>
+                        <span className="block text-[0.85rem] text-[#7a6d60]">{[x.marca, x.talla && `Talla ${x.talla}`].filter(Boolean).join(", ")}</span>
                       </span>
                       <span className="text-right">
                         <span className="block font-medium" style={{ color: VINO }}>{x.sp ?? "Por confirmar"}</span>
@@ -467,8 +467,8 @@ function MiPedido() {
       {visto === "no" && <p className="mt-3 rounded-xl bg-white p-4 text-[1rem]">No encontramos ese código. Revisa que esté bien escrito o pregúntanos por el chat.</p>}
       {visto === "ok" && (
         <div className="mt-4 rounded-2xl border bg-white p-5" style={{ borderColor: PIEDRA }}>
-          <p className="text-[1.05rem]"><b>{pd.codigo}</b> · a nombre de {pd.nombre}{pd.regalo ? " · para regalo" : ""}</p>
-          <p className="mt-1 text-[0.95rem] text-[#7a6d60]">{pd.piezas.join(" · ")}</p>
+          <p className="text-[1.05rem]"><b>{pd.codigo}</b>, a nombre de {pd.nombre}{pd.regalo ? ", para regalo" : ""}</p>
+          <p className="mt-1 text-[0.95rem] text-[#7a6d60]">{pd.piezas.join(", ")}</p>
           <ol className="mt-5 space-y-0">
             {pd.pasos.map(([t, f], k) => {
               const hecho = k <= pd.actual;

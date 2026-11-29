@@ -35,7 +35,7 @@ export function Logo({ claro = false }: { claro?: boolean }) {
             claro ? "text-slate-400" : "text-slate-500 max-sm:hidden"
           }`}
         >
-          ABASTECIMIENTO MAYORISTA · GUATEMALA
+          ABASTECIMIENTO MAYORISTA, GUATEMALA
         </span>
       </span>
     </span>
@@ -176,7 +176,7 @@ export function Nav({
                   {cajasPedido}
                   <span className="max-sm:sr-only">
                     {" "}
-                    {cajasPedido === 1 ? "caja" : "cajas"} · {qz(totalPedido)}
+                    {cajasPedido === 1 ? "caja" : "cajas"}, {qz(totalPedido)}
                   </span>
                 </span>
               )}
@@ -184,7 +184,7 @@ export function Nav({
           ) : (
             <span className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-[#F1F5F9] px-3.5 py-1.5 text-[0.76rem] font-semibold text-slate-600 sm:inline-flex">
               <MapPin size={13} aria-hidden className="text-[#1E3A8A]" />
-              Centro de Distribución · Calzada Aguilar Batres
+              Centro de Distribución, Calzada Aguilar Batres
             </span>
           )}
 
@@ -275,7 +275,7 @@ export function Nav({
             ) : (
               <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-[#F1F5F9] px-3 py-2.5 text-xs font-semibold text-slate-600">
                 <MapPin size={14} aria-hidden className="shrink-0 text-[#1E3A8A]" />
-                Centro de Distribución · Calzada Aguilar Batres
+                Centro de Distribución, Calzada Aguilar Batres
               </div>
             )}
           </div>

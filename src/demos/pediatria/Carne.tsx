@@ -46,7 +46,7 @@ export function Carne({ clinica, pacienteId, alElegir }: { clinica: Clinica; pac
                     <strong>{p.nombre}</strong>
                     {p.familia && <span className="pa-en-portal">Carné visible en Portal Padres</span>}
                     <small data-pendiente={r.pendientes > 0}>
-                      {edadTexto(r.meses)} · {r.pendientes ? `${r.pendientes} ${r.pendientes === 1 ? "dosis pendiente" : "dosis pendientes"}` : "al día"}
+                      {edadTexto(r.meses)}, {r.pendientes ? `${r.pendientes} ${r.pendientes === 1 ? "dosis pendiente" : "dosis pendientes"}` : "al día"}
                     </small>
                   </button>
                 </li>
@@ -59,7 +59,7 @@ export function Carne({ clinica, pacienteId, alElegir }: { clinica: Clinica; pac
         <div className="pa-caja">
           <h2>{paciente.nombre}</h2>
           <p className="pa-suave">
-            {edadTexto(info.meses)} · nació el {fechaCorta(paciente.nacimiento)} · {paciente.tutor} · {paciente.telefono}
+            {edadTexto(info.meses)}, nació el {fechaCorta(paciente.nacimiento)}, {paciente.tutor}, {paciente.telefono}
           </p>
           <div className="pa-avance" role="img" aria-label={`${info.puestas} de ${info.total} dosis de su edad`}>
             <span style={{ width: `${info.total ? (info.puestas / info.total) * 100 : 100}%` }} />
@@ -96,7 +96,7 @@ export function Carne({ clinica, pacienteId, alElegir }: { clinica: Clinica; pac
                           <strong>{nombreDosis(d)}</strong>
                           <small>
                             {puesta
-                              ? `Aplicada el ${fechaCorta(puesta.fecha)} · lote ${puesta.lote} · ${pediatraPor(puesta.pediatraId).nombre}`
+                              ? `Aplicada el ${fechaCorta(puesta.fecha)}, lote ${puesta.lote}, ${pediatraPor(puesta.pediatraId).nombre}`
                               : aCriterio(d)
                                 ? "Según indicación del pediatra"
                                 : d.mes === 0

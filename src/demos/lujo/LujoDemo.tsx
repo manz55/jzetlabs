@@ -56,7 +56,7 @@ function Boutique({ d, setD }: PropsDatos) {
   const [ficha, setFicha] = useState<Pieza | null>(null);
   const [mensaje, setMensaje] = useState<{ texto: string; que: string } | null>(null);
   useEffect(() => {
-    document.title = "Maison Solène · Demo de Jzet Labs";
+    document.title = "Maison Solène | Demo de Jzet Labs";
   }, []);
   const lista = PIEZAS.filter((p) => cat === "Todo" || p.categoria === cat);
   const disponibles = PIEZAS.filter((p) => estadoDe(d, p.id) === "disponible").length;
@@ -80,7 +80,7 @@ function Boutique({ d, setD }: PropsDatos) {
             <span className={`block text-[0.95rem] sm:text-[1.1rem] uppercase tracking-[0.32em]`} style={{ fontFamily: DIDONE }}>
               Maison Solène
             </span>
-            <span className={`mt-1 block text-[0.88rem] ${CAPS} opacity-60`}>Luxury resale · Guatemala</span>
+            <span className={`mt-1 block text-[0.88rem] ${CAPS} opacity-60`}>Luxury resale, Guatemala</span>
           </a>
           <nav className={`col-start-3 hidden md:flex justify-end gap-7 text-[0.88rem] ${CAPS}`}>
             <a href="#curaduria" className={enlace}>
@@ -165,7 +165,7 @@ function Boutique({ d, setD }: PropsDatos) {
                   )}
                 </div>
                 <p className={`mt-4 text-[0.88rem] ${CAPS} opacity-55`}>
-                  {p.categoria} · {p.condicion}
+                  {p.categoria}, {p.condicion}
                 </p>
                 <p className="mt-1.5 text-[1.15rem] sm:text-[1.35rem] leading-tight" style={{ fontFamily: DIDONE }}>
                   {p.nombre}
@@ -239,7 +239,7 @@ function Boutique({ d, setD }: PropsDatos) {
         <p className="mt-8 text-[1.5rem] sm:text-[2rem] leading-snug" style={{ fontFamily: DIDONE }}>
           “Compré mi primer bolso de diseñador aquí. Llegó impecable, con su funda y una nota escrita a mano.”
         </p>
-        <p className={`mt-5 text-[0.88rem] ${CAPS} opacity-55`}>Valeria G. · Opinión de ejemplo</p>
+        <p className={`mt-5 text-[0.88rem] ${CAPS} opacity-55`}>Valeria G. (opinión de ejemplo)</p>
       </section>
 
       {/* ficha de la pieza */}
@@ -276,7 +276,7 @@ function Ficha({ p, estado, alPedir, alApartar }: { p: Pieza; estado: Estado; al
       </div>
       <div className="p-6 sm:p-9">
         <p className={`text-[0.88rem] ${CAPS}`} style={{ color: BRONCE }}>
-          {p.categoria} · Pieza única
+          {p.categoria}, Pieza única
         </p>
         <h3 className="mt-2 pr-8 text-[1.9rem] leading-[1.05] font-normal !text-[#0f2a21]" style={{ fontFamily: DIDONE }}>
           {p.nombre}

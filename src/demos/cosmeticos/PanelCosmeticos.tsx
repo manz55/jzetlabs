@@ -22,8 +22,8 @@ const TONOS = [
   { id: "t7", n: "Cacao", hex: "#6f4226", s: 1 }, { id: "t8", n: "Café", hex: "#52301c", s: 4 }, { id: "t9", n: "Ébano", hex: "#3a2114", s: 2 },
 ];
 const CURSOS = [
-  { id: "c1", n: "Automaquillaje: piel y ojos", fecha: "Sáb 29 nov · 9:00", cupo: 8, inscritas: ["Carolina M.", "Lucía P.", "Andrea S.", "Karla O.", "Mónica R.", "Paola C.", "Gaby L."], precio: 350 },
-  { id: "c2", n: "Maquillaje social para eventos", fecha: "Sáb 6 dic · 14:00", cupo: 8, inscritas: ["Sofía H.", "Daniela T."], precio: 450 },
+  { id: "c1", n: "Automaquillaje: piel y ojos", fecha: "Sáb 29 nov, 9:00", cupo: 8, inscritas: ["Carolina M.", "Lucía P.", "Andrea S.", "Karla O.", "Mónica R.", "Paola C.", "Gaby L."], precio: 350 },
+  { id: "c2", n: "Maquillaje social para eventos", fecha: "Sáb 6 dic, 14:00", cupo: 8, inscritas: ["Sofía H.", "Daniela T."], precio: 450 },
 ];
 const PEDIDOS_INICIAL = [
   { id: "p1", quien: "Ana Lucía Cruz", tel: "5544 1290", items: "Base líquida Miel + corrector Marfil", total: 395, estado: 0 },
@@ -31,7 +31,7 @@ const PEDIDOS_INICIAL = [
   { id: "p3", quien: "Daniela Ortiz", tel: "5021 9087", items: "Base líquida Cacao", total: 240, estado: 2 },
 ];
 const PASOS = ["Por preparar", "Enviado", "Entregado"];
-const FRECUENTES = [{ n: "Carolina M.", d: "5 compras · base Miel" }, { n: "Lucía P.", d: "4 compras · tono Marfil" }, { n: "Karla O.", d: "3 compras y 2 cursos" }];
+const FRECUENTES = [{ n: "Carolina M.", d: "5 compras, base Miel" }, { n: "Lucía P.", d: "4 compras, tono Marfil" }, { n: "Karla O.", d: "3 compras y 2 cursos" }];
 
 function Btn({ children, alTocar, color = MOCCA, ancho = false }: { children: ReactNode; alTocar: () => void; color?: string; ancho?: boolean }) {
   return <button type="button" onClick={alTocar} className={`inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-full px-5 py-2 text-[0.92rem] font-bold text-white transition hover:brightness-110 active:scale-[0.97] ${ancho ? "w-full" : ""}`} style={{ background: color }}>{children}</button>;
@@ -94,7 +94,7 @@ export default function PanelCosmeticos() {
             <div className="mt-3 grid gap-3">
               {cursos.map((c) => { const llenos = c.inscritas.length, quedan = c.cupo - llenos; return (
                 <article key={c.id} className="rounded-2xl bg-white p-4" style={{ border: `2px solid ${quedan === 0 ? OK : "rgba(59,36,27,.12)"}` }}>
-                  <p className="text-[1.25rem] italic leading-tight" style={{ fontFamily: TITULO }}>{c.n}</p><p className="text-[0.88rem] opacity-70">{c.fecha} · {qz(c.precio)}</p>
+                  <p className="text-[1.25rem] italic leading-tight" style={{ fontFamily: TITULO }}>{c.n}</p><p className="text-[0.88rem] opacity-70">{c.fecha}, {qz(c.precio)}</p>
                   <div className="mt-2 flex gap-1" aria-label={`${llenos} de ${c.cupo} lugares`}>{Array.from({ length: c.cupo }, (_, i) => <span key={i} className="h-6 flex-1 rounded" style={{ background: i < llenos ? AMBAR : "rgba(59,36,27,.12)" }} />)}</div>
                   <p className="mt-1 text-[0.88rem] font-bold" style={{ color: quedan <= 1 ? ROJO : MOCCA }}>{quedan === 0 ? "Cupo lleno" : `Quedan ${quedan} lugares`}</p>
                   <p className="mt-1 text-[0.82rem] opacity-65">{c.inscritas.join(", ")}</p>
@@ -105,7 +105,7 @@ export default function PanelCosmeticos() {
           </section>
           <section className="rounded-2xl p-4" style={{ background: ROSA }}>
             <h2 className="text-[1.3rem] italic" style={{ fontFamily: TITULO }}>Clientas frecuentes</h2>
-            <ul className="mt-2 grid gap-1.5">{FRECUENTES.map((f) => <li key={f.n} className="flex items-center gap-2 text-[0.92rem]"><Check size={15} style={{ color: OK }} /> <b>{f.n}</b> <span className="opacity-70">· {f.d}</span></li>)}</ul>
+            <ul className="mt-2 grid gap-1.5">{FRECUENTES.map((f) => <li key={f.n} className="flex items-center gap-2 text-[0.92rem]"><Check size={15} style={{ color: OK }} /> <b>{f.n}</b> <span className="opacity-70">{f.d}</span></li>)}</ul>
           </section>
         </aside>
       </main>

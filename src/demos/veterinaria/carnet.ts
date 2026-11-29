@@ -15,9 +15,9 @@ export const pesoActual = (mascota: Mascota) => {
 
 export function resumenCarnet(mascota: Mascota) {
   return [
-    `*Carnet de ${mascota.nombre} · Huella Vital*`,
+    `*Carnet de ${mascota.nombre} — Huella Vital*`,
     `Expediente ${mascota.expediente}`,
-    `${mascota.especie === "perro" ? "Perro" : "Gato"} · ${mascota.raza} · ${mascota.edad}`,
+    `${mascota.especie === "perro" ? "Perro" : "Gato"}, ${mascota.raza}, ${mascota.edad}`,
     `Peso actual: ${pesoActual(mascota)}`,
     `Propietario: ${mascota.dueno}`,
     "",
@@ -25,6 +25,6 @@ export function resumenCarnet(mascota: Mascota) {
       (v) => `• ${v.nombre} (${vigencia(v.proxima).texto}): aplicada ${fechaCorta(v.aplicada)}, refuerzo ${fechaCorta(v.proxima)}. ${v.medico}, colegiado ${colegiadoDe(v.medico)}.`,
     ),
     "",
-    `${SEDE.direccion} · Tel. ${SEDE.telefono}`,
+    `${SEDE.direccion}, Tel. ${SEDE.telefono}`,
   ].join("\n");
 }

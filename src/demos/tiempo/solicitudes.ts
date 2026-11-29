@@ -142,7 +142,7 @@ function aprobar(club: Club, solicitud: Solicitud): Club {
           concepto: `Recarga de ${numero(solicitud.puntos)} puntos`,
           moneda: solicitud.moneda,
           ...montosDe(paquete.usd),
-          metodo: `${solicitud.metodo} · ref. ${solicitud.referencia}`,
+          metodo: `${solicitud.metodo}, ref. ${solicitud.referencia}`,
           estado: "pagado",
           puntosGanados: solicitud.puntos,
           fecha: HOY,
@@ -154,7 +154,7 @@ function aprobar(club: Club, solicitud: Solicitud): Club {
   if (solicitud.tipo === "efectivo") {
     const pago = club.pagos.find((p) => p.id === solicitud.pagoId)!;
     const pagado = { ...club, pagos: actualizar(club.pagos, pago.id, (p) => ({ ...p, estado: "pagado" as const })) };
-    return mover(pagado, socioId, `Puntos ganados · reserva ${solicitud.estadiaId}`, pago.puntosGanados);
+    return mover(pagado, socioId, `Puntos ganados, reserva ${solicitud.estadiaId}`, pago.puntosGanados);
   }
 
   const estadia = club.estadias.find((e) => e.id === solicitud.estadiaId)!;
@@ -191,7 +191,7 @@ function aprobar(club: Club, solicitud: Solicitud): Club {
         puntos: estadia.puntos + diferencia,
         recepcionConfirmada: false,
       });
-      return mover(cambiado, socioId, `Cambio de fechas · ${estadia.id}`, -diferencia);
+      return mover(cambiado, socioId, `Cambio de fechas, ${estadia.id}`, -diferencia);
     }
   }
 }
@@ -231,29 +231,29 @@ export function describirSolicitud(club: Club, solicitud: Solicitud) {
   if (solicitud.tipo === "pago") {
     return {
       titulo: `Comprobante de mantenimiento ${solicitud.anio}`,
-      detalle: `${solicitud.banco} · boleta ${solicitud.boleta}`,
+      detalle: `${solicitud.banco}, boleta ${solicitud.boleta}`,
     };
   }
   if (solicitud.tipo === "recarga") {
     return {
       titulo: `Recarga de ${numero(solicitud.puntos)} puntos`,
-      detalle: `${solicitud.metodo} · referencia ${solicitud.referencia}`,
+      detalle: `${solicitud.metodo}, referencia ${solicitud.referencia}`,
     };
   }
   const estadia = club.estadias.find((e) => e.id === solicitud.estadiaId);
-  const referencia = estadia ? `${estadia.villa} · ${estadia.id}` : solicitud.estadiaId;
+  const referencia = estadia ? `${estadia.villa}, ${estadia.id}` : solicitud.estadiaId;
   switch (solicitud.tipo) {
     case "efectivo": {
       const pago = club.pagos.find((p) => p.id === solicitud.pagoId)!;
-      return { titulo: `Pago en efectivo de ${enMoneda(pago, pago.moneda)}`, detalle: `${pago.concepto} · ${pago.metodo}` };
+      return { titulo: `Pago en efectivo de ${enMoneda(pago, pago.moneda)}`, detalle: `${pago.concepto}, ${pago.metodo}` };
     }
     case "pase":
       return {
         titulo: `Pase de invitado para ${solicitud.invitado}`,
-        detalle: `${referencia} · ${documentoCompleto(solicitud)} · ${solicitud.edad} años`,
+        detalle: `${referencia}, ${documentoCompleto(solicitud)}, ${solicitud.edad} años`,
       };
     case "transporte":
-      return { titulo: "Transporte solicitado", detalle: `${solicitud.servicio}, ${solicitud.hora} · ${referencia}` };
+      return { titulo: "Transporte solicitado", detalle: `${solicitud.servicio}, ${solicitud.hora}, ${referencia}` };
     case "huesped":
       return { titulo: `Agregar huésped: ${solicitud.persona.nombre}`, detalle: referencia };
     case "upgrade":
@@ -299,7 +299,7 @@ export function compararSolicitud(club: Club, solicitud: Solicitud): Comparacion
     case "huesped":
       return [
         fila("Huéspedes", nombres(estadia.huespedes), nombres([...estadia.huespedes, solicitud.persona])),
-        fila("Nuevo", "—", `${documentoCompleto(solicitud.persona)} · ${solicitud.persona.edad} años`),
+        fila("Nuevo", "—", `${documentoCompleto(solicitud.persona)}, ${solicitud.persona.edad} años`),
       ];
     case "transporte":
       return [fila("Transporte", estadia.traslado ?? "Sin transporte", `${solicitud.servicio}, ${solicitud.hora}`)];

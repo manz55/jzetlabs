@@ -115,7 +115,7 @@ export function CitaRapida({ clinica, pedido, alCerrar, alPortal }: { clinica: C
               <select value={motivo} onChange={poner((v) => setMotivo(v as MotivoId))}>
                 {MOTIVOS.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.nombre} · {formatoQ(m.precio)}
+                    {m.nombre}, {formatoQ(m.precio)}
                   </option>
                 ))}
               </select>

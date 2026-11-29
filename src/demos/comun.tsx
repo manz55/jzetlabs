@@ -60,7 +60,7 @@ export function BandaDemos() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2">
         <a href="/" className="min-w-0 shrink truncate hover:text-white">
           ← <span className={actual?.avisoSiempre ? undefined : "hidden sm:inline"}>Demo de </span><b className="text-white">Jzet Labs</b>
-          <span className="hidden sm:inline"> · datos de ejemplo</span>
+          <span className="hidden sm:inline">, datos de ejemplo</span>
         </a>
         <div className="flex shrink-0 items-center gap-2">
           {actual && <span className={`pastilla-demo-activa ${actual.avisoSiempre ? "hidden sm:inline-block" : "inline-block"} max-w-[7.5rem] truncate rounded-full bg-white/10 px-3 py-1 font-semibold text-white sm:max-w-none`}>{actual.nombre}</span>}

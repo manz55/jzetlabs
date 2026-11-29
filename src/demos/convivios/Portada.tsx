@@ -83,7 +83,7 @@ function Contador({ esHoy, alCambiar }: { esHoy: boolean; alCambiar: (v: boolean
       <div role="status" className="mt-3">
         {esHoy ? (
           <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="rounded-xl bg-[#15803D] px-4 py-2 text-lg font-extrabold text-white">¡Es hoy! · En curso</span>
+            <span className="rounded-xl bg-[#15803D] px-4 py-2 text-lg font-extrabold text-white">¡Es hoy! En curso</span>
             <span className="flex items-center gap-1.5 font-bold">
               <Clock size={17} aria-hidden className="text-[#B91C1C]" /> {CONVIVIO.horario}
             </span>
@@ -92,10 +92,10 @@ function Contador({ esHoy, alCambiar }: { esHoy: boolean; alCambiar: (v: boolean
           <>
             <p className="flex items-center gap-2.5 text-2xl font-extrabold">
               <CalendarClock size={24} aria-hidden className="shrink-0 text-[#B91C1C]" />
-              {dias === 1 ? "Falta 1 día" : `Faltan ${dias} días`} · {horas % 24} h
+              {dias === 1 ? "Falta 1 día" : `Faltan ${dias} días`}, {horas % 24} h
             </p>
             <p className="mt-1 text-sm font-semibold text-[#6B6560]">
-              <span className="inline-block first-letter:uppercase">{apertura.toLocaleDateString("es-GT", { weekday: "long", day: "numeric", month: "long" })}</span> · {CONVIVIO.horario}
+              <span className="inline-block first-letter:uppercase">{apertura.toLocaleDateString("es-GT", { weekday: "long", day: "numeric", month: "long" })}</span>, {CONVIVIO.horario}
             </p>
           </>
         )}

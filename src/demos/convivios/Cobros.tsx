@@ -245,7 +245,7 @@ export function MesaCobros({ feria, cuenta, alCuenta, rol, alRol, emitido, alEmi
         <div className="fixed inset-x-3 bottom-3 z-30 xl:hidden">
           <button type="button" onClick={() => irA("tf-cuenta")} className="tf-boton mx-auto !min-h-14 w-full max-w-md justify-between !rounded-2xl bg-[#18181B] text-white shadow-2xl">
             <span>
-              {piezas} {piezas === 1 ? "producto" : "productos"} · {qz(total)}
+              {piezas} {piezas === 1 ? "producto" : "productos"}, {qz(total)}
             </span>
             <span className="flex items-center gap-1.5">
               {esCaja ? "Ir a cobrar" : "Ver mi pedido"} <ArrowDown size={17} aria-hidden />

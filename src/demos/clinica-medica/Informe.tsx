@@ -8,7 +8,7 @@ export function HojaDeInforme({ cita, paciente }: { cita: Cita; paciente: Pacien
   const fuera = filas.filter((f) => f.fuera).length;
   const datos = [
     ["Paciente", paciente.nombre],
-    ["Edad y sexo", `${paciente.edad} años · ${paciente.sexo === "F" ? "Mujer" : "Hombre"}`],
+    ["Edad y sexo", `${paciente.edad} años, ${paciente.sexo === "F" ? "Mujer" : "Hombre"}`],
     ["Orden", folioTexto(cita.folio)],
     ["Toma de muestra", `${fechaCorta(cita.fecha)}, ${cita.hora}`],
   ];

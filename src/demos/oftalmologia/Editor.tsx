@@ -37,8 +37,8 @@ function FormularioGraduacion({ clinica, paciente, enfoque, alAvisar }: { clinic
     <form onSubmit={guardar} onChange={() => setError("")} noValidate className="grid gap-3">
       <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-2 gap-y-2">
         <span />
-        <span className="text-center text-sm font-extrabold text-[#1E3A8A]">OD · derecho</span>
-        <span className="text-center text-sm font-extrabold text-[#1E3A8A]">OI · izquierdo</span>
+        <span className="text-center text-sm font-extrabold text-[#1E3A8A]">OD, derecho</span>
+        <span className="text-center text-sm font-extrabold text-[#1E3A8A]">OI, izquierdo</span>
         {CAMPOS_OJO.map((campo, i) => (
           <div key={campo.id} className="contents">
             <span className="text-sm font-bold text-[#475569]">{campo.nombre}</span>
@@ -98,12 +98,12 @@ function EntregaYCobro({ clinica, paciente, alAvisar }: { clinica: ClinicaViva; 
           <div key={o.id} className="rounded-2xl border border-[#E2E8F0] p-3">
             <p className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-extrabold tabular-nums text-[#0F172A]">
-                {o.id} · Aro {aroPorId(o.aroId)?.nombre}
+                {o.id}, Aro {aroPorId(o.aroId)?.nombre}
               </span>
               <span className={`cv-chip ${o.etapa === 4 ? "cv-chip-bien" : "cv-chip-pronto"}`}>{o.entregada ? "Entregados" : ETAPAS[o.etapa - 1].estado}</span>
             </p>
             <p className="mt-1 text-xs tabular-nums">
-              {o.lente} · {qz(o.total)} · {saldo ? `saldo ${qz(saldo)}` : "pagado"}
+              {o.lente}, {qz(o.total)}, {saldo ? `saldo ${qz(saldo)}` : "pagado"}
             </p>
             {!o.entregada && (
               <div className="mt-3 grid gap-2">
@@ -190,7 +190,7 @@ export function EditorRapido({ clinica, activo, pestana, enfoque, alElegir, alPe
           {clinica.pacientes.map((p) => (
             <option key={p.id} value={p.id}>
               {p.nombre}
-              {p.edad ? ` · ${p.edad} años` : ""}
+              {p.edad ? `, ${p.edad} años` : ""}
             </option>
           ))}
         </select>

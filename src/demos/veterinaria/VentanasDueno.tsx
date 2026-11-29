@@ -86,7 +86,7 @@ export function SolicitarCita({ clinica, alCerrar, alAvisar, mascotaInicial, alS
           <select value={mascota.id} onChange={(e) => setMascotaId(e.target.value)} className="hv-campo">
             {propias.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.nombre} · {m.raza}
+                {m.nombre}, {m.raza}
               </option>
             ))}
           </select>
@@ -131,7 +131,7 @@ export function PedirCambio({ clinica, cita, alCerrar, alAvisar }: Props & { cit
         <p className="rounded-2xl bg-[#F8FAFC] p-4 text-sm">
           {SERVICIOS[cita.servicio].nombre}
           <span className="block font-bold text-[#0F172A]">
-            {nueva ? "Pediste" : "Horario actual"}: {fechaRelativa(cita.fecha)} · {hora12(cita.hora)}
+            {nueva ? "Pediste" : "Horario actual"}: {fechaRelativa(cita.fecha)}, {hora12(cita.hora)}
           </span>
         </p>
         <CamposHorario horario={horario} rotuloFecha="Fecha preferida" rotuloHora="Hora preferida" />

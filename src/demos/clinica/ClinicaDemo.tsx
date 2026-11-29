@@ -39,7 +39,7 @@ export default function ClinicaDemo() {
   }, []);
 
   useEffect(() => {
-    document.title = vista === "panel" ? "Panel · Clínica Dental Valleverde" : "Clínica Dental Valleverde · Demo de Jzet Labs";
+    document.title = vista === "panel" ? "Panel, Clínica Dental Valleverde" : "Clínica Dental Valleverde | Demo de Jzet Labs";
   }, [vista]);
 
   function cambiar(v: Vista) {

@@ -53,7 +53,7 @@ export const IDS_ESTADO = Object.keys(ESTADOS) as Estado[];
 export const METODOS: Metodo[] = ["Efectivo", "Visanet", "NeoNet", "Transferencia BI", "Transferencia BAC"];
 
 export const SEDE = {
-  corta: "Sede Zona 15 · Vista Hermosa",
+  corta: "Sede Zona 15, Vista Hermosa",
   direccion: "14 avenida 12-45, Vista Hermosa II, Zona 15, Ciudad de Guatemala",
   telefono: "2369 4040",
   enlaceTelefono: "tel:+50223694040",
@@ -93,15 +93,15 @@ export const FILTROS_TIENDA: { id: Categoria | "todos"; nombre: string }[] = [
 ];
 
 export const PRODUCTOS: Producto[] = [
-  { id: "adulto-perro", nombre: "Concentrado perro adulto", detalle: "Raza mediana y grande · 15 kg", precio: 465, categorias: ["perros"], foto: "1589924691995-400dc9ecc119", envioGratis: true },
-  { id: "cachorro", nombre: "Concentrado cachorro", detalle: "Todas las razas · 8 kg", precio: 325, categorias: ["perros"], foto: "1714068691210-073dc52c6c1d", envioGratis: true },
-  { id: "adulto-gato", nombre: "Concentrado gato adulto", detalle: "Control de bolas de pelo · 7.5 kg", precio: 345, categorias: ["gatos"], foto: "1580238169544-86bf7cd8c84c", envioGratis: true },
+  { id: "adulto-perro", nombre: "Concentrado perro adulto", detalle: "Raza mediana y grande, 15 kg", precio: 465, categorias: ["perros"], foto: "1589924691995-400dc9ecc119", envioGratis: true },
+  { id: "cachorro", nombre: "Concentrado cachorro", detalle: "Todas las razas, 8 kg", precio: 325, categorias: ["perros"], foto: "1714068691210-073dc52c6c1d", envioGratis: true },
+  { id: "adulto-gato", nombre: "Concentrado gato adulto", detalle: "Control de bolas de pelo, 7.5 kg", precio: 345, categorias: ["gatos"], foto: "1580238169544-86bf7cd8c84c", envioGratis: true },
   { id: "premios", nombre: "Premios dentales", detalle: "Bolsa de 500 g", precio: 68, categorias: ["perros"], foto: "1568640347023-a616a30bc3bd" },
-  { id: "correa", nombre: "Correa impermeable", detalle: "1.5 m · fácil de lavar", precio: 125, categorias: ["perros"], foto: "1708062270853-ee7c66b69f07" },
-  { id: "cama", nombre: "Cama acolchada", detalle: "Talla grande · funda lavable", precio: 385, categorias: ["perros"], foto: "1581888227599-779811939961" },
-  { id: "rascador", nombre: "Rascador de poste", detalle: "Sisal natural · 45 cm", precio: 165, categorias: ["gatos"], foto: "1545249390-6bdfa286032f" },
-  { id: "shampoo", nombre: "Shampoo dermatológico", detalle: "Avena coloidal · 500 ml", precio: 115, categorias: ["farmacia", "perros"], foto: "1647002380358-fc70ed2f04e0" },
-  { id: "articular", nombre: "Suplemento articular", detalle: "60 cápsulas · con indicación médica", precio: 210, categorias: ["farmacia", "perros", "gatos"], foto: "1763668331599-487470fb85b2" },
+  { id: "correa", nombre: "Correa impermeable", detalle: "1.5 m, fácil de lavar", precio: 125, categorias: ["perros"], foto: "1708062270853-ee7c66b69f07" },
+  { id: "cama", nombre: "Cama acolchada", detalle: "Talla grande, funda lavable", precio: 385, categorias: ["perros"], foto: "1581888227599-779811939961" },
+  { id: "rascador", nombre: "Rascador de poste", detalle: "Sisal natural, 45 cm", precio: 165, categorias: ["gatos"], foto: "1545249390-6bdfa286032f" },
+  { id: "shampoo", nombre: "Shampoo dermatológico", detalle: "Avena coloidal, 500 ml", precio: 115, categorias: ["farmacia", "perros"], foto: "1647002380358-fc70ed2f04e0" },
+  { id: "articular", nombre: "Suplemento articular", detalle: "60 cápsulas, con indicación médica", precio: 210, categorias: ["farmacia", "perros", "gatos"], foto: "1763668331599-487470fb85b2" },
   { id: "desparasitante", nombre: "Desparasitante interno", detalle: "Tabletas según el peso", precio: 85, categorias: ["farmacia", "perros", "gatos"], foto: "1544991875-5dc1b05f607d" },
 ];
 
@@ -187,8 +187,8 @@ export const ARTICULOS: Articulo[] = [
   { id: "cachorro", nombre: "Concentrado cachorro 8 kg", precio: 325, tipo: "alimento", especie: "perro" },
   { id: "royal-indoor", nombre: "Royal Canin Indoor 3 kg", precio: 265, tipo: "alimento", especie: "gato" },
   { id: "gato-adulto", nombre: "Concentrado gato adulto 7.5 kg", precio: 345, tipo: "alimento", especie: "gato" },
-  { id: "nexgard", nombre: "NexGard masticable · 1 mes", precio: 135, tipo: "preventivo", especie: "perro" },
-  { id: "nexgard-combo", nombre: "NexGard Combo para gato · 1 mes", precio: 145, tipo: "preventivo", especie: "gato" },
+  { id: "nexgard", nombre: "NexGard masticable, 1 mes", precio: 135, tipo: "preventivo", especie: "perro" },
+  { id: "nexgard-combo", nombre: "NexGard Combo para gato, 1 mes", precio: 145, tipo: "preventivo", especie: "gato" },
 ];
 
 export const articulo = (id: string) => ARTICULOS.find((a) => a.id === id);

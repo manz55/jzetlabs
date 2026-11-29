@@ -58,14 +58,14 @@ const MOTIVOS = ["Colaboración con mi marca", "Conferencia o evento", "Entrevis
 export default function FundadoraDemo() {
   const [mensaje, setMensaje] = useState<{ texto: string; que: string } | null>(null);
   useEffect(() => {
-    document.title = "Valeria Ríos · Fundadora · Demo de Jzet Labs";
+    document.title = "Valeria Ríos, Fundadora | Demo de Jzet Labs";
   }, []);
   const enlace = "hover:text-[#c9705a] transition";
 
   return (
     <div style={{ background: PAPEL, color: NEGRO }} className="min-h-screen">
       <BandaDemos />
-      <PaginaYPanel fondo="#2b3a2e" pagina={["La página","Mi historia, talleres y mentoría"]} panel={["Panel de Valeria","A quién escribir y cómo va cada persona"]} titulo={["Valeria Ríos · Demo de Jzet Labs","Agenda · Valeria Ríos"]} panelEl={<PanelFundadora />}>
+      <PaginaYPanel fondo="#2b3a2e" pagina={["La página","Mi historia, talleres y mentoría"]} panel={["Panel de Valeria","A quién escribir y cómo va cada persona"]} titulo={["Valeria Ríos | Demo de Jzet Labs","Agenda, Valeria Ríos"]} panelEl={<PanelFundadora />}>
 
       {/* encabezado */}
       <header className="sticky top-0 z-30 border-b border-white/10 text-white backdrop-blur" style={{ background: "rgba(14,13,12,.92)" }}>
@@ -98,7 +98,7 @@ export default function FundadoraDemo() {
         <div className="mx-auto max-w-7xl px-5 pt-10 pb-14 sm:pt-14 sm:pb-20 grid lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-14 items-center">
           <div>
             <p className={`text-[0.88rem] ${MAYUS}`} style={{ color: DORADO }}>
-              Fundadora y CEO · Guatemala
+              Fundadora y CEO, Guatemala
             </p>
             <h1 className="mt-5 text-[3rem] sm:text-[4.8rem] leading-[0.95] tracking-[-0.02em] font-semibold !text-white" style={{ fontFamily: SERIF }}>
               Seis empresas.

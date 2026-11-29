@@ -1,40 +1,69 @@
 export type Modalidad = "unico" | "mensual";
+export type PlanId = "web" | "tienda" | "sistema";
 
 export type Plan = {
+  id: PlanId;
   nombre: string;
+  para: string;
   unico: number;
   mensual: number;
   plazo: string;
-  incluye: string[];
+  entregables: string[];
 };
 
 export const PLANES: Plan[] = [
   {
+    id: "web",
     nombre: "Página Web Comercial",
+    para: "Que le encuentren y le escriban",
     unico: 1500,
     mensual: 350,
     plazo: "5 a 10 días hábiles",
-    incluye: ["Diseño profesional", "Catálogo de servicios", "Botones directos a WhatsApp y llamada", "Dominio propio y publicación"],
+    entregables: ["Diseño profesional hecho para su negocio", "Catálogo de servicios", "Botones directos a WhatsApp y llamada", "Versión cuidada para celular", "Publicación en su dominio propio"],
   },
   {
+    id: "tienda",
     nombre: "Tienda en Línea con Pedidos",
+    para: "Vender sin contestar lo mismo cada vez",
     unico: 3200,
     mensual: 590,
     plazo: "2 a 3 semanas",
-    incluye: ["Carrito con variantes y tallas", "Cálculo de envío capital y departamental", "Pedido armado hacia WhatsApp", "Panel de productos"],
+    entregables: ["Catálogo con carrito, variantes y tallas", "Cálculo de envío capital y departamental", "Pedido armado hacia su WhatsApp", "Panel para sus productos y precios", "Publicación en su dominio propio"],
   },
   {
+    id: "sistema",
     nombre: "Sistema Operativo a la Medida",
+    para: "Dejar el Excel y controlar la operación",
     unico: 5500,
     mensual: 890,
     plazo: "3 a 6 semanas",
-    incluye: ["Portada pública", "Portal de clientes o empleados", "Panel administrativo con reportes", "Control entre sedes y roles"],
+    entregables: ["Portada pública", "Portal para clientes o empleados", "Panel administrativo con reportes", "Control entre sedes y roles", "Publicación en su dominio propio"],
   },
 ];
 
-export const CONDICIONES = [
-  "Son precios desde: el precio final, el alcance y la fecha van por escrito. Lo que no esté en la cotización se cotiza aparte.",
-  "Con pago único, el dominio y el servidor tienen una renovación anual que se detalla en su cotización.",
-  "La suscripción se cancela con un mes de aviso y le entrego su información en Excel.",
-  "A los precios se les suma el 5% de factura.",
-];
+export const MODALIDADES: Record<Modalidad, { nombre: string; ventaja: string; unidad: string; incluye: [string, string][]; condiciones: string[] }> = {
+  unico: {
+    nombre: "Pago Único",
+    ventaja: "El sistema es suyo, sin rentas por usuario",
+    unidad: "pago único",
+    incluye: [
+      ["Dominio", "Queda a su nombre. La renovación anual va detallada en su cotización."],
+      ["Hosting", "Queda a su nombre, con su renovación anual por escrito."],
+      ["Capacitación", "Le explico cómo se usa al entregarlo."],
+      ["Soporte", "Directo conmigo por WhatsApp. El primer mes corrijo textos y precios sin cobrarle."],
+    ],
+    condiciones: ["Lo que no esté en la cotización se cotiza aparte.", "A los precios se les suma el 5% de factura."],
+  },
+  mensual: {
+    nombre: "Suscripción Mensual",
+    ventaja: "Sin inversión inicial fuerte",
+    unidad: "al mes",
+    incluye: [
+      ["Dominio", "Incluido en su cuota mensual."],
+      ["Hosting", "Incluido en su cuota mensual."],
+      ["Capacitación", "Le explico cómo se usa al entregarlo."],
+      ["Soporte", "Directo conmigo por WhatsApp."],
+    ],
+    condiciones: ["Se cancela con un mes de aviso y le entrego su información en Excel.", "Lo que no esté en la cotización se cotiza aparte.", "A los precios se les suma el 5% de factura."],
+  },
+};

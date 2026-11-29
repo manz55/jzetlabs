@@ -85,7 +85,7 @@ export function Disponibilidad({ club, despachar, avisar }: Props) {
                 .filter((v) => estadoVilla(club, v) === "bloqueada")
                 .map((v) => (
                   <div key={v.nombre} className="mt-1 flex items-center justify-between gap-2 rounded-xl bg-[var(--crema)] py-1.5 pl-3 pr-1.5">
-                    <p className="text-[0.76rem] font-semibold">{v.nombre} · mantenimiento</p>
+                    <p className="text-[0.76rem] font-semibold">{v.nombre}, mantenimiento</p>
                     <button type="button" className="c-btn c-btn-borde" onClick={() => bloquear(v.nombre, false)}>
                       Liberar
                     </button>
@@ -119,7 +119,7 @@ export function CobrosPendientes({ club, despachar, avisar, onRevisarBoleta }: P
                 <div className="min-w-0">
                   <p className="text-[0.84rem] font-bold">{s.familia}</p>
                   <p className="c-suave text-[0.74rem]">
-                    #{s.contrato} · Cuota {s.cuota.anio}
+                    #{s.contrato}, Cuota {s.cuota.anio}
                   </p>
                 </div>
                 <p className="shrink-0 text-right text-[0.84rem] font-bold">
@@ -177,11 +177,11 @@ function ModalCobro({
   return (
     <Modal abierto alCerrar={alCerrar} titulo="Registrar cobro" ancho="sm:w-[min(27rem,92vw)]">
       <form onSubmit={enviar} className="grid gap-4 p-5 pt-6">
-        <CabezaModal titulo="Registrar cobro" detalle={`${socio.familia} · ${socio.contrato}`} />
+        <CabezaModal titulo="Registrar cobro" detalle={`${socio.familia}, ${socio.contrato}`} />
         <p className="rounded-xl bg-[var(--crema)] p-3.5 text-[0.9rem]">
           Cuota {socio.cuota.anio}:{" "}
           <b>
-            Q{numero(plan.mantenimientoQ)} · ${numero(plan.mantenimientoUSD)} USD
+            Q{numero(plan.mantenimientoQ)}, ${numero(plan.mantenimientoUSD)} USD
           </b>
         </p>
         <label className="c-etiqueta">

@@ -50,7 +50,7 @@ export function Panel({ clinica }: { clinica: Clinica }) {
           <div className="vv-panel-titulo">
             <div>
               <h1>{pestana === "citas" ? "Agenda de la clínica" : pestana === "precios" ? "Tratamientos y precios" : "Pacientes y saldos"}</h1>
-              <p className="vv-suave">Recepción y doctores · {mayus(fechaLarga(hoy))}</p>
+              <p className="vv-suave">Recepción y doctores, {mayus(fechaLarga(hoy))}</p>
             </div>
             <button type="button" className="vv-btn vv-contorno vv-chico" onClick={() => window.confirm("¿Volver a la agenda, precios y saldos iniciales?") && clinica.restaurar()}>
               <RotateCcw size={15} aria-hidden /> Restaurar datos
@@ -59,7 +59,7 @@ export function Panel({ clinica }: { clinica: Clinica }) {
 
           <dl className="vv-indicadores">
             <div>
-              <dt>Citas · {dia === hoy ? "hoy" : fechaCorta(dia)}</dt>
+              <dt>Citas, {dia === hoy ? "hoy" : fechaCorta(dia)}</dt>
               <dd>{delDia.length}</dd>
             </div>
             <div>
@@ -143,7 +143,7 @@ function Citas({ clinica, dias, dia, setDia, delDia, titulo, verPaciente }: {
                     </p>
                     <small>
                       {t.nombre}
-                      {extras.length ? ` + ${extras.join(", ")}` : ""} · {odontologoPor(c.doctorId).nombre}
+                      {extras.length ? ` + ${extras.join(", ")}` : ""}, {odontologoPor(c.doctorId).nombre}
                     </small>
                     <small>
                       <b>{formatoQ(c.total)}</b>
@@ -185,7 +185,7 @@ function Citas({ clinica, dias, dia, setDia, delDia, titulo, verPaciente }: {
                   <span>
                     <strong>{nombreDe(clinica, c.pacienteId)}</strong>
                     <small>
-                      {fechaCorta(c.fecha)} · {hora12(c.hora)} · {tratamientoPor(c.tratamientoId).nombre}
+                      {fechaCorta(c.fecha)}, {hora12(c.hora)}, {tratamientoPor(c.tratamientoId).nombre}
                     </small>
                     <small>Folio {c.id}</small>
                   </span>
@@ -233,8 +233,8 @@ function Precio({ tratamiento: t, guardar }: { tratamiento: Tratamiento; guardar
         <span>
           <strong>{t.nombre}</strong>
           <small>
-            {t.minutos} min · {t.visitas}
-            {t.desde ? " · precio desde" : ""}
+            {t.minutos} min, {t.visitas}
+            {t.desde ? ", precio desde" : ""}
           </small>
         </span>
         <label className="vv-dinero">
@@ -322,7 +322,7 @@ function Ficha({ clinica, paciente }: { clinica: Clinica; paciente: Paciente }) 
           <h2>{paciente.nombre}</h2>
           <p className="vv-suave">
             {paciente.id}
-            {paciente.telefono ? ` · Tel. ${paciente.telefono.replace(/(\d{4})(\d{4})/, "$1 $2")}` : ""}
+            {paciente.telefono ? `, Tel. ${paciente.telefono.replace(/(\d{4})(\d{4})/, "$1 $2")}` : ""}
           </p>
         </div>
         <p className="vv-ficha-saldo">

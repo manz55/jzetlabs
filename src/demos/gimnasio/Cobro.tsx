@@ -57,7 +57,7 @@ export function Cobro({ club, socio, alCerrar, alVer }: { club: Club; socio: Soc
     );
 
   return (
-    <Ventana titulo="Registrar cobro" sub={`${socio.nombre} · ${planDe(socio.plan).nombre} · ${textoDias(socio.dias)}`} alCerrar={alCerrar}>
+    <Ventana titulo="Registrar cobro" sub={`${socio.nombre}, ${planDe(socio.plan).nombre}, ${textoDias(socio.dias)}`} alCerrar={alCerrar}>
       <form onSubmit={confirmar} noValidate className="grid min-w-0 gap-5">
         <Periodos plan={socio.plan} elegido={periodo} alElegir={setPeriodo} />
         <Opciones

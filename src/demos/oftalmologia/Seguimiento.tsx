@@ -16,7 +16,7 @@ function OrdenEnTaller({ orden }: { orden: Orden }) {
           <Foto id={aro.foto} alt={aro.alt} ancho={200} alto={150} className="h-16 w-20 shrink-0 rounded-xl" />
           <div className="min-w-0">
             <h3 className="text-lg">
-              Aro {aro.nombre} · {orden.lente}
+              Aro {aro.nombre}, {orden.lente}
             </h3>
             <p className="text-sm tabular-nums">Orden {orden.id}</p>
           </div>
@@ -132,8 +132,8 @@ export function ProximaCita({ clinica, pacienteId, alAgendar }: { clinica: Clini
       <p className="mt-3 text-2xl font-extrabold tabular-nums text-[#0F172A] first-letter:uppercase">{cuando(cita)}</p>
       <p className="mt-1 text-sm font-bold text-[#0F172A]">{SERVICIOS[cita.servicio].nombre}</p>
       <p className="text-sm tabular-nums">
-        {cita.area ? `${cita.area} · ` : ""}
-        {textoPago(cita.pago)} · {qz(cita.monto)}
+        {cita.area ? `${cita.area}, ` : ""}
+        {textoPago(cita.pago)}, {qz(cita.monto)}
       </p>
 
       {cita.aros.length > 0 && (

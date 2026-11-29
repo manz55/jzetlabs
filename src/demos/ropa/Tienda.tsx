@@ -59,7 +59,7 @@ export function Tienda({ v, filtro, alFiltrar, alAgregar, alGuia, alCatalogo, al
           <Truck size={20} aria-hidden />
           <span>
             <b>Envíos a todo el país</b>
-            <small>Ciudad {qz(ENVIOS.ciudad.precio)} · Departamentos {qz(ENVIOS.departamentos.precio)}</small>
+            <small>Ciudad {qz(ENVIOS.ciudad.precio)}, Departamentos {qz(ENVIOS.departamentos.precio)}</small>
           </span>
         </li>
         <li>

@@ -104,7 +104,7 @@ export function Inicio({ alAgendar, alPortal }: { alAgendar: (p?: Partial<Pedido
             <p className="pa-ante">Conozca a su pediatra</p>
             <h2>{doctora.nombre}</h2>
             <p className="pa-credencial">
-              <ShieldCheck size={18} aria-hidden /> Médica pediatra · Colegiada activa, Colegio de Médicos y Cirujanos de Guatemala
+              <ShieldCheck size={18} aria-hidden /> Médica pediatra, Colegiada activa, Colegio de Médicos y Cirujanos de Guatemala
             </p>
             <p className="pa-doctora-texto">
               Atiende pediatría general, recién nacidos y lactancia. Su consulta está pensada para que los papás salgan sin dudas y el niño sin miedo.

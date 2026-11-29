@@ -139,7 +139,7 @@ function ModalCupon({
           <CodigoQR codigo={cupon.id} etiqueta={`Código QR del cupón ${cupon.id}`} className="mx-auto mt-4 w-40" />
           <p className="mt-2 text-[1.1rem] font-extrabold tracking-[0.18em]">{cupon.id}</p>
           <p className="mt-3 border-t border-[var(--linea)] pt-3 text-[0.8rem] font-semibold">
-            {titular} · #{contrato}
+            {titular}, #{contrato}
           </p>
           <p className="c-suave text-[0.76rem]">
             Válido hasta el {fechaCorta(sumarDias(cupon.fecha, DIAS_DE_VIGENCIA_DEL_CUPON))}

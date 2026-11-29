@@ -64,7 +64,7 @@ export function ClientasTab({ perfiles, agregar, abrir, avisar }: { perfiles: Pe
                       <td className="px-3 py-3"><button type="button" onClick={() => abrir(p.id)} className="flex items-center gap-3 text-left"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[1rem] font-bold text-white" style={{ background: VINO }}>{(p.nombre[0] ?? "") + (p.apellido[0] ?? "")}</span><b className="text-[1.1rem]">{p.nombre} {p.apellido}</b></button></td>
                       <td className="px-3 py-3 tabular-nums">{p.telefono ? telTexto(p.telefono) : "—"}</td>
                       <td className="px-3 py-3">{p.municipio || "—"}</td>
-                      <td className="px-3 py-3 tabular-nums">{h ? `${h.compras} · ${qz(h.total)}` : p.llevo.length ? `1 · ${qz(totalDe(p.llevo))}` : "Ninguna"}</td>
+                      <td className="px-3 py-3 tabular-nums">{h ? `${h.compras} (${qz(h.total)})` : p.llevo.length ? `1 (${qz(totalDe(p.llevo))})` : "Ninguna"}</td>
                       <td className="px-3 py-3">{dias === null ? "—" : `hace ${dias} días`}</td>
                       <td className="px-3 py-3">{p.cumple.d && p.cumple.m ? `${p.cumple.d} de ${MESES[Number(p.cumple.m) - 1]}` : "—"}</td>
                       <td className="px-3 py-3 text-right"><button type="button" onClick={() => abrir(p.id)} className="inline-flex min-h-[2.75rem] items-center rounded-full border-2 px-4 text-[0.98rem] font-semibold" style={{ borderColor: TINTA }}>Abrir ficha</button></td>
@@ -94,7 +94,7 @@ export function ClientasTab({ perfiles, agregar, abrir, avisar }: { perfiles: Pe
                     <button type="button" aria-label={`Quitar a ${c.nombre}`} onClick={() => { if (confirm(`¿Quitar a ${c.nombre} del equipo?`)) ponerEquipo((l) => l.filter((x) => x.id !== c.id)); }} className="grid h-11 w-11 shrink-0 place-items-center rounded-full opacity-50 hover:opacity-100"><Trash2 size={19} /></button>
                   </div>
                   <div className="mt-4 h-3 overflow-hidden rounded-full" style={{ background: LINEA }}><div className="h-full rounded-full" style={{ width: `${Math.min(100, (c.ventas / Math.max(1, c.meta)) * 100)}%`, background: VINO }} /></div>
-                  <p className="mt-1.5 text-[1rem]"><b>{qz(c.ventas)}</b> de {qz(c.meta)} · {Math.round((c.ventas / Math.max(1, c.meta)) * 100)}%</p>
+                  <p className="mt-1.5 text-[1rem]"><b>{qz(c.ventas)}</b> de {qz(c.meta)}, {Math.round((c.ventas / Math.max(1, c.meta)) * 100)}%</p>
                   <div className="mt-3 grid grid-cols-2 gap-3">
                     <label className="grid gap-1 text-[0.92rem] font-semibold">Vendió este mes (Q)<input inputMode="numeric" value={c.ventas} onChange={(e) => cambiarC(c.id, { ventas: Number(e.target.value.replace(/\D/g, "")) || 0 })} className={campo} style={borde} /></label>
                     <label className="grid gap-1 text-[0.92rem] font-semibold">Su meta (Q)<input inputMode="numeric" value={c.meta} onChange={(e) => cambiarC(c.id, { meta: Number(e.target.value.replace(/\D/g, "")) || 0 })} className={campo} style={borde} /></label>

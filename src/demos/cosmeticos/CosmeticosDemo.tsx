@@ -123,9 +123,9 @@ const TIPS = [
 ];
 
 const CURSOS = [
-  { id: "auto", nombre: "Automaquillaje", nivel: "Para principiantes", dura: "1 sábado · 9:00 a 13:00", precio: 450, cupos: 4, fechas: ["Sáb 28 de noviembre", "Sáb 12 de diciembre"], incluye: ["Aprendes con tu propio maquillaje", "Mini kit de regalo", "Grupo de máximo 10"] },
-  { id: "pro", nombre: "Maquillaje profesional", nivel: "Para trabajar de esto", dura: "8 semanas · sábados", precio: 3200, cupos: 6, fechas: ["Inicia 9 de enero", "Inicia 6 de febrero"], incluye: ["Set de 12 brochas incluido", "Prácticas con modelos", "Certificado de la academia"], destacado: true },
-  { id: "novias", nombre: "Masterclass novias y eventos", nivel: "Si ya maquillas", dura: "1 domingo · 9:00 a 15:00", precio: 900, cupos: 2, fechas: ["Dom 6 de diciembre"], incluye: ["Maquillaje que dura 12 horas", "Fotos con flash sin brillo", "Cómo cobrar tus servicios"] },
+  { id: "auto", nombre: "Automaquillaje", nivel: "Para principiantes", dura: "1 sábado, 9:00 a 13:00", precio: 450, cupos: 4, fechas: ["Sáb 28 de noviembre", "Sáb 12 de diciembre"], incluye: ["Aprendes con tu propio maquillaje", "Mini kit de regalo", "Grupo de máximo 10"] },
+  { id: "pro", nombre: "Maquillaje profesional", nivel: "Para trabajar de esto", dura: "8 semanas, sábados", precio: 3200, cupos: 6, fechas: ["Inicia 9 de enero", "Inicia 6 de febrero"], incluye: ["Set de 12 brochas incluido", "Prácticas con modelos", "Certificado de la academia"], destacado: true },
+  { id: "novias", nombre: "Masterclass novias y eventos", nivel: "Si ya maquillas", dura: "1 domingo, 9:00 a 15:00", precio: 900, cupos: 2, fechas: ["Dom 6 de diciembre"], incluye: ["Maquillaje que dura 12 horas", "Fotos con flash sin brillo", "Cómo cobrar tus servicios"] },
 ];
 
 const SERVICIOS = [
@@ -153,7 +153,7 @@ export default function CosmeticosDemo() {
   const [aviso, setAviso] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = "Ámbar Cosmetics · Demo de Jzet Labs";
+    document.title = "Ámbar Cosmetics | Demo de Jzet Labs";
   }, []);
   useEffect(() => {
     if (!aviso) return;
@@ -189,11 +189,11 @@ export default function CosmeticosDemo() {
   return (
     <div style={{ background: PAPEL, color: NEGRO }} className="min-h-screen">
       <BandaDemos />
-      <PaginaYPanel fondo="#3b241b" pagina={["La tienda","Tonos, cursos y pedido"]} panel={["Panel de Ámbar","Existencias, cursos con cupo y pedidos"]} titulo={["Ámbar Cosmetics · Demo de Jzet Labs","Trastienda · Ámbar Cosmetics"]} panelEl={<PanelCosmeticos />}>
+      <PaginaYPanel fondo="#3b241b" pagina={["La tienda","Tonos, cursos y pedido"]} panel={["Panel de Ámbar","Existencias, cursos con cupo y pedidos"]} titulo={["Ámbar Cosmetics | Demo de Jzet Labs","Trastienda, Ámbar Cosmetics"]} panelEl={<PanelCosmeticos />}>
 
       {/* cinta con los sellos de la línea */}
       <div className={`text-center text-[0.88rem] sm:text-[0.72rem] py-2 px-4 text-white/80 ${MAYUS}`} style={{ background: NEGRO }}>
-        Libre de parabenos · Hipoalergénico · No comedogénico
+        Libre de parabenos, Hipoalergénico, No comedogénico
       </div>
 
       {/* encabezado */}
@@ -246,7 +246,7 @@ export default function CosmeticosDemo() {
         <div className="mx-auto max-w-7xl px-5 pt-12 pb-14 sm:pt-16 sm:pb-20 grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-14 items-center">
           <div>
             <p className={`text-[0.88rem] ${MAYUS}`} style={{ color: DORADO }}>
-              Cosmetics & Makeup School · Guatemala
+              Cosmetics & Makeup School, Guatemala
             </p>
             <h1 className="mt-5 text-[2.9rem] sm:text-[4.4rem] leading-[0.98] tracking-[-0.02em] font-semibold !text-white" style={{ fontFamily: SERIF }}>
               Maquillaje que <span>cuida</span> tu piel.
@@ -582,7 +582,7 @@ export default function CosmeticosDemo() {
                       </div>
                       <p className="text-sm text-black/55">
                         {l.tono ? `Tono ${l.tono}` : l.p.categoria}
-                        {l.precio < l.p.precio ? " · precio de kit" : ""}
+                        {l.precio < l.p.precio ? ", precio de kit" : ""}
                       </p>
                       <div className="mt-2 flex items-center justify-between">
                         <Contador valor={l.cantidad} alCambiar={(v) => setBolsa((b) => (v <= 0 ? b.filter((_, i) => i !== k) : b.map((x, i) => (i === k ? { ...x, cantidad: v } : x))))} />
@@ -702,7 +702,7 @@ function Ficha({ p, tonoInicial, alAgregar }: { p: Producto; tonoInicial?: strin
         <div className="mt-6 flex items-center gap-3">
           <Contador valor={n} alCambiar={(v) => setN(Math.max(1, v))} />
           <button type="button" onClick={() => alAgregar(tono?.nombre, n)} className="flex-1 rounded-full py-3 font-semibold text-white active:scale-[0.98] transition" style={{ background: NEGRO }}>
-            Agregar · {qz(p.precio * n)}
+            Agregar, {qz(p.precio * n)}
           </button>
         </div>
       </div>
@@ -831,7 +831,7 @@ function Tips({ alVerRubor }: { alVerRubor: () => void }) {
           </p>
           <img src={rubor} alt="" className="mt-4 w-full aspect-[4/3] object-cover" loading="lazy" />
           <p className="mt-4 text-[1.4rem] font-semibold" style={{ fontFamily: SERIF }}>
-            Rubor en polvo · {qz(135)}
+            Rubor en polvo, {qz(135)}
           </p>
           <button type="button" onClick={alVerRubor} className="mt-4 rounded-full py-3 font-semibold text-white active:scale-95 transition" style={{ background: NEGRO }}>
             Ver tonos
@@ -922,7 +922,7 @@ function DeInstagram() {
             </span>
             <div className="text-[0.8rem] leading-tight">
               <p className="font-bold">ambar.cosmetics</p>
-              <p className="text-black/55">Makeup · Skincare · Academia</p>
+              <p className="text-black/55">Makeup, Skincare, Academia</p>
               <p className="mt-1 inline-flex items-center gap-1 font-semibold" style={{ color: DORADO }}>
                 <Link2 size={13} /> ambar.gt/tienda
               </p>

@@ -275,7 +275,7 @@ function inicial(): Estado {
 
   const citas: Cita[] = [
     /* hoy */
-    c("h1", "mariajose", "z10", ["balayage", "olaplex"], "andrea", 0, "09:00", "completada", "Sillón 2", f("30 g polvo decolorante + 60 g oxidante · matiz 9.1 + 9.2 (1:1)", "20 Vol", 40, "Media", "Olaplex No.1 y No.2", "Subió a nivel 8 parejo. Próxima visita: matizar.")),
+    c("h1", "mariajose", "z10", ["balayage", "olaplex"], "andrea", 0, "09:00", "completada", "Sillón 2", f("30 g polvo decolorante + 60 g oxidante, matiz 9.1 + 9.2 (1:1)", "20 Vol", 40, "Media", "Olaplex No.1 y No.2", "Subió a nivel 8 parejo. Próxima visita: matizar.")),
     c("h2", "gabriela", "z10", ["canas"], "andrea", 0, "13:00", "en-sillon", "Sillón 1"),
     c("h3", "monica", "z10", ["corte"], "daniel", 0, "15:00", "por-confirmar"),
     c("h4", "paola", "z10", ["gel"], "sofia", 0, "16:30", "confirmada"),
@@ -288,9 +288,9 @@ function inicial(): Estado {
     c("p3", "valeria", "z10", ["canas", "kerastase"], "andrea", 6, "10:00", "confirmada"),
     /* historial */
     c("v1", "valeria", "z10", ["canas", "kerastase"], "andrea", -17, "10:00", "completada", "Sillón 1", f("40 g tinte 7.1 + 20 g tinte 8.12", "20 Vol", 35, "Media", "Ritual de hidratación Kérastase", "Cobertura completa en raíz. Emulsionar en medios los últimos 5 minutos.")),
-    c("v2", "valeria", "z10", ["balayage", "olaplex"], "andrea", -84, "09:30", "completada", "Sillón 2", f("35 g polvo decolorante + 70 g oxidante · matiz 8.12 + 9.1 (2:1)", "30 Vol", 40, "Media", "Olaplex No.1 y No.2", "Balayage desde medios. Evitar solapar sobre la iluminación anterior.")),
+    c("v2", "valeria", "z10", ["balayage", "olaplex"], "andrea", -84, "09:30", "completada", "Sillón 2", f("35 g polvo decolorante + 70 g oxidante, matiz 8.12 + 9.1 (2:1)", "30 Vol", 40, "Media", "Olaplex No.1 y No.2", "Balayage desde medios. Evitar solapar sobre la iluminación anterior.")),
     c("v3", "valeria", "z10", ["canas", "corte"], "andrea", -168, "11:00", "completada", "Sillón 1", f("45 g tinte 6.0 + 15 g tinte 7.1", "20 Vol", 35, "Baja", "Sellador de color", "Primer registro de la fórmula base.")),
-    c("v4", "paola", "z10", ["balayage"], "andrea", -76, "09:00", "completada", "Sillón 2", f("30 g polvo decolorante + 60 g oxidante · matiz 10.2", "20 Vol", 35, "Alta", "Olaplex No.2", "Puntas porosas: matizar solo 8 minutos.")),
+    c("v4", "paola", "z10", ["balayage"], "andrea", -76, "09:00", "completada", "Sillón 2", f("30 g polvo decolorante + 60 g oxidante, matiz 10.2", "20 Vol", 35, "Alta", "Olaplex No.2", "Puntas porosas: matizar solo 8 minutos.")),
     c("v5", "monica", "cayala", ["canas"], "mariana", -20, "14:00", "completada", "Sillón 1", f("50 g tinte 5.1 + 10 g tinte 6.11", "20 Vol", 35, "Media", "Mascarilla de brillo", "Reflejo frío estable.")),
     c("v6", "lucia", "cayala", ["balayage", "olaplex"], "mariana", -69, "10:00", "completada", "Sillón 2", f("matiz 9.12 + 10.1 (1:1)", "10 Vol", 20, "Alta", "Olaplex No.1 y No.2", "No decolorar puntas en la próxima visita.")),
     c("v7", "gabriela", "z10", ["canas"], "andrea", -29, "13:00", "completada", "Sillón 1", f("60 g tinte 4.0", "20 Vol", 40, "Baja", "Sellador de color", "Pre-pigmentar canas frontales.")),

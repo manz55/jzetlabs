@@ -529,7 +529,7 @@ export function CatalogoView({
                     </h3>
                   </div>
                   <p className="mt-2 text-sm text-slate-600">
-                    {ruta.camion} · Piloto: <strong className="text-[#0F172A]">{ruta.piloto}</strong>
+                    {ruta.camion}, Piloto: <strong className="text-[#0F172A]">{ruta.piloto}</strong>
                   </p>
                 </div>
                 <div className="shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-left sm:text-right">
@@ -783,7 +783,7 @@ function DrawerPedido({
                               {prod.nombre}
                             </p>
                             <p className="text-xs text-slate-500">
-                              {prod.presentacion} ·{" "}
+                              {prod.presentacion},{" "}
                               <span className="font-bold text-[#1E3A8A] tabular-nums">
                                 {qz(unitario)}
                               </span>{" "}
@@ -879,7 +879,7 @@ function DrawerPedido({
                     required
                     value={nuevoComercio}
                     onChange={(e) => setNuevoComercio(e.target.value)}
-                    placeholder="Ej.: Tienda El Buen Gusto · Zona 7"
+                    placeholder="Ej.: Tienda El Buen Gusto, Zona 7"
                     className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-[#0F172A]"
                   />
                 </label>
@@ -918,7 +918,7 @@ function DrawerPedido({
               </label>
 
               <p className="rounded-lg bg-[#F1F5F9] px-3 py-2 text-xs text-slate-600">
-                Despacho asignado: <strong className="text-[#0F172A]">{ruta.dias}</strong> · {ruta.camion}
+                Despacho asignado: <strong className="text-[#0F172A]">{ruta.dias}</strong>, {ruta.camion}
               </p>
 
               <div className="pt-1">

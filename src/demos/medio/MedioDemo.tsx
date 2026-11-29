@@ -126,7 +126,7 @@ export default function MedioDemo() {
   const nota = porId(notaId);
   useEffect(() => {
     const seccion = SECCIONES.find((s) => s.id === vista)!;
-    document.title = nota ? `${nota.titulo} · Crónica Central` : vista === "portada" ? "Crónica Central · Demo de Jzet Labs" : `${seccion.nombre} · Crónica Central`;
+    document.title = nota ? `${nota.titulo}, Crónica Central` : vista === "portada" ? "Crónica Central | Demo de Jzet Labs" : `${seccion.nombre}, Crónica Central`;
   }, [nota, vista]);
 
   return (

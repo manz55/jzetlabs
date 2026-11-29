@@ -34,7 +34,7 @@ export function PetShop({ clinica, alAvisar, alVerCuenta }: { clinica: ClinicaVi
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#99F6E4] bg-[#F0FDFA] p-4">
             <p className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
               <ReceiptText size={18} aria-hidden className="text-[#0F766E]" />
-              Tu cuenta: {cuenta.length} {cuenta.length === 1 ? "producto" : "productos"} · {qz(cuenta.reduce((s, c) => s + precioDe(c), 0))}
+              Tu cuenta: {cuenta.length} {cuenta.length === 1 ? "producto" : "productos"}, {qz(cuenta.reduce((s, c) => s + precioDe(c), 0))}
             </p>
             <button type="button" onClick={alVerCuenta} className="hv-boton hv-linea">
               Ver mi cuenta

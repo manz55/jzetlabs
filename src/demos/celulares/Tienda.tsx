@@ -164,7 +164,7 @@ function Tarjeta({ p, n, alAgregar, alFicha, alComparar, comparados }: { p: Prod
           </div>
           <small>
             {color}
-            {colorAgotado && " · agotado"}
+            {colorAgotado && ", agotado"}
           </small>
         </div>
       ) : p.accesorio ? (
@@ -212,7 +212,7 @@ function Tarjeta({ p, n, alAgregar, alFicha, alComparar, comparados }: { p: Prod
           `En tu orden: ${enOrden} (no hay más)`
         ) : enOrden ? (
           <>
-            <Check size={18} aria-hidden /> En tu orden ({enOrden}) · Otro
+            <Check size={18} aria-hidden /> En tu orden ({enOrden}). Agregar otro
           </>
         ) : (
           <>

@@ -232,7 +232,7 @@ export function revisar(d: Datos) {
 export function mensajeSolicitud(e: Estancia, h: Habitacion, elegidos: ExtraId[], d: Datos) {
   const c = cuenta(e, h, elegidos);
   return [
-    `Solicitud de reserva · ${HOTEL}`,
+    `Solicitud de reserva, ${HOTEL}`,
     "",
     `Nombre: ${d.nombre.trim()}`,
     `Teléfono: ${d.telefono.trim()}`,
@@ -240,7 +240,7 @@ export function mensajeSolicitud(e: Estancia, h: Habitacion, elegidos: ExtraId[]
     "",
     `Llegada: ${fechaLarga(e.llegada)} (check-in ${CHECK_IN})`,
     `Salida: ${fechaLarga(e.salida)} (check-out ${CHECK_OUT})`,
-    `${textoNoches(c.noches)} · ${textoHuespedes(e.huespedes)}`,
+    `${textoNoches(c.noches)}, ${textoHuespedes(e.huespedes)}`,
     `Habitación: ${h.nombre} (${tarifa(h.tarifa)} por noche)`,
     "",
     `Hospedaje: ${dinero(c.hospedaje)}`,

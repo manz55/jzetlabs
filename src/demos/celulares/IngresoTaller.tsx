@@ -103,7 +103,7 @@ export function IngresoTaller({ n, alVer }: { n: Nexus; alVer: (id: string) => v
         <p className="nx-ingreso-listo" role="status">
           <CircleCheck size={20} aria-hidden />
           <span>
-            <b>{nuevo.id} registrada</b> · {nuevo.modelo}, asignada a {nuevo.tecnico}.
+            <b>{nuevo.id} registrada</b>: {nuevo.modelo}, asignada a {nuevo.tecnico}.
           </span>
           <button type="button" className="nx-btn nx-texto" onClick={() => alVer(nuevo.id)}>
             Ver como cliente

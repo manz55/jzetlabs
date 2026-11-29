@@ -24,9 +24,9 @@ type Med = { agenda: CitaMed[]; lecturas: Lectura[]; renovar: boolean; renovada:
 type Paciente = { quien: string; edad: number; tiene: string; alergia: string; lecturas: Lectura[]; meds: string[]; alto: boolean; dias: number };
 const serie = (s: number[], d: number[], g: number[]): Lectura[] => ["lun", "mar", "mié", "jue", "vie", "sáb"].map((dia, i) => ({ dia, sis: s[i], dia2: d[i], glu: g[i] }));
 const OTROS: Paciente[] = [
-  { quien: "Rosa Elvira Tzul", edad: 67, tiene: "Hipertensión", alergia: "Ninguna", lecturas: serie([140, 146, 150, 148, 152, 156], [88, 90, 92, 92, 94, 96], [98, 101, 99, 100, 102, 99]), meds: ["Losartán 50 mg · 1 en la mañana", "Amlodipino 5 mg · 1 en la noche"], alto: true, dias: 1 },
-  { quien: "Héctor Cifuentes", edad: 63, tiene: "Diabetes", alergia: "Sulfas", lecturas: serie([124, 0, 0, 0, 0, 0], [80, 0, 0, 0, 0, 0], [132, 0, 0, 0, 0, 0]), meds: ["Metformina 850 mg · con el almuerzo"], alto: false, dias: 15 },
-  { quien: "Carmen de León", edad: 72, tiene: "Hipertensión", alergia: "Ninguna", lecturas: serie([128, 126, 124, 125, 122, 124], [82, 80, 80, 81, 79, 80], [96, 98, 95, 97, 96, 95]), meds: ["Losartán 50 mg · 1 en la mañana"], alto: false, dias: 0 },
+  { quien: "Rosa Elvira Tzul", edad: 67, tiene: "Hipertensión", alergia: "Ninguna", lecturas: serie([140, 146, 150, 148, 152, 156], [88, 90, 92, 92, 94, 96], [98, 101, 99, 100, 102, 99]), meds: ["Losartán 50 mg, 1 en la mañana", "Amlodipino 5 mg, 1 en la noche"], alto: true, dias: 1 },
+  { quien: "Héctor Cifuentes", edad: 63, tiene: "Diabetes", alergia: "Sulfas", lecturas: serie([124, 0, 0, 0, 0, 0], [80, 0, 0, 0, 0, 0], [132, 0, 0, 0, 0, 0]), meds: ["Metformina 850 mg, con el almuerzo"], alto: false, dias: 15 },
+  { quien: "Carmen de León", edad: 72, tiene: "Hipertensión", alergia: "Ninguna", lecturas: serie([128, 126, 124, 125, 122, 124], [82, 80, 80, 81, 79, 80], [96, 98, 95, 97, 96, 95]), meds: ["Losartán 50 mg, 1 en la mañana"], alto: false, dias: 0 },
   { quien: "Julio César Monzón", edad: 54, tiene: "Chequeo completo", alergia: "Ninguna", lecturas: serie([122, 0, 0, 0, 0, 0], [78, 0, 0, 0, 0, 0], [92, 0, 0, 0, 0, 0]), meds: [], alto: false, dias: 0 },
   { quien: "Óscar Pineda", edad: 41, tiene: "Consulta aguda", alergia: "Ninguna", lecturas: serie([118, 0, 0, 0, 0, 0], [76, 0, 0, 0, 0, 0], [90, 0, 0, 0, 0, 0]), meds: [], alto: false, dias: 0 },
   { quien: "Edgar Alvarado", edad: 49, tiene: "Chequeo básico", alergia: "Ninguna", lecturas: serie([130, 0, 0, 0, 0, 0], [84, 0, 0, 0, 0, 0], [101, 0, 0, 0, 0, 0]), meds: [], alto: false, dias: 0 },
@@ -45,7 +45,7 @@ function Btn({ children, alTocar, tipo = "lleno", ancho = false }: { children: R
 /* gráfica de presión y azúcar de la semana, con la franja de lo normal */
 function Grafica({ datos }: { datos: Lectura[] }) {
   const v = datos.filter((d) => d.sis > 0);
-  if (v.length < 2) return <p className="rounded-lg p-4 text-[0.92rem]" style={{ background: "#fff", border: `1.5px dashed ${PINO2}` }}>Aún no hay suficientes lecturas para dibujar la semana. {v[0] ? `Última: ${v[0].sis}/${v[0].dia2} · glucosa ${v[0].glu}.` : "Sin lecturas."}</p>;
+  if (v.length < 2) return <p className="rounded-lg p-4 text-[0.92rem]" style={{ background: "#fff", border: `1.5px dashed ${PINO2}` }}>Aún no hay suficientes lecturas para dibujar la semana. {v[0] ? `Última: ${v[0].sis}/${v[0].dia2}, glucosa ${v[0].glu}.` : "Sin lecturas."}</p>;
   const W = 520, H = 190, x = (i: number) => 36 + (i * (W - 56)) / (v.length - 1), y = (n: number) => H - 24 - ((n - 70) / 100) * (H - 44);
   const linea = (f: (l: Lectura) => number) => v.map((l, i) => `${i ? "L" : "M"}${x(i)} ${y(f(l))}`).join(" ");
   return (
@@ -62,7 +62,7 @@ function Grafica({ datos }: { datos: Lectura[] }) {
 }
 
 export default function PanelConsultorio({ m }: { m: Med }) {
-  const marta: Paciente = { quien: "Marta Lidia Ramírez", edad: 58, tiene: "Diabetes e hipertensión", alergia: "Penicilina", lecturas: m.lecturas, meds: ["Losartán 50 mg · 1 en la mañana", "Metformina 850 mg · con almuerzo y cena", "Aspirina 100 mg · después del almuerzo"], alto: true, dias: 0 };
+  const marta: Paciente = { quien: "Marta Lidia Ramírez", edad: 58, tiene: "Diabetes e hipertensión", alergia: "Penicilina", lecturas: m.lecturas, meds: ["Losartán 50 mg, 1 en la mañana", "Metformina 850 mg, con almuerzo y cena", "Aspirina 100 mg, después del almuerzo"], alto: true, dias: 0 };
   const pacientes = [marta, ...OTROS];
   const [sel, setSel] = useState(marta.quien);
   const [notas, setNotas] = useState<Record<string, string>>({});
@@ -85,7 +85,7 @@ export default function PanelConsultorio({ m }: { m: Med }) {
       <header style={{ background: PINO }} className="text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-5 py-3">
           <span className="grid h-10 w-10 place-items-center rounded-lg bg-white/10"><Activity size={22} /></span>
-          <div className="leading-tight"><p className="text-[1.3rem] font-semibold" style={{ fontFamily: TITULO }}>Consultorio · Dr. Ricardo Samayoa</p><p className="text-[0.78rem] opacity-70">Sábado 21 de noviembre · {m.agenda.filter((c) => !c.listo).length} pacientes por ver · {altos} con lectura alta</p></div>
+          <div className="leading-tight"><p className="text-[1.3rem] font-semibold" style={{ fontFamily: TITULO }}>Consultorio, Dr. Ricardo Samayoa</p><p className="text-[0.78rem] opacity-70">Sábado 21 de noviembre, {m.agenda.filter((c) => !c.listo).length} pacientes por ver, {altos} con lectura alta</p></div>
           <button type="button" onClick={m.reiniciar} className="ml-auto text-[0.85rem] font-semibold underline opacity-75">Volver a los datos de ejemplo</button>
         </div>
       </header>
@@ -123,11 +123,11 @@ export default function PanelConsultorio({ m }: { m: Med }) {
         {/* centro: el paciente */}
         <main className="min-w-0 rounded-2xl border-2 bg-white p-5" style={{ borderColor: PINO }}>
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><h1 className="text-[1.9rem] leading-tight" style={{ fontFamily: TITULO, fontWeight: 600 }}>{p.quien}</h1><p className="opacity-75">{p.edad} años · {p.tiene} · Alergia: <b style={{ color: p.alergia !== "Ninguna" ? ROJO : "inherit" }}>{p.alergia}</b></p></div>
+            <div><h1 className="text-[1.9rem] leading-tight" style={{ fontFamily: TITULO, fontWeight: 600 }}>{p.quien}</h1><p className="opacity-75">{p.edad} años, {p.tiene}, Alergia: <b style={{ color: p.alergia !== "Ninguna" ? ROJO : "inherit" }}>{p.alergia}</b></p></div>
             {cita && !cita.listo && <Btn alTocar={() => m.terminar(cita.hora)} tipo="lleno"><Check size={18} /> Terminar consulta de las {cita.hora}</Btn>}
             {cita?.listo && <span className="rounded-full px-3 py-1.5 font-bold text-white" style={{ background: PINO2 }}>Consulta terminada</span>}
           </div>
-          {ultima && <p className="mt-3 inline-block rounded-lg px-3 py-1.5 font-bold" style={{ background: p.alto ? "#fbe9e5" : "#e6f1ed", color: p.alto ? ROJO : PINO }}>Última lectura: {ultima.sis}/{ultima.dia2} · glucosa {ultima.glu}{p.alto ? " · ALTA" : ""}</p>}
+          {ultima && <p className="mt-3 inline-block rounded-lg px-3 py-1.5 font-bold" style={{ background: p.alto ? "#fbe9e5" : "#e6f1ed", color: p.alto ? ROJO : PINO }}>Última lectura: {ultima.sis}/{ultima.dia2}, glucosa {ultima.glu}{p.alto ? ", ALTA" : ""}</p>}
           <div className="mt-4"><Grafica datos={p.lecturas} /></div>
 
           <div className="mt-5 grid gap-5 md:grid-cols-2">
@@ -143,7 +143,7 @@ export default function PanelConsultorio({ m }: { m: Med }) {
                 {meds.map((x) => <li key={x} className="flex gap-2"><Check size={15} className="mt-1 shrink-0" style={{ color: PINO2 }} /> {x}</li>)}
                 {meds.length === 0 && <li className="opacity-60">Sin medicinas por ahora.</li>}
               </ul>
-              <div className="mt-2 flex gap-2"><label className="min-w-0 flex-1"><span className="sr-only">Medicina nueva</span><input value={nuevaMed} onChange={(e) => setNuevaMed(e.target.value)} placeholder="Ej. Enalapril 10 mg · 1 en la noche" className="w-full rounded-lg border-2 bg-white px-3 py-2.5" style={{ borderColor: PINO2 }} /></label><Btn alTocar={() => { if (nuevaMed.trim()) { setRecetas((r) => ({ ...r, [p.quien]: [...(r[p.quien] ?? []), nuevaMed.trim()] })); setNuevaMed(""); } }} tipo="borde"><Plus size={16} /> Agregar</Btn></div>
+              <div className="mt-2 flex gap-2"><label className="min-w-0 flex-1"><span className="sr-only">Medicina nueva</span><input value={nuevaMed} onChange={(e) => setNuevaMed(e.target.value)} placeholder="Ej. Enalapril 10 mg, 1 en la noche" className="w-full rounded-lg border-2 bg-white px-3 py-2.5" style={{ borderColor: PINO2 }} /></label><Btn alTocar={() => { if (nuevaMed.trim()) { setRecetas((r) => ({ ...r, [p.quien]: [...(r[p.quien] ?? []), nuevaMed.trim()] })); setNuevaMed(""); } }} tipo="borde"><Plus size={16} /> Agregar</Btn></div>
             </section>
           </div>
           <div className="mt-5 flex flex-wrap gap-2">

@@ -15,12 +15,12 @@ const lineaOjo = (nombre: string, o: Ojo) => `${nombre}: ${columnasOjo(o).map((c
 
 export const textoReceta = (p: Paciente, g: Graduacion) =>
   [
-    "CLARAVISTA · Receta visual",
+    "CLARAVISTA, Receta visual",
     `Paciente: ${p.nombre}${p.edad ? ` (${p.edad} años)` : ""}`,
     lineaOjo("OD", g.od),
     lineaOjo("OI", g.oi),
     `Cristal recomendado: ${g.cristal}`,
-    `Emitida: ${fechaCompleta(g.emitida)} · Vigente hasta: ${fechaCompleta(g.vence)}`,
+    `Emitida: ${fechaCompleta(g.emitida)}, Vigente hasta: ${fechaCompleta(g.vence)}`,
     g.profesional,
   ].join("\n");
 

@@ -32,7 +32,7 @@ export function Recetas({ mascota }: { mascota: Mascota }) {
                 )}
               </dl>
               <p className="mt-3 border-t border-[#F1F5F9] pt-2 text-xs text-[#64748B]">
-                {i.medico} · Colegiado {colegiadoDe(i.medico)} · {fechaCorta(i.fecha)}
+                {i.medico}, Colegiado {colegiadoDe(i.medico)}, {fechaCorta(i.fecha)}
               </p>
             </li>
           ))}

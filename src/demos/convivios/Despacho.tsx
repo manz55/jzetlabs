@@ -44,7 +44,7 @@ export function Despacho({ feria }: { feria: Feria }) {
         </ul>
         {entregadas ? (
           <button type="button" aria-label={`Regresar a pendientes ${codigo(t.numero)} en ${STANDS[stand].nombre}`} onClick={() => marcar(t.numero, stand, false)} className="tf-boton tf-linea mt-auto !min-h-12 w-full !px-2">
-            <Undo2 size={16} aria-hidden /> Regresar · entregado {hora(t.entregas[stand]!)}
+            <Undo2 size={16} aria-hidden /> Regresar, entregado {hora(t.entregas[stand]!)}
           </button>
         ) : (
           <button type="button" aria-label={`Listo y entregado ${codigo(t.numero)} en ${STANDS[stand].nombre}`} onClick={() => marcar(t.numero, stand, true)} className="tf-boton tf-verde mt-auto !min-h-12 w-full !px-2">

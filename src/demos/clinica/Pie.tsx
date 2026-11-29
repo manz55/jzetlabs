@@ -27,7 +27,7 @@ export function Pie() {
             <dl className="vv-horarios">
               <div>
                 <dt>Lunes a viernes</dt>
-                <dd>8:00 a 13:00 · 14:00 a 18:00</dd>
+                <dd>8:00 a 13:00 y 14:00 a 18:00</dd>
               </div>
               <div>
                 <dt>Sábado</dt>

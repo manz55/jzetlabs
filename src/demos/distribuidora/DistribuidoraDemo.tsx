@@ -16,9 +16,9 @@ const leerVistaDeHash = (): Vista => {
 const seccionDeHash = () => SECCIONES.find((s) => `#${s.id}` === location.hash)?.id ?? "";
 
 const TITULOS: Record<Vista, string> = {
-  catalogo: "Distribuidora El Progreso · Demo de Jzet Labs",
-  portal: "Portal de Tiendas · Distribuidora El Progreso",
-  bodega: "Panel Bodega y Rutas · Distribuidora El Progreso",
+  catalogo: "Distribuidora El Progreso | Demo de Jzet Labs",
+  portal: "Portal de Tiendas, Distribuidora El Progreso",
+  bodega: "Panel Bodega y Rutas, Distribuidora El Progreso",
 };
 
 export default function DistribuidoraDemo() {

@@ -278,7 +278,7 @@ export const MEDICOS: Record<EspecialidadId, Medico> = {
   traumatologia: { nombre: "Dr. Esteban Monzón Ruiz", colegiado: 92531, dias: [1, 3, 4], atiende: "Lunes, miércoles y jueves", foto: "1712215544003-af10130f8eb3" },
 };
 
-export const QUIMICOS = ["Licda. Sofía Herrera · Química Bióloga · Col. 95120", "Lic. Daniel Cojulún · Químico Biólogo · Col. 95486"];
+export const QUIMICOS = ["Licda. Sofía Herrera, Química Bióloga, Col. 95120", "Lic. Daniel Cojulún, Químico Biólogo, Col. 95486"];
 
 export const ASEGURADORAS: { id: Exclude<Pago, "particular">; nombre: string; corto: string }[] = [
   { id: "roble", nombre: "Seguros El Roble", corto: "Seguro Roble" },
@@ -299,7 +299,7 @@ export const ESTADOS_POR_TIPO: Record<Tipo, Estado[]> = {
 };
 
 export const SEDE = {
-  corta: "Torre Médica Zona 10 · Nivel 6",
+  corta: "Torre Médica Zona 10, Nivel 6",
   torre: "Torre Médica Zona 10",
   nivel: "Nivel 6",
   direccion: "Torre Médica, Nivel 6, Zona 10, Ciudad de Guatemala",

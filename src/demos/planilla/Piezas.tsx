@@ -148,7 +148,7 @@ function Cumplimiento({ className = "" }: { className?: string }) {
       className={`items-center gap-1.5 whitespace-nowrap rounded-full border border-[#0F766E]/25 bg-[#0F766E]/8 px-3 py-1.5 text-[0.72rem] font-bold text-[#0F766E] ${className}`}
     >
       <ShieldCheck size={14} aria-hidden />
-      Cumplimiento IGSS · Código de Trabajo GT
+      Cumplimiento IGSS, Código de Trabajo GT
     </span>
   );
 }
@@ -228,7 +228,7 @@ export function Nav({
               <Cumplimiento className="hidden min-[80rem]:inline-flex" />
               <span className="inline-flex items-center gap-1 rounded-full border border-[#0F766E]/25 px-2.5 py-1 text-[0.68rem] font-bold text-[#0F766E] lg:hidden">
                 <ShieldCheck size={13} aria-hidden />
-                IGSS · CT GT
+                IGSS, CT GT
               </span>
             </>
           )}

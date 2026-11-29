@@ -87,7 +87,7 @@ function Portada({ citas, suc, alSuc, alAgendar, alDiagnostico }: { citas: Cita[
             </div>
             <div>
               <dt>Productos</dt>
-              <dd>Kérastase · Wella · Olaplex</dd>
+              <dd>Kérastase, Wella, Olaplex</dd>
             </div>
             <div>
               <dt>Garantía de tono</dt>
@@ -100,7 +100,7 @@ function Portada({ citas, suc, alSuc, alAgendar, alDiagnostico }: { citas: Cita[
           <Foto id={FOTOS.portada} alt="Colorista aplicando color con papel aluminio" ancho={900} alto={1080} pronto />
           <figcaption>
             <p className={abierta ? "al-abierta" : "al-cerrada"}>
-              {actual.nombre} · {abierta ? "abierta ahora" : "cerrada ahora"}
+              {actual.nombre}, {abierta ? "abierta ahora" : "cerrada ahora"}
             </p>
             {libre ? (
               <p>

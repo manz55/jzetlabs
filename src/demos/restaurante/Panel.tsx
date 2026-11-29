@@ -47,7 +47,7 @@ export function Panel({ b, seccion, alSeccion }: { b: Brasa; seccion: Seccion; a
         <div className="bm-panel-alto">
           <div className="bm-titulo-seccion">
             <h1>Cocina y salón</h1>
-            <p>{fechaLarga(hoyISO())} · turno en curso</p>
+            <p>{fechaLarga(hoyISO())}, turno en curso</p>
           </div>
           <button type="button" className="bm-btn bm-linea" onClick={b.reiniciar}>
             <RotateCcw size={16} aria-hidden /> Reiniciar turno
@@ -115,7 +115,7 @@ function Cocina({ b }: { b: Brasa }) {
                   </header>
                   <p className="bm-comanda-quien">
                     {p.modo === "domicilio" ? <Bike size={15} aria-hidden /> : <ShoppingBag size={15} aria-hidden />}
-                    {p.modo === "domicilio" ? "Domicilio" : "Recoge"} · {p.cliente.nombre}
+                    {p.modo === "domicilio" ? "Domicilio" : "Recoge"}, {p.cliente.nombre}
                   </p>
                   <ul>
                     {p.lineas.map((l) => (
@@ -154,7 +154,7 @@ function Cocina({ b }: { b: Brasa }) {
               <li key={p.codigo}>
                 <b>{p.codigo}</b>
                 <span>
-                  {p.cliente.nombre} · {nombreEtapa("entregado", p.modo).toLowerCase()} {reloj(p.marcas.entregado ?? p.creado)}
+                  {p.cliente.nombre}, {nombreEtapa("entregado", p.modo).toLowerCase()} {reloj(p.marcas.entregado ?? p.creado)}
                 </span>
                 <strong>{qz(totalPedido(p))}</strong>
                 <button type="button" className="bm-regresar" onClick={() => b.mover(p.codigo, -1)} aria-label={`Reabrir ${p.codigo}`} title="Reabrir">
@@ -213,7 +213,7 @@ function Salon({ b }: { b: Brasa }) {
                 <div>
                   <b>{r.nombre}</b>
                   <small>
-                    {r.personas} {r.personas === 1 ? "persona" : "personas"} · {zonaDe(r.zona).nombre} · {r.telefono}
+                    {r.personas} {r.personas === 1 ? "persona" : "personas"}, {zonaDe(r.zona).nombre}, {r.telefono}
                   </small>
                 </div>
                 {r.estado === "sentada" ? (
@@ -252,7 +252,7 @@ function Platillos({ b }: { b: Brasa }) {
               <div>
                 <b>{p.nombre}</b>
                 <small>
-                  {FILTROS.find((f) => f.id === p.categoria)?.nombre} · {qz(p.precio)}
+                  {FILTROS.find((f) => f.id === p.categoria)?.nombre}, {qz(p.precio)}
                 </small>
               </div>
               <button type="button" role="switch" aria-checked={hay} aria-label={`${p.nombre} disponible`} className="bm-interruptor" onClick={() => b.alternarAgotado(p.id)}>

@@ -58,7 +58,7 @@ function Credencial({ mascota }: { mascota: Mascota }) {
       <header className="flex items-start justify-between gap-4 bg-[#0F172A] p-5 text-white sm:p-6">
         <div className="min-w-0">
           <Logo claro />
-          <p className="mt-4 text-xs font-bold text-[#CBD5E1]">Credencial Veterinaria Digital · Carnet de vacunación</p>
+          <p className="mt-4 text-xs font-bold text-[#CBD5E1]">Credencial Veterinaria Digital, Carnet de vacunación</p>
           <p className="mt-1 whitespace-nowrap text-xl font-extrabold tabular-nums tracking-wide sm:text-2xl">{mascota.expediente}</p>
         </div>
         <CodigoQr semilla={mascota.expediente} />
@@ -116,7 +116,7 @@ function Credencial({ mascota }: { mascota: Mascota }) {
 
       <footer className="flex break-inside-avoid flex-wrap items-center justify-between gap-5 border-t border-[#E2E8F0] bg-[#FAFAF9] p-5 sm:p-6">
         <div className="min-w-0 flex-1 basis-56 text-xs">
-          <p className="font-extrabold text-[#0F172A]">Huella Vital · Veterinaria & Grooming</p>
+          <p className="font-extrabold text-[#0F172A]">Huella Vital, Veterinaria & Grooming</p>
           <p className="mt-1">{SEDE.direccion}</p>
           <p className="tabular-nums">Tel. {SEDE.telefono}</p>
           <p className="mt-2 tabular-nums">Emitido el {fechaCorta(hoyIso())}</p>
@@ -140,7 +140,7 @@ export function VentanaCredencial({ mascota, alCerrar }: { mascota: Mascota; alC
 
   useEffect(() => {
     const antes = document.title;
-    document.title = `Carnet ${mascota.nombre} ${mascota.expediente} · Huella Vital`;
+    document.title = `Carnet ${mascota.nombre} ${mascota.expediente}, Huella Vital`;
     return () => {
       document.title = antes;
     };

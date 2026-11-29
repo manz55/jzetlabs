@@ -1,5 +1,5 @@
 /*
- * Autotech · Ingeniería Automotriz (taller inventado): servicios, síntomas y las órdenes
+ * Autotech, Ingeniería Automotriz (taller inventado): servicios, síntomas y las órdenes
  * que comparten las tres vistas. Todo se guarda en este navegador, así el panel del taller
  * y el seguimiento por placa se ven al día, incluso en dos pestañas. Cada día empieza de nuevo.
  */
@@ -204,7 +204,7 @@ export const ZONAS_AUXILIO = [
 
 export function mensajeAuxilio(falla: FallaId | "", zona: string, referencia: string, punto: string) {
   return [
-    "*AUTOTECH · AUXILIO VIAL*",
+    "*AUTOTECH — AUXILIO VIAL*",
     `Falla: ${FALLAS.find((f) => f.id === falla)?.nombre ?? "por indicar"}`,
     `Zona: ${zona || "por indicar"}`,
     referencia.trim() ? `Referencia: ${referencia.trim()}` : "",
@@ -217,13 +217,13 @@ export function mensajeAuxilio(falla: FallaId | "", zona: string, referencia: st
 
 /* ───────── órdenes de trabajo ───────── */
 
-/* 0 cita agendada · 1 a 5 las etapas del taller · 6 entregado */
+/* 0 cita agendada, 1 a 5 las etapas del taller, 6 entregado */
 export const ETAPAS = ["Recepción e inventario físico", "Escáner y diagnóstico", "Esperando aprobación", "Reparación en bahía", "Prueba en ruta y entrega"];
 export const nombreEtapa = (etapa: number) => (etapa === 0 ? "Cita agendada" : etapa === 6 ? "Entregado" : ETAPAS[etapa - 1]);
 
 export const JEFES = ["Mario Cifuentes", "Rudy Alvarado", "Estuardo Paz", "Karla Monzón"];
 export const COMBUSTIBLE = ["Reserva", "1/4", "1/2", "3/4", "Lleno"];
-export const BAHIAS = ["Elevador 1 · Mecánica", "Elevador 2 · Mecánica", "Elevador 3 · Suspensión", "Elevador 4 · Frenos", "Elevador 5 · Mecánica", "Elevador 6 · Servicio rápido", "Bahía 1 · Recepción", "Bahía 2 · Electrónica", "Bancada 3D · Alineación", "Estación A/C y Frenos"];
+export const BAHIAS = ["Elevador 1, Mecánica", "Elevador 2, Mecánica", "Elevador 3, Suspensión", "Elevador 4, Frenos", "Elevador 5, Mecánica", "Elevador 6, Servicio rápido", "Bahía 1, Recepción", "Bahía 2, Electrónica", "Bancada 3D, Alineación", "Estación A/C y Frenos"];
 
 /* ───────── inspección técnica: falla, mediciones y repuestos ───────── */
 
@@ -231,9 +231,9 @@ export type Semaforo = "optimo" | "precaucion" | "critico";
 export const SEMAFORO: Record<Semaforo, string> = { optimo: "Óptimo", precaucion: "Precaución", critico: "Crítico" };
 export type TipoNota = Semaforo | "repuesto" | "falla";
 export const TIPOS_NOTA: { id: TipoNota; nombre: string; guia: string }[] = [
-  { id: "optimo", nombre: "Medición · Óptimo", guia: "Discos traseros: 11.8 mm" },
-  { id: "precaucion", nombre: "Medición · Precaución", guia: "Llantas traseras: 3.0 mm" },
-  { id: "critico", nombre: "Medición · Crítico", guia: "Faja de accesorios: agrietada" },
+  { id: "optimo", nombre: "Medición, Óptimo", guia: "Discos traseros: 11.8 mm" },
+  { id: "precaucion", nombre: "Medición, Precaución", guia: "Llantas traseras: 3.0 mm" },
+  { id: "critico", nombre: "Medición, Crítico", guia: "Faja de accesorios: agrietada" },
   { id: "repuesto", nombre: "Repuesto OEM", guia: "Pieza: número de parte" },
   { id: "falla", nombre: "Código OBD-II o falla", guia: "P0300 o describa la falla" },
 ];
@@ -250,13 +250,13 @@ const CODIGOS: Record<string, Omit<Falla, "codigo">> = {
 };
 
 export function leerFalla(texto: string): Falla {
-  const m = texto.trim().match(/^([PBCU][0-3][0-9A-F]{3})(?![0-9A-Z])[\s·:–-]*(.*)$/i);
+  const m = texto.trim().match(/^([PBCU][0-3][0-9A-F]{3})(?![0-9A-Z])[\s,:–—-]*(.*)$/i);
   if (!m) return { codigo: "", titulo: texto.trim(), explicacion: "" };
   const codigo = m[1].toUpperCase();
   const conocido = CODIGOS[codigo];
   return { codigo, titulo: m[2] || conocido?.titulo || "Código registrado por el taller", explicacion: conocido?.explicacion ?? "" };
 }
-export const textoFalla = (f: Falla) => [f.codigo, f.titulo].filter(Boolean).join(" · ");
+export const textoFalla = (f: Falla) => [f.codigo, f.titulo].filter(Boolean).join(", ");
 
 export type Recepcion = { sinGolpes: boolean; herramienta: boolean; combustible: string; km: number | null };
 export type Hallazgo = { nombre: string; detalle: string; precio: number; aprobado: boolean };
@@ -300,7 +300,7 @@ export const enlaceWhatsApp = (texto: string, telefono = "") => {
 export function mensajeEstado(o: Orden, enlace: string) {
   const h = o.hallazgo;
   return [
-    `*AUTOTECH · Orden ${o.codigo}*`,
+    `*AUTOTECH — Orden ${o.codigo}*`,
     `Hola, ${o.cliente.split(" ")[0]}. Le actualizamos su ${o.vehiculo} (${o.placa}).`,
     "",
     o.etapa === 0 && o.cita ? `Su cita: ${fechaCorta(o.cita.fecha)} a las ${o.cita.hora}.` : `Etapa: ${nombreEtapa(o.etapa)}${o.etapa >= 1 && o.etapa <= 5 ? ` (${o.etapa} de 5)` : ""}.`,
@@ -328,23 +328,23 @@ function inspecciones(): Record<string, { bahia: string; falla: Falla | null; no
   const nota = (id: string, tipo: Nota["tipo"], nombre: string, valor: string, delHallazgo?: boolean): Nota => ({ id, tipo, nombre, valor, delHallazgo });
   return {
     "P-482JKL": {
-      bahia: "Elevador 1 · Mecánica",
+      bahia: "Elevador 1, Mecánica",
       falla: leerFalla("P0171"),
       notas: [
         nota("a1", "critico", "Pastillas traseras", "2.0 mm", true),
-        nota("a2", "precaucion", "Batería", "12.1V · 62% vida útil"),
+        nota("a2", "precaucion", "Batería", "12.1V, 62% vida útil"),
         nota("a3", "optimo", "Discos delanteros", "26.4 mm"),
         nota("a4", "optimo", "Fluido de frenos", "<1% humedad"),
       ],
     },
     "P-915MTR": {
-      bahia: "Elevador 3 · Suspensión",
+      bahia: "Elevador 3, Suspensión",
       falla: { codigo: "", titulo: "Fuga en amortiguadores delanteros", explicacion: "Pierden aceite y ya no controlan el rebote: el vehículo frena en más distancia y gasta las llantas." },
       notas: [nota("b1", "critico", "Amortiguadores delanteros", "Con fuga de aceite"), nota("b2", "precaucion", "Bujes de barra estabilizadora", "Con desgaste"), nota("b3", "optimo", "Llantas delanteras", "5.5 mm de grabado")],
     },
-    "P-307HDN": { bahia: "Bahía 2 · Electrónica", falla: leerFalla("P0420"), notas: [nota("c1", "optimo", "Voltaje de carga", "14.2V")] },
+    "P-307HDN": { bahia: "Bahía 2, Electrónica", falla: leerFalla("P0420"), notas: [nota("c1", "optimo", "Voltaje de carga", "14.2V")] },
     "P-761BQF": {
-      bahia: "Bancada 3D · Alineación",
+      bahia: "Bancada 3D, Alineación",
       falla: { codigo: "", titulo: "Sin códigos almacenados", explicacion: "El escáner no reporta fallas en los módulos del vehículo." },
       notas: [nota("d1", "optimo", "Pastillas delanteras", "7.5 mm"), nota("d2", "optimo", "Presión de llantas", "33 psi")],
     },

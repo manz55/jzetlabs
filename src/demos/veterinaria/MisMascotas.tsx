@@ -78,7 +78,7 @@ export function MisMascotas({ clinica, activa, alElegir, alAvisar }: Props) {
         {propias.map((m) => (
           <button key={m.id} type="button" aria-pressed={m.id === mascota.id} onClick={() => alElegir(m.id)} className="hv-pildora min-h-13 !pl-1.5">
             <Retrato mascota={m} className="size-10" />
-            {m.nombre} · {m.raza}
+            {m.nombre}, {m.raza}
           </button>
         ))}
       </div>

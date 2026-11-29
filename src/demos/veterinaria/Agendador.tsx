@@ -59,7 +59,7 @@ export function Agendador({ clinica, solicitud, alCambiar, reservada, alReservar
             <p className="font-extrabold text-[#0F172A]">{mascota.nombre}</p>
             <p className="text-sm">{SERVICIOS[cita.servicio].nombre}</p>
             <p className="text-sm font-semibold text-[#115E59]">
-              {fechaRelativa(cita.fecha)} · {hora12(cita.hora)}
+              {fechaRelativa(cita.fecha)}, {hora12(cita.hora)}
             </p>
           </div>
           <p className="ml-auto text-lg font-extrabold text-[#0F172A]">{qz(SERVICIOS[cita.servicio].precio)}</p>
@@ -133,7 +133,7 @@ export function Agendador({ clinica, solicitud, alCambiar, reservada, alReservar
       )}
 
       <button type="submit" disabled={!hora} className="hv-boton hv-turquesa min-h-13 !text-base">
-        Agendar cita · {qz(SERVICIOS[servicio].precio)}
+        Agendar cita, {qz(SERVICIOS[servicio].precio)}
       </button>
       <p className="text-center text-xs font-semibold text-[#64748B]">Pagas en clínica: efectivo, Visanet, NeoNet, BI o BAC.</p>
     </form>

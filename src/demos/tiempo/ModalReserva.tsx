@@ -101,7 +101,7 @@ export default function ModalReserva({
   const mensualidad = quetzales(Math.ceil((cuenta.q / meses) * 100) / 100);
   const metodo = {
     tarjeta: "Tarjeta de crédito o débito",
-    cuotas: `${marca} ${meses} meses · ${banco}`,
+    cuotas: `${marca} ${meses} meses, ${banco}`,
     efectivo: `Efectivo en ${sala}`,
   }[medio];
   const enEfectivo = medio === "efectivo";
@@ -145,9 +145,9 @@ export default function ModalReserva({
   return (
     <Modal abierto alCerrar={alCerrar} titulo={`Reservar en ${resort.nombre}`} ancho="sm:w-[min(38rem,94vw)]">
       <div className="grid gap-5 p-5 pt-6 sm:p-6">
-        <CabezaModal titulo={`Reservar en ${resort.nombre}`} detalle={`${resort.subtitulo} · ${resort.pais}`} />
+        <CabezaModal titulo={`Reservar en ${resort.nombre}`} detalle={`${resort.subtitulo}, ${resort.pais}`} />
         <p className="rounded-xl bg-[var(--crema)] px-3.5 py-2.5 text-[0.8rem] font-semibold">
-          Reserva a nombre de {titularDe(socio).nombre} · #{socio.contrato}
+          Reserva a nombre de {titularDe(socio).nombre}, #{socio.contrato}
           {alAfiliar && (
             <button type="button" className="ml-2 cursor-pointer font-bold text-[var(--turquesa)] underline" onClick={alAfiliar}>
               ¿Aún no es socio?
@@ -198,7 +198,7 @@ export default function ModalReserva({
                 <span className="min-w-0">
                   <span className="block text-[0.86rem] font-bold">{persona.nombre}</span>
                   <span className="c-suave block text-[0.74rem]">
-                    {ocupada ? `Ya viaja en esas fechas (${ocupada.id})` : `${persona.parentesco} · ${persona.edad} años`}
+                    {ocupada ? `Ya viaja en esas fechas (${ocupada.id})` : `${persona.parentesco}, ${persona.edad} años`}
                   </span>
                 </span>
               </label>
@@ -305,10 +305,10 @@ export default function ModalReserva({
 
         <dl className="grid gap-2 rounded-2xl bg-[var(--carbon)] p-4 text-[0.86rem] text-white">
           {[
-            ["Estadía", error ? "Revise las fechas" : `${rangoFechas(entrada, salida)} · ${plural(noches, "noche")}`],
+            ["Estadía", error ? "Revise las fechas" : `${rangoFechas(entrada, salida)}, ${plural(noches, "noche")}`],
             ["Villa asignada", villa?.nombre ?? "Sin villa"],
             ["Puntos a descontar", `${numero(cuenta.puntos)} pts`],
-            ["Total a pagar", pagaDinero ? `${enMoneda(cuenta, "USD")} · ${quetzales(cuenta.q)}` : "Q0"],
+            ["Total a pagar", pagaDinero ? `${enMoneda(cuenta, "USD")}, ${quetzales(cuenta.q)}` : "Q0"],
             ["Saldo de puntos después", saldoFinal < 0 ? "No le alcanza" : `${numero(saldoFinal)} pts`],
           ].map(([etiqueta, valor]) => (
             <div key={etiqueta} className="flex justify-between gap-4">

@@ -13,7 +13,7 @@ function Medicamentos({ receta }: { receta: Receta }) {
             <div className="min-w-0">
               <p className="font-bold leading-snug text-[#0F172A]">{m.nombre}</p>
               <p className="text-sm leading-snug">
-                {m.dosis} · {m.duracion}
+                {m.dosis}, {m.duracion}
               </p>
             </div>
           </li>
@@ -30,7 +30,7 @@ function Firma({ receta }: { receta: Receta }) {
     <p className="text-sm leading-snug">
       <strong className="text-[#0F172A]">{medico.nombre}</strong>
       <br />
-      {ESPECIALIDADES[receta.medicoId].nombre} · Colegiado No. {medico.colegiado}
+      {ESPECIALIDADES[receta.medicoId].nombre}, Colegiado No. {medico.colegiado}
     </p>
   );
 }
@@ -46,7 +46,7 @@ export function HojaDeReceta({ receta, paciente }: { receta: Receta; paciente: P
         </div>
       </header>
       <p className="my-4 text-sm">
-        Paciente: <strong className="text-[#0F172A]">{paciente.nombre}</strong> · {paciente.edad} años
+        Paciente: <strong className="text-[#0F172A]">{paciente.nombre}</strong>, {paciente.edad} años
       </p>
       <Medicamentos receta={receta} />
       <div className="mt-16 w-72 border-t border-[#0F172A] pt-2">

@@ -58,8 +58,8 @@ export function Recibo({ socio, pago }: { socio: Pick<Socio, "nombre" | "plan" |
   const filas = [
     ["Recibo", pago.recibo],
     ["Fecha", pago.fecha],
-    ["Socio", `${socio.nombre} · N.º ${socio.id}`],
-    ["Plan", `${planDe(socio.plan).nombre} · ${pago.periodo}`],
+    ["Socio", `${socio.nombre}, N.º ${socio.id}`],
+    ["Plan", `${planDe(socio.plan).nombre}, ${pago.periodo}`],
     ["Forma de pago", NOMBRE_METODO[pago.metodo]],
     ["Detalle", pago.detalle],
     ["Válido hasta", pago.hasta],
@@ -231,7 +231,7 @@ export function Pasarela({ club, socio, alCerrar }: { club: Club; socio: Socio; 
     );
 
   return (
-    <Ventana titulo="Renovar membresía" sub={`${socio.nombre} · ${planDe(socio.plan).nombre}`} alCerrar={alCerrar}>
+    <Ventana titulo="Renovar membresía" sub={`${socio.nombre}, ${planDe(socio.plan).nombre}`} alCerrar={alCerrar}>
       <form onSubmit={confirmar} noValidate className="grid min-w-0 gap-5">
         <Periodos plan={socio.plan} elegido={periodo} alElegir={setPeriodo} />
         <Opciones
@@ -266,7 +266,7 @@ export function Pasarela({ club, socio, alCerrar }: { club: Club; socio: Socio; 
             <div role="radiogroup" aria-label="Cuenta para depositar" className="grid gap-2">
               {CUENTAS.map((c, i) => (
                 <button key={c.banco} type="button" role="radio" aria-checked={banco === i} onClick={() => setBanco(i)} className={`min-w-0 cursor-pointer rounded-xl border px-4 py-3 text-left ${banco === i ? "border-[#15803D] bg-green-50 ring-1 ring-[#15803D]" : "border-slate-300"}`}>
-                  <span className="block text-[0.85rem] font-bold text-slate-600">{c.banco} · Monetaria</span>
+                  <span className="block text-[0.85rem] font-bold text-slate-600">{c.banco}, Monetaria</span>
                   <span className="block text-[1.25rem] font-extrabold text-[#0F172A]">{c.numero}</span>
                   <span className="block text-[0.82rem] text-slate-600">IronPeak Performance Club, S.A.</span>
                 </button>

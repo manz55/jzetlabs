@@ -244,7 +244,7 @@ function Trabajos() {
             <p className="mt-1 text-[1.15rem] opacity-75">{t.desc}</p>
             <figure className="relative mt-5 overflow-hidden rounded-2xl" style={{ background: "#fde6da" }}>
               <img key={n} src={t.fotos[n].f} alt={t.fotos[n].p} className="pf-zoom mx-auto block max-h-[60svh] w-full object-contain" />
-              <figcaption className="absolute inset-x-0 bottom-0 px-5 pb-4 pt-12 text-[1.15rem] font-semibold text-white" style={{ background: "linear-gradient(transparent, rgba(30,10,30,.8))" }}>{t.fotos[n].p} · {n + 1} de {t.fotos.length}</figcaption>
+              <figcaption className="absolute inset-x-0 bottom-0 px-5 pb-4 pt-12 text-[1.15rem] font-semibold text-white" style={{ background: "linear-gradient(transparent, rgba(30,10,30,.8))" }}>{t.fotos[n].p}, {n + 1} de {t.fotos.length}</figcaption>
               {t.fotos.length > 1 && (<>
                 <button type="button" aria-label="Foto anterior" onClick={() => ir(-1)} className="pf-btn absolute left-3 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/95 shadow-md" style={{ color: TINTA }}><ArrowLeft size={22} /></button>
                 <button type="button" aria-label="Foto siguiente" onClick={() => ir(1)} className="pf-btn absolute right-3 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/95 shadow-md" style={{ color: TINTA }}><ArrowRight size={22} /></button>

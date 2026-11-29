@@ -6,7 +6,7 @@ import type { ClinicaViva } from "./estado";
 
 type Avisar = (texto: string, alerta?: boolean) => void;
 
-const cuando = (h: Horario) => `${fechaRelativa(h.fecha)} · ${hora12(h.hora)}`;
+const cuando = (h: Horario) => `${fechaRelativa(h.fecha)}, ${hora12(h.hora)}`;
 
 function SolicitudDeCita({ clinica, cita, alProponer, alAvisar }: { clinica: ClinicaViva; cita: Cita; alProponer: (c: Cita) => void; alAvisar: Avisar }) {
   const mascota = clinica.mascota(cita.mascotaId);
@@ -19,7 +19,7 @@ function SolicitudDeCita({ clinica, cita, alProponer, alAvisar }: { clinica: Cli
     <li className={`rounded-2xl border p-3.5 ${solicitud.propuesta ? "border-[#E2E8F0] bg-[#F8FAFC]" : "border-[#FCD34D] bg-[#FFFBEB]"}`}>
       <p className="text-xs font-extrabold text-[#92400E]">{nueva ? "Cita nueva solicitada" : "Cambio de horario solicitado"}</p>
       <p className="mt-1 text-sm font-extrabold text-[#0F172A]">
-        {mascota.nombre} · {mascota.dueno}
+        {mascota.nombre}, {mascota.dueno}
       </p>
       <p className="text-xs">{SERVICIOS[cita.servicio].nombre}</p>
       <p className="mt-2 flex flex-wrap items-center gap-x-2 text-sm tabular-nums">
@@ -70,7 +70,7 @@ function PedidoNuevo({ clinica, pedido, alAvisar }: { clinica: ClinicaViva; pedi
       <p className="text-xs font-extrabold text-[#115E59]">Pedido a domicilio</p>
       <p className="mt-1 flex justify-between gap-3 text-sm font-extrabold text-[#0F172A]">
         <span className="min-w-0">
-          {mascota?.nombre} · {pedido.dueno}
+          {mascota?.nombre}, {pedido.dueno}
         </span>
         <span className="tabular-nums">{qz(totalPedido(pedido))}</span>
       </p>

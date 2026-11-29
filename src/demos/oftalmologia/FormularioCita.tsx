@@ -71,7 +71,7 @@ export function FormularioCita({ clinica, seleccion, alSeleccionar, origen, alAg
           <option value="Particular">Particular</option>
           {ASEGURADORAS.map((a) => (
             <option key={a} value={a}>
-              Seguro médico · {a}
+              Seguro médico, {a}
             </option>
           ))}
         </select>
@@ -87,7 +87,7 @@ export function FormularioCita({ clinica, seleccion, alSeleccionar, origen, alAg
         {error}
       </p>
       <button type="submit" className="cv-boton cv-zafiro min-h-12 w-full">
-        <span className="tabular-nums">Confirmar cita · {qz(SERVICIOS[seleccion.servicio].precio)}</span>
+        <span className="tabular-nums">Confirmar cita, {qz(SERVICIOS[seleccion.servicio].precio)}</span>
       </button>
     </form>
   );

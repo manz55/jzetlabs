@@ -30,9 +30,9 @@ const ESTILOS = `
 const leer = (): Vista => (location.hash === "#recepcion" ? "recepcion" : ["#pase", "#pagar", "#socio"].includes(location.hash) ? "pase" : "planes");
 
 const TITULOS: Record<Vista, string> = {
-  planes: "IronPeak Performance Club · Demo de Jzet Labs",
-  pase: "Pase de Socio · IronPeak",
-  recepcion: "Panel Recepción · IronPeak",
+  planes: "IronPeak Performance Club | Demo de Jzet Labs",
+  pase: "Pase de Socio, IronPeak",
+  recepcion: "Panel Recepción, IronPeak",
 };
 
 export default function GimnasioDemo() {

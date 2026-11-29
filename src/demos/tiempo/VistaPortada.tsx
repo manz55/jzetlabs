@@ -182,7 +182,7 @@ function Oferta({ onAfiliar }: { onAfiliar: () => void }) {
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 px-5 py-4 text-center lg:flex-row lg:justify-between lg:text-left">
         <p className="text-[0.95rem] font-bold">
           Tarifa preferencial de inscripción + {numero(PUNTOS_BIENVENIDA)} puntos de bienvenida
-          <span className="block text-[0.76rem] font-medium text-white/60">Solo en línea · se renueva a medianoche</span>
+          <span className="block text-[0.76rem] font-medium text-white/60">Solo en línea, se renueva a medianoche</span>
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4">
           <CuentaRegresiva />

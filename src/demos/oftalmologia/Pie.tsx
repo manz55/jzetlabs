@@ -12,7 +12,7 @@ export function Pie() {
             <MapPin size={16} aria-hidden className="mt-0.5 shrink-0 text-[#FBBF24]" /> {SEDE.direccion}
           </p>
           <p className="flex gap-2 tabular-nums">
-            <Clock3 size={16} aria-hidden className="mt-0.5 shrink-0 text-[#FBBF24]" /> Lunes a viernes 8:00 a 18:00 · Sábado 8:00 a 13:00
+            <Clock3 size={16} aria-hidden className="mt-0.5 shrink-0 text-[#FBBF24]" /> Lunes a viernes 8:00 a 18:00, Sábado 8:00 a 13:00
           </p>
         </div>
         <p className="w-full border-t border-white/15 pt-5">

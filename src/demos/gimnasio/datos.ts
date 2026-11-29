@@ -249,7 +249,7 @@ export function textoDias(dias: number) {
 export const formatoDpi = (t: string) => [t.slice(0, 4), t.slice(4, 9), t.slice(9, 13)].filter(Boolean).join(" ");
 export const formatoTelefono = (t: string) => [t.slice(0, 4), t.slice(4, 8)].filter(Boolean).join(" ");
 
-export const metodoDebito = (s: Socio) => (s.tarjeta ? `${s.tarjeta.marca} •••• ${s.tarjeta.ultimos} · ${s.debito ? "débito automático activo" : "sin débito automático"}` : "Sin tarjeta guardada");
+export const metodoDebito = (s: Socio) => (s.tarjeta ? `${s.tarjeta.marca} •••• ${s.tarjeta.ultimos}, ${s.debito ? "débito automático activo" : "sin débito automático"}` : "Sin tarjeta guardada");
 
 /* ---------- rutina ---------- */
 
@@ -263,11 +263,11 @@ function rutinaDe(banca: number, sentadilla: number, muerto: number): DiaRutina[
     ejercicios: lista.map(([n, series, reps, peso], i) => ({ id: `${nombreDia}-${i}`, nombre: n, series, reps, peso: peso ? redondo(peso) : 0, hecho: false })),
   });
   return [
-    dia("Lunes", "Empuje · Pecho y hombro", [["Press Banca", 4, 8, banca * 0.8], ["Press militar", 3, 10, banca * 0.5], ["Press inclinado con mancuernas", 3, 10, banca * 0.3], ["Extensión de tríceps", 3, 12, banca * 0.3]]),
+    dia("Lunes", "Empuje, Pecho y hombro", [["Press Banca", 4, 8, banca * 0.8], ["Press militar", 3, 10, banca * 0.5], ["Press inclinado con mancuernas", 3, 10, banca * 0.3], ["Extensión de tríceps", 3, 12, banca * 0.3]]),
     dia("Martes", "Descanso", []),
     dia("Miércoles", "Pierna completa", [["Sentadilla", 4, 8, sentadilla * 0.8], ["Peso muerto rumano", 3, 10, muerto * 0.6], ["Prensa de pierna", 3, 12, sentadilla * 1.3], ["Elevación de pantorrilla", 4, 15, sentadilla * 0.7]]),
     dia("Jueves", "Descanso", []),
-    dia("Viernes", "Jalón · Espalda y bíceps", [["Peso Muerto", 4, 5, muerto * 0.8], ["Jalón al pecho", 3, 10, banca * 0.7], ["Remo con barra", 3, 10, banca * 0.65], ["Curl de bíceps", 3, 12, banca * 0.25]]),
+    dia("Viernes", "Jalón, Espalda y bíceps", [["Peso Muerto", 4, 5, muerto * 0.8], ["Jalón al pecho", 3, 10, banca * 0.7], ["Remo con barra", 3, 10, banca * 0.65], ["Curl de bíceps", 3, 12, banca * 0.25]]),
     dia("Sábado", "Cardio y abdomen", [["Bicicleta por intervalos", 5, 2, 0], ["Abdominales en banco", 3, 15, 0], ["Elevación de piernas", 3, 12, 0]]),
   ];
 }
@@ -490,7 +490,7 @@ export function useClub() {
 
     /* cobra el pase del día y abre la talanquera */
     visita(nombre: string, metodo: Metodo) {
-      anotar({ socio: null, nombre, metodo: `Visita del día · ${NOMBRE_METODO[metodo]}`, sede: "z14", resultado: "manual" });
+      anotar({ socio: null, nombre, metodo: `Visita del día, ${NOMBRE_METODO[metodo]}`, sede: "z14", resultado: "manual" });
       setIngresos((t) => t + PRECIO_VISITA);
     },
 

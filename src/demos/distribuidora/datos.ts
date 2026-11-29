@@ -331,7 +331,7 @@ export type Comercio = {
 export const COMERCIOS_INICIALES: Comercio[] = [
   {
     id: "la-bendicion",
-    nombre: "Tienda La Bendición · Villa Nueva",
+    nombre: "Tienda La Bendición, Villa Nueva",
     sector: "Villa Nueva",
     direccion: "4a Calle 8-42, Zona 1, Villa Nueva",
     rutaId: "r2",
@@ -341,7 +341,7 @@ export const COMERCIOS_INICIALES: Comercio[] = [
   },
   {
     id: "minimarket-roble",
-    nombre: "Minimarket El Roble · Zona 11",
+    nombre: "Minimarket El Roble, Zona 11",
     sector: "Zona 11, Capital",
     direccion: "Calzada Roosevelt 14-20, Zona 11",
     rutaId: "r1",
@@ -351,7 +351,7 @@ export const COMERCIOS_INICIALES: Comercio[] = [
   },
   {
     id: "comedor-tere",
-    nombre: "Comedor Doña Tere · Mixco",
+    nombre: "Comedor Doña Tere, Mixco",
     sector: "Mixco",
     direccion: "Colonia Primero de Julio, 5a Av. 11-18, Mixco",
     rutaId: "r1",
@@ -361,7 +361,7 @@ export const COMERCIOS_INICIALES: Comercio[] = [
   },
   {
     id: "san-jose",
-    nombre: "Abarrotería San José · Amatitlán",
+    nombre: "Abarrotería San José, Amatitlán",
     sector: "Amatitlán",
     direccion: "Barrio San Antonio, 3a Av. 4-15, Amatitlán",
     rutaId: "r2",
@@ -371,7 +371,7 @@ export const COMERCIOS_INICIALES: Comercio[] = [
   },
   {
     id: "brasa-urbana",
-    nombre: "Restaurante Brasa Urbana · Zona 15",
+    nombre: "Restaurante Brasa Urbana, Zona 15",
     sector: "Zona 15, Vista Hermosa",
     direccion: "Boulevard Vista Hermosa 18-45, Zona 15",
     rutaId: "r3",
@@ -470,7 +470,7 @@ const ORDENES_INICIALES: Orden[] = [
   {
     id: "#DIS-412",
     comercioId: "la-bendicion",
-    comercioNombre: "Tienda La Bendición · Villa Nueva",
+    comercioNombre: "Tienda La Bendición, Villa Nueva",
     direccion: "4a Calle 8-42, Zona 1, Villa Nueva",
     rutaId: "r2",
     lineas: [
@@ -483,12 +483,12 @@ const ORDENES_INICIALES: Orden[] = [
     total: 1960,
     metodoPago: "Crédito 15 días",
     estado: "en-ruta",
-    fechaTexto: "Hoy · 08:15",
+    fechaTexto: "Hoy, 08:15",
   },
   {
     id: "#DIS-411",
     comercioId: "minimarket-roble",
-    comercioNombre: "Minimarket El Roble · Zona 11",
+    comercioNombre: "Minimarket El Roble, Zona 11",
     direccion: "Calzada Roosevelt 14-20, Zona 11",
     rutaId: "r1",
     lineas: [
@@ -501,12 +501,12 @@ const ORDENES_INICIALES: Orden[] = [
     total: 2450,
     metodoPago: "Transferencia BI / BAC",
     estado: "recibida",
-    fechaTexto: "Hoy · 09:10",
+    fechaTexto: "Hoy, 09:10",
   },
   {
     id: "#DIS-410",
     comercioId: "comedor-tere",
-    comercioNombre: "Comedor Doña Tere · Mixco",
+    comercioNombre: "Comedor Doña Tere, Mixco",
     direccion: "Colonia Primero de Julio, 5a Av. 11-18, Mixco",
     rutaId: "r1",
     lineas: [
@@ -519,12 +519,12 @@ const ORDENES_INICIALES: Orden[] = [
     total: 2870,
     metodoPago: "Contra entrega en efectivo",
     estado: "armado",
-    fechaTexto: "Hoy · 07:45",
+    fechaTexto: "Hoy, 07:45",
   },
   {
     id: "#DIS-409",
     comercioId: "san-jose",
-    comercioNombre: "Abarrotería San José · Amatitlán",
+    comercioNombre: "Abarrotería San José, Amatitlán",
     direccion: "Barrio San Antonio, 3a Av. 4-15, Amatitlán",
     rutaId: "r2",
     lineas: [
@@ -537,12 +537,12 @@ const ORDENES_INICIALES: Orden[] = [
     total: 1456,
     metodoPago: "Contra entrega en efectivo",
     estado: "en-ruta",
-    fechaTexto: "Hoy · 07:20",
+    fechaTexto: "Hoy, 07:20",
   },
   {
     id: "#DIS-408",
     comercioId: "brasa-urbana",
-    comercioNombre: "Restaurante Brasa Urbana · Zona 15",
+    comercioNombre: "Restaurante Brasa Urbana, Zona 15",
     direccion: "Boulevard Vista Hermosa 18-45, Zona 15",
     rutaId: "r3",
     lineas: [
@@ -555,7 +555,7 @@ const ORDENES_INICIALES: Orden[] = [
     total: 3394,
     metodoPago: "Crédito 15 días",
     estado: "entregada",
-    fechaTexto: "Hoy · 06:50",
+    fechaTexto: "Hoy, 06:50",
   },
 ];
 
@@ -662,7 +662,7 @@ export function useDistribuidora() {
 
   const horaActual = () => {
     const d = new Date();
-    return `Hoy · ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    return `Hoy, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   };
 
   function crearOrden(params: {

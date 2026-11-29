@@ -23,7 +23,7 @@ export default function PaseDigital({ club, estadiaId, alCerrar }: { club: Club;
     ["Responsable", responsable.nombre],
     ["Documento", documentoCompleto(responsable)],
     ["Calidad", estadia.esInvitado ? `Invitado de ${socio.familia}` : `Socio ${socio.nivel}`],
-    ["Viajan", `${estadia.huespedes.length} · ${edadesDe(estadia.huespedes)}`],
+    ["Viajan", `${estadia.huespedes.length}, ${edadesDe(estadia.huespedes)}`],
     ["Fechas", rangoFechas(estadia.entrada, estadia.salida)],
     ["Check-in", ventana.llegada],
     ["Check-out", ventana.regreso],
@@ -38,13 +38,13 @@ export default function PaseDigital({ club, estadiaId, alCerrar }: { club: Club;
           <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
             <LogoCoralis size="sm" />
             <span className="c-insignia whitespace-nowrap" style={{ background: DORADO_COLOR }}>
-              VIP · #{socio.contrato}
+              VIP, #{socio.contrato}
             </span>
           </div>
           <div className="px-5 py-4">
             <p className="c-serif text-[1.45rem] leading-tight">{estadia.villa}</p>
             <p className="text-[0.8rem] text-white/65">
-              {resort.nombre} · {resort.pais}
+              {resort.nombre}, {resort.pais}
             </p>
             <CodigoQR codigo={estadia.id} etiqueta={`Código QR de la reserva ${estadia.id}`} className="mx-auto mt-4 w-44" />
             <p className="mt-2 text-center text-[1.05rem] font-bold tracking-[0.18em]">{estadia.id}</p>

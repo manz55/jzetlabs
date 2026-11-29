@@ -249,7 +249,7 @@ export function estimado(p: Pedido) {
   const minutos = p.modo === "domicilio" ? Math.max(envioDe(p.envio).minutos, cocina + 15) : cocina + 5;
   return p.creado + minutos * 60_000;
 }
-export const detalleLinea = (l: Linea) => [l.termino, l.guarnicion].filter(Boolean).join(" · ");
+export const detalleLinea = (l: Linea) => [l.termino, l.guarnicion].filter(Boolean).join(", ");
 
 export function mensajePedido(p: Pedido) {
   const lineas = p.lineas.map((l) => {

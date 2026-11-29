@@ -187,7 +187,7 @@ export function MisDatos({ club, socio }: { club: Club; socio: Socio }) {
                   <span className="min-w-0">
                     <b className="block text-[#0F172A]">{p.fecha}</b>
                     <span className="mt-1.5 block text-[0.84rem] leading-snug text-slate-600">
-                      {p.periodo} · {NOMBRE_METODO[p.metodo]}
+                      {p.periodo}, {NOMBRE_METODO[p.metodo]}
                     </span>
                   </span>
                 </span>

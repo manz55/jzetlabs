@@ -53,7 +53,7 @@ export function Citas({ clinica, alAbrirCarne }: { clinica: Clinica; alAbrirCarn
                   <button type="button" onClick={() => { setFecha(c.fecha); setPediatra("todos"); }}>
                     <strong>{paciente.nombre}</strong>
                     <small>
-                      {mayus(diaCorto(c.fecha))} {numeroDia(c.fecha)} {mesCorto(c.fecha)} · {hora12(c.hora)}
+                      {mayus(diaCorto(c.fecha))} {numeroDia(c.fecha)} {mesCorto(c.fecha)}, {hora12(c.hora)}
                     </small>
                     <small>{ORIGENES[c.origen!]}</small>
                   </button>
@@ -107,12 +107,12 @@ export function Citas({ clinica, alAbrirCarne }: { clinica: Clinica; alAbrirCarn
                       {c.origen && <span className="pa-etiqueta">{ORIGENES[c.origen]}</span>}
                     </p>
                     <span>
-                      {motivoPor(c.motivo).nombre} · {pediatraPor(c.pediatraId).nombre}
+                      {motivoPor(c.motivo).nombre}, {pediatraPor(c.pediatraId).nombre}
                     </span>
                     {c.vacunas.length > 0 && <small>Preparar: {c.vacunas.map((v) => vacunaPor(v).nombre).join(", ")}</small>}
                     {c.nota && <small>Nota: {c.nota}</small>}
                     <small>
-                      {paciente.tutor} · {paciente.telefono} · {formatoQ(totalCita(c.motivo, c.vacunas))}
+                      {paciente.tutor}, {paciente.telefono}, {formatoQ(totalCita(c.motivo, c.vacunas))}
                     </small>
                   </div>
                   <div className="pa-cita-acciones">

@@ -42,9 +42,9 @@ const PROTECCIONES = [
 const BASE_LEGAL = [
   { concepto: "IGSS laboral / patronal", valor: "4.83% / 10.67%" },
   { concepto: "IRTRA e INTECAP", valor: "1% + 1%" },
-  { concepto: "Bonificación Incentivo", valor: "Q250.00 · Dto. 78-89 y reformas" },
-  { concepto: "Horas extraordinarias", valor: "+50% · Art. 121 Código de Trabajo" },
-  { concepto: "Vacaciones", valor: "15 días hábiles · Art. 130" },
+  { concepto: "Bonificación Incentivo", valor: "Q250.00, Dto. 78-89 y reformas" },
+  { concepto: "Horas extraordinarias", valor: "+50%, Art. 121 Código de Trabajo" },
+  { concepto: "Vacaciones", valor: "15 días hábiles, Art. 130" },
   { concepto: "Aguinaldo y Bono 14", valor: "Dto. 76-78 y Dto. 42-92" },
 ];
 
@@ -257,7 +257,7 @@ export function SolicitarDemo({ planInicial, alCerrar }: { planInicial: PlanId; 
             <select id="demo-plan" value={plan} onChange={(e) => setPlan(e.target.value as PlanId)} className="cn-campo">
               {PLANES.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.nombre} · {p.alcance}
+                  {p.nombre}, {p.alcance}
                 </option>
               ))}
             </select>

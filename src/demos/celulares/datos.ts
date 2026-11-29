@@ -86,16 +86,16 @@ export type Producto = {
 };
 
 const BASE: Producto[] = [
-  { id: "ip16pro", nombre: "iPhone 16 Pro", marca: "Apple", accesorio: false, detalle: "6.3″ · Chip A18 Pro · Cámara 48 MP", foto: "1726587912121-ea21fcc57ff8", capacidades: ["128 GB", "256 GB", "512 GB"] },
-  { id: "ip15", nombre: "iPhone 15", marca: "Apple", accesorio: false, detalle: "6.1″ · Chip A16 Bionic · Cámara 48 MP", foto: "1704380895316-caa2e4d68a7e", capacidades: ["128 GB", "256 GB", "512 GB"] },
-  { id: "s24ultra", nombre: "Samsung Galaxy S24 Ultra", marca: "Samsung", accesorio: false, detalle: "6.8″ · Cámara 200 MP · S Pen incluido", foto: "1705585174953-9b2aa8afc174", capacidades: ["256 GB", "512 GB"] },
-  { id: "s24plus", nombre: "Samsung Galaxy S24+", marca: "Samsung", accesorio: false, detalle: "6.7″ QHD+ · 12 GB RAM · Cámara 50 MP", foto: "1706300896423-7d08346e8dbb", capacidades: ["256 GB", "512 GB"] },
-  { id: "magic7", nombre: "Honor Magic 7 Pro", marca: "Honor", accesorio: false, detalle: "6.8″ · Snapdragon 8 Elite · Teleobjetivo 200 MP", foto: FOTOS.destacado, capacidades: ["256 GB", "512 GB"] },
-  { id: "x14t", nombre: "Xiaomi 14T", marca: "Xiaomi", accesorio: false, detalle: "6.67″ 144 Hz · Óptica Leica · Cámara 50 MP", foto: "1702451462735-3f0ba7679641", capacidades: ["256 GB", "512 GB"] },
-  { id: "rn13", nombre: "Redmi Note 13 Pro+ 5G", marca: "Xiaomi", accesorio: false, detalle: "6.67″ 120 Hz · Cámara 200 MP · Carga 120W", foto: "1706300896491-ce7d624fb9ce", capacidades: ["256 GB", "512 GB"] },
-  { id: "airpods", nombre: "AirPods Pro (2.ª generación)", marca: "Apple", accesorio: true, detalle: "Cancelación de ruido · Estuche USB-C", foto: "1572569511254-d8f925fe2cbb", capacidades: [] },
-  { id: "cargador20", nombre: "Cargador Apple USB-C 20W", marca: "Apple", accesorio: true, detalle: "Original, en caja sellada · Carga rápida", foto: "1624275353151-f21e28a7dfaa", capacidades: [] },
-  { id: "cable", nombre: "Cable USB-C trenzado 60W", marca: null, accesorio: true, detalle: "1 metro · Carga rápida y datos", foto: "1595756630452-736bc8ef3693", capacidades: [] },
+  { id: "ip16pro", nombre: "iPhone 16 Pro", marca: "Apple", accesorio: false, detalle: "6.3″, Chip A18 Pro, Cámara 48 MP", foto: "1726587912121-ea21fcc57ff8", capacidades: ["128 GB", "256 GB", "512 GB"] },
+  { id: "ip15", nombre: "iPhone 15", marca: "Apple", accesorio: false, detalle: "6.1″, Chip A16 Bionic, Cámara 48 MP", foto: "1704380895316-caa2e4d68a7e", capacidades: ["128 GB", "256 GB", "512 GB"] },
+  { id: "s24ultra", nombre: "Samsung Galaxy S24 Ultra", marca: "Samsung", accesorio: false, detalle: "6.8″, Cámara 200 MP, S Pen incluido", foto: "1705585174953-9b2aa8afc174", capacidades: ["256 GB", "512 GB"] },
+  { id: "s24plus", nombre: "Samsung Galaxy S24+", marca: "Samsung", accesorio: false, detalle: "6.7″ QHD+, 12 GB RAM, Cámara 50 MP", foto: "1706300896423-7d08346e8dbb", capacidades: ["256 GB", "512 GB"] },
+  { id: "magic7", nombre: "Honor Magic 7 Pro", marca: "Honor", accesorio: false, detalle: "6.8″, Snapdragon 8 Elite, Teleobjetivo 200 MP", foto: FOTOS.destacado, capacidades: ["256 GB", "512 GB"] },
+  { id: "x14t", nombre: "Xiaomi 14T", marca: "Xiaomi", accesorio: false, detalle: "6.67″ 144 Hz, Óptica Leica, Cámara 50 MP", foto: "1702451462735-3f0ba7679641", capacidades: ["256 GB", "512 GB"] },
+  { id: "rn13", nombre: "Redmi Note 13 Pro+ 5G", marca: "Xiaomi", accesorio: false, detalle: "6.67″ 120 Hz, Cámara 200 MP, Carga 120W", foto: "1706300896491-ce7d624fb9ce", capacidades: ["256 GB", "512 GB"] },
+  { id: "airpods", nombre: "AirPods Pro (2.ª generación)", marca: "Apple", accesorio: true, detalle: "Cancelación de ruido, Estuche USB-C", foto: "1572569511254-d8f925fe2cbb", capacidades: [] },
+  { id: "cargador20", nombre: "Cargador Apple USB-C 20W", marca: "Apple", accesorio: true, detalle: "Original, en caja sellada, Carga rápida", foto: "1624275353151-f21e28a7dfaa", capacidades: [] },
+  { id: "cable", nombre: "Cable USB-C trenzado 60W", marca: null, accesorio: true, detalle: "1 metro, Carga rápida y datos", foto: "1595756630452-736bc8ef3693", capacidades: [] },
 ];
 
 /* lo que el dueño publica desde el panel se suma al catálogo de la casa */
@@ -146,7 +146,7 @@ export const varianteDe = (clave: string) => {
 };
 export const nombreDe = (clave: string) => {
   const { id, cap, color } = partesDe(clave);
-  return `${producto(id).nombre}${cap ? ` ${cap}` : ""}${color ? ` · ${color}` : ""}`;
+  return `${producto(id).nombre}${cap ? ` ${cap}` : ""}${color ? `, ${color}` : ""}`;
 };
 export const clavesDe = (p: Producto) => (p.capacidades.length ? p.capacidades.map((c) => claveDe(p.id, c)) : [claveDe(p.id, null)]);
 /* unidades de una presentación que ya están en la orden, sumando todos los colores */
@@ -340,7 +340,7 @@ export function insignias(r: { modelo: string; recepcion: Recepcion | null }) {
 
 export type Repuesto = "bodega" | "proveedor";
 export const REPUESTOS: { id: Repuesto; nombre: string }[] = [
-  { id: "bodega", nombre: "En bodega · listo hoy" },
+  { id: "bodega", nombre: "En bodega, listo hoy" },
   { id: "proveedor", nombre: "Solicitado a proveedor" },
 ];
 export const nombreRepuesto = (r: Repuesto) => REPUESTOS.find((x) => x.id === r)!.nombre;

@@ -52,7 +52,7 @@ export function Cuenta({ clinica, alAgendar }: { clinica: Clinica; alAgendar: (p
         <div className="vv-titulo">
           <h2>Mi cuenta</h2>
           <p className="vv-con-icono">
-            <ShieldCheck size={17} aria-hidden /> Sesión de {paciente.nombre} · Expediente {paciente.id}
+            <ShieldCheck size={17} aria-hidden /> Sesión de {paciente.nombre}, Expediente {paciente.id}
           </p>
         </div>
 
@@ -124,7 +124,7 @@ export function Cuenta({ clinica, alAgendar }: { clinica: Clinica; alAgendar: (p
                     <span>
                       <strong>{i.concepto}</strong>
                       <small>
-                        {i.estado} · {formatoQ(i.monto)}
+                        {i.estado}, {formatoQ(i.monto)}
                       </small>
                     </span>
                     {botonAgendar(i)}

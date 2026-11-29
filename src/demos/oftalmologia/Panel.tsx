@@ -27,11 +27,11 @@ function AvisosDeLentes({ clinica }: { clinica: ClinicaViva }) {
         return (
           <li key={o.id} className="rounded-2xl border border-[#E2E8F0] p-4">
             <p className="text-sm font-extrabold tabular-nums text-[#0F172A]">
-              {nombre} · {o.id}
+              {nombre}, {o.id}
             </p>
             <p className="mt-2 rounded-xl bg-[#F1F5F9] p-3 text-sm">{mensaje}</p>
             <a href={enlaceWhatsApp(mensaje)} target="_blank" rel="noopener noreferrer" onClick={() => clinica.marcarAvisada(o.id)} className={`cv-boton mt-3 w-full ${o.avisada ? "cv-linea" : "cv-zafiro"}`}>
-              <MessageCircle size={17} aria-hidden /> {o.avisada ? "Avisado · enviar de nuevo" : "Abrir WhatsApp"}
+              <MessageCircle size={17} aria-hidden /> {o.avisada ? "Avisado, enviar de nuevo" : "Abrir WhatsApp"}
             </a>
           </li>
         );

@@ -19,9 +19,9 @@ const seccionDeHash = () => SECCIONES.find((s) => `#${s.id}` === location.hash)?
 const HASH: Record<Vista, string> = { solucion: "", portal: "#portal", panel: "#panel" };
 
 const TITULOS: Record<Vista, string> = {
-  solucion: "CLAVE NÓMINA · Demo de Jzet Labs",
-  portal: "Portal Colaborador · CLAVE NÓMINA",
-  panel: "Panel Planilla · CLAVE NÓMINA",
+  solucion: "CLAVE NÓMINA | Demo de Jzet Labs",
+  portal: "Portal Colaborador, CLAVE NÓMINA",
+  panel: "Panel Planilla, CLAVE NÓMINA",
 };
 
 const irASeccionSuave = (id: string) => {

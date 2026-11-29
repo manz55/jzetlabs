@@ -92,15 +92,15 @@ export default function PanelSolicitudes({
                 <div className="min-w-0">
                   <p className="text-[0.92rem] font-bold">{titulo}</p>
                   <p className="text-[0.78rem] font-semibold">
-                    {socio.familia} · #{socio.contrato} · {socio.nivel}
+                    {socio.familia}, #{socio.contrato}, {socio.nivel}
                   </p>
                   {destino && (
                     <p className="text-[0.78rem] font-bold text-[var(--turquesa)]">
-                      {destino.resort.nombre}, {destino.resort.pais} · {destino.villa} · {destino.fechas}
+                      {destino.resort.nombre}, {destino.resort.pais}, {destino.villa}, {destino.fechas}
                     </p>
                   )}
                   <p className="c-suave break-words text-[0.76rem]">
-                    {detalle} · {s.id} · Enviada el {fechaCorta(s.creada)}
+                    {detalle}, {s.id}, Enviada el {fechaCorta(s.creada)}
                   </p>
                 </div>
               </div>
@@ -144,7 +144,7 @@ export default function PanelSolicitudes({
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[0.78rem]">
                 <span className="min-w-0 font-semibold">
                   {describirSolicitud(club, s).titulo}
-                  <span className="c-suave font-medium"> · {socioDe(club, s.socioId).familia}</span>
+                  <span className="c-suave font-medium">, {socioDe(club, s.socioId).familia}</span>
                 </span>
                 <InsigniaSolicitud solicitud={s} />
               </li>

@@ -115,7 +115,7 @@ function TarjetaOrden({ o, v }: { o: Orden; v: Vertice }) {
       </div>
       <div className="vx-orden-cliente">
         <b>{c.nombre}</b>
-        <p>{c.telefono} · {c.pago}</p>
+        <p>{c.telefono}, {c.pago}</p>
         <p>{c.direccion}, {c.zona === "ciudad" ? ENVIOS.ciudad.nombre : c.departamento}</p>
       </div>
       <ul className="vx-orden-items">

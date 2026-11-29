@@ -22,9 +22,9 @@ const TEMA = {
 } as CSSProperties;
 
 const TITULOS: Record<Vista, string> = {
-  inicio: "CLARAVISTA · Demo de Jzet Labs",
-  receta: "Mi Receta Visual · CLARAVISTA",
-  panel: "Panel Clínica y Taller · CLARAVISTA",
+  inicio: "CLARAVISTA | Demo de Jzet Labs",
+  receta: "Mi Receta Visual, CLARAVISTA",
+  panel: "Panel Clínica y Taller, CLARAVISTA",
 };
 
 const DIRECCIONES: Record<Vista, string> = { inicio: "", receta: "#mi-receta", panel: "#panel" };

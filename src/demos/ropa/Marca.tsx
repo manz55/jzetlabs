@@ -52,7 +52,7 @@ export function Pie({ conBarra }: { conBarra: boolean }) {
           </section>
         </div>
         <div className="vx-pie-final">
-          <p>© 2026 Vértice Studio · Guatemala</p>
+          <p>© 2026 Vértice Studio, Guatemala</p>
           <p>
             Sitio desarrollado por <a href="/">Jzet Labs</a>
           </p>

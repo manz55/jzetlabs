@@ -94,7 +94,7 @@ function Ficha({ taller, orden: o }: { taller: Taller; orden: Orden }) {
         <div>
           <h2>{o.vehiculo}</h2>
           <p>
-            {o.cliente} · Orden {o.codigo}
+            {o.cliente}, Orden {o.codigo}
           </p>
         </div>
         <span className={`at-estado ${porAprobar ? "at-estado-espera" : ""}`}>{nombreEtapa(o.etapa)}</span>

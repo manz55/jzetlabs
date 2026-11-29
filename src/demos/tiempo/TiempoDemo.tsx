@@ -116,7 +116,7 @@ export default function TiempoDemo() {
         vista={vista}
         rol={
           vista === "portal"
-            ? { largo: `Contrato #${socio.contrato} · ${socio.nivel}`, corto: socio.nivel }
+            ? { largo: `Contrato #${socio.contrato}, ${socio.nivel}`, corto: socio.nivel }
             : { largo: "Recepción y Control de Socios", corto: "Recepción" }
         }
         onCambiar={cambiarVista}
@@ -184,7 +184,7 @@ export default function TiempoDemo() {
       </div>
 
       <footer className="bg-[var(--carbon)] px-5 py-10 text-center text-sm text-white/55">
-        <span className="text-white/80">Coralis Vacation Club</span> · Sitio desarrollado por{" "}
+        <span className="text-white/80">Coralis Vacation Club</span>. Sitio desarrollado por{" "}
         <span style={{ color: DORADO_COLOR }}>Jzet Labs</span>
       </footer>
     </div>

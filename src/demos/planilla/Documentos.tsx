@@ -53,7 +53,7 @@ function HojaBoleta({ colaborador, boleta }: { colaborador: Colaborador; boleta:
         {[
           ["Colaborador", colaborador.nombre],
           ["Puesto", colaborador.puesto],
-          ["Depósito", `${NOMBRE_BANCO[colaborador.banco]} · ${colaborador.cuenta}`],
+          ["Depósito", `${NOMBRE_BANCO[colaborador.banco]}, ${colaborador.cuenta}`],
           ["Fecha de pago", fechaCorta(boleta.pagadaEl)],
         ].map(([etiqueta, valor]) => (
           <div key={etiqueta} className="min-w-0">
@@ -114,7 +114,7 @@ function HojaConstancia({ colaborador, solicitud }: { colaborador: Colaborador; 
       <p className="mt-3">Se extiende la presente a solicitud de la persona interesada, para los usos que estime convenientes.</p>
       <p className="mt-4">Atentamente,</p>
       <div className="max-w-xs">
-        <p className="mt-14 border-t border-slate-400 pt-2 text-xs font-semibold text-slate-600">Recursos Humanos · {solicitud.id}</p>
+        <p className="mt-14 border-t border-slate-400 pt-2 text-xs font-semibold text-slate-600">Recursos Humanos, {solicitud.id}</p>
       </div>
     </article>
   );
@@ -131,7 +131,7 @@ function CopiaImpresa({ children }: { children: ReactNode }) {
 
 export function BoletaOficial({ colaborador, boleta, alCerrar }: { colaborador: Colaborador; boleta: Boleta; alCerrar: () => void }) {
   const mensaje = encodeURIComponent(resumenBoleta(colaborador, boleta));
-  const asunto = encodeURIComponent(`Boleta de pago · ${boleta.periodo.nombre}`);
+  const asunto = encodeURIComponent(`Boleta de pago, ${boleta.periodo.nombre}`);
   return (
     <>
       <Dialogo titulo="Boleta oficial" detalle={boleta.periodo.nombre} alCerrar={alCerrar} ancho="42rem">

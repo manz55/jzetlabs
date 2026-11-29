@@ -338,8 +338,8 @@ export function aporteIgssDelMes(c: Colaborador) {
 
 export const resumenBoleta = (c: Colaborador, b: Boleta) =>
   [
-    `Boleta de pago · ${EMPRESA}`,
-    `${c.nombre} · ${c.puesto}`,
+    `Boleta de pago, ${EMPRESA}`,
+    `${c.nombre}, ${c.puesto}`,
     b.periodo.nombre,
     `Salario base: ${qz(b.base)}`,
     `Bonificación Incentivo: ${qz(b.bonificacion)}`,

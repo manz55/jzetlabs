@@ -58,7 +58,7 @@ export default function Buscador({ abierto, alCerrar, alAbrir }: { abierto: bool
             <li key={n.id}>
               <div>
                 <p className="cc-antetitulo">
-                  {nombreSeccion(n.seccion)} <span>· {hace(n.minutos)}</span>
+                  {nombreSeccion(n.seccion)}<span>, {hace(n.minutos)}</span>
                 </p>
                 <Titular nota={n} alAbrir={abrir} />
               </div>

@@ -225,7 +225,7 @@ export function Rutina({ club, socio, alHorarios }: { club: Club; socio: Socio; 
                     <span className="min-w-0 flex-1">
                       <b className="block break-words leading-snug text-[#0F172A]">{e.nombre}</b>
                       <span className="mt-1.5 block text-[0.88rem] leading-snug text-slate-600">
-                        {e.series} series × {e.reps} · {e.peso ? `${e.peso} lb` : "sin peso"}
+                        {e.series} series × {e.reps}, {e.peso ? `${e.peso} lb` : "sin peso"}
                       </span>
                     </span>
                     <span className={`hidden shrink-0 text-[0.82rem] font-bold sm:block ${e.hecho ? "text-[#15803D]" : "text-slate-500"}`}>{e.hecho ? "Hecho" : "Marcar"}</span>
@@ -250,7 +250,7 @@ export function Rutina({ club, socio, alHorarios }: { club: Club; socio: Socio; 
                 <span className="min-w-0 flex-1 basis-40">
                   <b className="block text-[#0F172A]">{c.nombre}</b>
                   <span className="mt-1.5 block text-[0.85rem] leading-snug text-slate-600">
-                    {DIAS[c.dia]} {c.hora} · {sedeDe(c.sede).nombre}
+                    {DIAS[c.dia]} {c.hora}, {sedeDe(c.sede).nombre}
                   </span>
                 </span>
                 <button type="button" onClick={() => club.alternarReserva(socio.id, c.id)} aria-label={`Cancelar cupo en ${c.nombre} del ${DIAS[c.dia]}`} className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-[0.85rem] font-bold text-slate-700 hover:border-red-700 hover:text-red-700">

@@ -70,7 +70,7 @@ export function GestionMenu({ feria, alCaja, alCarta }: { feria: Feria; alCaja: 
                     <span className="min-w-0">
                       <b className="block break-words text-[#18181B]">{PRODUCTOS[id].nombre}</b>
                       <span className="text-sm text-[#6B6560]">
-                        {STANDS[PRODUCTOS[id].stand].nombre} · {feria.vendido(id)} vendidas
+                        {STANDS[PRODUCTOS[id].stand].nombre}, {feria.vendido(id)} vendidas
                       </span>
                     </span>
                     <button type="button" aria-label={`Volver a la carta ${PRODUCTOS[id].nombre}`} onClick={() => feria.darDeBaja(id, false)} className="tf-boton tf-linea">
@@ -115,8 +115,8 @@ function Fila({ feria, id }: { feria: Feria; id: ProductoId }) {
             <span className={`rounded-full px-2.5 py-0.5 text-[0.7rem] font-extrabold ${disponibles ? "bg-[#DCFCE7] text-[#166534]" : "bg-[#FEE2E2] text-[#B91C1C]"}`}>{disponibles ? "Disponible" : "Agotado"}</span>
           </h3>
           <p className="text-sm text-[#6B6560]">
-            {STANDS[p.stand].corto} · {qz(p.precio)} · {feria.vendido(id)} vendidas de {feria.cargado(id)}
-            {feria.apartado(id) > 0 && <span className="font-bold text-[#92400E]"> · {feria.apartado(id)} {feria.apartado(id) === 1 ? "apartada" : "apartadas"} por confirmar</span>}
+            {STANDS[p.stand].corto}, {qz(p.precio)}, {feria.vendido(id)} vendidas de {feria.cargado(id)}
+            {feria.apartado(id) > 0 && <span className="font-bold text-[#92400E]">, {feria.apartado(id)} {feria.apartado(id) === 1 ? "apartada" : "apartadas"} por confirmar</span>}
           </p>
         </div>
       </div>

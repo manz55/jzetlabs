@@ -176,7 +176,7 @@ function ElegirProductos({ p, set }: { p: Perfil; set: (c: Partial<Perfil>) => v
               </div>
               <p className="mt-2 text-[1.05rem] font-semibold leading-tight">{pr.nombre}</p>
               <p className="mt-0.5 text-[0.92rem] leading-snug opacity-60">
-                {pr.corto} · {qz(pr.precio)}
+                {pr.corto}, {qz(pr.precio)}
               </p>
               <div className="mt-auto grid gap-1.5 pt-2.5">
                 <button type="button" aria-pressed={llevo} onClick={() => marcar(pr.id, "llevo")} className="inline-flex items-center justify-center gap-1 rounded-full border-2 px-2 py-2 text-[0.98rem] font-semibold transition" style={boton(llevo, VINO)}>
@@ -587,7 +587,7 @@ function Ficha({ p, alEditar }: { p: Perfil; alEditar?: (paso: number) => void }
         ["Base", [p.acabado, p.tipoBase && `cobertura ${p.tipoBase.toLowerCase()}`].filter(Boolean).join(", ")],
         ["Tono", [p.tono, p.subtono && p.subtono !== "No sé" ? `subtono ${p.subtono.toLowerCase()}` : p.subtono ? "subtono por ver" : ""].filter(Boolean).join(", ")],
         ["Looks", p.looks],
-        ["Se lleva", p.llevo.length ? `${p.llevo.map((id) => producto(id)?.nombre).join(", ")} · ${qz(totalDe(p.llevo))}` : ""],
+        ["Se lleva", p.llevo.length ? `${p.llevo.map((id) => producto(id)?.nombre).join(", ")}, ${qz(totalDe(p.llevo))}` : ""],
         ["Para después", p.quiero.map((id) => producto(id)?.nombre ?? "")],
         ["También le gustó", p.llevar],
       ])}
@@ -906,7 +906,7 @@ function Panel({ store }: { store: ReturnType<typeof usePerfiles> }) {
             </h1>
             {p.llevo.length > 0 && (
               <p className="mt-1 text-[1rem]">
-                Pedido de {qz(totalDe(p.llevo))} · <b style={{ color: p.estado === "pagado" ? undefined : VINO }}>{ESTADOS[p.estado]}</b>
+                Pedido de {qz(totalDe(p.llevo))}, <b style={{ color: p.estado === "pagado" ? undefined : VINO }}>{ESTADOS[p.estado]}</b>
               </p>
             )}
           </div>
@@ -1093,7 +1093,7 @@ function Abonar({ x, alAbonar }: { x: Perfil; alAbonar: (monto: number) => void 
   return (
     <div className="grid gap-2 sm:justify-items-end">
       <p className="text-[0.95rem]">
-        {abonado(x) > 0 && <span className="opacity-60">Abonó {qz(abonado(x))} · </span>}
+        {abonado(x) > 0 && <span className="opacity-60">Abonó {qz(abonado(x))}, </span>}
         <b style={{ color: VINO }}>Falta {qz(falta)}</b>
       </p>
       <div className="flex gap-2">
@@ -1151,7 +1151,7 @@ export default function PerfilDemo() {
 
   useEffect(() => {
     history.replaceState(null, "", vista === "panel" ? "#panel" : location.pathname);
-    document.title = vista === "panel" ? "Panel · (Tu nombre)" : "Tu perfil de belleza · Demo de Jzet Labs";
+    document.title = vista === "panel" ? "Panel | (Tu nombre)" : "Tu perfil de belleza | Demo de Jzet Labs";
     window.scrollTo({ top: 0 });
   }, [vista]);
 

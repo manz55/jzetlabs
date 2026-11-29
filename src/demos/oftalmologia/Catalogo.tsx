@@ -32,7 +32,7 @@ export function Catalogo({ clinica, alApartar, alAgendar, alVerReceta }: { clini
               <Glasses size={20} aria-hidden className="shrink-0" />
               <span>
                 {apartados.map((id) => AROS.find((a) => a.id === id)?.nombre).join(", ")}
-                {citaVisitante ? ` · apartado para tu cita de ${cuando(citaVisitante).replace(/^./, (l) => l.toLowerCase())}` : " · elige tu horario para dejarlo en tu cita"}
+                {citaVisitante ? `, apartado para tu cita de ${cuando(citaVisitante).replace(/^./, (l) => l.toLowerCase())}` : ", elige tu horario para dejarlo en tu cita"}
               </span>
             </p>
             <button type="button" onClick={citaVisitante ? alVerReceta : alAgendar} className="cv-boton cv-linea">
@@ -63,7 +63,7 @@ export function Catalogo({ clinica, alApartar, alAgendar, alVerReceta }: { clini
                   </ul>
                   <button type="button" aria-pressed={apartado} onClick={() => alApartar(a.id)} className={`cv-boton mt-auto w-full ${apartado ? "cv-ambar" : "cv-linea"}`}>
                     {apartado && <Check size={16} aria-hidden className="shrink-0" />}
-                    {apartado ? "Apartado · quitar" : "Apartar para probar en mi cita"}
+                    {apartado ? "Apartado, quitar" : "Apartar para probar en mi cita"}
                   </button>
                 </div>
               </li>

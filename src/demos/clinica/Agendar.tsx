@@ -126,7 +126,7 @@ export function Agendar({ clinica, pedido }: { clinica: Clinica; pedido: Pedido 
                     <optgroup key={esp} label={esp}>
                       {clinica.tratamientos.filter((t) => t.especialidad === esp).map((t) => (
                         <option key={t.id} value={t.id}>
-                          {t.nombre} · {t.desde ? "desde " : ""}
+                          {t.nombre}, {t.desde ? "desde " : ""}
                           {formatoQ(t.precio)}
                         </option>
                       ))}
@@ -148,7 +148,7 @@ export function Agendar({ clinica, pedido }: { clinica: Clinica; pedido: Pedido 
                     <span>
                       <strong>{o.nombre}</strong>
                       <small>
-                        {o.area} · {o.diasTexto}
+                        {o.area}, {o.diasTexto}
                       </small>
                     </span>
                   </label>
@@ -244,7 +244,7 @@ export function Agendar({ clinica, pedido }: { clinica: Clinica; pedido: Pedido 
                   <Dato nombre="Tratamiento" valor={tratamiento.nombre} />
                   <Dato nombre="Odontólogo" valor={doctor.nombre} />
                   <Dato nombre="Fecha" valor={fecha ? mayus(fechaLarga(fecha)) : "Sin espacios"} />
-                  <Dato nombre="Hora" valor={hora ? `${hora12(hora)} · ${minutos} min` : "Por elegir"} />
+                  <Dato nombre="Hora" valor={hora ? `${hora12(hora)}, ${minutos} min` : "Por elegir"} />
                 </dl>
                 <dl className="vv-cargos">
                   <Dato nombre={tratamiento.desde ? "Tratamiento (desde)" : "Tratamiento"} valor={formatoQ(tratamiento.precio)} />
@@ -323,7 +323,7 @@ function Confirmacion({ clinica, cita, alOtra }: { clinica: Clinica; cita: Cita;
   const doctor = odontologoPor(cita.doctorId);
   const extras = COMPLEMENTOS.filter((c) => cita.complementos.includes(c.id)).map((c) => c.nombre);
   const mensaje = [
-    "Clínica Dental Valleverde · Cita confirmada",
+    "Clínica Dental Valleverde, Cita confirmada",
     `Folio: ${cita.id}`,
     `Paciente: ${nombreDe(clinica, cita.pacienteId)}`,
     `Tratamiento: ${tratamiento.nombre}`,
@@ -343,7 +343,7 @@ function Confirmacion({ clinica, cita, alOtra }: { clinica: Clinica; cita: Cita;
         <Dato nombre="Tratamiento" valor={tratamiento.nombre} />
         <Dato nombre="Odontólogo" valor={doctor.nombre} />
         <Dato nombre="Fecha" valor={mayus(fechaLarga(cita.fecha))} />
-        <Dato nombre="Hora" valor={`${hora12(cita.hora)} · ${cita.minutos} min`} />
+        <Dato nombre="Hora" valor={`${hora12(cita.hora)}, ${cita.minutos} min`} />
       </dl>
       <Total total={cita.total} etiqueta={tratamiento.desde ? "Total estimado" : "Total"} />
       {cita.meses > 1 && (

@@ -21,7 +21,7 @@ export function MiReceta({ clinica, activo, alElegir, alAvisar, alAgendar }: Pro
           {visibles.map((p) => (
             <button key={p.id} type="button" aria-pressed={p.id === paciente.id} onClick={() => alElegir(p.id)} className="cv-pildora">
               {p.nombre}
-              {p.edad ? ` · ${p.edad} años` : ""}
+              {p.edad ? `, ${p.edad} años` : ""}
             </button>
           ))}
         </div>

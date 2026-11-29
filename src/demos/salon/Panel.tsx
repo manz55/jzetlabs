@@ -43,7 +43,7 @@ export function Panel({ atelier, filtro, alFiltrar, alVer }: { atelier: Atelier;
         <div>
           <h1>Panel Salón</h1>
           <p className="al-suave">
-            {fechaLarga(hoy).replace(/^./, (l) => l.toUpperCase())} · Zona 10 y Cayalá
+            {fechaLarga(hoy).replace(/^./, (l) => l.toUpperCase())}, Zona 10 y Cayalá
           </p>
         </div>
       </header>
@@ -134,9 +134,9 @@ function Tarjeta({ cita, atelier, alVer }: { cita: Cita; atelier: Atelier; alVer
         <h3>{nombre}</h3>
         <p>{nombresDe(cita.servicios)}</p>
         <p className="al-cita-detalle">
-          {sucursal(cita.suc).nombre} · {estilista(cita.estilista).nombre}
-          {cita.manos ? ` y ${estilista(cita.manos).nombre}` : ""} · {tiempo(duraDe(cita.servicios))} · {qz(totalDe(cita.servicios))} · {cita.folio}
-          {cita.nueva ? " · agendada en línea" : ""}
+          {sucursal(cita.suc).nombre}, {estilista(cita.estilista).nombre}
+          {cita.manos ? ` y ${estilista(cita.manos).nombre}` : ""}, {tiempo(duraDe(cita.servicios))}, {qz(totalDe(cita.servicios))}, {cita.folio}
+          {cita.nueva ? ", agendada en línea" : ""}
         </p>
         <button type="button" className="al-enlace" onClick={() => alVer(cita.clienta)}>
           Ver expediente
@@ -152,7 +152,7 @@ function Tarjeta({ cita, atelier, alVer }: { cita: Cita; atelier: Atelier; alVer
               return (
                 <label key={e} title={de ? `Ocupada por ${de}` : undefined}>
                   <input type="radio" name={`al-estacion-${cita.id}`} checked={cita.estacion === e} disabled={!!de} onChange={() => atelier.cambiar(cita.id, { estacion: e })} />
-                  <span>{de ? `${e} · ${de}` : e}</span>
+                  <span>{de ? `${e}, ${de}` : e}</span>
                 </label>
               );
             })}
