@@ -16,7 +16,7 @@ export function Pruebas() {
 
         <div className="mt-10 grid grid-cols-1 gap-10">
           {GRUPOS_DEMOS.map(({ grupo, demos }) => (
-            <motion.div key={grupo} {...AL_VERSE} viewport={{ once: true, amount: 0.05 }} variants={ENTRADA} className="grid grid-cols-1 gap-4 border-t border-slate-200 pt-6 lg:grid-cols-12 lg:gap-8">
+            <motion.div key={grupo} {...AL_VERSE} variants={ENTRADA} className="grid grid-cols-1 gap-4 border-t border-slate-200 pt-6 lg:grid-cols-12 lg:gap-8">
               <div className="min-w-0 lg:col-span-3">
                 <h3 className="text-[1.3rem] font-extrabold">{grupo}</h3>
                 <p className="text-[0.875rem] tabular-nums text-slate-500">{demos.length} muestras</p>

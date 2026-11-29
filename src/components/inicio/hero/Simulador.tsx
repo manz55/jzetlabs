@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Selector, type Opcion } from "../Selector";
 import { PasoCaja } from "./PasoCaja";
 import { PasoCliente } from "./PasoCliente";
@@ -45,13 +45,11 @@ export function Simulador() {
       <h2 className="sr-only">Simulador de su negocio</h2>
       <Selector opciones={PASOS} activa={paso} alElegir={setPaso} grupo="paso-simulador" etiqueta="Pasos del simulador" panelId="simulador" apilable />
       <div id="simulador" role="tabpanel" aria-labelledby={`pestana-${paso}`} className="mt-3 flex min-h-[31rem] items-start justify-center rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 sm:p-6">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={paso} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }} className="w-full min-w-0">
+          <motion.div key={paso} initial={{ opacity: 0.2, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.14 }} className="w-full min-w-0">
             {paso === "cliente" && <PasoCliente alPedir={pedir} />}
             {paso === "pedidos" && <PasoPedidos pedidos={pedidos} alConfirmar={confirmar} alSeguir={() => setPaso("caja")} />}
             {paso === "caja" && <PasoCaja pedidos={pedidos} alRepetir={() => setPaso("cliente")} />}
           </motion.div>
-        </AnimatePresence>
       </div>
     </div>
   );

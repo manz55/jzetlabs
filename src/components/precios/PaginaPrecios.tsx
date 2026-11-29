@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { MotionConfig, motion } from "framer-motion";
+import { MotionConfig } from "framer-motion";
 import { Mail, MessageCircle, Phone } from "lucide-react";
-import { ENTRADA, ESCALONADO } from "@/components/inicio/movimiento";
 import { MarcaViva } from "@/components/marca/MarcaViva";
 import { EMAIL, WA_HOLA, WHATSAPP_DISPLAY } from "@/data/site";
 import { Cifras } from "./Cifras";
@@ -34,22 +33,22 @@ export default function PaginaPrecios() {
 
         <main>
           <section className="border-b border-slate-200">
-            <motion.div variants={ESCALONADO} initial="oculto" animate="visible" className="jz-ancho py-12 text-center sm:py-20">
-              <motion.h1 variants={ENTRADA} className="mx-auto max-w-4xl text-[2.1rem] font-extrabold leading-[1.12] text-[#09090B] sm:text-[3.1rem]">
+            <div className="jz-ancho py-12 text-center sm:py-20">
+              <h1 className="mx-auto max-w-4xl text-[2.1rem] font-extrabold leading-[1.12] text-[#09090B] sm:text-[3.1rem]">
                 Inversión clara para su negocio: pago único o suscripción mensual
-              </motion.h1>
-              <motion.div variants={ENTRADA} className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              </h1>
+              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <a href={WA_HOLA} target="_blank" rel="noopener noreferrer" className="jz-boton jz-boton-verde">
                   <MessageCircle size={21} aria-hidden /> Escribirme por WhatsApp
                 </a>
                 <button type="button" onClick={() => setAgendando(true)} className="jz-boton jz-boton-borde">
                   <Phone size={18} aria-hidden /> Agendar llamada de 15 min
                 </button>
-              </motion.div>
-              <motion.p variants={ENTRADA} className="mt-4 text-[0.9rem] tabular-nums text-slate-500">
+              </div>
+              <p className="mt-4 text-[0.9rem] tabular-nums text-slate-500">
                 {WHATSAPP_DISPLAY}
-              </motion.p>
-            </motion.div>
+              </p>
+            </div>
           </section>
           <Planes />
           <Cifras />

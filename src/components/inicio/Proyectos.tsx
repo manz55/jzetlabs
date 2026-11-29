@@ -46,7 +46,7 @@ function Proyecto({ caso, invertido }: { caso: Caso; invertido: boolean }) {
           <img src={caso.escritorio} alt={`${caso.nombre} en computadora`} loading="lazy" className="block aspect-[16/10] w-full rounded-lg border border-slate-200 bg-white object-cover object-top" />
           <motion.img
             variants={{ reposo: { y: 0 }, encima: { y: -10 } }}
-            transition={{ duration: 0.3, ease: SUAVE }}
+            transition={{ duration: 0.18, ease: SUAVE }}
             src={caso.telefono}
             alt={`${caso.nombre} en teléfono`}
             loading="lazy"
@@ -60,7 +60,7 @@ function Proyecto({ caso, invertido }: { caso: Caso; invertido: boolean }) {
 
 export function Proyectos() {
   const [filtro, setFiltro] = useState<Filtro>("todos");
-  const [lista] = useAutoAnimate<HTMLDivElement>({ duration: 320 });
+  const [lista] = useAutoAnimate<HTMLDivElement>({ duration: 180 });
   const visibles = CASOS.filter((caso) => filtro === "todos" || caso.categoria === filtro);
 
   return (

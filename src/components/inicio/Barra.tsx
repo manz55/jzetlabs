@@ -77,7 +77,7 @@ export function Barra() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.12 }}
             className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-y border-slate-200 bg-white lg:hidden"
           >
             <div className="jz-ancho grid pb-5 pt-1">

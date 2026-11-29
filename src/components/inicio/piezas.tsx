@@ -13,7 +13,7 @@ export function Contador({ valor, moneda = false, decimales = 0 }: { valor: numb
       actual.set(valor);
       return;
     }
-    const control = animate(actual, valor, { duration: 0.5, ease: "easeOut" });
+    const control = animate(actual, valor, { duration: 0.25, ease: "easeOut" });
     return () => control.stop();
   }, [actual, sinMovimiento, valor]);
 
