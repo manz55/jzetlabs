@@ -60,10 +60,17 @@ export function Alianzas() {
         <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {BANCOS_ALIADOS.map((banco) => (
             <li key={banco.nombre} className="c-tarjeta overflow-hidden">
-              <div className="flex min-h-28 flex-col justify-between" style={{ background: banco.fondo }}>
-                <p className="px-5 pt-6 text-[1.35rem] font-extrabold leading-tight tracking-tight text-white">{banco.nombre}</p>
-                <span className="block h-2 w-full" style={{ background: banco.acento }} />
+              <div className="grid h-32 place-items-center px-5">
+                <img
+                  src={banco.logo}
+                  alt={banco.nombre}
+                  width={banco.ancho}
+                  height={banco.alto}
+                  loading="lazy"
+                  className="h-auto max-w-full"
+                />
               </div>
+              <span aria-hidden className="block h-1.5 w-full" style={{ background: banco.franja }} />
               <div className="flex flex-wrap items-center gap-1.5 px-5 py-4">
                 {MARCAS_CUOTAS.map((marca) => (
                   <span key={marca} className="c-insignia border border-[var(--linea)]">

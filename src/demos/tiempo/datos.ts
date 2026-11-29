@@ -1,4 +1,8 @@
 import fotoAntigua from "@/assets/demo-hotel/arco.jpg";
+import logoBac from "@/assets/demo-tiempo/bancos/bac-credomatic.svg";
+import logoBi from "@/assets/demo-tiempo/bancos/banco-industrial.png";
+import logoGyt from "@/assets/demo-tiempo/bancos/gyt-continental.png";
+import logoPromerica from "@/assets/demo-tiempo/bancos/promerica.png";
 
 export type Nivel = "Silver" | "Gold" | "Platinum";
 export type ResortId =
@@ -12,7 +16,7 @@ export type ResortId =
   | "roatan"
   | "tamarindo"
   | "sanjuan";
-export type Pais = "Guatemala" | "El Salvador" | "Honduras" | "Costa Rica" | "Nicaragua" | "Belice";
+export type Pais = "Guatemala" | "El Salvador" | "Honduras" | "Costa Rica" | "Nicaragua";
 
 export type Resort = {
   id: ResortId;
@@ -180,10 +184,10 @@ export const METODOS_PAGO = [
 ];
 
 export const BANCOS_ALIADOS = [
-  { nombre: "Banco Industrial", fondo: "#002a5c", acento: "#ffc600" },
-  { nombre: "BAC Credomatic", fondo: "#c8102e", acento: "#ffffff" },
-  { nombre: "G&T Continental", fondo: "#00427a", acento: "#e0242e" },
-  { nombre: "Promerica", fondo: "#00694e", acento: "#8fd6b4" },
+  { nombre: "Banco Industrial", logo: logoBi, ancho: 168, alto: 68, franja: "#003462" },
+  { nombre: "BAC Credomatic", logo: logoBac, ancho: 180, alto: 59, franja: "#c8102e" },
+  { nombre: "G&T Continental", logo: logoGyt, ancho: 160, alto: 68, franja: "#2557a0" },
+  { nombre: "Promerica", logo: logoPromerica, ancho: 232, alto: 49, franja: "#1b6b37" },
 ];
 export const BANCOS_CUOTAS = BANCOS_ALIADOS.map((b) => b.nombre);
 export const MARCAS_CUOTAS: MarcaCuotas[] = ["VisaCuotas", "MasterCuotas"];
@@ -191,7 +195,7 @@ export const PLAZOS_CUOTAS = [3, 6, 10, 12, 18];
 
 export const PARENTESCOS = ["Cónyuge", "Hijo o hija", "Padre o madre", "Hermano o hermana", "Invitado frecuente"];
 
-export const PAISES: Pais[] = ["Guatemala", "El Salvador", "Honduras", "Costa Rica", "Nicaragua", "Belice"];
+export const PAISES: Pais[] = ["Guatemala", "El Salvador", "Honduras", "Costa Rica", "Nicaragua"];
 export const PAISES_RESIDENCIA = [...PAISES, "México", "Estados Unidos"];
 
 export const RESORTS: Resort[] = [

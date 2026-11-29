@@ -14,7 +14,7 @@ import {
   sumarDias,
 } from "./club";
 import { Campo } from "./formulario";
-import { Pildoras, SinResortPropio } from "./piezas";
+import { Pildoras } from "./piezas";
 import type { PropsPortal } from "./VistaPortal";
 
 export default function PortalExplorar({
@@ -98,7 +98,6 @@ export default function PortalExplorar({
           {plural(resultados.length, "destino")} · usted tiene {numero(disponibles)} pts
         </p>
       )}
-      {!error && resultados.length === 0 && pais !== "Todos" && <SinResortPropio pais={pais} />}
 
       <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {resultados.map(({ resort, cotizacion }) => {

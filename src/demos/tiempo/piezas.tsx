@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { type EstadoEstadia, type Pais, type Solicitud, type TipoSolicitud } from "./datos";
+import { type EstadoEstadia, type Solicitud, type TipoSolicitud } from "./datos";
 
 const CARBON = "#1C1917";
 const DORADO = "#B45309";
@@ -139,17 +139,6 @@ export function Pildoras<T extends string | number>({
           {o.texto}
         </button>
       ))}
-    </div>
-  );
-}
-
-export function SinResortPropio({ pais }: { pais: Pais }) {
-  return (
-    <div className="c-tarjeta p-6 text-center">
-      <p className="c-serif text-[1.25rem]">Todavía no tenemos resort en {pais}</p>
-      <p className="c-suave mx-auto mt-1 max-w-md text-[0.86rem]">
-        Los socios Gold y Platinum pueden viajar allí por intercambio RCI. Consulte disponibilidad en cualquiera de nuestras salas.
-      </p>
     </div>
   );
 }

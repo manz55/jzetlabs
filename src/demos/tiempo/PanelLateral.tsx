@@ -5,13 +5,11 @@ import { METODOS_PAGO, PAISES, RESORTS, type Pais, type ResortId, type Socio } f
 import { enMora, estadoVilla, fechaCorta, numero, ocupacion, planDe, type Accion, type Club } from "./club";
 import { CabezaModal, Pildoras } from "./piezas";
 
-const PAISES_CON_RESORT = PAISES.filter((pais) => RESORTS.some((r) => r.pais === pais));
-
 type Props = { club: Club; despachar: (accion: Accion) => void; avisar: (mensaje: string) => void };
 
 export function Disponibilidad({ club, despachar, avisar }: Props) {
   const [eligiendo, setEligiendo] = useState<ResortId | null>(null);
-  const [pais, setPais] = useState<Pais>(PAISES_CON_RESORT[0]);
+  const [pais, setPais] = useState<Pais>(PAISES[0]);
 
   function bloquear(villa: string, bloqueada: boolean) {
     despachar({ tipo: "bloquearVilla", villa, bloqueada });
@@ -28,7 +26,7 @@ export function Disponibilidad({ club, despachar, avisar }: Props) {
           etiqueta="Filtrar disponibilidad por país"
           activa={pais}
           onElegir={setPais}
-          opciones={PAISES_CON_RESORT.map((p) => ({ id: p, texto: p }))}
+          opciones={PAISES.map((p) => ({ id: p, texto: p }))}
         />
       </div>
       <ul className="mt-4 grid gap-4">

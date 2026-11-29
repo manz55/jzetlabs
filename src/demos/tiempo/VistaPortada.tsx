@@ -14,7 +14,7 @@ import {
   type ResortId,
 } from "./datos";
 import { dineroDe, dolares, numero, semanaDesde, sumarDias } from "./club";
-import { Pildoras, SinResortPropio, Sobretitulo } from "./piezas";
+import { Pildoras, Sobretitulo } from "./piezas";
 import { Alianzas, Preguntas } from "./PortadaInfo";
 import SalasDeAtencion from "./SalasDeAtencion";
 
@@ -24,8 +24,6 @@ type Props = {
   onReservar: (resortId: ResortId, busqueda: Busqueda) => void;
   onAfiliar: (nivel?: Nivel) => void;
 };
-
-const PAISES_CON_RESORT = new Set(RESORTS.map((r) => r.pais)).size;
 
 export default function VistaPortada({ busqueda, onExplorar, onReservar, onAfiliar }: Props) {
   return (
@@ -57,7 +55,7 @@ function Hero({ busqueda, onExplorar }: Pick<Props, "busqueda" | "onExplorar">) 
         <div className="mb-5 flex flex-wrap gap-5 text-[0.82rem] text-white/80">
           {[
             [String(RESORTS.length), "destinos para socios"],
-            [String(PAISES_CON_RESORT), "países con resort"],
+            [String(PAISES.length), "países con resort"],
             [String(SEDES_ATENCION.length), "salas de atención al socio"],
           ].map(([n, t]) => (
             <span key={t} className="flex items-center gap-1.5">
@@ -229,11 +227,6 @@ function Destinos({ busqueda, onReservar }: Pick<Props, "busqueda" | "onReservar
         />
       </div>
 
-      {pais !== "Todos" && visibles.length === 0 && (
-        <div className="mt-6">
-          <SinResortPropio pais={pais} />
-        </div>
-      )}
       <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {visibles.map((resort) => (
           <article key={resort.id} className="c-tarjeta group flex flex-col overflow-hidden">
