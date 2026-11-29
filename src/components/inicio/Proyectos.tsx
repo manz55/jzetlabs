@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useAutoAnimate } from "@formkit/auto-animate/react";
+import { motion } from "framer-motion";
 import { ArrowUpRight, Lock } from "lucide-react";
 import { Selector, type Opcion } from "./Selector";
 import { CASOS, type Caso, type Categoria } from "./casos";
-import { SUAVE } from "./movimiento";
+import { AL_VERSE, ENTRADA, SUAVE } from "./movimiento";
 import { Encabezado } from "./piezas";
 
 type Filtro = "todos" | Categoria;
@@ -59,6 +60,7 @@ function Proyecto({ caso, invertido }: { caso: Caso; invertido: boolean }) {
 
 export function Proyectos() {
   const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [lista] = useAutoAnimate<HTMLDivElement>({ duration: 320 });
   const visibles = CASOS.filter((caso) => filtro === "todos" || caso.categoria === filtro);
 
   return (
@@ -73,24 +75,15 @@ export function Proyectos() {
           </div>
         </div>
 
-        <motion.div layout className="relative mt-10 grid grid-cols-1 gap-6">
-          <AnimatePresence mode="popLayout">
-            {visibles.map((caso, i) => (
-              <motion.article
-                key={caso.nombre}
-                layout
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.4, ease: SUAVE }}
-                className="min-w-0"
-              >
+        <div ref={lista} className="mt-10 grid grid-cols-1 gap-6">
+          {visibles.map((caso, i) => (
+            <article key={caso.nombre} className="min-w-0">
+              <motion.div {...AL_VERSE} variants={ENTRADA}>
                 <Proyecto caso={caso} invertido={i % 2 === 1} />
-              </motion.article>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+              </motion.div>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 import { Mail, MessageCircle } from "lucide-react";
-import { Logo } from "@/components/Logo";
+import { MarcaViva } from "@/components/marca/MarcaViva";
 import { EMAIL, WA_HOLA, WHATSAPP_DISPLAY } from "@/data/site";
 import { ENLACES } from "./enlaces";
 
@@ -8,7 +8,7 @@ export function Pie() {
     <footer className="bg-[#09090B] text-zinc-300">
       <div className="jz-ancho py-12">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-          <Logo claro />
+          <MarcaViva claro />
           <nav aria-label="Pie de página" className="flex flex-wrap gap-x-6 text-[0.9rem] font-bold">
             {[...ENLACES, { href: "/web", texto: "Páginas web" }].map((enlace) => (
               <a key={enlace.href} href={enlace.href} className="inline-flex min-h-11 items-center hover:text-white">

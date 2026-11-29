@@ -32,7 +32,6 @@ export const GRUPOS_DEMOS: { grupo: string; demos: DemoItem[] }[] = [
       { nombre: "Tiempo compartido", href: "/demos/tiempo-compartido/", para: "Reservas con puntos o tarjeta, carné QR y panel del resort" },
       { nombre: "Clínica dental", href: "/demos/clinica/", para: "Citas, odontograma y saldos" },
       { nombre: "Pediatría", href: "/demos/pediatria/", para: "Vacunas por edad, crecimiento y citas" },
-      { nombre: "Medicina general", href: "/demos/medicina/", para: "Control de presión y azúcar, recetas y chequeos" },
       { nombre: "Centro Médico y Laboratorio", href: "/demos/clinica-medica/", para: "Citas, resultados de lab en línea, recetas y caja", avisoSiempre: true },
       { nombre: "Oftalmología y Óptica", href: "/demos/oftalmologia/", para: "Citas, receta digital, aros y taller óptico", avisoSiempre: true },
       { nombre: "Veterinaria y Grooming", href: "/demos/veterinaria/", para: "Citas, carnet de vacunas, pet shop y panel de la clínica", avisoSiempre: true },

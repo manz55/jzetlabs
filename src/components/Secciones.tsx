@@ -19,7 +19,7 @@ export function Pie() {
             <a href="/web" className="hover:text-white">
               Páginas web
             </a>
-            <a href="/precios" className="hover:text-white">
+            <a href="/precios/" className="hover:text-white">
               Precios y planes
             </a>
             <a href="/#proyectos" className="hover:text-white">

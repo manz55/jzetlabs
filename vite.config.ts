@@ -25,10 +25,10 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
-      // dos páginas: la Home (/) y la de páginas web para negocios (/web)
       input: {
         main: resolve(__dirname, 'index.html'),
         web: resolve(__dirname, 'web/index.html'),
+        precios: resolve(__dirname, 'precios/index.html'),
         demoTienda: resolve(__dirname, 'demos/tienda/index.html'),
         demoRopa: resolve(__dirname, 'demos/ropa/index.html'),
         demoCosmeticos: resolve(__dirname, 'demos/cosmeticos/index.html'),

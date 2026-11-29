@@ -6,12 +6,12 @@ import { Encabezado } from "./piezas";
 
 const TOTAL = GRUPOS_DEMOS.reduce((suma, { demos }) => suma + demos.length, 0);
 
-export function Demos() {
+export function Pruebas() {
   return (
-    <section id="demos" className="border-b border-slate-200" aria-labelledby="demos-titulo">
+    <section id="pruebas" className="border-b border-slate-200" aria-labelledby="pruebas-titulo">
       <div className="jz-ancho py-16 sm:py-24">
-        <Encabezado id="demos-titulo" antetitulo="Demos por categoría" titulo="Demos funcionales por industria">
-          {`${TOTAL} demos para abrir y probar. Busque la que más se parezca a su negocio.`}
+        <Encabezado id="pruebas-titulo" antetitulo={`${TOTAL} muestras por industria`} titulo="Pruebas en vivo">
+          Muestras reales de cómo funcionaría su negocio por dentro y por fuera. Entre, toque botones y pruébelas.
         </Encabezado>
 
         <div className="mt-10 grid grid-cols-1 gap-10">
@@ -19,7 +19,7 @@ export function Demos() {
             <motion.div key={grupo} {...AL_VERSE} viewport={{ once: true, amount: 0.05 }} variants={ENTRADA} className="grid grid-cols-1 gap-4 border-t border-slate-200 pt-6 lg:grid-cols-12 lg:gap-8">
               <div className="min-w-0 lg:col-span-3">
                 <h3 className="text-[1.3rem] font-extrabold">{grupo}</h3>
-                <p className="text-[0.875rem] tabular-nums text-slate-500">{demos.length} demos</p>
+                <p className="text-[0.875rem] tabular-nums text-slate-500">{demos.length} muestras</p>
               </div>
               <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:col-span-9 xl:grid-cols-3">
                 {demos.map(({ nombre, href, para }) => (

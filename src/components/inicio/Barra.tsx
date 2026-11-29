@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, MessageCircle, X } from "lucide-react";
-import { Logo } from "@/components/Logo";
+import { MarcaViva } from "@/components/marca/MarcaViva";
 import { WA_HOLA } from "@/data/site";
 import { ENLACES } from "./enlaces";
 
@@ -36,7 +36,7 @@ export function Barra() {
   return (
     <motion.header layoutRoot className="sticky top-0 z-40 border-b border-slate-200 bg-white">
       <div className="jz-ancho flex h-[4.5rem] items-center justify-between gap-4">
-        <Logo />
+        <MarcaViva />
 
         <nav aria-label="Principal" className="hidden h-full items-stretch gap-1 lg:flex">
           {ENLACES.map((enlace) => (

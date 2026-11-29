@@ -39,7 +39,7 @@ export function Calculadora() {
   const mensaje = `Hola, Joshua. Usé la calculadora de su página: mi equipo pierde ${horas} horas a la semana y se me enfrían ${clientes} clientes al mes, con ticket promedio de ${quetzales(montoTicket)}. Quiero revisar cómo automatizarlo.`;
 
   return (
-    <section id="calculadora" className="bg-[#F8FAFC]" aria-labelledby="calculadora-titulo">
+    <section id="calculadora" aria-labelledby="calculadora-titulo">
       <div className="jz-ancho py-16 sm:py-24">
         <Encabezado id="calculadora-titulo" antetitulo="Calculadora de fuga operativa" titulo="¿Cuánto se le está yendo cada año?">
           Ajuste los datos a su operación de hoy.
@@ -65,7 +65,7 @@ export function Calculadora() {
             </label>
           </div>
 
-          <div className="flex min-w-0 flex-col border-t border-slate-200 bg-white p-6 sm:p-9 lg:border-l lg:border-t-0">
+          <div className="flex min-w-0 flex-col border-t border-slate-200 bg-[#F8FAFC] p-6 sm:p-9 lg:border-l lg:border-t-0">
             <dl aria-live="polite" className="grid gap-6">
               <div>
                 <dt className="font-bold text-slate-600">Horas recuperadas al año</dt>

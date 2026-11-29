@@ -9,6 +9,14 @@
       "destination": "/web/index.html"
     },
     {
+      "source": "/precios",
+      "destination": "/precios/index.html"
+    },
+    {
+      "source": "/precios/",
+      "destination": "/precios/index.html"
+    },
+    {
       "source": "/demos/tienda",
       "destination": "/demos/tienda/index.html"
     },
@@ -234,16 +242,6 @@
     }
   ],
   "redirects": [
-    {
-      "source": "/precios",
-      "destination": "https://latienda-jzetlabs.vercel.app/portafolio/#planes",
-      "permanent": false
-    },
-    {
-      "source": "/precios/",
-      "destination": "https://latienda-jzetlabs.vercel.app/portafolio/#planes",
-      "permanent": false
-    },
     {
       "source": "/demos/taller",
       "destination": "/demos/taller-mecanico/",

@@ -48,26 +48,6 @@ body:has(.jz) {
   }
 }
 
-.jz-codigo,
-.jz-codigo code {
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-variant-ligatures: none;
-}
-
-pre.jz-codigo {
-  scrollbar-width: thin;
-  scrollbar-color: #3f3f46 transparent;
-}
-
-.jz-cursor {
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-right: -2px;
-  vertical-align: text-bottom;
-  background: #fff;
-}
-
 .jz-boton {
   display: inline-flex;
   align-items: center;
@@ -126,6 +106,25 @@ pre.jz-codigo {
 
 .jz-boton-tinta:hover {
   background: #27272a;
+}
+
+.jz-boton-blanco {
+  background: #fff;
+  color: #09090b;
+}
+
+.jz-boton-blanco:hover {
+  background: #e2e8f0;
+}
+
+.jz-boton-borde {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #09090b;
+}
+
+.jz-boton-borde:hover {
+  border-color: #09090b;
 }
 
 .jz-rango {
