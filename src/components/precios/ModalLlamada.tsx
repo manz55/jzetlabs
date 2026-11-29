@@ -14,7 +14,7 @@ export function ModalLlamada({ abierto, proyecto, alCerrar }: { abierto: boolean
     e.preventDefault();
     const datos = new FormData(e.currentTarget);
     const renglones = CAMPOS.map(({ nombre, etiqueta }) => `${etiqueta}: ${String(datos.get(nombre) ?? "").trim()}`);
-    const mensaje = ["Hola, Joshua. Quiero agendar una llamada de 15 minutos.", `Proyecto: ${proyecto}`, ...renglones].join("\n");
+    const mensaje = ["Hola, Joshua. Quiero agendar una llamada de 15 minutos.", ...renglones, "", proyecto].join("\n");
     window.open(whatsappLink(mensaje), "_blank", "noopener,noreferrer");
     alCerrar();
   }

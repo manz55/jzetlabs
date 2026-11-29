@@ -82,6 +82,10 @@ body:has(.jz) {
   font-size: 1.17rem;
 }
 
+.jz-boton-chico.jz-boton-verde {
+  font-size: 0.875rem;
+}
+
 .jz-boton-verde:hover {
   background: #047857;
 }

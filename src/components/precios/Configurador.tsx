@@ -4,15 +4,8 @@ import { quetzales } from "@/components/inicio/formato";
 import { SUAVE } from "@/components/inicio/movimiento";
 import { Contador } from "@/components/inicio/piezas";
 import { whatsappLink } from "@/data/site";
-import { MODALIDADES, PLANES, type Modalidad, type PlanId } from "./catalogo";
-
-export type Eleccion = { plan: PlanId; modalidad: Modalidad };
-
-export function describirEleccion({ plan, modalidad }: Eleccion) {
-  const elegido = PLANES.find(({ id }) => id === plan) ?? PLANES[0];
-  const porMes = modalidad === "mensual" ? ` ${MODALIDADES.mensual.unidad}` : "";
-  return `${elegido.nombre}, ${MODALIDADES[modalidad].nombre} desde ${quetzales(elegido[modalidad])}${porMes}`;
-}
+import { CONDICION_PROVEEDORES, EXTRAS, MODALIDADES, PLANES, type ExtraId, type Modalidad } from "./catalogo";
+import { calcular, mensajeDeCotizacion, precioConUnidad, type Eleccion } from "./cotizacion";
 
 type Props = {
   eleccion: Eleccion;
@@ -21,9 +14,9 @@ type Props = {
 };
 
 export function Configurador({ eleccion, alElegir, alAgendar }: Props) {
-  const plan = PLANES.find(({ id }) => id === eleccion.plan) ?? PLANES[0];
+  const { base: plan, agregados, total } = calcular(eleccion);
   const modalidad = MODALIDADES[eleccion.modalidad];
-  const mensaje = `Hola, Joshua. Quiero cotizar este proyecto: ${describirEleccion(eleccion)}. Entrega: ${plan.plazo}.`;
+  const alternarExtra = (extra: ExtraId) => alElegir({ ...eleccion, extras: eleccion.extras.includes(extra) ? eleccion.extras.filter((id) => id !== extra) : [...eleccion.extras, extra] });
 
   return (
     <section id="configurador" aria-label="Configurador de inversión" className="border-b border-slate-200 bg-[#F8FAFC]">
@@ -73,22 +66,61 @@ export function Configurador({ eleccion, alElegir, alAgendar }: Props) {
               );
             })}
           </div>
+
+          <fieldset className="mt-7">
+            <legend className="text-[1.05rem] font-extrabold text-[#09090B]">3. Agregue funciones avanzadas (opcional)</legend>
+            <div className="mt-3 grid gap-2.5">
+              {EXTRAS.map(({ id, nombre, detalle, incluidoEn, ...precios }) => {
+                const incluido = Boolean(incluidoEn?.includes(eleccion.plan));
+                const marcado = incluido || eleccion.extras.includes(id);
+                return (
+                  <label key={id} className={`flex min-w-0 items-start gap-3 rounded-xl border-2 bg-white p-4 transition-colors ${incluido ? "border-emerald-200" : marcado ? "cursor-pointer border-[#1D4ED8]" : "cursor-pointer border-slate-200 hover:border-slate-400"}`}>
+                    <input type="checkbox" checked={marcado} disabled={incluido} onChange={() => alternarExtra(id)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#1D4ED8]" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[0.92rem] font-extrabold leading-snug text-[#09090B]">{nombre}</span>
+                      <span className="mt-0.5 block text-[0.82rem] leading-snug text-slate-500">{detalle}</span>
+                      <span className={`mt-1.5 block text-[0.85rem] font-extrabold tabular-nums ${incluido ? "text-[#047857]" : "text-[#1D4ED8]"}`}>
+                        {incluido ? "Ya viene incluido en el sistema" : `+${quetzales(precios[eleccion.modalidad])} ${modalidad.unidad}`}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+          <p className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-zinc-700 bg-[#09090B] px-4 py-3 text-white shadow-[0_12px_32px_-16px_rgba(9,9,11,0.7)]">
+            <span className="text-[0.85rem] font-bold">Total desde</span>
+            <span className="text-[1.4rem] font-extrabold tabular-nums">{precioConUnidad(total, eleccion.modalidad)}</span>
+          </p>
         </div>
 
-        <div className="min-w-0 rounded-2xl bg-[#09090B] p-6 text-zinc-300 sm:p-8 lg:col-span-7">
+        <div className="min-w-0 rounded-2xl bg-[#09090B] p-6 text-zinc-300 sm:p-8 lg:col-span-7 lg:self-start">
           <div aria-live="polite">
             <p className="text-[0.75rem] font-bold uppercase tracking-[0.12em] text-blue-300">{modalidad.nombre}</p>
             <h2 className="mt-2 text-[1.5rem] font-extrabold leading-snug text-white sm:text-[1.75rem]">{plan.nombre}</h2>
             <p className="mt-3 flex flex-wrap items-baseline gap-x-2.5">
-              <span className="text-[0.9rem] font-bold text-zinc-400">Desde</span>
+              <span className="text-[0.9rem] font-bold text-zinc-400">{agregados.length ? "Total desde" : "Desde"}</span>
               <span className="text-[3.2rem] font-extrabold leading-none tracking-[-0.04em] text-white sm:text-[4rem]">
-                <Contador valor={plan[eleccion.modalidad]} moneda />
+                <Contador valor={total} moneda />
               </span>
               <span className="text-[0.95rem] font-bold text-zinc-400">{modalidad.unidad}</span>
             </p>
             <p className="mt-4 flex items-center gap-2 text-[0.93rem] font-bold tabular-nums text-white">
-              <Clock size={17} aria-hidden className="shrink-0 text-blue-300" /> Entrega en {plan.plazo}
+              <Clock size={17} aria-hidden className="shrink-0 text-blue-300" /> {agregados.length ? "Proyecto base en" : "Entrega en"} {plan.plazo}
             </p>
+            {agregados.length > 0 && (
+              <dl className="mt-4 grid gap-1.5 rounded-xl border border-zinc-800 p-4 text-[0.84rem] tabular-nums">
+                {[{ id: "base", nombre: plan.nombre, monto: plan[eleccion.modalidad] }, ...agregados.map((extra) => ({ id: extra.id, nombre: extra.nombre, monto: extra[eleccion.modalidad] }))].map(({ id, nombre, monto }, i) => (
+                  <div key={id} className="flex items-start justify-between gap-4">
+                    <dt className="min-w-0">{nombre}</dt>
+                    <dd className="shrink-0 font-bold text-white">
+                      {i > 0 && "+"}
+                      {quetzales(monto)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
 
           <motion.div key={`${eleccion.plan}-${eleccion.modalidad}`} initial={{ opacity: 0.2, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: SUAVE }} className="mt-6 grid gap-6 border-t border-zinc-800 pt-6 md:grid-cols-2">
@@ -117,7 +149,7 @@ export function Configurador({ eleccion, alElegir, alAgendar }: Props) {
           </motion.div>
 
           <div className="mt-7 flex flex-wrap gap-3">
-            <a href={whatsappLink(mensaje)} target="_blank" rel="noopener noreferrer" className="jz-boton jz-boton-verde grow !text-[1rem]">
+            <a href={whatsappLink(mensajeDeCotizacion(eleccion))} target="_blank" rel="noopener noreferrer" className="jz-boton jz-boton-verde grow !text-[1rem]">
               <MessageCircle size={19} aria-hidden /> Cotizar este proyecto por WhatsApp
             </a>
             <button type="button" onClick={alAgendar} className="jz-boton jz-boton-blanco grow">
@@ -125,7 +157,7 @@ export function Configurador({ eleccion, alElegir, alAgendar }: Props) {
             </button>
           </div>
           <ul className="mt-5 grid gap-1 text-[0.8rem] tabular-nums text-zinc-500">
-            {modalidad.condiciones.map((condicion) => (
+            {[...modalidad.condiciones, ...(agregados.length ? [CONDICION_PROVEEDORES] : [])].map((condicion) => (
               <li key={condicion}>{condicion}</li>
             ))}
           </ul>
