@@ -54,6 +54,11 @@ body:has(.jz) {
   font-variant-ligatures: none;
 }
 
+pre.jz-codigo {
+  scrollbar-width: thin;
+  scrollbar-color: #3f3f46 transparent;
+}
+
 .jz-cursor {
   display: inline-block;
   width: 2px;

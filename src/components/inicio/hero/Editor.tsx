@@ -26,7 +26,7 @@ export function Editor({ archivo, codigo, lineas }: { archivo: string; codigo: s
         <p className="jz-codigo truncate text-[0.75rem] text-zinc-300">{archivo}</p>
         <p className="shrink-0 text-[0.7rem] font-bold uppercase tracking-[0.1em] text-zinc-500">TypeScript</p>
       </div>
-      <pre ref={vista} className="jz-codigo relative h-64 overflow-auto px-4 py-3 text-[0.69rem] leading-[1.1rem] text-zinc-400 md:h-[var(--alto)]" style={{ "--alto": `calc(${lineas} * 1.1rem + 1.5rem)` } as CSSProperties}>
+      <pre ref={vista} className="jz-codigo relative h-64 overflow-auto px-4 py-3 text-[0.69rem] leading-[1.1rem] text-zinc-400 md:h-[var(--alto)] lg:h-64 xl:h-[var(--alto)]" style={{ "--alto": `calc(${lineas} * 1.1rem + 1.5rem)` } as CSSProperties}>
         <code>
           {fragmentos.map(({ texto, color, inicio }) => {
             const corte = Math.max(0, Math.min(texto.length, visibles - inicio));
