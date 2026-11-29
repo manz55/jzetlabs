@@ -1,162 +1,24 @@
-import { CalendarClock, Check, QrCode, Receipt, UserPlus, X } from "lucide-react";
-import { HOY, type Estadia, type EstadoEstadia, type Solicitud } from "./datos";
+import { CalendarClock, Check, Receipt, UserPlus, X } from "lucide-react";
+import { type Solicitud } from "./datos";
 import {
-  contratoCorto,
   describirSolicitud,
   enMora,
   fechaCorta,
   impedimento,
-  llegaEstaSemana,
   numero,
+  plural,
   puntosDe,
-  rangoFechas,
-  resortDe,
+  socioDe,
+  titularDe,
   type Accion,
   type Club,
 } from "./club";
 import { InsigniaSolicitud, Pildoras } from "./piezas";
 
-export type FiltroReservas = "todas" | "hoy" | "semana" | "resort" | "invitados" | "salidas";
 export type FiltroSolicitudes = "todas" | Solicitud["tipo"];
-export type FiltroDirectorio = "todos" | "aldia" | "pendiente" | "restringidos";
-
-const CUMPLE_RESERVA: Record<FiltroReservas, (e: Estadia) => boolean> = {
-  todas: () => true,
-  hoy: (e) => e.estado === "confirmada" && e.entrada === HOY,
-  semana: llegaEstaSemana,
-  resort: (e) => e.estado === "checkin",
-  invitados: (e) => Boolean(e.invitado),
-  salidas: (e) => e.estado === "checkout",
-};
-
-const NOMBRES_RESERVA: [FiltroReservas, string][] = [
-  ["todas", "Todas"],
-  ["hoy", "Llegan hoy"],
-  ["semana", "Próximos 7 días"],
-  ["resort", "En resort"],
-  ["invitados", "Invitados"],
-  ["salidas", "Check-out"],
-];
+export type FiltroDirectorio = "todos" | "aldia" | "pendiente" | "restringidos" | "enlinea";
 
 type PropsBandeja = { club: Club; despachar: (accion: Accion) => void; avisar: (mensaje: string) => void };
-
-export function Reservas({
-  club,
-  despachar,
-  avisar,
-  filtro,
-  onFiltro,
-  onPase,
-}: PropsBandeja & { filtro: FiltroReservas; onFiltro: (f: FiltroReservas) => void; onPase: (id: string) => void }) {
-  const visibles = club.estadias
-    .filter(CUMPLE_RESERVA[filtro])
-    .sort((a, b) => Number(a.estado === "checkout") - Number(b.estado === "checkout") || a.entrada.localeCompare(b.entrada));
-
-  return (
-    <>
-      <div className="border-b border-[var(--linea)] px-4 py-3 sm:px-5">
-        <Pildoras
-          etiqueta="Filtrar reservas"
-          activa={filtro}
-          onElegir={onFiltro}
-          opciones={NOMBRES_RESERVA.map(([id, texto]) => ({
-            id,
-            texto: `${texto} (${club.estadias.filter(CUMPLE_RESERVA[id]).length})`,
-          }))}
-        />
-      </div>
-      {visibles.length === 0 ? (
-        <p className="c-suave p-8 text-center text-[0.88rem]">No hay reservas en este filtro.</p>
-      ) : (
-        <ul className="divide-y divide-[var(--linea)] xl:max-h-[46rem] xl:overflow-y-auto">
-          {visibles.map((e) => (
-            <FilaReserva
-              key={e.id}
-              club={club}
-              estadia={e}
-              onPase={() => onPase(e.id)}
-              onEstado={(estado) => {
-                despachar({ tipo: "cambiarEstado", estadiaId: e.id, estado });
-                const mensajes: Record<EstadoEstadia, string> = {
-                  confirmada: "Reserva devuelta a Confirmada.",
-                  checkin: `Check-in registrado en ${e.villa}.`,
-                  checkout: `Check-out registrado. ${e.villa} quedó libre.`,
-                };
-                avisar(mensajes[estado]);
-              }}
-            />
-          ))}
-        </ul>
-      )}
-    </>
-  );
-}
-
-function FilaReserva({
-  club,
-  estadia,
-  onEstado,
-  onPase,
-}: {
-  club: Club;
-  estadia: Estadia;
-  onEstado: (estado: EstadoEstadia) => void;
-  onPase: () => void;
-}) {
-  const socio = club.socios.find((s) => s.id === estadia.socioId)!;
-  const resort = resortDe(estadia.resortId);
-  const { estado } = estadia;
-  const antesDeLlegada = estadia.entrada > HOY;
-
-  return (
-    <li className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3 px-4 py-4 sm:px-5 md:grid-cols-[3.5rem_minmax(0,1.15fr)_minmax(0,1fr)_17.5rem]">
-      <img src={resort.foto} alt={resort.nombre} loading="lazy" className="h-14 w-14 rounded-xl object-cover" />
-      <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-1.5">
-          <span className="c-suave text-[0.72rem] font-bold">{estadia.id}</span>
-          <span className={`c-insignia ${estadia.invitado ? "c-ambar" : "c-gris"}`}>{estadia.invitado ? "Invitado" : "Socio"}</span>
-        </p>
-        <p className="truncate text-[0.9rem] font-bold">{estadia.invitado?.nombre ?? socio.familia}</p>
-        <p className="c-suave truncate text-[0.74rem]">
-          {contratoCorto(socio)}
-          {estadia.invitado && ` · ${socio.familia}`}
-        </p>
-      </div>
-      <div className="col-span-2 min-w-0 md:col-span-1">
-        <p className="truncate text-[0.84rem] font-bold">{estadia.villa}</p>
-        <p className="c-suave text-[0.76rem]">{rangoFechas(estadia.entrada, estadia.salida)}</p>
-        {(estadia.horaSalida || estadia.traslado) && (
-          <p className="c-suave text-[0.72rem]">
-            {[estadia.horaSalida && `Sale ${estadia.horaSalida}`, estadia.traslado].filter(Boolean).join(" · ")}
-          </p>
-        )}
-      </div>
-      <div className="col-span-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 md:col-span-1">
-        <select
-          className="c-campo !text-[0.8rem]"
-          aria-label={`Estado de la reserva ${estadia.id}`}
-          value={estado}
-          disabled={estado === "checkout"}
-          onChange={(e) => onEstado(e.target.value as EstadoEstadia)}
-        >
-          <option value="confirmada">Confirmada</option>
-          <option value="checkin" disabled={estado === "confirmada" && antesDeLlegada}>
-            Check-in realizado
-          </option>
-          <option value="checkout" disabled={estado === "confirmada"}>
-            Check-out
-          </option>
-        </select>
-        <button type="button" className="c-btn c-btn-borde" onClick={onPase} aria-label={`Abrir pase de acceso ${estadia.id}`}>
-          <QrCode size={15} /> Pase
-        </button>
-        {estado === "confirmada" && antesDeLlegada && (
-          <p className="c-suave col-span-2 text-[0.7rem]">Check-in desde el {fechaCorta(estadia.entrada)}</p>
-        )}
-      </div>
-    </li>
-  );
-}
 
 const ICONO_SOLICITUD = { pase: UserPlus, cambio: CalendarClock, pago: Receipt };
 
@@ -201,7 +63,7 @@ export function Solicitudes({
       )}
       <ul className="divide-y divide-[var(--linea)]">
         {abiertas.map((s) => {
-          const socio = club.socios.find((x) => x.id === s.socioId)!;
+          const socio = socioDe(club, s.socioId);
           const { titulo, detalle } = describirSolicitud(club, s);
           const bloqueo = impedimento(club, s);
           const Icono = ICONO_SOLICITUD[s.tipo];
@@ -214,7 +76,7 @@ export function Solicitudes({
                 <div className="min-w-0">
                   <p className="text-[0.9rem] font-bold">{titulo}</p>
                   <p className="text-[0.78rem] font-semibold">
-                    {socio.familia} · {contratoCorto(socio)}
+                    {socio.familia} · #{socio.contrato}
                   </p>
                   <p className="c-suave break-words text-[0.76rem]">
                     {detalle} · Enviada el {fechaCorta(s.creada)}
@@ -242,7 +104,7 @@ export function Solicitudes({
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[0.78rem]">
                 <span className="min-w-0 font-semibold">
                   {describirSolicitud(club, s).titulo}
-                  <span className="c-suave font-medium"> · {club.socios.find((x) => x.id === s.socioId)!.familia}</span>
+                  <span className="c-suave font-medium"> · {socioDe(club, s.socioId).familia}</span>
                 </span>
                 <InsigniaSolicitud solicitud={s} />
               </li>
@@ -266,14 +128,16 @@ export function Directorio({
     aldia: (s) => !enMora(s),
     pendiente: enMora,
     restringidos: (s) => s.restringido,
+    enlinea: (s) => Boolean(s.inscripcion),
   };
   const opciones: [FiltroDirectorio, string][] = [
     ["todos", "Todos"],
     ["aldia", "Al día"],
     ["pendiente", "Cuota pendiente"],
     ["restringidos", "Restringidos"],
+    ["enlinea", "Altas en línea"],
   ];
-  const visibles = club.socios.filter(cumple[filtro]);
+  const visibles = club.socios.filter(cumple[filtro]).sort((a, b) => Number(Boolean(b.inscripcion)) - Number(Boolean(a.inscripcion)));
 
   return (
     <>
@@ -306,13 +170,17 @@ export function Directorio({
                 return (
                   <tr key={s.id} className="border-b border-[var(--linea)] last:border-0">
                     <td className="py-3 pl-5 pr-3">
-                      <p className="font-bold">{contratoCorto(s)}</p>
+                      <p className="whitespace-nowrap font-bold">#{s.contrato}</p>
                       <p className="c-suave text-[0.76rem]">{s.familia}</p>
+                      <p className="c-suave text-[0.72rem]">
+                        {titularDe(s).nombre} · {s.telefono} · {plural(s.grupo.length, "autorizado")}
+                      </p>
+                      {s.inscripcion && <span className="c-insignia c-azul mt-1">Alta en línea</span>}
                     </td>
                     <td className="py-3 pr-3 font-semibold">{s.nivel}</td>
                     <td className="py-3 pr-3 text-right">
                       <p className="font-bold">{numero(puntos.disponibles)}</p>
-                      <p className="c-suave text-[0.72rem]">de {numero(puntos.anuales)}</p>
+                      <p className="c-suave text-[0.72rem]">de {numero(puntos.asignados)}</p>
                     </td>
                     <td className="py-3 pr-3">
                       <span className={`c-insignia whitespace-nowrap ${mora ? "c-rojo" : "c-verde"}`}>

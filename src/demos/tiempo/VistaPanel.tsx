@@ -1,19 +1,15 @@
 import { useState, type ReactNode } from "react";
-import { BadgeDollarSign, BedDouble, CalendarCheck, DoorOpen, Inbox, UserRoundX } from "lucide-react";
+import { ArrowRightLeft, BadgeDollarSign, BedDouble, CalendarCheck, DoorOpen, Inbox, UserRoundX } from "lucide-react";
 import { HOY } from "./datos";
-import { enMora, llegaEstaSemana, numero, ocupacion, type Accion, type Club } from "./club";
-import {
-  Directorio,
-  Reservas,
-  Solicitudes,
-  type FiltroDirectorio,
-  type FiltroReservas,
-  type FiltroSolicitudes,
-} from "./PanelBandejas";
+import { conexionesInterSede, enMora, llegaEstaSemana, numero, ocupacion, plural, type Accion, type Club } from "./club";
+import { Directorio, Solicitudes, type FiltroDirectorio, type FiltroSolicitudes } from "./PanelBandejas";
 import { CobrosPendientes, Disponibilidad } from "./PanelLateral";
+import PanelManifiesto, { FichaHuespedes, type FiltroEstadia, type FiltroSede } from "./PanelManifiesto";
+import PanelTransito from "./PanelTransito";
 import PaseDigital from "./PaseDigital";
 
-type Pestana = "reservas" | "solicitudes" | "socios";
+type Pestana = "manifiesto" | "solicitudes" | "socios";
+type Ventana = { tipo: "ficha" | "pase"; estadiaId: string };
 
 export default function VistaPanel({
   club,
@@ -24,32 +20,40 @@ export default function VistaPanel({
   despachar: (accion: Accion) => void;
   avisar: (mensaje: string) => void;
 }) {
-  const [pestana, setPestana] = useState<Pestana>("reservas");
-  const [filtroReservas, setFiltroReservas] = useState<FiltroReservas>("todas");
+  const [pestana, setPestana] = useState<Pestana>("manifiesto");
+  const [sede, setSede] = useState<FiltroSede>("todas");
+  const [filtroEstadia, setFiltroEstadia] = useState<FiltroEstadia>("todas");
   const [filtroSolicitudes, setFiltroSolicitudes] = useState<FiltroSolicitudes>("todas");
   const [filtroDirectorio, setFiltroDirectorio] = useState<FiltroDirectorio>("todos");
-  const [pase, setPase] = useState<string | null>(null);
+  const [ventana, setVentana] = useState<Ventana | null>(null);
+  const cerrar = () => setVentana(null);
 
   const semana = ocupacion(club);
   const llegadas = club.estadias.filter(llegaEstaSemana).length;
   const llegadasHoy = club.estadias.filter((e) => e.estado === "confirmada" && e.entrada === HOY).length;
+  const enResort = club.estadias.filter((e) => e.estado === "checkin").reduce((total, e) => total + e.huespedes.length, 0);
   const pendientes = club.solicitudes.filter((s) => s.estado === "pendiente");
   const porTipo = (tipo: string) => pendientes.filter((s) => s.tipo === tipo).length;
   const cobrosDelAnio = club.cobros.filter((c) => c.fecha.startsWith("2026"));
   const cobradoQ = cobrosDelAnio.reduce((total, c) => total + c.q, 0);
   const cobradoUSD = cobrosDelAnio.reduce((total, c) => total + c.usd, 0);
   const morosos = club.socios.filter(enMora).length;
+  const conexiones = conexionesInterSede(club).length;
 
   const pestanas: { id: Pestana; texto: string; total: number }[] = [
-    { id: "reservas", texto: "Reservas y Recepción", total: club.estadias.filter((e) => e.estado !== "checkout").length },
+    { id: "manifiesto", texto: "Manifiesto de Huéspedes", total: club.estadias.length },
     { id: "solicitudes", texto: "Solicitudes de Socios", total: pendientes.length },
     { id: "socios", texto: "Directorio de Socios", total: club.socios.length },
   ];
 
+  function irABandeja(destino: Pestana) {
+    setPestana(destino);
+    document.getElementById("bandeja")?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
   function revisarSolicitudes(filtro: FiltroSolicitudes) {
     setFiltroSolicitudes(filtro);
-    setPestana("solicitudes");
-    document.getElementById("bandeja")?.scrollIntoView({ block: "nearest" });
+    irABandeja("solicitudes");
   }
 
   return (
@@ -60,6 +64,24 @@ export default function VistaPanel({
           <h1 className="c-serif text-[1.8rem] leading-tight sm:text-[2.2rem]">Panel Club y Reservas</h1>
         </div>
         <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap">
+          <button
+            type="button"
+            className="c-btn c-btn-borde"
+            onClick={() => document.getElementById("transito")?.scrollIntoView({ block: "start", behavior: "smooth" })}
+          >
+            <ArrowRightLeft size={15} className="text-[var(--dorado)]" /> Tránsitos entre sedes ({conexiones})
+          </button>
+          <button
+            type="button"
+            className="c-btn c-btn-borde"
+            onClick={() => {
+              setSede("todas");
+              setFiltroEstadia("hoy");
+              irABandeja("manifiesto");
+            }}
+          >
+            <DoorOpen size={15} className="text-[var(--turquesa)]" /> Llegadas de hoy ({llegadasHoy})
+          </button>
           <button type="button" className="c-btn c-btn-borde" onClick={() => revisarSolicitudes("todas")}>
             <Inbox size={15} className="text-[var(--dorado)]" /> Revisar solicitudes ({pendientes.length})
           </button>
@@ -67,18 +89,8 @@ export default function VistaPanel({
             type="button"
             className="c-btn c-btn-borde"
             onClick={() => {
-              setFiltroReservas("hoy");
-              setPestana("reservas");
-            }}
-          >
-            <DoorOpen size={15} className="text-[var(--turquesa)]" /> Llegadas de hoy ({llegadasHoy})
-          </button>
-          <button
-            type="button"
-            className="c-btn c-btn-borde"
-            onClick={() => {
               setFiltroDirectorio("pendiente");
-              setPestana("socios");
+              irABandeja("socios");
             }}
           >
             <UserRoundX size={15} className="text-[#991b1b]" /> Contratos en mora ({morosos})
@@ -86,12 +98,19 @@ export default function VistaPanel({
         </div>
       </header>
 
+      <PanelTransito
+        club={club}
+        despachar={despachar}
+        avisar={avisar}
+        onFicha={(estadiaId) => setVentana({ tipo: "ficha", estadiaId })}
+      />
+
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Indicador
           icono={<BedDouble size={17} />}
           titulo="Ocupación semanal"
           valor={`${semana.porcentaje}%`}
-          detalle={`${semana.ocupadas}/${semana.total} villas · ${semana.libres} libres`}
+          detalle={`${semana.ocupadas}/${semana.total} villas · ${plural(enResort, "huésped", "huéspedes")} hoy en resort`}
         />
         <Indicador icono={<CalendarCheck size={17} />} titulo="Check-ins próximos 7 días" valor={String(llegadas)} detalle={`${llegadasHoy} llegan hoy`} />
         <Indicador
@@ -109,7 +128,7 @@ export default function VistaPanel({
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
-        <section id="bandeja" className="c-tarjeta min-w-0 scroll-mt-28 overflow-hidden xl:col-span-8">
+        <section id="bandeja" className="c-tarjeta min-w-0 scroll-mt-28 overflow-hidden xl:col-span-9">
           <div role="tablist" aria-label="Operación del club" className="grid border-b border-[var(--linea)] sm:grid-cols-3">
             {pestanas.map((p) => (
               <button
@@ -128,14 +147,16 @@ export default function VistaPanel({
             ))}
           </div>
           <div role="tabpanel">
-            {pestana === "reservas" && (
-              <Reservas
+            {pestana === "manifiesto" && (
+              <PanelManifiesto
                 club={club}
                 despachar={despachar}
                 avisar={avisar}
-                filtro={filtroReservas}
-                onFiltro={setFiltroReservas}
-                onPase={setPase}
+                sede={sede}
+                onSede={setSede}
+                filtro={filtroEstadia}
+                onFiltro={setFiltroEstadia}
+                onFicha={(estadiaId) => setVentana({ tipo: "ficha", estadiaId })}
               />
             )}
             {pestana === "solicitudes" && (
@@ -147,13 +168,21 @@ export default function VistaPanel({
           </div>
         </section>
 
-        <aside className="grid min-w-0 gap-6 md:grid-cols-2 md:items-start xl:sticky xl:top-20 xl:col-span-4 xl:grid-cols-1">
-          <Disponibilidad club={club} despachar={despachar} avisar={avisar} />
+        <aside className="grid min-w-0 gap-6 md:grid-cols-2 md:items-start xl:col-span-3 xl:grid-cols-1">
           <CobrosPendientes club={club} despachar={despachar} avisar={avisar} onRevisarBoleta={() => revisarSolicitudes("pago")} />
+          <Disponibilidad club={club} despachar={despachar} avisar={avisar} />
         </aside>
       </div>
 
-      {pase && <PaseDigital club={club} estadiaId={pase} alCerrar={() => setPase(null)} />}
+      {ventana?.tipo === "ficha" && (
+        <FichaHuespedes
+          club={club}
+          estadiaId={ventana.estadiaId}
+          onPase={() => setVentana({ tipo: "pase", estadiaId: ventana.estadiaId })}
+          alCerrar={cerrar}
+        />
+      )}
+      {ventana?.tipo === "pase" && <PaseDigital club={club} estadiaId={ventana.estadiaId} alCerrar={cerrar} />}
     </main>
   );
 }

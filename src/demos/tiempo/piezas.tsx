@@ -60,9 +60,43 @@ export function LogoCoralis({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   );
 }
 
+const LADO_QR = 25;
+const LADO_ESQUINA = 7;
+
+function celdasQR(codigo: string) {
+  let semilla = [...codigo].reduce((acumulado, letra) => (acumulado * 31 + letra.charCodeAt(0)) % 2147483647, 7);
+  return Array.from({ length: LADO_QR * LADO_QR }, (_, i) => {
+    const fila = Math.floor(i / LADO_QR);
+    const columna = i % LADO_QR;
+    semilla = (semilla * 48271) % 2147483647;
+    const arriba = fila <= LADO_ESQUINA;
+    const abajo = fila >= LADO_QR - LADO_ESQUINA - 1;
+    const izquierda = columna <= LADO_ESQUINA;
+    const derecha = columna >= LADO_QR - LADO_ESQUINA - 1;
+    const enEsquina = (arriba && (izquierda || derecha)) || (abajo && izquierda);
+    if (!enEsquina) return semilla % 100 < 48;
+    const filaLocal = abajo ? fila - (LADO_QR - LADO_ESQUINA) : fila;
+    const columnaLocal = derecha ? columna - (LADO_QR - LADO_ESQUINA) : columna;
+    if (filaLocal < 0 || filaLocal >= LADO_ESQUINA || columnaLocal < 0 || columnaLocal >= LADO_ESQUINA) return false;
+    const anillo = Math.max(Math.abs(filaLocal - 3), Math.abs(columnaLocal - 3));
+    return anillo === 3 || anillo <= 1;
+  });
+}
+
+export function CodigoQR({ codigo, etiqueta, className = "" }: { codigo: string; etiqueta: string; className?: string }) {
+  return (
+    <div role="img" aria-label={etiqueta} className={`c-qr ${className}`}>
+      {celdasQR(codigo).map((lleno, i) => (
+        <span key={i} className={lleno ? "c-qr-lleno" : undefined} />
+      ))}
+    </div>
+  );
+}
+
 const ESTADOS_ESTADIA: Record<EstadoEstadia, { texto: string; tono: string }> = {
   confirmada: { texto: "Confirmada", tono: "c-verde" },
-  checkin: { texto: "Check-in realizado", tono: "c-azul" },
+  checkin: { texto: "En resort", tono: "c-azul" },
+  transito: { texto: "En tránsito inter-sede", tono: "c-ambar" },
   checkout: { texto: "Check-out", tono: "c-gris" },
 };
 
@@ -82,7 +116,7 @@ export function InsigniaSolicitud({ solicitud }: { solicitud: Solicitud }) {
   return <span className="c-insignia c-verde">{solicitud.tipo === "pase" ? "Autorizado" : "Aprobada"}</span>;
 }
 
-export function Pildoras<T extends string>({
+export function Pildoras<T extends string | number>({
   etiqueta,
   opciones,
   activa,
@@ -113,17 +147,10 @@ export function CabezaModal({ titulo, detalle }: { titulo: string; detalle: Reac
   );
 }
 
-export function BtnPrimario({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="c-btn c-btn-turquesa">
-      {children}
-    </button>
-  );
+export function Sobretitulo({ children }: { children: ReactNode }) {
+  return <p className="text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-[var(--dorado)]">{children}</p>;
 }
 
 export const CARBON_COLOR = CARBON;
 export const DORADO_COLOR = DORADO;
 export const TURQUESA_COLOR = TURQUESA;
-export const CREMA_COLOR = "#F5F5F4";
-export const SERIF = '"Playfair Display", Georgia, serif';
-export const SANS = '"Plus Jakarta Sans", system-ui, sans-serif';

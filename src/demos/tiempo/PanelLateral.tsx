@@ -2,10 +2,8 @@ import { useState, type FormEvent } from "react";
 import { Wrench } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { METODOS_PAGO, RESORTS, type ResortId, type Socio } from "./datos";
-import { contratoCorto, enMora, estadoVilla, fechaCorta, numero, ocupacion, planDe, type Accion, type Club } from "./club";
+import { enMora, estadoVilla, fechaCorta, numero, ocupacion, planDe, type Accion, type Club } from "./club";
 import { CabezaModal } from "./piezas";
-
-const RESORTS_PROPIOS: ResortId[] = ["atitlan", "monterrico", "antigua", "roatan"];
 
 type Props = { club: Club; despachar: (accion: Accion) => void; avisar: (mensaje: string) => void };
 
@@ -23,7 +21,7 @@ export function Disponibilidad({ club, despachar, avisar }: Props) {
       <h2 className="text-[1rem] font-bold">Disponibilidad por Resort</h2>
       <p className="c-suave text-[0.76rem]">Semana del 28 nov al 4 dic 2026</p>
       <ul className="mt-4 grid gap-4">
-        {RESORTS.filter((r) => RESORTS_PROPIOS.includes(r.id)).map((resort) => {
+        {RESORTS.map((resort) => {
           const { total, ocupadas, libres, bloqueadas } = ocupacion(club, resort.id);
           const villas = club.villas.filter((v) => v.resortId === resort.id);
           const disponibles = villas.filter((v) => estadoVilla(club, v) === "libre");
@@ -88,9 +86,6 @@ export function Disponibilidad({ club, despachar, avisar }: Props) {
           );
         })}
       </ul>
-      <p className="c-suave mt-4 border-t border-[var(--linea)] pt-3 text-[0.74rem]">
-        Cancún Riviera se administra desde la oficina de México.
-      </p>
     </section>
   );
 }
@@ -115,7 +110,7 @@ export function CobrosPendientes({ club, despachar, avisar, onRevisarBoleta }: P
                 <div className="min-w-0">
                   <p className="text-[0.84rem] font-bold">{s.familia}</p>
                   <p className="c-suave text-[0.74rem]">
-                    {contratoCorto(s)} · Cuota {s.cuota.anio}
+                    #{s.contrato} · Cuota {s.cuota.anio}
                   </p>
                 </div>
                 <p className="shrink-0 text-right text-[0.84rem] font-bold">

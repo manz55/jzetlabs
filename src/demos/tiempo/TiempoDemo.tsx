@@ -1,11 +1,12 @@
 import { useEffect, useReducer, useState } from "react";
 import { CheckCircle } from "lucide-react";
 import { BandaDemos } from "../comun";
-import { CLUB_INICIAL, contratoCorto, prepararReserva, reducirClub } from "./club";
-import type { ResortId } from "./datos";
+import { CLUB_INICIAL, nuevoSocio, reducirClub, socioDe, type DatosAlta } from "./club";
+import { BUSQUEDA_INICIAL, type Busqueda, type Nivel } from "./datos";
 import { DORADO_COLOR, LogoCoralis } from "./piezas";
+import AltaSocio from "./AltaSocio";
 import VistaPortada from "./VistaPortada";
-import VistaPortal from "./VistaPortal";
+import VistaPortal, { type PestanaPortal } from "./VistaPortal";
 import VistaPanel from "./VistaPanel";
 import "./tiempo.css";
 
@@ -18,21 +19,26 @@ const VISTAS: { id: Vista; texto: string; textoCorto: string }[] = [
 ];
 
 const ANCLAS = [
-  ["#resorts", "Resorts"],
+  ["#sedes", "Sedes y Resorts"],
   ["#como-funciona", "Cómo Funciona"],
   ["#membresias", "Membresías"],
-  ["#intercambios", "Intercambios"],
+  ["#alianzas", "Alianzas"],
+  ["#preguntas", "Preguntas"],
 ];
 
 const SOCIO_DE_PORTADA = "s1";
+const NIVEL_SUGERIDO: Nivel = "Gold";
 const DURACION_AVISO_MS = 3800;
 
 export default function TiempoDemo() {
   const [vista, setVista] = useState<Vista>("portada");
+  const [pestana, setPestana] = useState<PestanaPortal>("carne");
+  const [busqueda, setBusqueda] = useState<Busqueda>(BUSQUEDA_INICIAL);
+  const [nivelDeAlta, setNivelDeAlta] = useState<Nivel | null>(null);
   const [club, despachar] = useReducer(reducirClub, CLUB_INICIAL);
   const [socioId, setSocioId] = useState(SOCIO_DE_PORTADA);
   const [aviso, setAviso] = useState<{ texto: string } | null>(null);
-  const socio = club.socios.find((s) => s.id === socioId)!;
+  const socio = socioDe(club, socioId);
   const avisar = (texto: string) => setAviso({ texto });
 
   useEffect(() => {
@@ -46,33 +52,61 @@ export default function TiempoDemo() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  function reservar(resortId: ResortId, temporada: string) {
-    const resultado = prepararReserva(club, SOCIO_DE_PORTADA, resortId, temporada);
-    if ("error" in resultado) {
-      avisar(resultado.error);
-      return;
-    }
-    despachar({ tipo: "reservar", estadia: resultado.estadia });
-    setSocioId(SOCIO_DE_PORTADA);
+  function explorar(nueva: Busqueda) {
+    setBusqueda(nueva);
+    setPestana("explorar");
     cambiarVista("portal");
-    avisar(`Semana reservada en ${resultado.estadia.villa}.`);
   }
 
-  const rol =
-    vista === "portal"
-      ? { largo: `Contrato ${contratoCorto(socio)} · Nivel ${socio.nivel}`, corto: `${contratoCorto(socio)} · ${socio.nivel}` }
-      : { largo: "Recepción y Control de Socios", corto: "Recepción" };
+  function crearSocio(datos: DatosAlta) {
+    const nuevo = nuevoSocio(club, datos);
+    despachar({ tipo: "afiliar", socio: nuevo });
+    return nuevo;
+  }
+
+  function entrarComo(id: string) {
+    setNivelDeAlta(null);
+    setSocioId(id);
+    setPestana("carne");
+    cambiarVista("portal");
+    avisar("Su membresía está activa. Este es su carné digital.");
+  }
 
   return (
     <div className="coralis min-h-screen overflow-x-clip">
       <BandaDemos />
-      <Navbar vista={vista} rol={rol} onCambiar={cambiarVista} />
+      <Navbar
+        vista={vista}
+        rol={
+          vista === "portal"
+            ? { largo: `Contrato #${socio.contrato} · ${socio.nivel}`, corto: socio.nivel }
+            : { largo: "Recepción y Control de Socios", corto: "Recepción" }
+        }
+        onCambiar={cambiarVista}
+        onAfiliar={() => setNivelDeAlta(NIVEL_SUGERIDO)}
+      />
 
-      {vista === "portada" && <VistaPortada onReservar={reservar} />}
+      {vista === "portada" && (
+        <VistaPortada busqueda={busqueda} onExplorar={explorar} onAfiliar={(nivel) => setNivelDeAlta(nivel ?? NIVEL_SUGERIDO)} />
+      )}
       {vista === "portal" && (
-        <VistaPortal club={club} socio={socio} onElegirSocio={setSocioId} despachar={despachar} avisar={avisar} />
+        <VistaPortal
+          club={club}
+          socio={socio}
+          pestana={pestana}
+          onPestana={setPestana}
+          busqueda={busqueda}
+          onBusqueda={setBusqueda}
+          onElegirSocio={setSocioId}
+          despachar={despachar}
+          avisar={avisar}
+        />
       )}
       {vista === "panel" && <VistaPanel club={club} despachar={despachar} avisar={avisar} />}
+
+      {nivelDeAlta && (
+        <AltaSocio nivelInicial={nivelDeAlta} crearSocio={crearSocio} alEntrar={entrarComo} alCerrar={() => setNivelDeAlta(null)} />
+      )}
 
       <div role="status" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center sm:justify-end">
         {aviso && (
@@ -95,10 +129,12 @@ function Navbar({
   vista,
   rol,
   onCambiar,
+  onAfiliar,
 }: {
   vista: Vista;
   rol: { largo: string; corto: string };
   onCambiar: (v: Vista) => void;
+  onAfiliar: () => void;
 }) {
   const esPortada = vista === "portada";
   return (
@@ -128,12 +164,9 @@ function Navbar({
 
         <div className="col-start-2 row-start-1 flex min-w-0 items-center justify-end xl:col-start-3">
           {esPortada ? (
-            <a
-              href="#resorts"
-              className="c-btn c-btn-turquesa whitespace-nowrap"
-            >
-              Reservar semana
-            </a>
+            <button type="button" className="c-btn c-btn-turquesa whitespace-nowrap" onClick={onAfiliar}>
+              Hacerme Socio
+            </button>
           ) : (
             <span className="c-insignia whitespace-nowrap border border-[#b4530940] bg-[#b4530914] !py-1.5 text-[#92400e]">
               <span className="sm:hidden">{rol.corto}</span>

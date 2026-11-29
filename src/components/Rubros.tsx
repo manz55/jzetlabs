@@ -252,7 +252,7 @@ const PANEL_INFO: Record<string, { n: string; c: string[]; f: string }> = {
   boutique: { n: "Panel de Maison Solène", c: ["#0f2a21", "#9a7440", "#d3ddd0"], f: "Bodoni Moda" },
   celulares: { n: "Panel de Nexus Mobile", c: ["#09090b", "#2563eb", "#f4f4f5"], f: "Plus Jakarta Sans" },
   restaurante: { n: "Panel de Brasa & Maíz", c: ["#18181B", "#C2410C", "#F2EDE4"], f: "Playfair Display" },
-  tiempo: { n: "Panel de Costa Serena", c: ["#0e3b3a", "#d9693f", "#d9eee8"], f: "DM Serif Display" },
+  tiempo: { n: "Panel de Coralis", c: ["#0e3b3a", "#d9693f", "#d9eee8"], f: "DM Serif Display" },
   distribuidora: { n: "Panel de El Progreso", c: ["#0F172A", "#1E3A8A", "#D97706"], f: "Plus Jakarta Sans" },
   planilla: { n: "Panel de Clave Nómina", c: ["#0F172A", "#0F766E", "#F1F5F9"], f: "Plus Jakarta Sans" },
   taller: { n: "Panel de Autotech", c: ["#0F172A", "#EA580C", "#F8FAFC"], f: "Plus Jakarta Sans" },

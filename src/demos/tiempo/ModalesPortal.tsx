@@ -1,14 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Send } from "lucide-react";
 import { Modal } from "@/components/Modal";
-import { HOY, METODOS_PAGO, type DatosSolicitud, type Estadia, type Socio, type TipoCambio } from "./datos";
+import { HOY, METODOS_PAGO, ULTIMA_FECHA_RESERVABLE, type DatosSolicitud, type Estadia, type Socio, type TipoCambio } from "./datos";
 import { diasEntre, fechaCorta, numero, planDe, puntosDe, resortDe, sumarDias, villaOcupadaEn, type Club } from "./club";
 import { CabezaModal, Pildoras } from "./piezas";
 
-const ENTRADAS_ALTERNAS = ["2026-12-05", "2026-12-12", "2026-12-19"];
 const HORAS_TRASLADO = ["08:00", "11:00", "14:00", "17:00"];
 const HORAS_SALIDA_TARDIA = ["13:00", "15:00"];
-const ULTIMO_DIA_VIGENCIA = "2026-12-31";
 
 const TIPOS_CAMBIO: { id: TipoCambio; texto: string }[] = [
   { id: "fecha", texto: "Cambio de fecha" },
@@ -34,35 +32,37 @@ export function ModalCambio({
   const pendientes = club.solicitudes.flatMap((s) =>
     s.tipo === "cambio" && s.estadiaId === estadia.id && s.estado === "pendiente" ? [s.cambio] : [],
   );
-  const fechas = ENTRADAS_ALTERNAS.filter(
-    (entrada) =>
-      entrada !== estadia.entrada &&
-      sumarDias(entrada, noches) <= ULTIMO_DIA_VIGENCIA &&
-      !villaOcupadaEn(club, estadia.villa, entrada, sumarDias(entrada, noches), estadia.id),
-  );
   const bloqueos: Record<TipoCambio, string | null> = {
     fecha: restringido
       ? "Las reservas del contrato están restringidas."
-      : estadia.estado === "checkin"
+      : estadia.estado !== "confirmada"
         ? "Ya no es posible mover una estadía en curso."
-        : fechas.length === 0
-          ? "No hay otras fechas libres para esta villa en 2026."
-          : null,
+        : null,
     traslado: null,
     late: null,
   };
   const disponible = (t: TipoCambio) => !pendientes.includes(t) && !bloqueos[t];
 
   const [tipo, setTipo] = useState<TipoCambio>(() => TIPOS_CAMBIO.find((t) => disponible(t.id))?.id ?? "fecha");
-  const [fecha, setFecha] = useState(fechas[0] ?? "");
+  const [fecha, setFecha] = useState(() => sumarDias(estadia.entrada, 7));
   const [servicio, setServicio] = useState(resort.traslados[0]);
   const [horaTraslado, setHoraTraslado] = useState(HORAS_TRASLADO[2]);
   const [horaSalida, setHoraSalida] = useState(HORAS_SALIDA_TARDIA[0]);
   const motivo = pendientes.includes(tipo) ? "Ya tiene una solicitud de este tipo en revisión." : bloqueos[tipo];
+  const salidaNueva = fecha ? sumarDias(fecha, noches) : "";
+  const errorFecha =
+    !fecha || fecha <= HOY || salidaNueva > ULTIMA_FECHA_RESERVABLE
+      ? "Elija una fecha de entrada dentro del calendario abierto."
+      : fecha === estadia.entrada
+        ? "Esa es su fecha actual."
+        : villaOcupadaEn(club, estadia.villa, fecha, salidaNueva, estadia.id)
+          ? "La villa ya está ocupada en esas fechas."
+          : null;
+  const puedeEnviar = disponible(tipo) && !(tipo === "fecha" && errorFecha);
 
   function enviar(evento: FormEvent) {
     evento.preventDefault();
-    if (!disponible(tipo)) return;
+    if (!puedeEnviar) return;
     const valor = tipo === "fecha" ? fecha : tipo === "late" ? horaSalida : `${servicio}, ${horaTraslado}`;
     alEnviar({ tipo: "cambio", estadiaId: estadia.id, cambio: tipo, valor });
   }
@@ -78,13 +78,17 @@ export function ModalCambio({
         ) : tipo === "fecha" ? (
           <label className="c-etiqueta">
             Nueva fecha de entrada ({noches} noches)
-            <select className="c-campo" value={fecha} onChange={(e) => setFecha(e.target.value)}>
-              {fechas.map((f) => (
-                <option key={f} value={f}>
-                  {fechaCorta(f)} al {fechaCorta(sumarDias(f, noches))}
-                </option>
-              ))}
-            </select>
+            <input
+              type="date"
+              className="c-campo"
+              min={sumarDias(HOY, 1)}
+              max={sumarDias(ULTIMA_FECHA_RESERVABLE, -noches)}
+              value={fecha}
+              onChange={(e) => setFecha(e.target.value)}
+            />
+            <span className={errorFecha ? "font-bold text-[#991b1b]" : "font-bold text-[#166534]"}>
+              {errorFecha ?? `Villa libre del ${fechaCorta(fecha)} al ${fechaCorta(salidaNueva)}.`}
+            </span>
           </label>
         ) : tipo === "traslado" ? (
           <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
@@ -117,7 +121,7 @@ export function ModalCambio({
         )}
 
         <p className="c-suave text-[0.8rem]">Su reserva se mantiene igual hasta que el Club apruebe la solicitud.</p>
-        <button type="submit" className="c-btn c-btn-turquesa" disabled={!disponible(tipo)}>
+        <button type="submit" className="c-btn c-btn-turquesa" disabled={!puedeEnviar}>
           <Send size={15} /> Enviar solicitud al Club
         </button>
       </form>

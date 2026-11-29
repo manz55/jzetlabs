@@ -162,6 +162,96 @@
     color: #57534e;
   }
 
+  .coralis :is(input, select, button) {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .c-opcion {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    justify-items: start;
+    border: 2px solid var(--linea);
+    border-radius: 1rem;
+    background: #fff;
+    padding: 0.8rem 0.9rem;
+    cursor: pointer;
+  }
+  .c-opcion > input {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    accent-color: var(--turquesa);
+  }
+  .c-opcion:has(input:checked) {
+    border-color: var(--turquesa);
+    background: #f0fdfa;
+  }
+
+  .c-viajero {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--linea);
+    border-radius: 0.875rem;
+    padding: 0.7rem 0.9rem;
+    cursor: pointer;
+  }
+  .c-viajero > input {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+    accent-color: var(--turquesa);
+  }
+  .c-viajero:has(input:checked) {
+    border-color: var(--turquesa);
+    background: #f0fdfa;
+  }
+
+  .c-pestana {
+    display: flex;
+    min-width: 0;
+    min-height: 4rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    border: 1px solid var(--linea);
+    border-radius: 1rem;
+    background: #fff;
+    padding: 0.65rem 0.5rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .c-pestana:hover {
+    background: var(--crema);
+  }
+  .c-pestana[aria-selected="true"] {
+    border-color: var(--turquesa);
+    background: var(--turquesa);
+    color: #fff;
+  }
+  @media (min-width: 640px) {
+    .c-pestana {
+      flex-direction: row;
+      gap: 0.55rem;
+    }
+  }
+
+  .c-carne {
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: linear-gradient(155deg, #1c1917 55%, #3b2412);
+    border: 1px solid rgb(180 83 9 / 0.6);
+    box-shadow: 0 18px 40px -22px rgb(28 25 23 / 0.7);
+    color: #fff;
+    padding: 1.35rem;
+  }
+
   .c-qr {
     display: grid;
     grid-template-columns: repeat(25, 1fr);
