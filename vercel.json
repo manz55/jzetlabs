@@ -235,6 +235,16 @@
   ],
   "redirects": [
     {
+      "source": "/precios",
+      "destination": "https://latienda-jzetlabs.vercel.app/portafolio/#planes",
+      "permanent": false
+    },
+    {
+      "source": "/precios/",
+      "destination": "https://latienda-jzetlabs.vercel.app/portafolio/#planes",
+      "permanent": false
+    },
+    {
       "source": "/demos/taller",
       "destination": "/demos/taller-mecanico/",
       "permanent": true

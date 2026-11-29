@@ -1,0 +1,148 @@
+.jz {
+  --color-marino: #18181b;
+  --color-tinta: #18181b;
+  --color-texto: #3f3f46;
+  --color-suave: #52525b;
+  --color-linea: #e4e4e7;
+  --color-acento: #c2410c;
+  --color-blanco: #ffffff;
+  --jz-alto-barra: 4.5rem;
+  min-height: 100vh;
+  background: #fafaf9;
+  color: #3f3f46;
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+body:has(.jz) {
+  background: #fafaf9;
+}
+
+.jz h1,
+.jz h2,
+.jz h3 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.jz dialog.modal:focus-visible {
+  outline: none;
+}
+
+.jz section[id] {
+  scroll-margin-top: var(--jz-alto-barra);
+}
+
+.jz-ancho {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .jz-ancho {
+    padding-inline: 2rem;
+  }
+}
+
+.jz-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.25rem;
+  padding: 0.7rem 1.4rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
+}
+
+.jz-boton:active {
+  transform: scale(0.98);
+}
+
+.jz-boton svg {
+  flex-shrink: 0;
+}
+
+.jz-boton-chico {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.05rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.jz-boton-cobre {
+  background: #c2410c;
+  color: #fff;
+}
+
+.jz-boton-cobre:hover {
+  background: #9a3412;
+}
+
+.jz-boton-carbon {
+  background: #18181b;
+  color: #fff;
+}
+
+.jz-boton-carbon:hover {
+  background: #3f3f46;
+}
+
+.jz-boton-borde {
+  background: #fff;
+  border-color: #d4d4d8;
+  color: #18181b;
+}
+
+.jz-boton-borde:hover {
+  border-color: #18181b;
+}
+
+.jz-boton-verde {
+  background: #15803d;
+  color: #fff;
+}
+
+.jz-boton-verde:hover {
+  background: #166534;
+}
+
+.jz-boton-oscuro {
+  border-color: #52525b;
+  color: #fff;
+}
+
+.jz-boton-oscuro:hover {
+  border-color: #fafaf9;
+}
+
+.jz-entra {
+  animation: jz-entra 0.35s ease;
+}
+
+@keyframes jz-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jz-entra {
+    animation: none;
+  }
+
+  .jz-boton:active {
+    transform: none;
+  }
+}
