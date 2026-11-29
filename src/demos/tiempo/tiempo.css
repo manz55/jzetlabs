@@ -242,6 +242,37 @@
     }
   }
 
+  .c-giro {
+    height: 100%;
+    perspective: 1400px;
+  }
+  .c-giro-interior {
+    display: grid;
+    height: 100%;
+    min-height: 25rem;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.4, 0.1, 0.2, 1);
+  }
+  .c-giro[data-girada="true"] > .c-giro-interior {
+    transform: rotateY(180deg);
+  }
+  .c-cara {
+    display: flex;
+    min-width: 0;
+    grid-area: 1 / 1;
+    flex-direction: column;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .c-cara-reverso {
+    transform: rotateY(180deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .c-giro-interior {
+      transition: none;
+    }
+  }
+
   .c-carne {
     overflow: hidden;
     border-radius: 1.5rem;

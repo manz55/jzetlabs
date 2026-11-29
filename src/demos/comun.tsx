@@ -41,7 +41,7 @@ export const GRUPOS_DEMOS: { grupo: string; demos: DemoItem[] }[] = [
       { nombre: "Distribuidora", href: "/demos/distribuidora/", para: "Pedidos de tiendas, rutas y cobros" },
       { nombre: "Planilla y RR.HH.", href: "/demos/planilla/", para: "Quincenas con IGSS, boletas, vacaciones y archivo para el banco", avisoSiempre: true },
       { nombre: "Gimnasio", href: "/demos/gimnasio/", para: "Planes, reserva de clases, pase con QR y panel de recepción", avisoSiempre: true },
-      { nombre: "Tiempo compartido", href: "/demos/tiempo-compartido/", para: "Membresía en línea, carné QR, canjes y control entre sedes" },
+      { nombre: "Tiempo compartido", href: "/demos/tiempo-compartido/", para: "Reservas con puntos o tarjeta, carné QR y panel del resort" },
       { nombre: "Clínica dental", href: "/demos/clinica/", para: "Citas, odontograma y saldos" },
       { nombre: "Pediatría", href: "/demos/pediatria/", para: "Vacunas por edad, crecimiento y citas" },
       { nombre: "Medicina general", href: "/demos/medicina/", para: "Control de presión y azúcar, recetas y chequeos" },

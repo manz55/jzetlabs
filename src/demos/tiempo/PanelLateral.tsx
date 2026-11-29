@@ -1,14 +1,17 @@
 import { useState, type FormEvent } from "react";
 import { Wrench } from "lucide-react";
 import { Modal } from "@/components/Modal";
-import { METODOS_PAGO, RESORTS, type ResortId, type Socio } from "./datos";
+import { METODOS_PAGO, PAISES, RESORTS, type Pais, type ResortId, type Socio } from "./datos";
 import { enMora, estadoVilla, fechaCorta, numero, ocupacion, planDe, type Accion, type Club } from "./club";
-import { CabezaModal } from "./piezas";
+import { CabezaModal, Pildoras } from "./piezas";
+
+const PAISES_CON_RESORT = PAISES.filter((pais) => RESORTS.some((r) => r.pais === pais));
 
 type Props = { club: Club; despachar: (accion: Accion) => void; avisar: (mensaje: string) => void };
 
 export function Disponibilidad({ club, despachar, avisar }: Props) {
   const [eligiendo, setEligiendo] = useState<ResortId | null>(null);
+  const [pais, setPais] = useState<Pais>(PAISES_CON_RESORT[0]);
 
   function bloquear(villa: string, bloqueada: boolean) {
     despachar({ tipo: "bloquearVilla", villa, bloqueada });
@@ -20,8 +23,16 @@ export function Disponibilidad({ club, despachar, avisar }: Props) {
     <section className="c-tarjeta p-5">
       <h2 className="text-[1rem] font-bold">Disponibilidad por Resort</h2>
       <p className="c-suave text-[0.76rem]">Semana del 28 nov al 4 dic 2026</p>
+      <div className="mt-3">
+        <Pildoras
+          etiqueta="Filtrar disponibilidad por país"
+          activa={pais}
+          onElegir={setPais}
+          opciones={PAISES_CON_RESORT.map((p) => ({ id: p, texto: p }))}
+        />
+      </div>
       <ul className="mt-4 grid gap-4">
-        {RESORTS.map((resort) => {
+        {RESORTS.filter((r) => r.pais === pais).map((resort) => {
           const { total, ocupadas, libres, bloqueadas } = ocupacion(club, resort.id);
           const villas = club.villas.filter((v) => v.resortId === resort.id);
           const disponibles = villas.filter((v) => estadoVilla(club, v) === "libre");

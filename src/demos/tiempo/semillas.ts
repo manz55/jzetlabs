@@ -13,11 +13,13 @@ import {
   type Villa,
 } from "./datos";
 
-const villa = (resortId: ResortId, nombre: string, huespedes: number, bloqueada = false): Villa => ({
+const villa = (resortId: ResortId, nombre: string, huespedes: number, extra: Partial<Villa> = {}): Villa => ({
   resortId,
   nombre,
   huespedes,
-  bloqueada,
+  bloqueada: false,
+  premium: false,
+  ...extra,
 });
 
 export const VILLAS_INICIALES: Villa[] = [
@@ -27,33 +29,51 @@ export const VILLAS_INICIALES: Villa[] = [
   villa("atitlan", "Villa Volcán 4", 4),
   villa("atitlan", "Villa Volcán 5", 4),
   villa("atitlan", "Villa Volcán 6", 2),
+  villa("atitlan", "Villa Mirador del Lago", 6, { premium: true }),
   villa("monterrico", "Bungalow Pacífico 2", 4),
   villa("monterrico", "Bungalow Pacífico 3", 4),
   villa("monterrico", "Bungalow Pacífico 5", 2),
   villa("monterrico", "Bungalow Pacífico 7", 4),
   villa("monterrico", "Bungalow Pacífico 8", 2),
+  villa("monterrico", "Casa Frente al Mar", 6, { premium: true }),
   villa("antigua", "Suite Colonial A", 2),
   villa("antigua", "Suite Colonial B", 4),
   villa("antigua", "Suite Colonial C", 2),
   villa("antigua", "Suite Colonial D", 4),
   villa("antigua", "Suite Colonial E", 4),
+  villa("antigua", "Suite Máster Colonial", 4, { premium: true }),
+  villa("peten", "Cabaña Itzá 1", 4),
+  villa("peten", "Cabaña Itzá 2", 2),
+  villa("peten", "Lodge Mirador Petén", 6, { premium: true }),
+  villa("riodulce", "Muelle Río 1", 4),
+  villa("riodulce", "Muelle Río 2", 4),
+  villa("riodulce", "Casa Marina", 6, { premium: true }),
   villa("costadelsol", "Casa Estero 1", 6),
   villa("costadelsol", "Casa Estero 2", 4),
   villa("costadelsol", "Casa Estero 3", 4),
   villa("costadelsol", "Casa Estero 4", 2),
+  villa("costadelsol", "Villa Oceanfront", 6, { premium: true }),
+  villa("tunco", "Villa Acantilado 1", 4),
+  villa("tunco", "Villa Acantilado 2", 2),
+  villa("tunco", "Suite La Roca", 6, { premium: true }),
   villa("roatan", "Villa Arrecife 1", 6),
   villa("roatan", "Villa Arrecife 2", 6),
-  villa("roatan", "Villa Arrecife 3", 4, true),
+  villa("roatan", "Villa Arrecife 3", 4, { bloqueada: true }),
   villa("roatan", "Villa Arrecife 4", 4),
-  villa("cancun", "Suite Ocean View 9", 4),
-  villa("cancun", "Suite Ocean View 14", 6),
-  villa("cancun", "Suite Ocean View 21", 2),
+  villa("roatan", "Villa Coral Frente al Mar", 6, { premium: true }),
+  villa("tamarindo", "Casa Guanacaste 1", 4),
+  villa("tamarindo", "Casa Guanacaste 2", 6),
+  villa("tamarindo", "Villa Pacífico Premium", 6, { premium: true }),
+  villa("sanjuan", "Villa Bahía 1", 4),
+  villa("sanjuan", "Villa Bahía 2", 2),
+  villa("sanjuan", "Villa Mirador San Juan", 6, { premium: true }),
 ];
 
 type IntegranteSemilla = [nombre: string, parentesco: string, edad: number, documento: string];
 
 type SocioSemilla = Pick<Socio, "id" | "contrato" | "familia" | "nivel" | "desde" | "telefono" | "correo" | "ciudad"> & {
   pais?: string;
+  facturacion?: Socio["facturacion"];
   cuota?: Socio["cuota"];
   restringido?: boolean;
   grupo: IntegranteSemilla[];
@@ -69,6 +89,7 @@ const FICHAS: SocioSemilla[] = [
     telefono: "5512 4478",
     correo: "rodrigo.arzu@correo.com.gt",
     ciudad: "Santa Catarina Pinula",
+    facturacion: { nit: "4582113-7", razonSocial: "Rodrigo Arzú Mejía", direccion: "Km 14.5 carretera a El Salvador, Santa Catarina Pinula" },
     grupo: [
       ["Rodrigo Arzú Mejía", "Titular", 46, "2231-40418-0101"],
       ["María Fernanda Castillo", "Cónyuge", 43, "2457-11902-0101"],
@@ -234,6 +255,36 @@ const FICHAS: SocioSemilla[] = [
       ["Camila Mejía Funes", "Hijo o hija", 16, "F187750"],
     ],
   },
+  {
+    id: "s13",
+    contrato: "COR-2025-1151",
+    familia: "Fam. Solís Araya",
+    nivel: "Platinum",
+    desde: 2025,
+    telefono: "8834 2156",
+    correo: "esteban.solis@correo.co.cr",
+    ciudad: "San José",
+    pais: "Costa Rica",
+    grupo: [
+      ["Esteban Solís Vargas", "Titular", 42, "H0471225"],
+      ["Mariela Araya de Solís", "Cónyuge", 40, "H0488903"],
+      ["Tomás Solís Araya", "Hijo o hija", 12, "H0512764"],
+    ],
+  },
+  {
+    id: "s14",
+    contrato: "COR-2024-978",
+    familia: "Fam. Ordóñez Pineda",
+    nivel: "Silver",
+    desde: 2024,
+    telefono: "5390 1884",
+    correo: "ana.ordonez@correo.com.gt",
+    ciudad: "Cobán",
+    grupo: [
+      ["Ana Lucía Ordóñez Pineda", "Titular", 31, "2873-90415-1601"],
+      ["Marco Tulio Ruano", "Cónyuge", 33, "2841-22057-1601"],
+    ],
+  },
 ];
 
 const GRUPOS: Record<string, Persona[]> = Object.fromEntries(
@@ -271,10 +322,15 @@ const ESTADIAS_BASE: EstadiaSemilla[] = [
   ["s5", "atitlan", "Villa Volcán 5", "2026-12-12", "2026-12-17", 5000, "confirmada", "2026-10-28"],
   ["s1", "antigua", "Suite Colonial E", "2026-12-18", "2026-12-20", 2300, "confirmada", "2026-11-10"],
   ["s1", "monterrico", "Bungalow Pacífico 3", "2026-07-10", "2026-07-13", 2800, "checkout", "2026-03-19"],
-  ["s3", "cancun", "Suite Ocean View 14", "2026-12-20", "2026-12-27", 10000, "confirmada", "2026-04-21"],
+  ["s3", "tamarindo", "Villa Pacífico Premium", "2026-12-20", "2026-12-27", 10000, "confirmada", "2026-04-21"],
   ["s9", "costadelsol", "Casa Estero 1", "2026-11-24", "2026-11-28", 4200, "transito", "2026-09-02"],
   ["s9", "roatan", "Villa Arrecife 4", "2026-11-30", "2026-12-05", 9000, "confirmada", "2026-09-02"],
   ["s11", "costadelsol", "Casa Estero 2", "2026-11-27", "2026-12-01", 4400, "checkin", "2026-08-19"],
+  ["s13", "tamarindo", "Casa Guanacaste 2", "2026-11-26", "2026-12-02", 12600, "checkin", "2026-07-30"],
+  ["s14", "peten", "Cabaña Itzá 1", "2026-11-28", "2026-12-01", 3300, "confirmada", "2026-10-15"],
+  ["s2", "riodulce", "Muelle Río 1", "2026-12-11", "2026-12-13", 2200, "confirmada", "2026-11-12"],
+  ["s11", "tunco", "Suite La Roca", "2026-12-18", "2026-12-21", 4800, "confirmada", "2026-10-30"],
+  ["s12", "sanjuan", "Villa Mirador San Juan", "2026-12-10", "2026-12-14", 5200, "confirmada", "2026-09-21"],
 ];
 
 const INVITADA_DE_PAZ: Persona = {
@@ -317,10 +373,18 @@ function movimientosDe(socioId: string, nivel: Nivel): Movimiento[] {
   ];
 }
 
+function contactoDeEmergencia([, familiar]: Persona[], telefono: string): Socio["emergencia"] {
+  if (!familiar) return { nombre: "", parentesco: "", telefono: "" };
+  return { nombre: familiar.nombre, parentesco: familiar.parentesco, telefono };
+}
+
 export const SOCIOS_INICIALES: Socio[] = FICHAS.map(({ grupo: _, ...ficha }) => ({
   pais: "Guatemala",
+  direccion: "",
   cuota: { anio: 2027, estado: "pendiente" },
   restringido: false,
+  facturacion: { nit: "CF", razonSocial: GRUPOS[ficha.id][0].nombre, direccion: ficha.ciudad },
+  emergencia: contactoDeEmergencia(GRUPOS[ficha.id], ficha.telefono),
   ...ficha,
   grupo: GRUPOS[ficha.id],
   movimientos: movimientosDe(ficha.id, ficha.nivel),
@@ -329,8 +393,10 @@ export const SOCIOS_INICIALES: Socio[] = FICHAS.map(({ grupo: _, ...ficha }) => 
 
 export const SOLICITUDES_INICIALES: Solicitud[] = [
   { id: "SOL-101", socioId: "s4", creada: "2026-11-26", estado: "pendiente", tipo: "pago", anio: 2026, banco: "BAC Credomatic", boleta: "0488213" },
-  { id: "SOL-102", socioId: "s3", creada: "2026-11-27", estado: "pendiente", tipo: "cambio", estadiaId: "RES-2600-02", cambio: "late", valor: "13:00" },
+  { id: "SOL-102", socioId: "s3", creada: "2026-11-27", estado: "pendiente", tipo: "transporte", estadiaId: "RES-2600-02", servicio: "Lancha desde Santiago Atitlán", hora: "14:00" },
   { id: "SOL-103", socioId: "s5", creada: "2026-11-28", estado: "pendiente", tipo: "pase", estadiaId: "RES-2600-14", invitado: "Mariana Paz Aguilar", documento: "2456-78901-0101", edad: 31 },
+  { id: "SOL-104", socioId: "s6", creada: "2026-11-28", estado: "pendiente", tipo: "upgrade", estadiaId: "RES-2600-11", villa: "Suite Máster Colonial" },
+  { id: "SOL-105", socioId: "s2", creada: "2026-11-28", estado: "pendiente", tipo: "recarga", puntos: 2500, moneda: "GTQ", metodo: "Banco Industrial (BI)", referencia: "7802551" },
 ];
 
 const COBROS_2026: [socioId: string, metodo: string, referencia: string, fecha: string][] = [
@@ -343,6 +409,8 @@ const COBROS_2026: [socioId: string, metodo: string, referencia: string, fecha: 
   ["s10", "BAC Credomatic", "0391176", "2026-01-10"],
   ["s11", "Visanet", "561902", "2026-01-12"],
   ["s12", "NeoNet", "891455", "2026-01-12"],
+  ["s13", "BAC Credomatic", "0402518", "2026-01-13"],
+  ["s14", "Banco Promerica", "2217340", "2026-01-14"],
 ];
 
 export const COBROS_INICIALES: Cobro[] = COBROS_2026.map(([socioId, metodo, referencia, fecha], i) => {

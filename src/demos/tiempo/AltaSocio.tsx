@@ -7,6 +7,7 @@ import {
   MAXIMO_BENEFICIARIOS_ALTA,
   MEMBRESIAS,
   PAISES,
+  PAISES_RESIDENCIA,
   PARENTESCOS,
   PLAZOS_CUOTAS,
   PUNTOS_BIENVENIDA,
@@ -255,7 +256,7 @@ export default function AltaSocio({
               </Campo>
               <Campo etiqueta="País">
                 <select className="c-campo" value={contacto.pais} onChange={(e) => setContacto({ ...contacto, pais: e.target.value })}>
-                  {PAISES.map((p) => (
+                  {PAISES_RESIDENCIA.map((p) => (
                     <option key={p}>{p}</option>
                   ))}
                 </select>

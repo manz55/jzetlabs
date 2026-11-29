@@ -6,8 +6,10 @@ import {
   destinoConectado,
   documentoCompleto,
   edadesDe,
+  enMoneda,
   estadosPermitidos,
   llegaEstaSemana,
+  pagoPendienteDe,
   plural,
   resortDe,
   socioDe,
@@ -144,6 +146,7 @@ function Fila({
   const responsable = estadia.huespedes[0];
   const permitidos = estadosPermitidos(club, estadia);
   const ventana = ventanaDe(estadia);
+  const porPagar = pagoPendienteDe(club, estadia.id);
 
   return (
     <li className="grid gap-4 px-4 py-4 sm:px-5 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_14rem]">
@@ -184,6 +187,7 @@ function Fila({
         </dl>
         <p className="mt-2 text-[0.8rem] font-extrabold text-[var(--turquesa)]">{tiempoRestante(club, estadia)}</p>
         {estadia.traslado && <p className="c-suave text-[0.72rem]">{estadia.traslado}</p>}
+        {porPagar && <span className="c-insignia c-ambar mt-1">Cobrar en sala {enMoneda(porPagar, porPagar.moneda)}</span>}
       </div>
       <div className="grid content-start gap-2 md:col-span-2 md:grid-cols-2 xl:col-span-1 xl:grid-cols-1">
         <select

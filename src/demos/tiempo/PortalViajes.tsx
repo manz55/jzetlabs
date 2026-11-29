@@ -1,31 +1,30 @@
 import { useState } from "react";
-import { ArrowRight, CalendarDays, Clock, QrCode, Receipt, Send, Ship, Users, Wallet } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, QrCode, Send, Ship, Users } from "lucide-react";
 import { type DatosSolicitud, type Estadia } from "./datos";
 import {
   composicion,
-  describirInscripcion,
   describirSolicitud,
-  enMora,
+  enMoneda,
   enumerar,
-  fechaCorta,
   numero,
+  pagoPendienteDe,
   pasesSinCostoLibres,
   planDe,
   plural,
-  puntosDe,
   rangoFechas,
   resortDe,
-  venceCuota,
   ventanaDe,
 } from "./club";
 import { Campo } from "./formulario";
-import { errorDeDocumento, errorDeEdad, errorDeNombre } from "./validaciones";
-import { ModalCambio, ModalPago, ModalTraslado } from "./ModalesPortal";
+import ModalGestion from "./ModalGestion";
+import { ModalPago, ModalTraslado } from "./ModalesPortal";
 import PaseDigital from "./PaseDigital";
 import { InsigniaEstadia, InsigniaSolicitud } from "./piezas";
+import { Billetera, CuotaAnual, Historial, Inscripcion, MisPagos } from "./PortalPagos";
+import { errorDeDocumento, errorDeEdad, errorDeNombre } from "./validaciones";
 import type { PropsPortal } from "./VistaPortal";
 
-type Ventana = { tipo: "pase"; estadiaId: string } | { tipo: "cambio"; estadiaId: string } | { tipo: "traslado" } | { tipo: "pago" };
+type Ventana = { tipo: "pase"; estadiaId: string } | { tipo: "gestion"; estadiaId: string } | { tipo: "traslado" } | { tipo: "pago" };
 
 export default function PortalViajes({ onExplorar, ...props }: PropsPortal & { onExplorar: () => void }) {
   const { club, socio, despachar, avisar } = props;
@@ -45,24 +44,29 @@ export default function PortalViajes({ onExplorar, ...props }: PropsPortal & { o
           {...props}
           onExplorar={onExplorar}
           onPase={(estadiaId) => setVentana({ tipo: "pase", estadiaId })}
-          onCambio={(estadiaId) => setVentana({ tipo: "cambio", estadiaId })}
+          onGestion={(estadiaId) => setVentana({ tipo: "gestion", estadiaId })}
         />
         <PaseDeInvitado {...props} onSolicitar={(datos) => solicitar(datos, "Pase solicitado. Queda pendiente de validación del Club.")} />
       </div>
       <div className="grid min-w-0 gap-6 lg:col-span-5">
         <Billetera {...props} onTrasladar={() => setVentana({ tipo: "traslado" })} />
+        <MisPagos {...props} />
         <Historial {...props} />
         {socio.inscripcion && <Inscripcion {...props} />}
         <CuotaAnual {...props} onReportar={() => setVentana({ tipo: "pago" })} />
       </div>
 
       {ventana?.tipo === "pase" && <PaseDigital club={club} estadiaId={ventana.estadiaId} alCerrar={cerrar} />}
-      {ventana?.tipo === "cambio" && (
-        <ModalCambio
+      {ventana?.tipo === "gestion" && (
+        <ModalGestion
           club={club}
+          socio={socio}
           estadia={club.estadias.find((e) => e.id === ventana.estadiaId)!}
-          restringido={socio.restringido}
           alCerrar={cerrar}
+          alRecargar={() => {
+            cerrar();
+            props.onRecargar();
+          }}
           alEnviar={(datos) => solicitar(datos, "Solicitud enviada. Queda pendiente de aprobación del Club.")}
         />
       )}
@@ -93,9 +97,9 @@ function Reservas({
   club,
   socio,
   onPase,
-  onCambio,
+  onGestion,
   onExplorar,
-}: PropsPortal & { onPase: (id: string) => void; onCambio: (id: string) => void; onExplorar: () => void }) {
+}: PropsPortal & { onPase: (id: string) => void; onGestion: (id: string) => void; onExplorar: () => void }) {
   const propias = club.estadias.filter((e) => e.socioId === socio.id).sort((a, b) => a.entrada.localeCompare(b.entrada));
   const activas = propias.filter((e) => e.estado !== "checkout");
   const anteriores = propias.filter((e) => e.estado === "checkout");
@@ -121,7 +125,7 @@ function Reservas({
           club={club}
           estadia={estadia}
           onPase={() => onPase(estadia.id)}
-          onCambio={() => onCambio(estadia.id)}
+          onGestion={() => onGestion(estadia.id)}
         />
       ))}
       {anteriores.length > 0 && (
@@ -147,10 +151,11 @@ function TarjetaReserva({
   club,
   estadia,
   onPase,
-  onCambio,
-}: Pick<PropsPortal, "club"> & { estadia: Estadia; onPase: () => void; onCambio: () => void }) {
+  onGestion,
+}: Pick<PropsPortal, "club"> & { estadia: Estadia; onPase: () => void; onGestion: () => void }) {
   const resort = resortDe(estadia.resortId);
-  const solicitudes = club.solicitudes.filter((s) => s.tipo !== "pago" && s.estadiaId === estadia.id);
+  const solicitudes = club.solicitudes.filter((s) => "estadiaId" in s && s.estadiaId === estadia.id);
+  const porPagar = pagoPendienteDe(club, estadia.id);
   const ventana = ventanaDe(estadia);
 
   return (
@@ -170,7 +175,8 @@ function TarjetaReserva({
           <ul className="mt-3 grid gap-1.5 text-[0.82rem]">
             <li className="flex items-start gap-2 font-bold">
               <CalendarDays size={15} className="mt-0.5 shrink-0 text-[var(--turquesa)]" />
-              {rangoFechas(estadia.entrada, estadia.salida)} · {numero(estadia.puntos)} pts
+              {rangoFechas(estadia.entrada, estadia.salida)} ·{" "}
+              {estadia.puntos > 0 ? `${numero(estadia.puntos)} pts` : "pagada con dinero"}
             </li>
             <li className="flex items-start gap-2">
               <Users size={15} className="mt-0.5 shrink-0 text-[var(--turquesa)]" />
@@ -211,12 +217,17 @@ function TarjetaReserva({
           ))}
         </ul>
       )}
+      {porPagar && (
+        <p className="border-t border-[var(--linea)] bg-[#fffbeb] px-4 py-3 text-[0.8rem] font-bold text-[#92400e] sm:px-5">
+          Falta pagar {enMoneda(porPagar, porPagar.moneda)} · {porPagar.metodo}
+        </p>
+      )}
       <div className="grid gap-2 border-t border-[var(--linea)] bg-[var(--arena)] p-3 sm:grid-cols-2 sm:px-5">
         <button type="button" className="c-btn c-btn-carbon" onClick={onPase}>
           <QrCode size={15} /> Ver Pase QR
         </button>
-        <button type="button" className="c-btn c-btn-borde" onClick={onCambio} disabled={estadia.estado === "transito"}>
-          <Send size={15} /> Solicitar cambio o traslado
+        <button type="button" className="c-btn c-btn-borde" onClick={onGestion} disabled={estadia.estado === "transito"}>
+          <Send size={15} /> Gestionar reserva
         </button>
       </div>
     </article>
@@ -318,149 +329,3 @@ function PaseDeInvitado({ club, socio, onSolicitar }: PropsPortal & { onSolicita
   );
 }
 
-function Billetera({ club, socio, onTrasladar }: PropsPortal & { onTrasladar: () => void }) {
-  const puntos = puntosDe(club, socio);
-  const tramos = [
-    { texto: "Utilizados", valor: puntos.utilizados, color: "#a8a29e" },
-    { texto: "Reservados", valor: puntos.reservados, color: "var(--dorado)" },
-    { texto: "Canjeados", valor: puntos.canjeados, color: "#f59e0b" },
-    { texto: "Trasladados", valor: puntos.trasladados, color: "#5eead4" },
-    { texto: "Disponibles", valor: puntos.disponibles, color: "rgba(255,255,255,0.18)" },
-  ].filter((t) => t.valor > 0);
-  const puedeTrasladar = socio.puntosVencen < "2027";
-
-  return (
-    <section className="rounded-[1.125rem] bg-[var(--carbon)] p-5 text-white sm:p-6">
-      <h2 className="flex items-center gap-2 text-[0.85rem] font-bold">
-        <Wallet size={16} className="text-[#f59e0b]" /> Billetera de Puntos
-      </h2>
-      <div className="mt-4 grid grid-cols-2 gap-4">
-        <div>
-          <p className="text-[0.74rem] text-white/60">Puntos disponibles</p>
-          <p className="text-[2.1rem] font-extrabold leading-tight">{numero(puntos.disponibles)}</p>
-        </div>
-        <div>
-          <p className="text-[0.74rem] text-white/60">Puntos reservados</p>
-          <p className="text-[2.1rem] font-extrabold leading-tight text-[#f59e0b]">{numero(puntos.reservados)}</p>
-        </div>
-      </div>
-
-      <div
-        className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-white/10"
-        role="img"
-        aria-label={tramos.map((t) => `${t.texto}: ${numero(t.valor)} puntos`).join(", ")}
-      >
-        {tramos.map((t) => (
-          <span key={t.texto} style={{ width: `${(t.valor / puntos.asignados) * 100}%`, background: t.color }} />
-        ))}
-      </div>
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.74rem] text-white/70">
-        {tramos.map((t) => (
-          <li key={t.texto} className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full" style={{ background: t.color }} />
-            {t.texto} {numero(t.valor)}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 border-t border-white/10 pt-3 text-[0.78rem] text-white/70">
-        {numero(puntos.asignados)} pts asignados · Vencen el <b className="text-white">{fechaCorta(socio.puntosVencen)}</b>
-      </p>
-      {puedeTrasladar && (
-        <button type="button" className="c-btn c-btn-dorado mt-4 w-full" onClick={onTrasladar} disabled={puntos.disponibles === 0}>
-          {puntos.disponibles === 0 ? "Sin puntos por transferir" : "Transferir puntos a 2027"} <ArrowRight size={15} />
-        </button>
-      )}
-    </section>
-  );
-}
-
-function Historial({ socio }: PropsPortal) {
-  const movimientos = [...socio.movimientos].reverse().sort((a, b) => b.fecha.localeCompare(a.fecha));
-  return (
-    <section className="c-tarjeta p-5 sm:p-6">
-      <h2 className="text-[1rem] font-bold">Historial de puntos</h2>
-      <table className="mt-3 w-full text-left text-[0.8rem]">
-        <thead>
-          <tr className="c-suave border-b border-[var(--linea)] text-[0.72rem]">
-            <th className="py-2 pr-3 font-bold">Fecha</th>
-            <th className="py-2 pr-3 font-bold">Concepto</th>
-            <th className="py-2 text-right font-bold">Puntos</th>
-          </tr>
-        </thead>
-        <tbody>
-          {movimientos.map((m) => (
-            <tr key={m.id} className="border-b border-[var(--linea)] last:border-0">
-              <td className="c-suave whitespace-nowrap py-2.5 pr-3">{fechaCorta(m.fecha)}</td>
-              <td className="py-2.5 pr-3 font-semibold">{m.concepto}</td>
-              <td className={`whitespace-nowrap py-2.5 text-right font-bold ${m.puntos > 0 ? "text-[#166534]" : ""}`}>
-                {m.puntos > 0 ? "+" : ""}
-                {numero(m.puntos)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  );
-}
-
-function Inscripcion({ socio }: PropsPortal) {
-  const resumen = describirInscripcion(socio.nivel, socio.inscripcion!);
-  return (
-    <section className="c-tarjeta p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[1rem] font-bold">Mi inscripción</h2>
-        <span className="c-insignia c-ambar">Cobro por confirmar</span>
-      </div>
-      <p className="mt-3 text-[1.5rem] font-extrabold leading-tight">{resumen.titulo}</p>
-      <p className="c-suave mt-1 text-[0.82rem]">{resumen.detalle}</p>
-      <p className="c-suave mt-2 text-[0.8rem]">El enlace de cobro seguro se envía a {socio.correo}.</p>
-    </section>
-  );
-}
-
-function CuotaAnual({ club, socio, onReportar }: PropsPortal & { onReportar: () => void }) {
-  const plan = planDe(socio);
-  const { anio, estado } = socio.cuota;
-  const mora = enMora(socio);
-  const reporte = club.solicitudes.filter((s) => s.socioId === socio.id && s.tipo === "pago").at(-1);
-  const proximoCobro = venceCuota(estado === "pagada" ? anio + 1 : anio);
-
-  return (
-    <section className="c-tarjeta p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-[1rem] font-bold">
-          <Receipt size={17} className="text-[var(--dorado)]" /> Cuota de mantenimiento
-        </h2>
-        {reporte && reporte.estado !== "aprobada" ? (
-          <InsigniaSolicitud solicitud={reporte} />
-        ) : (
-          <span className={`c-insignia ${estado === "pagada" ? "c-verde" : mora ? "c-rojo" : "c-gris"}`}>
-            {estado === "pagada" ? `Cuota ${anio} pagada` : mora ? `Cuota ${anio} vencida` : `Cuota ${anio} por cobrar`}
-          </span>
-        )}
-      </div>
-      <p className="mt-3 text-[1.6rem] font-extrabold leading-tight">
-        ${numero(plan.mantenimientoUSD)} USD · Q{numero(plan.mantenimientoQ)}
-      </p>
-      <p className="c-suave mt-1 text-[0.82rem]">
-        {mora ? `Venció el ${fechaCorta(venceCuota(anio))}` : `Próximo cobro: ${fechaCorta(proximoCobro)}`}
-      </p>
-      {estado === "verificacion" && reporte && (
-        <p className="mt-3 rounded-xl bg-[#fffbeb] p-3 text-[0.8rem] text-[#92400e]">
-          {describirSolicitud(club, reporte).detalle}. El Club confirmará el pago.
-        </p>
-      )}
-      {estado === "pendiente" && reporte?.estado === "rechazada" && (
-        <p className="mt-3 rounded-xl bg-[#fef2f2] p-3 text-[0.8rem] text-[#991b1b]">
-          El Club no validó el comprobante ({describirSolicitud(club, reporte).detalle}). Revise el número y repórtelo de nuevo.
-        </p>
-      )}
-      {estado === "pendiente" && (
-        <button type="button" className="c-btn c-btn-turquesa mt-4 w-full" onClick={onReportar}>
-          Reportar comprobante de mantenimiento
-        </button>
-      )}
-    </section>
-  );
-}

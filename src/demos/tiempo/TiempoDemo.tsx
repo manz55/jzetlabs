@@ -2,9 +2,19 @@ import { useEffect, useReducer, useState } from "react";
 import { CheckCircle } from "lucide-react";
 import { BandaDemos } from "../comun";
 import { CLUB_INICIAL, nuevoSocio, reducirClub, socioDe, type DatosAlta } from "./club";
-import { BUSQUEDA_INICIAL, type Busqueda, type Nivel } from "./datos";
+import {
+  BUSQUEDA_INICIAL,
+  type Busqueda,
+  type DatosSolicitud,
+  type Estadia,
+  type Nivel,
+  type Pago,
+  type ResortId,
+} from "./datos";
 import { DORADO_COLOR, LogoCoralis } from "./piezas";
 import AltaSocio from "./AltaSocio";
+import { ModalRecarga } from "./ModalesPortal";
+import ModalReserva from "./ModalReserva";
 import VistaPortada from "./VistaPortada";
 import VistaPortal, { type PestanaPortal } from "./VistaPortal";
 import VistaPanel from "./VistaPanel";
@@ -35,6 +45,8 @@ export default function TiempoDemo() {
   const [pestana, setPestana] = useState<PestanaPortal>("carne");
   const [busqueda, setBusqueda] = useState<Busqueda>(BUSQUEDA_INICIAL);
   const [nivelDeAlta, setNivelDeAlta] = useState<Nivel | null>(null);
+  const [reserva, setReserva] = useState<{ resortId: ResortId; busqueda: Busqueda } | null>(null);
+  const [recargando, setRecargando] = useState(false);
   const [club, despachar] = useReducer(reducirClub, CLUB_INICIAL);
   const [socioId, setSocioId] = useState(SOCIO_DE_PORTADA);
   const [aviso, setAviso] = useState<{ texto: string } | null>(null);
@@ -64,6 +76,31 @@ export default function TiempoDemo() {
     return nuevo;
   }
 
+  function confirmarReserva(estadia: Estadia, pago?: Pago) {
+    despachar({ tipo: "reservar", estadia, pago });
+    setReserva(null);
+    setPestana("viajes");
+    cambiarVista("portal");
+    avisar(
+      pago?.estado === "pendiente"
+        ? `Reserva ${estadia.id} apartada. Pague en sala para sumar sus puntos.`
+        : `Reserva ${estadia.id} confirmada en ${estadia.villa}.`,
+    );
+  }
+
+  function abrirRecarga() {
+    setReserva(null);
+    setPestana("viajes");
+    cambiarVista("portal");
+    setRecargando(true);
+  }
+
+  function enviarRecarga(datos: DatosSolicitud) {
+    despachar({ tipo: "solicitar", socioId, datos });
+    setRecargando(false);
+    avisar("Recarga enviada. Los puntos se acreditan cuando el Club la apruebe.");
+  }
+
   function entrarComo(id: string) {
     setNivelDeAlta(null);
     setSocioId(id);
@@ -87,7 +124,12 @@ export default function TiempoDemo() {
       />
 
       {vista === "portada" && (
-        <VistaPortada busqueda={busqueda} onExplorar={explorar} onAfiliar={(nivel) => setNivelDeAlta(nivel ?? NIVEL_SUGERIDO)} />
+        <VistaPortada
+          busqueda={busqueda}
+          onExplorar={explorar}
+          onReservar={(resortId, actual) => setReserva({ resortId, busqueda: actual })}
+          onAfiliar={(nivel) => setNivelDeAlta(nivel ?? NIVEL_SUGERIDO)}
+        />
       )}
       {vista === "portal" && (
         <VistaPortal
@@ -98,11 +140,35 @@ export default function TiempoDemo() {
           busqueda={busqueda}
           onBusqueda={setBusqueda}
           onElegirSocio={setSocioId}
+          onReservar={(resortId) => setReserva({ resortId, busqueda })}
+          onRecargar={() => setRecargando(true)}
           despachar={despachar}
           avisar={avisar}
         />
       )}
       {vista === "panel" && <VistaPanel club={club} despachar={despachar} avisar={avisar} />}
+
+      {reserva && (
+        <ModalReserva
+          club={club}
+          socio={socio}
+          resortId={reserva.resortId}
+          busqueda={reserva.busqueda}
+          alConfirmar={confirmarReserva}
+          alRecargar={abrirRecarga}
+          alAfiliar={
+            vista === "portada"
+              ? () => {
+                  setReserva(null);
+                  setNivelDeAlta(NIVEL_SUGERIDO);
+                }
+              : undefined
+          }
+          alCerrar={() => setReserva(null)}
+        />
+      )}
+
+      {recargando && <ModalRecarga club={club} socio={socio} alEnviar={enviarRecarga} alCerrar={() => setRecargando(false)} />}
 
       {nivelDeAlta && (
         <AltaSocio nivelInicial={nivelDeAlta} crearSocio={crearSocio} alEntrar={entrarComo} alCerrar={() => setNivelDeAlta(null)} />

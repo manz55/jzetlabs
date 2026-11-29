@@ -1,5 +1,15 @@
 import { Modal } from "@/components/Modal";
-import { documentoCompleto, edadesDe, rangoFechas, resortDe, socioDe, ventanaDe, type Club } from "./club";
+import {
+  documentoCompleto,
+  edadesDe,
+  enMoneda,
+  pagoPendienteDe,
+  rangoFechas,
+  resortDe,
+  socioDe,
+  ventanaDe,
+  type Club,
+} from "./club";
 import { CabezaModal, CodigoQR, DORADO_COLOR, LogoCoralis } from "./piezas";
 
 export default function PaseDigital({ club, estadiaId, alCerrar }: { club: Club; estadiaId: string; alCerrar: () => void }) {
@@ -8,6 +18,7 @@ export default function PaseDigital({ club, estadiaId, alCerrar }: { club: Club;
   const resort = resortDe(estadia.resortId);
   const responsable = estadia.huespedes[0];
   const ventana = ventanaDe(estadia);
+  const porPagar = pagoPendienteDe(club, estadia.id);
   const datos = [
     ["Responsable", responsable.nombre],
     ["Documento", documentoCompleto(responsable)],
@@ -16,6 +27,7 @@ export default function PaseDigital({ club, estadiaId, alCerrar }: { club: Club;
     ["Fechas", rangoFechas(estadia.entrada, estadia.salida)],
     ["Check-in", ventana.llegada],
     ["Check-out", ventana.regreso],
+    ...(porPagar ? [["Por pagar en sala", enMoneda(porPagar, porPagar.moneda)]] : []),
   ];
 
   return (

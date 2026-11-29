@@ -1,31 +1,30 @@
-import { useState } from "react";
 import { CalendarCheck, Users } from "lucide-react";
-import { Modal } from "@/components/Modal";
-import { HOY, PAISES, RESORTS, ULTIMA_FECHA_RESERVABLE, type Busqueda, type Resort } from "./datos";
+import { HOY, MODOS_PAGO, PAISES, RESORTS, ULTIMA_FECHA_RESERVABLE, type Busqueda, type ResortId } from "./datos";
 import {
   cotizar,
+  dineroDe,
+  dolares,
   errorDeFechas,
-  estadiaQueOcupaA,
-  nuevaEstadia,
   numero,
   plural,
   puntosDe,
+  puntosGanadosPor,
+  quetzales,
   rangoFechas,
   sumarDias,
 } from "./club";
 import { Campo } from "./formulario";
-import { CabezaModal, Pildoras } from "./piezas";
+import { Pildoras, SinResortPropio } from "./piezas";
 import type { PropsPortal } from "./VistaPortal";
 
 export default function PortalExplorar({
+  club,
+  socio,
   busqueda,
   onBusqueda,
-  onReservada,
-  ...props
-}: PropsPortal & { busqueda: Busqueda; onBusqueda: (b: Busqueda) => void; onReservada: () => void }) {
-  const { club, socio, despachar, avisar } = props;
-  const [elegido, setElegido] = useState<Resort | null>(null);
-  const { pais, entrada, salida } = busqueda;
+  onReservar,
+}: PropsPortal & { busqueda: Busqueda; onBusqueda: (b: Busqueda) => void; onReservar: (resortId: ResortId) => void }) {
+  const { pais, entrada, salida, pago } = busqueda;
   const error = errorDeFechas(entrada, salida);
   const { disponibles } = puntosDe(club, socio);
   const resultados = error
@@ -39,7 +38,7 @@ export default function PortalExplorar({
       <section className="c-tarjeta grid gap-4 p-5 sm:p-6">
         <div>
           <h2 className="c-serif text-[1.35rem]">¿Cuándo quiere viajar?</h2>
-          <p className="c-suave text-[0.82rem]">Elija país y fechas exactas. La disponibilidad y los puntos se calculan al instante.</p>
+          <p className="c-suave text-[0.82rem]">Elija país, fechas y forma de pago. El precio aparece antes de reservar.</p>
         </div>
         <Pildoras
           etiqueta="País"
@@ -72,6 +71,15 @@ export default function PortalExplorar({
             />
           </Campo>
         </div>
+        <div>
+          <p className="c-suave mb-1.5 text-[0.76rem] font-bold">Forma de pago</p>
+          <Pildoras
+            etiqueta="Forma de pago"
+            activa={pago}
+            onElegir={(p) => onBusqueda({ ...busqueda, pago: p })}
+            opciones={MODOS_PAGO}
+          />
+        </div>
         {error && (
           <p role="alert" className="rounded-xl bg-[#fef2f2] p-3 text-[0.84rem] font-bold text-[#991b1b]">
             {error}
@@ -84,25 +92,37 @@ export default function PortalExplorar({
         )}
       </section>
 
-      {!error && (
+      {!error && resultados.length > 0 && (
         <p role="status" className="text-[0.88rem] font-bold">
-          {rangoFechas(entrada, salida)} · {plural(resultados[0]?.cotizacion.noches ?? 0, "noche")} · usted tiene{" "}
-          {numero(disponibles)} pts
+          {rangoFechas(entrada, salida)} · {plural(resultados[0].cotizacion.noches, "noche")} ·{" "}
+          {plural(resultados.length, "destino")} · usted tiene {numero(disponibles)} pts
         </p>
       )}
+      {!error && resultados.length === 0 && pais !== "Todos" && <SinResortPropio pais={pais} />}
 
       <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {resultados.map(({ resort, cotizacion }) => {
           const { libres, totalVillas, puntos, nochesAltas } = cotizacion;
+          const dinero = dineroDe(puntos);
           const falta = puntos - disponibles;
           const bloqueo =
-            libres.length === 0
-              ? "Sin villas libres en esas fechas"
-              : socio.restringido
-                ? "Reservas restringidas"
+            libres.length === 0 ? "Sin villas libres en esas fechas" : socio.restringido ? "Reservas restringidas" : null;
+          const precio =
+            pago === "dinero"
+              ? `${dolares(dinero.usd)} · ${quetzales(dinero.q)}`
+              : pago === "mixto" && falta > 0
+                ? `${numero(disponibles)} pts + ${dolares(dineroDe(falta).usd)}`
+                : `${numero(puntos)} pts`;
+          const nota =
+            pago === "dinero"
+              ? `Gana +${numero(puntosGanadosPor(dinero.usd))} puntos`
+              : pago === "mixto"
+                ? falta > 0
+                  ? "Sus puntos y la diferencia en dinero"
+                  : `Puede combinar con dinero (total ${dolares(dinero.usd)})`
                 : falta > 0
-                  ? `Le faltan ${numero(falta)} pts`
-                  : null;
+                  ? `Le faltan ${numero(falta)} pts: puede pagar la diferencia`
+                  : `Le quedarían ${numero(disponibles - puntos)} pts`;
           return (
             <li key={resort.id} className="c-tarjeta flex min-w-0 flex-col overflow-hidden">
               <img src={resort.foto} alt={resort.nombre} loading="lazy" className="h-40 w-full object-cover" />
@@ -119,13 +139,14 @@ export default function PortalExplorar({
                   </span>
                   {libres.length > 0 && (
                     <span className="c-suave flex items-center gap-1 text-[0.76rem] font-semibold">
-                      <Users size={13} /> hasta {libres.at(-1)!.huespedes}
+                      <Users size={13} /> hasta {Math.max(...libres.map((v) => v.huespedes))}
                     </span>
                   )}
                 </p>
                 <div className="mt-auto">
-                  <p className="text-[1.7rem] font-extrabold leading-tight">{numero(puntos)} pts</p>
-                  <p className="c-suave text-[0.76rem] font-semibold">
+                  <p className="text-[1.5rem] font-extrabold leading-tight">{precio}</p>
+                  <p className="text-[0.76rem] font-bold text-[var(--turquesa)]">{nota}</p>
+                  <p className="c-suave text-[0.74rem] font-semibold">
                     {nochesAltas > 0 ? `${plural(nochesAltas, "noche")} en temporada alta` : "Temporada media"}
                   </p>
                 </div>
@@ -133,7 +154,7 @@ export default function PortalExplorar({
                   type="button"
                   className="c-btn c-btn-turquesa !py-3"
                   disabled={Boolean(bloqueo)}
-                  onClick={() => setElegido(resort)}
+                  onClick={() => onReservar(resort.id)}
                 >
                   {bloqueo ?? (
                     <>
@@ -146,126 +167,6 @@ export default function PortalExplorar({
           );
         })}
       </ul>
-
-      {elegido && !error && (
-        <ModalReserva
-          {...props}
-          resort={elegido}
-          busqueda={busqueda}
-          alCerrar={() => setElegido(null)}
-          alConfirmar={(estadia) => {
-            despachar({ tipo: "reservar", estadia });
-            setElegido(null);
-            avisar(`Reserva ${estadia.id} confirmada en ${estadia.villa}.`);
-            onReservada();
-          }}
-        />
-      )}
     </div>
-  );
-}
-
-function ModalReserva({
-  club,
-  socio,
-  resort,
-  busqueda: { entrada, salida },
-  alConfirmar,
-  alCerrar,
-}: PropsPortal & {
-  resort: Resort;
-  busqueda: Busqueda;
-  alConfirmar: (estadia: ReturnType<typeof nuevaEstadia>) => void;
-  alCerrar: () => void;
-}) {
-  const { libres, puntos } = cotizar(club, resort.id, entrada, salida);
-  const cupoMaximo = libres.at(-1)?.huespedes ?? 0;
-  const personas = socio.grupo.map((persona) => ({
-    persona,
-    ocupada: estadiaQueOcupaA(club, persona.id, entrada, salida),
-  }));
-  const [marcadas, setMarcadas] = useState(() =>
-    personas
-      .filter((p) => !p.ocupada)
-      .slice(0, cupoMaximo)
-      .map((p) => p.persona.id),
-  );
-  const viajeros = personas.filter((p) => !p.ocupada && marcadas.includes(p.persona.id)).map((p) => p.persona);
-  const villa = libres.find((v) => v.huespedes >= viajeros.length);
-  const motivo =
-    viajeros.length === 0
-      ? "Marque al menos una persona."
-      : !villa
-        ? `La villa libre más grande recibe hasta ${cupoMaximo} personas.`
-        : !viajeros.some((p) => p.edad >= 18)
-          ? "Debe viajar al menos un adulto."
-          : null;
-
-  return (
-    <Modal abierto alCerrar={alCerrar} titulo="¿Quiénes viajan?" ancho="sm:w-[min(30rem,92vw)]">
-      <div className="grid gap-4 p-5 pt-6">
-        <CabezaModal titulo="¿Quiénes viajan?" detalle={`${resort.nombre} · ${rangoFechas(entrada, salida)}`} />
-        <ul className="grid gap-2">
-          {personas.map(({ persona, ocupada }) => (
-            <li key={persona.id}>
-              <label className={`c-viajero ${ocupada ? "opacity-55" : ""}`}>
-                <input
-                  type="checkbox"
-                  disabled={Boolean(ocupada)}
-                  checked={!ocupada && marcadas.includes(persona.id)}
-                  onChange={(e) =>
-                    setMarcadas((lista) => (e.target.checked ? [...lista, persona.id] : lista.filter((id) => id !== persona.id)))
-                  }
-                />
-                <span className="min-w-0">
-                  <span className="block text-[0.9rem] font-bold">{persona.nombre}</span>
-                  <span className="c-suave block text-[0.76rem]">
-                    {ocupada ? `Ya viaja en esas fechas (${ocupada.id})` : `${persona.parentesco} · ${persona.edad} años`}
-                  </span>
-                </span>
-              </label>
-            </li>
-          ))}
-        </ul>
-        <dl className="grid gap-2 rounded-2xl bg-[var(--crema)] p-4 text-[0.86rem]">
-          {[
-            ["Villa asignada", villa?.nombre ?? "Sin villa"],
-            ["Personas", String(viajeros.length)],
-            ["Costo", `${numero(puntos)} pts`],
-            ["Le quedarán", `${numero(puntosDe(club, socio).disponibles - puntos)} pts`],
-          ].map(([etiqueta, valor]) => (
-            <div key={etiqueta} className="flex justify-between gap-4">
-              <dt className="c-suave">{etiqueta}</dt>
-              <dd className="font-bold">{valor}</dd>
-            </div>
-          ))}
-        </dl>
-        {motivo && (
-          <p role="alert" className="text-[0.82rem] font-bold text-[#991b1b]">
-            {motivo}
-          </p>
-        )}
-        <button
-          type="button"
-          className="c-btn c-btn-turquesa !py-3"
-          disabled={Boolean(motivo)}
-          onClick={() =>
-            alConfirmar(
-              nuevaEstadia(club, {
-                socioId: socio.id,
-                resortId: resort.id,
-                villa: villa!.nombre,
-                entrada,
-                salida,
-                puntos,
-                huespedes: viajeros,
-              }),
-            )
-          }
-        >
-          Confirmar reserva
-        </button>
-      </div>
-    </Modal>
   );
 }

@@ -1,128 +1,88 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Send } from "lucide-react";
 import { Modal } from "@/components/Modal";
-import { HOY, METODOS_PAGO, ULTIMA_FECHA_RESERVABLE, type DatosSolicitud, type Estadia, type Socio, type TipoCambio } from "./datos";
-import { diasEntre, fechaCorta, numero, planDe, puntosDe, resortDe, sumarDias, villaOcupadaEn, type Club } from "./club";
+import { HOY, METODOS_PAGO, PAQUETES_PUNTOS, type DatosSolicitud, type Moneda, type Socio } from "./datos";
+import { dolares, fechaCorta, montosDe, numero, planDe, puntosDe, quetzales, type Club } from "./club";
 import { CabezaModal, Pildoras } from "./piezas";
 
-const HORAS_TRASLADO = ["08:00", "11:00", "14:00", "17:00"];
-const HORAS_SALIDA_TARDIA = ["13:00", "15:00"];
-
-const TIPOS_CAMBIO: { id: TipoCambio; texto: string }[] = [
-  { id: "fecha", texto: "Cambio de fecha" },
-  { id: "traslado", texto: "Traslado" },
-  { id: "late", texto: "Late check-out" },
-];
-
-export function ModalCambio({
+export function ModalRecarga({
   club,
-  estadia,
-  restringido,
+  socio,
   alEnviar,
   alCerrar,
 }: {
   club: Club;
-  estadia: Estadia;
-  restringido: boolean;
+  socio: Socio;
   alEnviar: (datos: DatosSolicitud) => void;
   alCerrar: () => void;
 }) {
-  const resort = resortDe(estadia.resortId);
-  const noches = diasEntre(estadia.entrada, estadia.salida);
-  const pendientes = club.solicitudes.flatMap((s) =>
-    s.tipo === "cambio" && s.estadiaId === estadia.id && s.estado === "pendiente" ? [s.cambio] : [],
-  );
-  const bloqueos: Record<TipoCambio, string | null> = {
-    fecha: restringido
-      ? "Las reservas del contrato están restringidas."
-      : estadia.estado !== "confirmada"
-        ? "Ya no es posible mover una estadía en curso."
-        : null,
-    traslado: null,
-    late: null,
-  };
-  const disponible = (t: TipoCambio) => !pendientes.includes(t) && !bloqueos[t];
-
-  const [tipo, setTipo] = useState<TipoCambio>(() => TIPOS_CAMBIO.find((t) => disponible(t.id))?.id ?? "fecha");
-  const [fecha, setFecha] = useState(() => sumarDias(estadia.entrada, 7));
-  const [servicio, setServicio] = useState(resort.traslados[0]);
-  const [horaTraslado, setHoraTraslado] = useState(HORAS_TRASLADO[2]);
-  const [horaSalida, setHoraSalida] = useState(HORAS_SALIDA_TARDIA[0]);
-  const motivo = pendientes.includes(tipo) ? "Ya tiene una solicitud de este tipo en revisión." : bloqueos[tipo];
-  const salidaNueva = fecha ? sumarDias(fecha, noches) : "";
-  const errorFecha =
-    !fecha || fecha <= HOY || salidaNueva > ULTIMA_FECHA_RESERVABLE
-      ? "Elija una fecha de entrada dentro del calendario abierto."
-      : fecha === estadia.entrada
-        ? "Esa es su fecha actual."
-        : villaOcupadaEn(club, estadia.villa, fecha, salidaNueva, estadia.id)
-          ? "La villa ya está ocupada en esas fechas."
-          : null;
-  const puedeEnviar = disponible(tipo) && !(tipo === "fecha" && errorFecha);
+  const [puntos, setPuntos] = useState(PAQUETES_PUNTOS[1].puntos);
+  const [moneda, setMoneda] = useState<Moneda>("GTQ");
+  const [metodo, setMetodo] = useState(METODOS_PAGO[0]);
+  const [referencia, setReferencia] = useState("");
+  const { disponibles } = puntosDe(club, socio);
+  const pendiente = club.solicitudes.find((s) => s.tipo === "recarga" && s.socioId === socio.id && s.estado === "pendiente");
+  const valida = /^\d{4,14}$/.test(referencia.trim());
 
   function enviar(evento: FormEvent) {
     evento.preventDefault();
-    if (!puedeEnviar) return;
-    const valor = tipo === "fecha" ? fecha : tipo === "late" ? horaSalida : `${servicio}, ${horaTraslado}`;
-    alEnviar({ tipo: "cambio", estadiaId: estadia.id, cambio: tipo, valor });
+    if (valida && !pendiente) alEnviar({ tipo: "recarga", puntos, moneda, metodo, referencia: referencia.trim() });
   }
 
   return (
-    <Modal abierto alCerrar={alCerrar} titulo="Solicitar cambio o traslado" ancho="sm:w-[min(30rem,92vw)]">
-      <form onSubmit={enviar} className="grid gap-4 p-5 pt-6">
-        <CabezaModal titulo="Solicitar cambio o traslado" detalle={`${estadia.villa} · ${estadia.id}`} />
-        <Pildoras etiqueta="Tipo de solicitud" opciones={TIPOS_CAMBIO} activa={tipo} onElegir={setTipo} />
-
-        {motivo ? (
-          <p role="status" className="rounded-xl bg-[var(--crema)] p-3 text-[0.84rem] font-semibold">{motivo}</p>
-        ) : tipo === "fecha" ? (
-          <label className="c-etiqueta">
-            Nueva fecha de entrada ({noches} noches)
-            <input
-              type="date"
-              className="c-campo"
-              min={sumarDias(HOY, 1)}
-              max={sumarDias(ULTIMA_FECHA_RESERVABLE, -noches)}
-              value={fecha}
-              onChange={(e) => setFecha(e.target.value)}
-            />
-            <span className={errorFecha ? "font-bold text-[#991b1b]" : "font-bold text-[#166534]"}>
-              {errorFecha ?? `Villa libre del ${fechaCorta(fecha)} al ${fechaCorta(salidaNueva)}.`}
-            </span>
-          </label>
-        ) : tipo === "traslado" ? (
-          <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
-            <label className="c-etiqueta">
-              Servicio
-              <select className="c-campo" value={servicio} onChange={(e) => setServicio(e.target.value)}>
-                {resort.traslados.map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
+    <Modal abierto alCerrar={alCerrar} titulo="Comprar puntos extra" ancho="sm:w-[min(34rem,94vw)]">
+      <form onSubmit={enviar} className="grid gap-4 p-5 pt-6 sm:p-6">
+        <CabezaModal titulo="Comprar puntos extra" detalle={`Hoy tiene ${numero(disponibles)} puntos disponibles.`} />
+        <fieldset className="grid gap-2 sm:grid-cols-3">
+          <legend className="sr-only">Paquete de puntos</legend>
+          {PAQUETES_PUNTOS.map((p) => (
+            <label key={p.puntos} className="c-opcion">
+              <input type="radio" name="paquete" checked={puntos === p.puntos} onChange={() => setPuntos(p.puntos)} />
+              <span className="text-[1.3rem] font-extrabold">{numero(p.puntos)}</span>
+              <span className="c-suave text-[0.74rem] font-semibold">puntos</span>
+              <span className="mt-1 text-[0.9rem] font-bold">{dolares(p.usd)} USD</span>
+              <span className="c-suave text-[0.76rem]">{quetzales(montosDe(p.usd).q)}</span>
             </label>
-            <label className="c-etiqueta">
-              Hora
-              <select className="c-campo" value={horaTraslado} onChange={(e) => setHoraTraslado(e.target.value)}>
-                {HORAS_TRASLADO.map((h) => (
-                  <option key={h}>{h}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-        ) : (
+          ))}
+        </fieldset>
+        <Pildoras
+          etiqueta="Moneda"
+          activa={moneda}
+          onElegir={setMoneda}
+          opciones={[
+            { id: "GTQ", texto: "Pagué en quetzales" },
+            { id: "USD", texto: "Pagué en dólares" },
+          ]}
+        />
+        <div className="grid gap-3 sm:grid-cols-2">
           <label className="c-etiqueta">
-            Hora de salida solicitada el {fechaCorta(estadia.salida)}
-            <select className="c-campo" value={horaSalida} onChange={(e) => setHoraSalida(e.target.value)}>
-              {HORAS_SALIDA_TARDIA.map((h) => (
-                <option key={h}>{h}</option>
+            Banco o procesador
+            <select className="c-campo" value={metodo} onChange={(e) => setMetodo(e.target.value)}>
+              {METODOS_PAGO.map((m) => (
+                <option key={m}>{m}</option>
               ))}
             </select>
           </label>
+          <label className="c-etiqueta">
+            Boleta o autorización
+            <input
+              className="c-campo"
+              inputMode="numeric"
+              autoComplete="off"
+              value={referencia}
+              onChange={(e) => setReferencia(e.target.value)}
+            />
+            <span className="font-medium">Entre 4 y 14 dígitos.</span>
+          </label>
+        </div>
+        {pendiente && (
+          <p role="status" className="rounded-xl bg-[#fffbeb] p-3 text-[0.82rem] font-bold text-[#92400e]">
+            Ya tiene una recarga en revisión. Podrá enviar otra cuando el Club la resuelva.
+          </p>
         )}
-
-        <p className="c-suave text-[0.8rem]">Su reserva se mantiene igual hasta que el Club apruebe la solicitud.</p>
-        <button type="submit" className="c-btn c-btn-turquesa" disabled={!puedeEnviar}>
-          <Send size={15} /> Enviar solicitud al Club
+        <p className="c-suave text-[0.8rem]">Los puntos se acreditan cuando el Club valida su pago.</p>
+        <button type="submit" className="c-btn c-btn-turquesa !py-3" disabled={!valida || Boolean(pendiente)}>
+          <Send size={15} /> Enviar recarga al Club
         </button>
       </form>
     </Modal>

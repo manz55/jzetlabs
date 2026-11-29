@@ -1,122 +1,11 @@
-import { CalendarClock, Check, Receipt, UserPlus, X } from "lucide-react";
-import { type Solicitud } from "./datos";
-import {
-  describirSolicitud,
-  enMora,
-  fechaCorta,
-  impedimento,
-  numero,
-  plural,
-  puntosDe,
-  socioDe,
-  titularDe,
-  type Accion,
-  type Club,
-} from "./club";
-import { InsigniaSolicitud, Pildoras } from "./piezas";
+import { enMora, numero, plural, puntosDe, titularDe, type Accion, type Club } from "./club";
+import { Pildoras } from "./piezas";
 
-export type FiltroSolicitudes = "todas" | Solicitud["tipo"];
 export type FiltroDirectorio = "todos" | "aldia" | "pendiente" | "restringidos" | "enlinea";
 
 type PropsBandeja = { club: Club; despachar: (accion: Accion) => void; avisar: (mensaje: string) => void };
 
-const ICONO_SOLICITUD = { pase: UserPlus, cambio: CalendarClock, pago: Receipt };
-
-export function Solicitudes({
-  club,
-  despachar,
-  avisar,
-  filtro,
-  onFiltro,
-}: PropsBandeja & { filtro: FiltroSolicitudes; onFiltro: (f: FiltroSolicitudes) => void }) {
-  const pendientes = club.solicitudes.filter((s) => s.estado === "pendiente");
-  const delFiltro = (s: Solicitud) => filtro === "todas" || s.tipo === filtro;
-  const abiertas = pendientes.filter(delFiltro);
-  const resueltas = club.solicitudes.filter((s) => s.estado !== "pendiente" && delFiltro(s)).reverse();
-  const opciones: [FiltroSolicitudes, string][] = [
-    ["todas", "Todas"],
-    ["pase", "Pases de invitado"],
-    ["cambio", "Cambios y traslados"],
-    ["pago", "Pagos"],
-  ];
-
-  function resolver(solicitud: Solicitud, aprobar: boolean) {
-    despachar({ tipo: "resolver", solicitudId: solicitud.id, aprobar });
-    avisar(`${describirSolicitud(club, solicitud).titulo}: ${aprobar ? "aprobada" : "rechazada"}.`);
-  }
-
-  return (
-    <>
-      <div className="border-b border-[var(--linea)] px-4 py-3 sm:px-5">
-        <Pildoras
-          etiqueta="Filtrar solicitudes"
-          activa={filtro}
-          onElegir={onFiltro}
-          opciones={opciones.map(([id, texto]) => ({
-            id,
-            texto: `${texto} (${pendientes.filter((s) => id === "todas" || s.tipo === id).length})`,
-          }))}
-        />
-      </div>
-      {abiertas.length === 0 && (
-        <p className="c-suave p-8 text-center text-[0.88rem]">No hay solicitudes por aprobar en este filtro.</p>
-      )}
-      <ul className="divide-y divide-[var(--linea)]">
-        {abiertas.map((s) => {
-          const socio = socioDe(club, s.socioId);
-          const { titulo, detalle } = describirSolicitud(club, s);
-          const bloqueo = impedimento(club, s);
-          const Icono = ICONO_SOLICITUD[s.tipo];
-          return (
-            <li key={s.id} className="grid gap-3 px-4 py-4 sm:px-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-              <div className="flex min-w-0 gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#fef3c7] text-[#92400e]">
-                  <Icono size={18} />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[0.9rem] font-bold">{titulo}</p>
-                  <p className="text-[0.78rem] font-semibold">
-                    {socio.familia} · #{socio.contrato}
-                  </p>
-                  <p className="c-suave break-words text-[0.76rem]">
-                    {detalle} · Enviada el {fechaCorta(s.creada)}
-                  </p>
-                  {bloqueo && <p className="mt-1 text-[0.76rem] font-bold text-[#991b1b]">{bloqueo}</p>}
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" className="c-btn c-btn-turquesa" disabled={Boolean(bloqueo)} onClick={() => resolver(s, true)}>
-                  <Check size={15} /> Aprobar
-                </button>
-                <button type="button" className="c-btn c-btn-borde" onClick={() => resolver(s, false)}>
-                  <X size={15} /> Rechazar
-                </button>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      {resueltas.length > 0 && (
-        <div className="border-t border-[var(--linea)] bg-[var(--arena)] px-4 py-4 sm:px-5">
-          <h3 className="text-[0.82rem] font-bold">Resueltas</h3>
-          <ul className="mt-1 divide-y divide-[var(--linea)]">
-            {resueltas.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[0.78rem]">
-                <span className="min-w-0 font-semibold">
-                  {describirSolicitud(club, s).titulo}
-                  <span className="c-suave font-medium"> · {socioDe(club, s.socioId).familia}</span>
-                </span>
-                <InsigniaSolicitud solicitud={s} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </>
-  );
-}
-
-export function Directorio({
+export default function PanelDirectorio({
   club,
   despachar,
   avisar,
@@ -175,6 +64,12 @@ export function Directorio({
                       <p className="c-suave text-[0.72rem]">
                         {titularDe(s).nombre} · {s.telefono} · {plural(s.grupo.length, "autorizado")}
                       </p>
+                      <p className="c-suave text-[0.72rem]">NIT {s.facturacion.nit}</p>
+                      {s.emergencia.nombre && (
+                        <p className="c-suave text-[0.72rem]">
+                          Emergencia: {s.emergencia.nombre} · {s.emergencia.telefono}
+                        </p>
+                      )}
                       {s.inscripcion && <span className="c-insignia c-azul mt-1">Alta en línea</span>}
                     </td>
                     <td className="py-3 pr-3 font-semibold">{s.nivel}</td>

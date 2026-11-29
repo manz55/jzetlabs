@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { ArrowRightLeft, BadgeDollarSign, BedDouble, CalendarCheck, DoorOpen, Inbox, UserRoundX } from "lucide-react";
-import { HOY } from "./datos";
+import { HOY, type TipoSolicitud } from "./datos";
 import { conexionesInterSede, enMora, llegaEstaSemana, numero, ocupacion, plural, type Accion, type Club } from "./club";
-import { Directorio, Solicitudes, type FiltroDirectorio, type FiltroSolicitudes } from "./PanelBandejas";
+import PanelDirectorio, { type FiltroDirectorio } from "./PanelDirectorio";
 import { CobrosPendientes, Disponibilidad } from "./PanelLateral";
 import PanelManifiesto, { FichaHuespedes, type FiltroEstadia, type FiltroSede } from "./PanelManifiesto";
+import PanelSolicitudes, { type FiltroSolicitudes } from "./PanelSolicitudes";
 import PanelTransito from "./PanelTransito";
 import PaseDigital from "./PaseDigital";
 
@@ -33,7 +34,7 @@ export default function VistaPanel({
   const llegadasHoy = club.estadias.filter((e) => e.estado === "confirmada" && e.entrada === HOY).length;
   const enResort = club.estadias.filter((e) => e.estado === "checkin").reduce((total, e) => total + e.huespedes.length, 0);
   const pendientes = club.solicitudes.filter((s) => s.estado === "pendiente");
-  const porTipo = (tipo: string) => pendientes.filter((s) => s.tipo === tipo).length;
+  const cuantas = (...tipos: TipoSolicitud[]) => pendientes.filter((s) => tipos.includes(s.tipo)).length;
   const cobrosDelAnio = club.cobros.filter((c) => c.fecha.startsWith("2026"));
   const cobradoQ = cobrosDelAnio.reduce((total, c) => total + c.q, 0);
   const cobradoUSD = cobrosDelAnio.reduce((total, c) => total + c.usd, 0);
@@ -117,7 +118,7 @@ export default function VistaPanel({
           icono={<Inbox size={17} />}
           titulo="Solicitudes de socios por aprobar"
           valor={String(pendientes.length)}
-          detalle={`Pases ${porTipo("pase")} · Cambios ${porTipo("cambio")} · Pagos ${porTipo("pago")}`}
+          detalle={`Reservas ${cuantas("fecha", "upgrade", "huesped", "transporte", "pase")} · Puntos ${cuantas("recarga")} · Pagos ${cuantas("pago", "efectivo")}`}
         />
         <Indicador
           icono={<BadgeDollarSign size={17} />}
@@ -160,16 +161,22 @@ export default function VistaPanel({
               />
             )}
             {pestana === "solicitudes" && (
-              <Solicitudes club={club} despachar={despachar} avisar={avisar} filtro={filtroSolicitudes} onFiltro={setFiltroSolicitudes} />
+              <PanelSolicitudes
+                club={club}
+                despachar={despachar}
+                avisar={avisar}
+                filtro={filtroSolicitudes}
+                onFiltro={setFiltroSolicitudes}
+              />
             )}
             {pestana === "socios" && (
-              <Directorio club={club} despachar={despachar} avisar={avisar} filtro={filtroDirectorio} onFiltro={setFiltroDirectorio} />
+              <PanelDirectorio club={club} despachar={despachar} avisar={avisar} filtro={filtroDirectorio} onFiltro={setFiltroDirectorio} />
             )}
           </div>
         </section>
 
         <aside className="grid min-w-0 gap-6 md:grid-cols-2 md:items-start xl:col-span-3 xl:grid-cols-1">
-          <CobrosPendientes club={club} despachar={despachar} avisar={avisar} onRevisarBoleta={() => revisarSolicitudes("pago")} />
+          <CobrosPendientes club={club} despachar={despachar} avisar={avisar} onRevisarBoleta={() => revisarSolicitudes("pagos")} />
           <Disponibilidad club={club} despachar={despachar} avisar={avisar} />
         </aside>
       </div>

@@ -15,3 +15,6 @@ export const validarTelefono = (telefono: string) =>
 
 export const validarCorreo = (correo: string) =>
   /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo.trim()) ? null : "Revise el correo.";
+
+export const errorDeNit = (nit: string) =>
+  /^(cf|\d{4,12}-?[\dk])$/i.test(nit.trim()) ? null : "Escriba su NIT con guion, o CF.";

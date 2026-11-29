@@ -1,5 +1,5 @@
-import { CalendarSearch, Gift, IdCard, Luggage } from "lucide-react";
-import { type Busqueda, type Socio } from "./datos";
+import { CalendarSearch, Gift, IdCard, Luggage, Plus } from "lucide-react";
+import { type Busqueda, type ResortId, type Socio } from "./datos";
 import { enMora, numero, puntosDe, titularDe, type Accion, type Club } from "./club";
 import PortalCanje from "./PortalCanje";
 import PortalCarne from "./PortalCarne";
@@ -13,6 +13,7 @@ export type PropsPortal = {
   socio: Socio;
   despachar: (accion: Accion) => void;
   avisar: (mensaje: string) => void;
+  onRecargar: () => void;
 };
 
 const PESTANAS: { id: PestanaPortal; texto: string; icono: typeof IdCard }[] = [
@@ -28,6 +29,7 @@ export default function VistaPortal({
   busqueda,
   onBusqueda,
   onElegirSocio,
+  onReservar,
   ...props
 }: PropsPortal & {
   pestana: PestanaPortal;
@@ -35,6 +37,7 @@ export default function VistaPortal({
   busqueda: Busqueda;
   onBusqueda: (b: Busqueda) => void;
   onElegirSocio: (id: string) => void;
+  onReservar: (resortId: ResortId) => void;
 }) {
   const { club, socio } = props;
   const mora = enMora(socio);
@@ -52,6 +55,9 @@ export default function VistaPortal({
             <span className={`c-insignia ${mora ? "c-rojo" : "c-verde"}`}>{mora ? "Cuota pendiente" : "Activo · Al día"}</span>
             {socio.restringido && <span className="c-insignia c-rojo">Reservas restringidas</span>}
             <span className="c-insignia c-ambar">{numero(puntosDe(club, socio).disponibles)} puntos disponibles</span>
+            <button type="button" className="c-insignia cursor-pointer bg-[var(--dorado)] text-white" onClick={props.onRecargar}>
+              <Plus size={12} /> Comprar puntos
+            </button>
           </div>
         </div>
         <label className="c-etiqueta w-full sm:w-72">
@@ -87,7 +93,7 @@ export default function VistaPortal({
       <div id="panel-portal" role="tabpanel" aria-labelledby={`pestana-${pestana}`} key={socio.id} className="min-w-0">
         {pestana === "carne" && <PortalCarne {...props} />}
         {pestana === "explorar" && (
-          <PortalExplorar {...props} busqueda={busqueda} onBusqueda={onBusqueda} onReservada={() => onPestana("viajes")} />
+          <PortalExplorar {...props} busqueda={busqueda} onBusqueda={onBusqueda} onReservar={onReservar} />
         )}
         {pestana === "canje" && <PortalCanje {...props} />}
         {pestana === "viajes" && <PortalViajes {...props} onExplorar={() => onPestana("explorar")} />}

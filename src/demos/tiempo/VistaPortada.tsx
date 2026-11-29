@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Building2, Check, Clock, MapPin, Star, Users } from "lucide-react";
+import { ArrowRight, Building2, Check, MapPin, Star, Users } from "lucide-react";
 import {
   HOY,
   MEMBRESIAS,
+  MODOS_PAGO,
   PAISES,
   PUNTOS_BIENVENIDA,
   RESORTS,
@@ -10,23 +11,28 @@ import {
   ULTIMA_FECHA_RESERVABLE,
   type Busqueda,
   type Nivel,
+  type ResortId,
 } from "./datos";
-import { numero, sumarDias } from "./club";
-import { Pildoras, Sobretitulo } from "./piezas";
+import { dineroDe, dolares, numero, semanaDesde, sumarDias } from "./club";
+import { Pildoras, SinResortPropio, Sobretitulo } from "./piezas";
 import { Alianzas, Preguntas } from "./PortadaInfo";
+import SalasDeAtencion from "./SalasDeAtencion";
 
 type Props = {
   busqueda: Busqueda;
   onExplorar: (busqueda: Busqueda) => void;
+  onReservar: (resortId: ResortId, busqueda: Busqueda) => void;
   onAfiliar: (nivel?: Nivel) => void;
 };
 
-export default function VistaPortada({ busqueda, onExplorar, onAfiliar }: Props) {
+const PAISES_CON_RESORT = new Set(RESORTS.map((r) => r.pais)).size;
+
+export default function VistaPortada({ busqueda, onExplorar, onReservar, onAfiliar }: Props) {
   return (
     <div>
       <Hero busqueda={busqueda} onExplorar={onExplorar} />
       <Oferta onAfiliar={() => onAfiliar()} />
-      <Destinos busqueda={busqueda} onExplorar={onExplorar} />
+      <Destinos busqueda={busqueda} onReservar={onReservar} />
       <ComoFunciona />
       <Membresias onAfiliar={onAfiliar} />
       <Alianzas />
@@ -50,8 +56,8 @@ function Hero({ busqueda, onExplorar }: Pick<Props, "busqueda" | "onExplorar">) 
       <div className="relative z-10 mx-auto mt-auto w-full max-w-7xl px-5 pb-10 pt-12 sm:pb-14">
         <div className="mb-5 flex flex-wrap gap-5 text-[0.82rem] text-white/80">
           {[
-            [String(RESORTS.length), "resorts en la región"],
-            [String(PAISES.length), "países"],
+            [String(RESORTS.length), "destinos para socios"],
+            [String(PAISES_CON_RESORT), "países con resort"],
             [String(SEDES_ATENCION.length), "salas de atención al socio"],
           ].map(([n, t]) => (
             <span key={t} className="flex items-center gap-1.5">
@@ -64,12 +70,12 @@ function Hero({ busqueda, onExplorar }: Pick<Props, "busqueda" | "onExplorar">) 
           Su semana garantizada cada año en playa, lago y ciudad colonial
         </h1>
         <p className="mt-4 max-w-2xl text-[1rem] text-white/85">
-          Un club de puntos para descansar en Guatemala, El Salvador, Honduras y México. Inscríbase en línea, sin ir a una sala de
-          ventas.
+          Reserve en Guatemala, El Salvador, Honduras, Costa Rica y Nicaragua con sus puntos, con tarjeta o combinando ambos. La
+          inscripción se hace desde su teléfono.
         </p>
 
         <form
-          className="mt-7 grid gap-1 rounded-2xl bg-[rgba(250,250,249,0.97)] p-2 text-[var(--carbon)] shadow-[0_24px_60px_rgba(0,0,0,.35)] sm:grid-cols-[1.3fr_1fr_1fr_auto]"
+          className="mt-7 grid gap-1 rounded-2xl bg-[rgba(250,250,249,0.97)] p-2 text-[var(--carbon)] shadow-[0_24px_60px_rgba(0,0,0,.35)] sm:grid-cols-2 xl:grid-cols-[1.1fr_1fr_1fr_1.1fr_auto]"
           onSubmit={(evento) => {
             evento.preventDefault();
             onExplorar(filtro);
@@ -104,7 +110,7 @@ function Hero({ busqueda, onExplorar }: Pick<Props, "busqueda" | "onExplorar">) 
               className="min-w-0 bg-transparent font-semibold"
             />
           </label>
-          <label className="flex min-w-0 flex-col px-4 py-2">
+          <label className="flex min-w-0 flex-col px-4 py-2 sm:border-r sm:border-[var(--linea)]">
             <span className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] opacity-55">Fecha salida</span>
             <input
               type="date"
@@ -116,7 +122,21 @@ function Hero({ busqueda, onExplorar }: Pick<Props, "busqueda" | "onExplorar">) 
               className="min-w-0 bg-transparent font-semibold"
             />
           </label>
-          <button type="submit" className="c-btn c-btn-turquesa !rounded-xl px-6 !text-[0.95rem]">
+          <label className="flex min-w-0 flex-col px-4 py-2">
+            <span className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] opacity-55">Forma de pago</span>
+            <select
+              value={filtro.pago}
+              onChange={(e) => setFiltro({ ...filtro, pago: e.target.value as Busqueda["pago"] })}
+              className="min-w-0 bg-transparent py-0.5 font-semibold"
+            >
+              {MODOS_PAGO.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.texto}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className="c-btn c-btn-turquesa !rounded-xl px-6 !text-[0.95rem] sm:col-span-2 xl:col-span-1">
             Ver disponibilidad <ArrowRight size={16} />
           </button>
         </form>
@@ -177,40 +197,29 @@ function Oferta({ onAfiliar }: { onAfiliar: () => void }) {
   );
 }
 
-function Destinos({ busqueda, onExplorar }: Pick<Props, "busqueda" | "onExplorar">) {
+function Destinos({ busqueda, onReservar }: Pick<Props, "busqueda" | "onReservar">) {
   const [pais, setPais] = useState<Busqueda["pais"]>("Todos");
   const visibles = RESORTS.filter((r) => pais === "Todos" || r.pais === pais);
 
   return (
     <section id="sedes" className="mx-auto max-w-7xl scroll-mt-32 px-5 py-16 sm:py-24">
-      <Sobretitulo>Nuestras sedes físicas y destinos</Sobretitulo>
-      <h2 className="c-serif mt-1 text-[2.2rem] leading-none sm:text-[3rem]">Dónde le atendemos y dónde descansa</h2>
+      <Sobretitulo>Salas y destinos</Sobretitulo>
+      <h2 className="c-serif mt-1 text-[2.2rem] leading-none sm:text-[3rem]">Pase a visitarnos o reserve su estadía</h2>
 
       <h3 className="mt-10 flex items-center gap-2 text-[1.1rem] font-bold">
         <Building2 size={18} className="text-[var(--dorado)]" /> Salas de Atención y Lounges
       </h3>
-      <p className="c-suave mt-1 text-[0.88rem]">Para resolver trámites en persona. No son hospedaje.</p>
-      <ul className="mt-4 grid gap-4 md:grid-cols-3">
-        {SEDES_ATENCION.map((sede) => (
-          <li key={sede.nombre} className="c-tarjeta border-l-4 !border-l-[var(--dorado)] p-5">
-            <p className="c-serif text-[1.15rem]">{sede.nombre}</p>
-            <p className="c-suave mt-2 flex items-start gap-2 text-[0.82rem]">
-              <MapPin size={14} className="mt-0.5 shrink-0" /> {sede.direccion}
-            </p>
-            <p className="c-suave mt-1 flex items-start gap-2 text-[0.82rem]">
-              <Clock size={14} className="mt-0.5 shrink-0" /> {sede.horario}
-            </p>
-            <p className="mt-3 text-[0.82rem] font-semibold">{sede.servicios}</p>
-          </li>
-        ))}
-      </ul>
+      <p className="c-suave mt-1 text-[0.88rem]">Atendemos trámites, pagos y reservas en persona. Estas sedes no tienen hospedaje.</p>
+      <SalasDeAtencion />
 
-      <div id="resorts" className="mt-14 flex scroll-mt-32 flex-wrap items-end justify-between gap-4">
+      <div id="resorts" className="mt-14 grid scroll-mt-32 gap-4">
         <div>
           <h3 className="flex items-center gap-2 text-[1.1rem] font-bold">
             <Star size={18} className="text-[var(--turquesa)]" /> Resorts Vacacionales
           </h3>
-          <p className="c-suave mt-1 text-[0.88rem]">Donde usa sus puntos y su carné de socio.</p>
+          <p className="c-suave mt-1 text-[0.88rem]">
+            {RESORTS.length} destinos propios y asociados. Pague con puntos, con tarjeta o combinando ambos.
+          </p>
         </div>
         <Pildoras
           etiqueta="Filtrar resorts por país"
@@ -220,10 +229,15 @@ function Destinos({ busqueda, onExplorar }: Pick<Props, "busqueda" | "onExplorar
         />
       </div>
 
+      {pais !== "Todos" && visibles.length === 0 && (
+        <div className="mt-6">
+          <SinResortPropio pais={pais} />
+        </div>
+      )}
       <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {visibles.map((resort) => (
           <article key={resort.id} className="c-tarjeta group flex flex-col overflow-hidden">
-            <div className="relative h-52 overflow-hidden">
+            <div className="relative h-52 overflow-hidden bg-[var(--crema)]">
               <img
                 src={resort.foto}
                 alt={resort.nombre}
@@ -231,28 +245,24 @@ function Destinos({ busqueda, onExplorar }: Pick<Props, "busqueda" | "onExplorar
                 loading="lazy"
               />
               <span className="c-insignia absolute right-3 top-3 bg-white text-[var(--carbon)]">{resort.pais}</span>
+              <span className="c-insignia absolute left-3 top-3 bg-[var(--carbon)] text-white">{resort.afiliacion}</span>
             </div>
             <div className="flex flex-1 flex-col p-5">
               <h4 className="c-serif text-[1.15rem] font-bold leading-tight">{resort.nombre}</h4>
               <p className="c-suave mt-1 flex items-center gap-1 text-[0.82rem]">
-                <MapPin size={12} /> {resort.subtitulo}
+                <MapPin size={12} className="shrink-0" /> {resort.subtitulo}
               </p>
               <p className="mt-2 flex items-center gap-1 text-[0.78rem] font-semibold text-[var(--dorado)]">
                 <Users size={13} /> {resort.capacidad}
               </p>
               <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
                 <div>
-                  <p className="c-suave text-[0.72rem]">Puntos por semana</p>
-                  <p className="text-[1.05rem] font-bold">
-                    {numero(resort.puntosMin)} – {numero(resort.puntosMax)}
-                  </p>
+                  <p className="c-suave text-[0.72rem]">Semana desde</p>
+                  <p className="text-[1.05rem] font-bold">{numero(semanaDesde(resort.id))} pts</p>
+                  <p className="c-suave text-[0.76rem] font-semibold">o {dolares(dineroDe(semanaDesde(resort.id)).usd)} USD</p>
                 </div>
-                <button
-                  type="button"
-                  className="c-btn c-btn-turquesa"
-                  onClick={() => onExplorar({ ...busqueda, pais: resort.pais })}
-                >
-                  Ver fechas y reservar
+                <button type="button" className="c-btn c-btn-turquesa" onClick={() => onReservar(resort.id, busqueda)}>
+                  Reservar
                 </button>
               </div>
             </div>
@@ -267,13 +277,13 @@ function ComoFunciona() {
   const pasos = [
     {
       n: "01",
-      titulo: "Elige su nivel y se inscribe en línea",
+      titulo: "Se inscribe en línea",
       desc: "Silver, Gold o Platinum. Paga de contado o en cuotas sin intereses y recibe su número de contrato al momento.",
     },
     {
       n: "02",
-      titulo: "Reserva fechas exactas con sus puntos",
-      desc: "Use todos sus puntos en una semana seguida o divídalos en escapadas durante el año. Ve el costo antes de confirmar.",
+      titulo: "Reserva las fechas que necesita",
+      desc: "Pague con puntos, con tarjeta o VisaCuotas, o complete con dinero las noches que falten. Lo que paga también le suma puntos.",
     },
     {
       n: "03",
@@ -284,8 +294,8 @@ function ComoFunciona() {
   return (
     <section id="como-funciona" className="scroll-mt-32 bg-[var(--crema)]">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:py-24">
-        <Sobretitulo>Así funciona</Sobretitulo>
-        <h2 className="c-serif mt-1 text-[2.2rem] leading-none sm:text-[3rem]">Simple como llegar y descansar</h2>
+        <Sobretitulo>Cómo usar su membresía</Sobretitulo>
+        <h2 className="c-serif mt-1 text-[2.2rem] leading-none sm:text-[3rem]">De la inscripción a su habitación</h2>
         <ol className="mt-12 grid gap-8 md:grid-cols-3">
           {pasos.map((paso) => (
             <li key={paso.n} className="border-t-2 border-[var(--dorado)] pt-6">
@@ -304,9 +314,9 @@ function Membresias({ onAfiliar }: { onAfiliar: (nivel: Nivel) => void }) {
   return (
     <section id="membresias" className="mx-auto max-w-7xl scroll-mt-32 px-5 py-16 sm:py-24">
       <div className="text-center">
-        <Sobretitulo>Planes de membresía</Sobretitulo>
-        <h2 className="c-serif mt-1 text-[2.2rem] leading-none sm:text-[3rem]">Tres niveles, cuotas claras</h2>
-        <p className="c-suave mt-3">Inscripción con tarifa en línea y mantenimiento anual publicado desde el inicio.</p>
+        <Sobretitulo>Membresías Coralis</Sobretitulo>
+        <h2 className="c-serif mt-1 text-[2.2rem] leading-none sm:text-[3rem]">Escoja según cuánto viaja su familia</h2>
+        <p className="c-suave mt-3">El precio de inscripción y la cuota anual de mantenimiento aparecen en cada tarjeta.</p>
       </div>
 
       <div className="mt-12 grid gap-6 md:grid-cols-3">

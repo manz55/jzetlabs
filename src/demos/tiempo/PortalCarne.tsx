@@ -4,7 +4,8 @@ import { Modal } from "@/components/Modal";
 import { PARENTESCOS, type Persona, type Socio } from "./datos";
 import { documentoCompleto, edadesDe, enMora, planDe, plural, rangoFechas, tipoDocumento, type Club } from "./club";
 import { Campo } from "./formulario";
-import { errorDeDocumento, errorDeEdad, errorDeNombre, validarCorreo, validarTelefono } from "./validaciones";
+import PortalDatos from "./PortalDatos";
+import { errorDeDocumento, errorDeEdad, errorDeNombre } from "./validaciones";
 import { CabezaModal, CodigoQR, LogoCoralis } from "./piezas";
 import type { PropsPortal } from "./VistaPortal";
 
@@ -79,7 +80,7 @@ export default function PortalCarne({ club, socio, despachar, avisar }: PropsPor
       </div>
 
       <div className="grid min-w-0 gap-6 lg:col-span-7">
-        <MisDatos socio={socio} despachar={despachar} avisar={avisar} />
+        <PortalDatos socio={socio} despachar={despachar} avisar={avisar} />
         <GrupoFamiliar socio={socio} despachar={despachar} avisar={avisar} onVerCarne={setPersonaId} />
         <section className="c-tarjeta p-5 sm:p-6">
           <h2 className="text-[1rem] font-bold">Beneficios de su nivel {socio.nivel}</h2>
@@ -102,53 +103,12 @@ export default function PortalCarne({ club, socio, despachar, avisar }: PropsPor
   );
 }
 
-function MisDatos({ socio, despachar, avisar }: Omit<PropsPortal, "club">) {
-  const [telefono, setTelefono] = useState(socio.telefono);
-  const [correo, setCorreo] = useState(socio.correo);
-  const errorTelefono = validarTelefono(telefono);
-  const errorCorreo = validarCorreo(correo);
-  const sinCambios = telefono.trim() === socio.telefono && correo.trim() === socio.correo;
-
-  function guardar(evento: FormEvent) {
-    evento.preventDefault();
-    if (errorTelefono || errorCorreo) return;
-    despachar({ tipo: "actualizarContacto", socioId: socio.id, contacto: { telefono: telefono.trim(), correo: correo.trim() } });
-    avisar("Sus datos quedaron actualizados.");
-  }
-
-  return (
-    <form noValidate onSubmit={guardar} className="c-tarjeta grid gap-4 p-5 sm:p-6">
-      <div>
-        <h2 className="c-serif text-[1.35rem]">Mis datos</h2>
-        <p className="c-suave text-[0.8rem]">
-          {socio.ciudad}, {socio.pais}
-        </p>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Campo etiqueta="Teléfono" error={errorTelefono}>
-          <input className="c-campo" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
-        </Campo>
-        <Campo etiqueta="Correo" error={errorCorreo}>
-          <input className="c-campo" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} />
-        </Campo>
-      </div>
-      <button
-        type="submit"
-        className="c-btn c-btn-carbon sm:justify-self-start"
-        disabled={sinCambios || Boolean(errorTelefono || errorCorreo)}
-      >
-        Guardar cambios
-      </button>
-    </form>
-  );
-}
-
 function GrupoFamiliar({
   socio,
   despachar,
   avisar,
   onVerCarne,
-}: Omit<PropsPortal, "club"> & { onVerCarne: (personaId: string) => void }) {
+}: Omit<PropsPortal, "club" | "onRecargar"> & { onVerCarne: (personaId: string) => void }) {
   const [abierto, setAbierto] = useState(false);
   const [nombre, setNombre] = useState("");
   const [parentesco, setParentesco] = useState(PARENTESCOS[0]);

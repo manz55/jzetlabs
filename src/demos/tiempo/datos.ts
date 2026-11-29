@@ -1,18 +1,26 @@
-import fotoAtitlan from "@/assets/demo-hotel/volcan.jpg";
 import fotoAntigua from "@/assets/demo-hotel/arco.jpg";
-import fotoRoatan from "@/assets/demo-tienda/tiempo-2.jpg";
-import fotoCostaDelSol from "@/assets/demo-tienda/tiempo-4.jpg";
 
 export type Nivel = "Silver" | "Gold" | "Platinum";
-export type ResortId = "atitlan" | "monterrico" | "antigua" | "costadelsol" | "roatan" | "cancun";
-export type Pais = "Guatemala" | "El Salvador" | "Honduras" | "México";
+export type ResortId =
+  | "atitlan"
+  | "monterrico"
+  | "antigua"
+  | "peten"
+  | "riodulce"
+  | "costadelsol"
+  | "tunco"
+  | "roatan"
+  | "tamarindo"
+  | "sanjuan";
+export type Pais = "Guatemala" | "El Salvador" | "Honduras" | "Costa Rica" | "Nicaragua" | "Belice";
 
 export type Resort = {
   id: ResortId;
   nombre: string;
   nombreCorto: string;
   pais: Pais;
-  codigo: "GT" | "SV" | "HN" | "MX";
+  codigo: "GT" | "SV" | "HN" | "CR" | "NI";
+  afiliacion: "Propio" | "Asociado";
   subtitulo: string;
   capacidad: string;
   puntosMin: number;
@@ -22,7 +30,7 @@ export type Resort = {
   traslados: string[];
 };
 
-export type Villa = { nombre: string; resortId: ResortId; huespedes: number; bloqueada: boolean };
+export type Villa = { nombre: string; resortId: ResortId; huespedes: number; bloqueada: boolean; premium: boolean };
 
 export type Persona = { id: string; nombre: string; parentesco: string; edad: number; documento: string };
 
@@ -63,26 +71,52 @@ export type Socio = {
   restringido: boolean;
   telefono: string;
   correo: string;
+  direccion: string;
   ciudad: string;
   pais: string;
+  facturacion: { nit: string; razonSocial: string; direccion: string };
+  emergencia: { nombre: string; parentesco: string; telefono: string };
   grupo: Persona[];
   movimientos: Movimiento[];
   puntosVencen: string;
   inscripcion?: Inscripcion;
 };
 
-export type TipoCambio = "fecha" | "traslado" | "late";
+export type Moneda = "USD" | "GTQ";
+export type ModoPago = "puntos" | "dinero" | "mixto";
+export type MedioDinero = "tarjeta" | "cuotas" | "efectivo";
 
 export type DatosSolicitud =
+  | { tipo: "fecha"; estadiaId: string; entrada: string; salida: string }
+  | { tipo: "upgrade"; estadiaId: string; villa: string }
+  | { tipo: "huesped"; estadiaId: string; persona: Persona }
+  | { tipo: "transporte"; estadiaId: string; servicio: string; hora: string }
   | { tipo: "pase"; estadiaId: string; invitado: string; documento: string; edad: number }
-  | { tipo: "cambio"; estadiaId: string; cambio: TipoCambio; valor: string }
-  | { tipo: "pago"; anio: number; banco: string; boleta: string };
+  | { tipo: "recarga"; puntos: number; moneda: Moneda; metodo: string; referencia: string }
+  | { tipo: "pago"; anio: number; banco: string; boleta: string }
+  | { tipo: "efectivo"; estadiaId: string; pagoId: string };
+
+export type TipoSolicitud = DatosSolicitud["tipo"];
 
 export type Solicitud = DatosSolicitud & {
   id: string;
   socioId: string;
   creada: string;
   estado: "pendiente" | "aprobada" | "rechazada";
+};
+
+export type Pago = {
+  id: string;
+  socioId: string;
+  estadiaId?: string;
+  concepto: string;
+  moneda: Moneda;
+  usd: number;
+  q: number;
+  metodo: string;
+  estado: "pagado" | "pendiente" | "anulado";
+  puntosGanados: number;
+  fecha: string;
 };
 
 export type Cobro = {
@@ -100,9 +134,33 @@ export type Cupon = { id: string; socioId: string; beneficioId: string; fecha: s
 
 export type MarcaCuotas = "VisaCuotas" | "MasterCuotas";
 
-export type Busqueda = { pais: Pais | "Todos"; entrada: string; salida: string };
+export type Busqueda = { pais: Pais | "Todos"; entrada: string; salida: string; pago: ModoPago };
 
-export const BUSQUEDA_INICIAL: Busqueda = { pais: "Todos", entrada: "2026-12-11", salida: "2026-12-14" };
+export const BUSQUEDA_INICIAL: Busqueda = { pais: "Todos", entrada: "2026-12-11", salida: "2026-12-14", pago: "puntos" };
+
+export const MODOS_PAGO: { id: ModoPago; texto: string; detalle: string }[] = [
+  { id: "puntos", texto: "100% con puntos", detalle: "Se descuentan de su billetera" },
+  { id: "dinero", texto: "Tarjeta o efectivo", detalle: "Guarda sus puntos y gana más" },
+  { id: "mixto", texto: "Puntos + diferencia", detalle: "Complete las noches que le faltan" },
+];
+
+export const MEDIOS_DINERO: { id: MedioDinero; texto: string }[] = [
+  { id: "tarjeta", texto: "Tarjeta" },
+  { id: "cuotas", texto: "VisaCuotas / MasterCuotas" },
+  { id: "efectivo", texto: "Efectivo en sala" },
+];
+
+export const USD_POR_PUNTO = 0.1;
+export const QUETZALES_POR_DOLAR = 7.85;
+export const PUNTOS_POR_DOLAR = 2;
+
+export const PAQUETES_PUNTOS = [
+  { puntos: 2500, usd: 275 },
+  { puntos: 5000, usd: 525 },
+  { puntos: 10000, usd: 990 },
+];
+
+export const COSTO_UPGRADE_POR_NOCHE = { premium: 600, amplia: 350 };
 
 export const HOY = "2026-11-28";
 export const ULTIMA_FECHA_RESERVABLE = "2027-11-27";
@@ -116,17 +174,25 @@ export const METODOS_PAGO = [
   "BAC Credomatic",
   "Banrural",
   "G&T Continental",
+  "Banco Promerica",
   "Visanet",
   "NeoNet",
 ];
 
-export const BANCOS_CUOTAS = ["Banco Industrial", "BAC Credomatic", "G&T Continental"];
+export const BANCOS_ALIADOS = [
+  { nombre: "Banco Industrial", fondo: "#002a5c", acento: "#ffc600" },
+  { nombre: "BAC Credomatic", fondo: "#c8102e", acento: "#ffffff" },
+  { nombre: "G&T Continental", fondo: "#00427a", acento: "#e0242e" },
+  { nombre: "Promerica", fondo: "#00694e", acento: "#8fd6b4" },
+];
+export const BANCOS_CUOTAS = BANCOS_ALIADOS.map((b) => b.nombre);
 export const MARCAS_CUOTAS: MarcaCuotas[] = ["VisaCuotas", "MasterCuotas"];
 export const PLAZOS_CUOTAS = [3, 6, 10, 12, 18];
 
 export const PARENTESCOS = ["Cónyuge", "Hijo o hija", "Padre o madre", "Hermano o hermana", "Invitado frecuente"];
 
-export const PAISES: Pais[] = ["Guatemala", "El Salvador", "Honduras", "México"];
+export const PAISES: Pais[] = ["Guatemala", "El Salvador", "Honduras", "Costa Rica", "Nicaragua", "Belice"];
+export const PAISES_RESIDENCIA = [...PAISES, "México", "Estados Unidos"];
 
 export const RESORTS: Resort[] = [
   {
@@ -135,11 +201,12 @@ export const RESORTS: Resort[] = [
     nombreCorto: "Atitlán",
     pais: "Guatemala",
     codigo: "GT",
-    subtitulo: "Villa Volcán · Panajachel",
+    afiliacion: "Propio",
+    subtitulo: "Panajachel, Sololá",
     capacidad: "2–6 huéspedes",
     puntosMin: 8000,
     puntosMax: 14000,
-    foto: fotoAtitlan,
+    foto: "https://images.unsplash.com/photo-1705970867001-9011e90ecb92?w=900&q=80&fit=crop",
     llegada: "Preséntese en el muelle de Panajachel, Sololá. La recepción atiende hasta las 20:00; si llega después, avise al club.",
     traslados: ["Lancha desde el muelle de Panajachel", "Lancha desde Santiago Atitlán", "Traslado desde Aeropuerto La Aurora"],
   },
@@ -149,11 +216,12 @@ export const RESORTS: Resort[] = [
     nombreCorto: "Monterrico",
     pais: "Guatemala",
     codigo: "GT",
-    subtitulo: "Playa del Pacífico · Santa Rosa",
-    capacidad: "2–4 huéspedes",
+    afiliacion: "Propio",
+    subtitulo: "Taxisco, Santa Rosa",
+    capacidad: "2–6 huéspedes",
     puntosMin: 6000,
     puntosMax: 10000,
-    foto: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80",
+    foto: "https://images.unsplash.com/photo-1640264719301-870d8f670ebb?w=900&q=80&fit=crop",
     llegada: "Ingrese por la calle principal de Monterrico, Taxisco. Presente su pase en la garita junto con su DPI.",
     traslados: ["Lancha desde La Avellana", "Traslado desde Aeropuerto La Aurora"],
   },
@@ -163,7 +231,8 @@ export const RESORTS: Resort[] = [
     nombreCorto: "Antigua",
     pais: "Guatemala",
     codigo: "GT",
-    subtitulo: "Centro Histórico · Sacatepéquez",
+    afiliacion: "Propio",
+    subtitulo: "Antigua Guatemala, Sacatepéquez",
     capacidad: "2–4 huéspedes",
     puntosMin: 5000,
     puntosMax: 8000,
@@ -172,18 +241,64 @@ export const RESORTS: Resort[] = [
     traslados: ["Traslado desde Aeropuerto La Aurora"],
   },
   {
-    id: "costadelsol",
-    nombre: "Costa del Sol Estero",
-    nombreCorto: "Costa del Sol",
-    pais: "El Salvador",
-    codigo: "SV",
-    subtitulo: "Playa y estero · La Paz",
+    id: "peten",
+    nombre: "Petén Jungle & Lake Lodge",
+    nombreCorto: "Petén",
+    pais: "Guatemala",
+    codigo: "GT",
+    afiliacion: "Asociado",
+    subtitulo: "Flores, Petén",
+    capacidad: "2–6 huéspedes",
+    puntosMin: 7000,
+    puntosMax: 12000,
+    foto: "https://images.unsplash.com/photo-1769565979248-3fd0135049c1?w=900&q=80&fit=crop",
+    llegada: "Recepción a orillas del lago Petén Itzá, a 10 minutos del aeropuerto Mundo Maya. Lleve repelente y calzado cerrado.",
+    traslados: ["Traslado desde Aeropuerto Mundo Maya", "Transporte a Tikal"],
+  },
+  {
+    id: "riodulce",
+    nombre: "Río Dulce Marina Resort",
+    nombreCorto: "Río Dulce",
+    pais: "Guatemala",
+    codigo: "GT",
+    afiliacion: "Asociado",
+    subtitulo: "Livingston, Izabal",
     capacidad: "2–6 huéspedes",
     puntosMin: 6500,
     puntosMax: 11000,
-    foto: fotoCostaDelSol,
+    foto: "https://images.unsplash.com/photo-1641581006723-cbb37e20bd6e?w=900&q=80&fit=crop",
+    llegada: "Preséntese en la marina junto al puente de Río Dulce. La última lancha sale a las 18:00.",
+    traslados: ["Lancha desde la marina de Río Dulce", "Lancha a Livingston", "Traslado desde Aeropuerto La Aurora"],
+  },
+  {
+    id: "costadelsol",
+    nombre: "Costa del Sol Oceanfront",
+    nombreCorto: "Costa del Sol",
+    pais: "El Salvador",
+    codigo: "SV",
+    afiliacion: "Propio",
+    subtitulo: "San Luis La Herradura, La Paz",
+    capacidad: "2–6 huéspedes",
+    puntosMin: 6500,
+    puntosMax: 11000,
+    foto: "https://images.unsplash.com/photo-1717938137671-4b2f46e1e63f?w=900&q=80&fit=crop",
     llegada: "Lleve DPI o pasaporte. La recepción está sobre el bulevar Costa del Sol, a 40 minutos del aeropuerto de El Salvador.",
     traslados: ["Traslado desde Aeropuerto Monseñor Romero", "Lancha por el Estero de Jaltepeque"],
+  },
+  {
+    id: "tunco",
+    nombre: "El Tunco Surf & Cliff Villas",
+    nombreCorto: "El Tunco",
+    pais: "El Salvador",
+    codigo: "SV",
+    afiliacion: "Asociado",
+    subtitulo: "Tamanique, La Libertad",
+    capacidad: "2–6 huéspedes",
+    puntosMin: 7000,
+    puntosMax: 12000,
+    foto: "https://images.unsplash.com/photo-1626663082623-daed65c06061?w=900&q=80&fit=crop",
+    llegada: "Recepción en la calle principal de playa El Tunco. El parqueo para socios está a un costado.",
+    traslados: ["Traslado desde Aeropuerto Monseñor Romero", "Traslado desde San Salvador"],
   },
   {
     id: "roatan",
@@ -191,27 +306,44 @@ export const RESORTS: Resort[] = [
     nombreCorto: "Roatán",
     pais: "Honduras",
     codigo: "HN",
-    subtitulo: "West Bay · Islas de la Bahía",
+    afiliacion: "Propio",
+    subtitulo: "West Bay, Islas de la Bahía",
     capacidad: "2–6 huéspedes",
     puntosMin: 12000,
     puntosMax: 20000,
-    foto: fotoRoatan,
+    foto: "https://images.unsplash.com/photo-1600273970168-c3db62dcf905?w=900&q=80&fit=crop",
     llegada: "Lleve pasaporte o DPI vigente. La recepción está en West Bay, a 25 minutos del aeropuerto.",
-    traslados: ["Traslado desde Aeropuerto Juan Manuel Gálvez"],
+    traslados: ["Traslado desde Aeropuerto Juan Manuel Gálvez", "Lancha de West End a West Bay"],
   },
   {
-    id: "cancun",
-    nombre: "Cancún Riviera",
-    nombreCorto: "Cancún",
-    pais: "México",
-    codigo: "MX",
-    subtitulo: "Zona Hotelera · Quintana Roo",
+    id: "tamarindo",
+    nombre: "Tamarindo Pacific Club",
+    nombreCorto: "Tamarindo",
+    pais: "Costa Rica",
+    codigo: "CR",
+    afiliacion: "Asociado",
+    subtitulo: "Santa Cruz, Guanacaste",
     capacidad: "2–6 huéspedes",
-    puntosMin: 15000,
-    puntosMax: 25000,
-    foto: "https://images.unsplash.com/photo-1519046904884-53103b34b206?w=800&q=80",
-    llegada: "Lleve pasaporte vigente. Regístrese en la recepción de la Zona Hotelera con su código de reserva.",
-    traslados: ["Traslado desde Aeropuerto de Cancún"],
+    puntosMin: 13000,
+    puntosMax: 21000,
+    foto: "https://images.unsplash.com/photo-1778171452031-d376d736fae5?w=900&q=80&fit=crop",
+    llegada: "Lleve pasaporte vigente. La recepción está a cinco minutos a pie de playa Tamarindo.",
+    traslados: ["Traslado desde Aeropuerto de Liberia", "Traslado desde Aeropuerto de Tamarindo"],
+  },
+  {
+    id: "sanjuan",
+    nombre: "San Juan del Sur Bay",
+    nombreCorto: "San Juan del Sur",
+    pais: "Nicaragua",
+    codigo: "NI",
+    afiliacion: "Asociado",
+    subtitulo: "San Juan del Sur, Rivas",
+    capacidad: "2–6 huéspedes",
+    puntosMin: 8000,
+    puntosMax: 14000,
+    foto: "https://images.unsplash.com/photo-1648878077157-661c11bbe371?w=900&q=80&fit=crop",
+    llegada: "Lleve pasaporte vigente. La recepción está frente a la bahía, sobre el paseo marítimo.",
+    traslados: ["Traslado desde Aeropuerto de Managua", "Traslado desde la frontera Peñas Blancas"],
   },
 ];
 
@@ -221,18 +353,24 @@ export const SEDES_ATENCION = [
     direccion: "C.C. Eskala Roosevelt, Calzada Roosevelt",
     horario: "Lunes a domingo, 10:00 a 19:00",
     servicios: "Asesoría de membresías, carnés y pagos de mantenimiento",
+    telefono: "+502 2300 4410",
+    mapa: "Eskala Roosevelt, Calzada Roosevelt, Guatemala",
   },
   {
     nombre: "Oficina Zona 10",
     direccion: "Zona 10, Ciudad de Guatemala",
     horario: "Lunes a viernes, 8:30 a 17:30",
     servicios: "Contratos, cambios de titular, herencias y cobros",
+    telefono: "+502 2300 4420",
+    mapa: "Zona 10, Ciudad de Guatemala",
   },
   {
     nombre: "Casa Club Antigua",
     direccion: "Centro de Antigua Guatemala",
     horario: "Miércoles a domingo, 9:00 a 18:00",
     servicios: "Sala de socios, reservas asistidas y entrega de cupones",
+    telefono: "+502 7800 4430",
+    mapa: "Parque Central, Antigua Guatemala",
   },
 ];
 
@@ -249,7 +387,7 @@ export const MEMBRESIAS = [
     destacada: false,
     beneficios: [
       "10,000 puntos anuales",
-      "Acceso a 6 resorts en 4 países",
+      "Acceso a 10 destinos en 5 países",
       "Semana fija o fraccionada",
       "Transferencia de puntos a familiares",
       "Traslado de puntos al siguiente año (1 vez)",
@@ -296,36 +434,40 @@ export const MEMBRESIAS = [
   },
 ];
 
-export type CategoriaAliado = "Restaurantes" | "Aerolíneas regionales" | "Renta de autos" | "Parques recreativos";
+export type CategoriaAliado =
+  | "Restaurantes y Gastronomía"
+  | "Cafés, Heladerías y Bebidas"
+  | "Aerolíneas Regionales"
+  | "Renta de Autos y Traslados"
+  | "Parques y Experiencias";
 
-export const ALIADOS: { categoria: CategoriaAliado; empresas: { nombre: string; ventaja: string }[] }[] = [
+export const QUETZALES_POR_PUNTO_EN_COMERCIOS = 10;
+
+export const ALIADOS: { categoria: CategoriaAliado; ventaja: string; marcas: string[] }[] = [
   {
-    categoria: "Restaurantes",
-    empresas: [
-      { nombre: "Fogón del Lago", ventaja: "Cena para 2 canjeable con puntos" },
-      { nombre: "La Terraza Colonial", ventaja: "15% en consumo con su carné" },
-    ],
+    categoria: "Restaurantes y Gastronomía",
+    ventaja: "15% de descuento en la cuenta o una cena para dos canjeable con puntos.",
+    marcas: ["Hacienda Real", "Kloster", "Saúl Bistro", "Tamarindos Antigua"],
   },
   {
-    categoria: "Aerolíneas regionales",
-    empresas: [
-      { nombre: "Istmo Air", ventaja: "10% en vuelos a Roatán y Cancún" },
-      { nombre: "Vuelos Maya Norte", ventaja: "Equipaje adicional sin cargo" },
-    ],
+    categoria: "Cafés, Heladerías y Bebidas",
+    ventaja: "Bebida o postre de cortesía y 2×1 al mostrar su pase QR.",
+    marcas: ["Café Barista", "El Cafetalito", "Helados Sarita", "Cervecería 14"],
   },
   {
-    categoria: "Renta de autos",
-    empresas: [
-      { nombre: "Ruta Libre Rent a Car", ventaja: "20% en renta de vehículo" },
-      { nombre: "Autos del Pacífico", ventaja: "Segundo conductor sin cargo" },
-    ],
+    categoria: "Aerolíneas Regionales",
+    ventaja: "Tarifa preferencial a Roatán, Flores, San Salvador y Costa Rica.",
+    marcas: ["TAG Airlines", "Avianca", "CM Airlines"],
   },
   {
-    categoria: "Parques recreativos",
-    empresas: [
-      { nombre: "Aventura Cerro Verde", ventaja: "Entrada familiar canjeable" },
-      { nombre: "Parque Acuático Las Olas", ventaja: "2 × 1 entre semana" },
-    ],
+    categoria: "Renta de Autos y Traslados",
+    ventaja: "Hasta 25% de descuento y conductor adicional incluido.",
+    marcas: ["Budget", "Avis", "Alamo"],
+  },
+  {
+    categoria: "Parques y Experiencias",
+    ventaja: "Pases familiares canjeables con sus puntos.",
+    marcas: ["Irtra / Xetulul", "Hobbitenango", "Reserva Natural Atitlán"],
   },
 ];
 
@@ -341,11 +483,27 @@ export type Beneficio = {
 export const BENEFICIOS: Beneficio[] = [
   {
     id: "cena",
-    titulo: "Cena para 2 en restaurante aliado",
-    aliado: "Fogón del Lago",
-    categoria: "Restaurantes",
+    titulo: "Cena para 2 personas",
+    aliado: "Hacienda Real",
+    categoria: "Restaurantes y Gastronomía",
     puntos: 1200,
-    detalle: "Entrada, plato fuerte, postre y bebida para dos personas.",
+    detalle: "Entrada, plato fuerte, postre y bebida para dos.",
+  },
+  {
+    id: "cafe",
+    titulo: "Café y postre de cortesía",
+    aliado: "Café Barista",
+    categoria: "Cafés, Heladerías y Bebidas",
+    puntos: 0,
+    detalle: "Un postre sin costo al pedir su bebida y mostrar el carné.",
+  },
+  {
+    id: "cerveza",
+    titulo: "2×1 en cerveza artesanal",
+    aliado: "Cervecería 14",
+    categoria: "Cafés, Heladerías y Bebidas",
+    puntos: 0,
+    detalle: "Válido para mayores de edad presentando el pase QR.",
   },
   {
     id: "lancha",
@@ -361,30 +519,38 @@ export const BENEFICIOS: Beneficio[] = [
     aliado: "Resorts de playa Coralis",
     categoria: "En su resort",
     puntos: 2500,
-    detalle: "Cambio de villa en Monterrico, Costa del Sol, Roatán o Cancún, según disponibilidad.",
+    detalle: "Cupón para mejorar su villa en destinos de playa, según disponibilidad.",
   },
   {
-    id: "parque",
-    titulo: "Entrada familiar a parque de aventura",
-    aliado: "Aventura Cerro Verde",
-    categoria: "Parques recreativos",
+    id: "xetulul",
+    titulo: "Pase familiar a Xetulul",
+    aliado: "Irtra / Xetulul",
+    categoria: "Parques y Experiencias",
+    puntos: 900,
+    detalle: "Cuatro entradas para un día de parque en Retalhuleu.",
+  },
+  {
+    id: "hobbitenango",
+    titulo: "Entrada familiar a Hobbitenango",
+    aliado: "Hobbitenango",
+    categoria: "Parques y Experiencias",
     puntos: 700,
-    detalle: "Cuatro entradas con canopy y senderos incluidos.",
+    detalle: "Ingreso para cuatro personas con acceso a los miradores.",
   },
   {
     id: "auto",
-    titulo: "20% en renta de vehículo",
-    aliado: "Ruta Libre Rent a Car",
-    categoria: "Renta de autos",
+    titulo: "25% en renta de vehículo",
+    aliado: "Budget",
+    categoria: "Renta de Autos y Traslados",
     puntos: 0,
-    detalle: "Válido en tarifa diaria y semanal presentando su carné.",
+    detalle: "Con conductor adicional incluido al presentar su carné.",
   },
   {
     id: "vuelo",
-    titulo: "10% en vuelos regionales",
-    aliado: "Istmo Air",
-    categoria: "Aerolíneas regionales",
+    titulo: "Tarifa preferencial en vuelos",
+    aliado: "TAG Airlines",
+    categoria: "Aerolíneas Regionales",
     puntos: 0,
-    detalle: "Rutas desde Guatemala hacia Roatán y Cancún para su grupo autorizado.",
+    detalle: "Rutas regionales para las personas de su grupo autorizado.",
   },
 ];
