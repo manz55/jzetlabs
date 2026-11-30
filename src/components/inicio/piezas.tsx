@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
-import { AL_VERSE, ENTRADA } from "./movimiento";
+import { AL_VERSE, ENTRADA, RESORTE } from "./movimiento";
 import { quetzales } from "./formato";
 
 export function Contador({ valor, moneda = false, decimales = 0 }: { valor: number; moneda?: boolean; decimales?: number }) {
@@ -13,7 +13,7 @@ export function Contador({ valor, moneda = false, decimales = 0 }: { valor: numb
       actual.set(valor);
       return;
     }
-    const control = animate(actual, valor, { duration: 0.25, ease: "easeOut" });
+    const control = animate(actual, valor, { ...RESORTE, restDelta: 0.5 });
     return () => control.stop();
   }, [actual, sinMovimiento, valor]);
 

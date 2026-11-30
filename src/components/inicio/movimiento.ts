@@ -1,5 +1,7 @@
 import type { Variants } from "framer-motion";
 
+export const RESORTE = { type: "spring", stiffness: 380, damping: 30 } as const;
+
 export const SUAVE = [0.22, 1, 0.36, 1] as const;
 
 export const ENTRADA: Variants = {

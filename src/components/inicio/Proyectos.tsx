@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, Lock } from "lucide-react";
 import { Selector, type Opcion } from "./Selector";
 import { CASOS, type Caso, type Categoria } from "./casos";
-import { AL_VERSE, ENTRADA, SUAVE } from "./movimiento";
+import { AL_VERSE, ENTRADA, RESORTE } from "./movimiento";
 import { Encabezado } from "./piezas";
 
 type Filtro = "todos" | Categoria;
@@ -19,7 +19,7 @@ const FILTROS: Opcion<Filtro>[] = [
 
 function Proyecto({ caso, invertido }: { caso: Caso; invertido: boolean }) {
   return (
-    <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-12">
+    <motion.div initial="reposo" whileHover="encima" className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-12">
       <div className={`flex min-w-0 flex-col justify-center p-6 sm:p-9 lg:col-span-5 ${invertido ? "lg:order-2" : ""}`}>
         <p className="text-[0.8rem] font-bold text-[#1D4ED8]">{caso.tipo}</p>
         <h3 className="mt-2 text-[1.7rem] font-extrabold">{caso.nombre}</h3>
@@ -42,19 +42,27 @@ function Proyecto({ caso, invertido }: { caso: Caso; invertido: boolean }) {
         </div>
       </div>
       <div className={`flex min-w-0 items-center border-t border-slate-200 bg-[#F8FAFC] p-5 sm:p-9 lg:col-span-7 lg:border-t-0 ${invertido ? "lg:order-1 lg:border-r" : "lg:border-l"}`}>
-        <motion.div initial="reposo" whileHover="encima" className="relative w-full pb-3 pr-[10%]">
+        <div className="relative w-full pb-3 pr-[10%]">
           <img src={caso.escritorio} alt={`${caso.nombre} en computadora`} loading="lazy" className="block aspect-[16/10] w-full rounded-lg border border-slate-200 bg-white object-cover object-top" />
           <motion.img
-            variants={{ reposo: { y: 0 }, encima: { y: -10 } }}
-            transition={{ duration: 0.18, ease: SUAVE }}
+            variants={{ reposo: { y: 0, boxShadow: "0 0 0 0 rgba(9,9,11,0)" }, encima: { y: -12, boxShadow: "0 18px 0 -10px rgba(9,9,11,0.18), 0 14px 24px -8px rgba(9,9,11,0.45)" } }}
+            transition={RESORTE}
             src={caso.telefono}
             alt={`${caso.nombre} en teléfono`}
             loading="lazy"
             className="absolute bottom-0 right-0 aspect-[9/18] w-[23%] rounded-[0.9rem] border-4 border-[#09090B] bg-[#09090B] object-cover object-top"
           />
-        </motion.div>
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-2.5 py-1 text-[0.72rem] font-bold text-slate-700">
+            <motion.span
+              aria-hidden
+              variants={{ reposo: { scale: 1 }, encima: { scale: [1, 1.5, 1], transition: { duration: 1.1, repeat: Infinity, ease: "easeInOut" } } }}
+              className="size-2 rounded-full bg-[#059669]"
+            />
+            En producción
+          </span>
+        </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 

@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Mail, MessageCircle } from "lucide-react";
 import { EMAIL, WHATSAPP_DISPLAY, whatsappLink } from "@/data/site";
 import { quetzales } from "./formato";
-import { AL_VERSE, ENTRADA } from "./movimiento";
+import { AL_VERSE, ENTRADA, RESORTE } from "./movimiento";
 import { Contador, Encabezado } from "./piezas";
 
 const SEMANAS_AL_ANIO = 52;
@@ -45,7 +45,7 @@ export function Calculadora() {
           Ajuste los datos a su operación de hoy.
         </Encabezado>
 
-        <motion.div {...AL_VERSE} variants={ENTRADA} className="mt-10 grid overflow-hidden rounded-2xl border border-slate-200 lg:grid-cols-2">
+        <motion.div {...AL_VERSE} variants={ENTRADA} whileHover={{ y: -3 }} transition={RESORTE} className="jz-recibo mt-10 grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_0_rgba(9,9,11,0.04)] transition-shadow hover:shadow-[0_22px_40px_-26px_rgba(9,9,11,0.35)] lg:grid-cols-2">
           <div className="grid min-w-0 content-start gap-8 bg-white p-6 sm:p-9">
             <Deslizador id="horas" pregunta="Horas a la semana que su equipo pierde cuadrando Excel, planillas o chats" unidad="horas por semana" valor={horas} minimo={2} maximo={30} alCambiar={setHoras} />
             <Deslizador id="clientes" pregunta="Clientes al mes que se enfrían por tardar en cotizar o responder" unidad="clientes al mes" valor={clientes} minimo={2} maximo={40} alCambiar={setClientes} />
@@ -65,7 +65,7 @@ export function Calculadora() {
             </label>
           </div>
 
-          <div className="flex min-w-0 flex-col border-t border-slate-200 bg-[#F8FAFC] p-6 sm:p-9 lg:border-l lg:border-t-0">
+          <div className="jz-recibo-corte relative flex min-w-0 flex-col bg-[#F8FAFC] p-6 sm:p-9">
             <dl aria-live="polite" className="grid gap-6">
               <div>
                 <dt className="font-bold text-slate-600">Horas recuperadas al año</dt>

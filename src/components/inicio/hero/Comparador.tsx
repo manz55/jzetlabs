@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquareWarning, RefreshCw, Table2 } from "lucide-react";
 import { quetzales } from "../formato";
 import { Contador } from "../piezas";
-import { SUAVE } from "../movimiento";
+import { RESORTE } from "../movimiento";
 import { Selector, type Opcion } from "../Selector";
 import { ESCENARIOS, type Escenario, type EscenarioId } from "./escenarios";
 
@@ -92,15 +92,23 @@ function ConSistema({ escenario, estados, alAvanzar }: { escenario: Escenario; e
                 {quetzales(registro.monto)}, {registro.detalle}
               </span>
             </span>
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.95 }}
+              transition={RESORTE}
               onClick={() => alAvanzar(i)}
               aria-label={`${registro.cliente}: ${escenario.estados[estados[i]]}. Cambiar estado`}
               className={`inline-flex min-h-11 w-[7.4rem] items-center justify-center gap-1.5 rounded-lg border px-2 text-[0.75rem] font-bold leading-tight transition-colors ${TONOS[estados[i]]}`}
             >
-              {escenario.estados[estados[i]]}
+              <span className="relative inline-flex h-4 min-w-0 items-center overflow-hidden">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span key={estados[i]} initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0 }} transition={RESORTE} className="whitespace-nowrap">
+                    {escenario.estados[estados[i]]}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
               <RefreshCw size={12} aria-hidden className="shrink-0 opacity-60" />
-            </button>
+            </motion.button>
           </li>
         ))}
       </ul>
@@ -129,10 +137,10 @@ export function Comparador() {
       <div id="comparador" role="tabpanel" aria-labelledby={`pestana-${activo}`} className="mt-4">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={activo} initial="entra" animate="queda" exit="sale">
-            <motion.div variants={{ entra: { opacity: 0, x: -14 }, queda: { opacity: 1, x: 0 }, sale: { opacity: 0, x: -14 } }} transition={{ duration: 0.18, ease: SUAVE }}>
+            <motion.div variants={{ entra: { opacity: 0, x: -14 }, queda: { opacity: 1, x: 0 }, sale: { opacity: 0, x: -14 } }} transition={RESORTE}>
               <AMano escenario={escenario} />
             </motion.div>
-            <motion.div className="relative" variants={{ entra: { opacity: 0, y: 14 }, queda: { opacity: 1, y: 0 }, sale: { opacity: 0, y: 8 } }} transition={{ duration: 0.2, ease: SUAVE }}>
+            <motion.div className="relative" variants={{ entra: { opacity: 0, y: 14 }, queda: { opacity: 1, y: 0 }, sale: { opacity: 0, y: 8 } }} transition={RESORTE}>
               <ConSistema escenario={escenario} estados={estados[activo]} alAvanzar={avanzar} />
             </motion.div>
           </motion.div>
