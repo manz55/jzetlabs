@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent } from "react";
-import { motion } from "framer-motion";
+import { motion, type MotionValue } from "framer-motion";
 import { RESORTE } from "./movimiento";
 
 export type Opcion<Id extends string> = { id: Id; nombre: string; cuenta?: number };
@@ -13,9 +13,10 @@ type Props<Id extends string> = {
   panelId?: string;
   columnas?: string;
   apilable?: boolean;
+  progreso?: MotionValue<number>;
 };
 
-export function Selector<Id extends string>({ opciones, activa, alElegir, grupo, etiqueta, panelId, columnas, apilable = false }: Props<Id>) {
+export function Selector<Id extends string>({ opciones, activa, alElegir, grupo, etiqueta, panelId, columnas, apilable = false, progreso }: Props<Id>) {
   const botones = useRef<(HTMLButtonElement | null)[]>([]);
   const sonPestanas = Boolean(panelId);
 
@@ -54,6 +55,7 @@ export function Selector<Id extends string>({ opciones, activa, alElegir, grupo,
             className={`relative min-h-11 min-w-0 rounded-lg px-1.5 py-1.5 text-[0.76rem] font-bold leading-tight transition-colors sm:px-3 sm:text-[0.84rem] ${elegida ? "text-white" : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#09090B]"}`}
           >
             {elegida && <motion.span layoutId={grupo} aria-hidden className="absolute inset-0 rounded-lg bg-[#09090B]" transition={RESORTE} />}
+            {elegida && progreso && <motion.span aria-hidden className="absolute inset-x-2 bottom-1 h-[3px] origin-left rounded-full bg-emerald-400" style={{ scaleX: progreso }} />}
             <span className="relative">
               {nombre}
               {cuenta !== undefined && <span className={`ml-1.5 tabular-nums ${elegida ? "text-slate-300" : "text-slate-400"}`}>{cuenta}</span>}

@@ -1,13 +1,18 @@
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { MessageSquareWarning, RefreshCw, Table2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion } from "framer-motion";
+import { MessageSquareWarning, Pause, Play, RefreshCw, Table2 } from "lucide-react";
 import { quetzales } from "../formato";
 import { Contador } from "../piezas";
 import { RESORTE } from "../movimiento";
+import { Foco } from "../Foco";
 import { Selector, type Opcion } from "../Selector";
 import { ESCENARIOS, type Escenario, type EscenarioId } from "./escenarios";
 
 const PESTANAS: Opcion<EscenarioId>[] = ESCENARIOS.map(({ id, nombre }) => ({ id, nombre }));
+
+const SEGUNDOS_POR_ESCENARIO = 5;
+
+const siguiente = (id: EscenarioId) => ESCENARIOS[(ESCENARIOS.findIndex((escenario) => escenario.id === id) + 1) % ESCENARIOS.length].id;
 
 const TONOS = [
   "border-amber-300 bg-amber-50 text-amber-800 hover:border-amber-500",
@@ -17,7 +22,7 @@ const TONOS = [
 
 function AMano({ escenario }: { escenario: Escenario }) {
   return (
-    <div className="mr-3 -rotate-1 rounded-xl border border-slate-300 bg-[#F1F5F9] p-4 pb-10 sm:mr-8">
+    <Foco color="185 28 28" className="mr-3 -rotate-1 rounded-xl border border-slate-300 bg-[#F1F5F9] p-4 pb-10 sm:mr-8">
       <p className="flex flex-wrap items-center justify-between gap-2 text-[0.75rem] font-bold text-slate-600">
         <span className="uppercase tracking-[0.1em] text-[#B91C1C]">Antes, a mano</span>
         <span className="inline-flex min-w-0 items-center gap-1.5">
@@ -54,7 +59,7 @@ function AMano({ escenario }: { escenario: Escenario }) {
           </li>
         ))}
       </ul>
-    </div>
+    </Foco>
   );
 }
 
@@ -67,7 +72,7 @@ function ConSistema({ escenario, estados, alAvanzar }: { escenario: Escenario; e
   ];
 
   return (
-    <div className="relative -mt-7 ml-3 rounded-xl border-2 border-[#09090B] bg-white p-4 shadow-[0_24px_48px_-28px_rgba(9,9,11,0.55)] sm:ml-8">
+    <Foco grosorBorde={2} className="-mt-7 ml-3 rounded-xl border-2 border-[#09090B] bg-white p-4 shadow-[0_24px_48px_-28px_rgba(9,9,11,0.55)] sm:ml-8">
       <p className="flex flex-wrap items-center justify-between gap-2 text-[0.75rem] font-bold">
         <span className="uppercase tracking-[0.1em] text-[#047857]">Ya con su sistema</span>
         <span className="text-slate-500">{escenario.sistema}</span>
@@ -77,7 +82,7 @@ function ConSistema({ escenario, estados, alAvanzar }: { escenario: Escenario; e
           <div key={nombre} className="flex min-w-0 flex-col-reverse px-2.5 py-2">
             <dt className="text-[0.7rem] font-bold leading-tight text-slate-500">{nombre}</dt>
             <dd className={`text-[1.2rem] font-extrabold leading-tight tracking-[-0.02em] sm:text-[1.4rem] ${color}`}>
-              <Contador valor={valor} moneda={moneda} />
+              <Contador valor={valor} moneda={moneda} desde={0} />
             </dd>
           </div>
         ))}
@@ -113,7 +118,7 @@ function ConSistema({ escenario, estados, alAvanzar }: { escenario: Escenario; e
         ))}
       </ul>
       <p className="mt-1 text-[0.78rem] font-medium text-slate-500">Toque un estado y vea cómo cambia la caja.</p>
-    </div>
+    </Foco>
   );
 }
 
@@ -122,25 +127,69 @@ const estadosIniciales = () => Object.fromEntries(ESCENARIOS.map(({ id, registro
 export function Comparador() {
   const [activo, setActivo] = useState<EscenarioId>("clinica");
   const [estados, setEstados] = useState(estadosIniciales);
+  const [detenido, setDetenido] = useState(false);
+  const [encima, setEncima] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  const enVista = useInView(caja, { amount: 0.35 });
+  const sinMovimiento = useReducedMotion();
+  const avance = useMotionValue(0);
+  const corriendo = !detenido && !encima && enVista && !sinMovimiento;
   const escenario = ESCENARIOS.find(({ id }) => id === activo) ?? ESCENARIOS[0];
 
-  const avanzar = (indice: number) =>
+  useEffect(() => {
+    avance.set(0);
+  }, [activo, avance]);
+
+  useEffect(() => {
+    if (!corriendo) return;
+    const control = animate(avance, 1, {
+      duration: (1 - avance.get()) * SEGUNDOS_POR_ESCENARIO,
+      ease: "linear",
+      onComplete: () => setActivo(siguiente),
+    });
+    return () => control.stop();
+  }, [corriendo, activo, avance]);
+
+  const elegir = (id: EscenarioId) => {
+    setDetenido(true);
+    setActivo(id);
+  };
+
+  const avanzar = (indice: number) => {
+    setDetenido(true);
     setEstados((actuales) => ({
       ...actuales,
       [activo]: actuales[activo].map((estado, i) => (i === indice ? (estado + 1) % escenario.estados.length : estado)),
     }));
+  };
 
   return (
-    <div className="min-w-0">
-      <h2 className="mb-3 text-[1.05rem] font-extrabold text-[#09090B]">Antes a mano vs. Ya con su sistema</h2>
-      <Selector opciones={PESTANAS} activa={activo} alElegir={setActivo} grupo="escenario-comparador" etiqueta="Tipo de negocio" panelId="comparador" apilable />
-      <div id="comparador" role="tabpanel" aria-labelledby={`pestana-${activo}`} className="mt-4">
+    <div ref={caja} className="min-w-0" onMouseEnter={() => setEncima(true)} onMouseLeave={() => setEncima(false)}>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="text-[1.05rem] font-extrabold text-[#09090B]">Antes a mano vs. Ya con su sistema</h2>
+        {!sinMovimiento && (
+          <button
+            type="button"
+            onClick={() => setDetenido((actual) => !actual)}
+            aria-label={detenido ? "Reanudar el cambio automático de escenario" : "Detener el cambio automático de escenario"}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:border-[#09090B] hover:text-[#09090B]"
+          >
+            {detenido ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+          </button>
+        )}
+      </div>
+      <Selector opciones={PESTANAS} activa={activo} alElegir={elegir} grupo="escenario-comparador" etiqueta="Tipo de negocio" panelId="comparador" apilable progreso={detenido || sinMovimiento ? undefined : avance} />
+      <div id="comparador" role="tabpanel" aria-labelledby={`pestana-${activo}`} className="mt-4" style={{ perspective: 1400 }}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={activo} initial="entra" animate="queda" exit="sale">
-            <motion.div variants={{ entra: { opacity: 0, x: -14 }, queda: { opacity: 1, x: 0 }, sale: { opacity: 0, x: -14 } }} transition={RESORTE}>
+            <motion.div variants={{ entra: { opacity: 0, x: -48, rotate: -4 }, queda: { opacity: 1, x: 0, rotate: 0 }, sale: { opacity: 0, x: 48, rotate: 3, transition: { duration: 0.16 } } }} transition={{ type: "spring", stiffness: 320, damping: 26 }}>
               <AMano escenario={escenario} />
             </motion.div>
-            <motion.div className="relative" variants={{ entra: { opacity: 0, y: 14 }, queda: { opacity: 1, y: 0 }, sale: { opacity: 0, y: 8 } }} transition={RESORTE}>
+            <motion.div
+              className="relative"
+              variants={{ entra: { opacity: 0, y: 40, rotateX: -18 }, queda: { opacity: 1, y: 0, rotateX: 0 }, sale: { opacity: 0, y: 24, rotateX: 10, transition: { duration: 0.16 } } }}
+              transition={{ type: "spring", stiffness: 300, damping: 24, delay: 0.05 }}
+            >
               <ConSistema escenario={escenario} estados={estados[activo]} alAvanzar={avanzar} />
             </motion.div>
           </motion.div>

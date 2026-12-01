@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Asomo } from "@/components/marca/Asomo";
-import { WA_HOLA } from "@/data/site";
 import { AL_VERSE, ENTRADA } from "./movimiento";
+import { Pase } from "./Pase";
 
 export function Cierre() {
   return (
@@ -16,14 +16,12 @@ export function Cierre() {
                 Cuénteme cómo trabaja hoy
               </h2>
               <p className="mt-3 text-slate-300">Le digo qué conviene sistematizar primero y cuánto cuesta, por escrito.</p>
-            </div>
-            <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-              <a href={WA_HOLA} target="_blank" rel="noopener noreferrer" className="jz-boton jz-boton-verde">
-                <MessageCircle size={21} aria-hidden /> Hablar por WhatsApp
-              </a>
-              <a href="/precios/" className="jz-boton jz-boton-blanco">
+              <a href="/precios/" className="jz-boton jz-boton-blanco mt-7">
                 Ver precios <ArrowRight size={18} aria-hidden />
               </a>
+            </div>
+            <div className="shrink-0">
+              <Pase />
             </div>
           </div>
         </motion.div>

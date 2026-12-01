@@ -5,6 +5,7 @@ import { EMAIL, WHATSAPP_DISPLAY, whatsappLink } from "@/data/site";
 import { quetzales } from "./formato";
 import { AL_VERSE, ENTRADA, RESORTE } from "./movimiento";
 import { Contador, Encabezado } from "./piezas";
+import { GraficaFuga } from "./GraficaFuga";
 
 const SEMANAS_AL_ANIO = 52;
 const MESES_AL_ANIO = 12;
@@ -99,6 +100,10 @@ export function Calculadora() {
               </div>
               <p className="mt-3 text-[0.84rem] tabular-nums text-slate-500">{WHATSAPP_DISPLAY}</p>
             </div>
+          </div>
+
+          <div className="min-w-0 border-t border-slate-200 bg-white p-6 sm:p-9 lg:col-span-2">
+            <GraficaFuga perdidaMensual={clientes * montoTicket} />
           </div>
         </motion.div>
       </div>

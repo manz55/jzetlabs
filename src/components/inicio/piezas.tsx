@@ -1,11 +1,12 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { AL_VERSE, ENTRADA, RESORTE } from "./movimiento";
 import { quetzales } from "./formato";
 
-export function Contador({ valor, moneda = false, decimales = 0 }: { valor: number; moneda?: boolean; decimales?: number }) {
+export function Contador({ valor, moneda = false, decimales = 0, desde }: { valor: number; moneda?: boolean; decimales?: number; desde?: number }) {
   const sinMovimiento = useReducedMotion();
-  const actual = useMotionValue(valor);
+  const actual = useMotionValue(desde ?? valor);
+  const yaConto = useRef(desde === undefined);
   const texto = useTransform(actual, (v) => (moneda ? quetzales(v, decimales) : Math.round(v).toLocaleString("en-US")));
 
   useEffect(() => {
@@ -13,7 +14,13 @@ export function Contador({ valor, moneda = false, decimales = 0 }: { valor: numb
       actual.set(valor);
       return;
     }
-    const control = animate(actual, valor, { ...RESORTE, restDelta: 0.5 });
+    const control = animate(actual, valor, yaConto.current ? { ...RESORTE, restDelta: 0.5 } : {
+      duration: 1.1,
+      ease: [0.16, 1, 0.3, 1],
+      onComplete: () => {
+        yaConto.current = true;
+      },
+    });
     return () => control.stop();
   }, [actual, sinMovimiento, valor]);
 
