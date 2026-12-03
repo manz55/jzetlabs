@@ -102,27 +102,27 @@ export default function Portada({ controles, busqueda, alBuscar, alVerEstadia }:
             <p className="ca-suave mt-3 max-w-2xl tabular-nums">
               Tarifa por noche para sus fechas. Los precios en dólares usan un cambio de Q{QUETZALES_POR_DOLAR.toFixed(2)}. A la tarifa se suman 12% de IVA y 10% de INGUAT.
             </p>
-            <ul className="mt-10 grid gap-8">
+            <ul className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {TIPOS.map((t) => {
                 const libres = cuartosLibres(controles.hotel, t.id, entrada, salida).length;
                 const pequena = t.personas < huespedes;
                 return (
-                  <li key={t.id} className="ca-ficha grid md:grid-cols-12">
-                    <img src={t.foto} alt={t.alt} width={900} height={675} loading="lazy" className="h-full max-h-[22rem] min-h-[15rem] w-full object-cover md:col-span-5" />
-                    <div className="flex min-w-0 flex-col gap-4 p-6 md:col-span-7 lg:p-8">
+                  <li key={t.id} className="ca-ficha flex min-w-0 flex-col">
+                    <img src={t.foto} alt={t.alt} width={900} height={675} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                    <div className="flex flex-1 flex-col gap-4 p-6">
                       <div>
-                        <h3>{t.nombre}</h3>
-                        <p className="ca-suave mt-2">{t.resumen}</p>
+                        <h3 className="ca-h2-chico">{t.nombre}</h3>
+                        <p className="ca-suave mt-2 line-clamp-2 text-[0.92rem]">{t.resumen}</p>
                       </div>
-                      <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9rem] tabular-nums">
-                        <li className="flex items-center gap-2">
-                          <Users size={16} aria-hidden /> Hasta {t.personas} personas
+                      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.82rem] tabular-nums">
+                        <li className="flex items-center gap-1.5">
+                          <Users size={15} aria-hidden /> Hasta {t.personas}
                         </li>
-                        <li className="flex items-center gap-2">
-                          <BedDouble size={16} aria-hidden /> {t.cama}
+                        <li className="flex items-center gap-1.5">
+                          <BedDouble size={15} aria-hidden /> {t.cama}
                         </li>
-                        <li className="flex items-center gap-2">
-                          <Ruler size={16} aria-hidden /> {t.metros} m²
+                        <li className="flex items-center gap-1.5">
+                          <Ruler size={15} aria-hidden /> {t.metros} m²
                         </li>
                       </ul>
                       <ul className="flex flex-wrap gap-2">
@@ -132,23 +132,21 @@ export default function Portada({ controles, busqueda, alBuscar, alVerEstadia }:
                           </li>
                         ))}
                       </ul>
-                      <div className="ca-pie-ficha mt-auto flex flex-wrap items-end justify-between gap-4 pt-5">
-                        <div className="tabular-nums">
-                          <p>
-                            <span className="ca-precio">{quetzales(t.tarifa)}</span>
-                            <span className="ca-suave"> o {dolares(t.tarifa)} por noche</span>
-                          </p>
-                          <p className={`text-[0.88rem] font-semibold ${libres === 0 || pequena ? "ca-alerta" : "ca-bien"}`}>
-                            {pequena
-                              ? `No alcanza para ${textoHuespedes(huespedes)}`
-                              : libres === 0
-                                ? "Agotada en estas fechas"
-                                : libres === 1
-                                  ? "Queda 1 disponible"
-                                  : `Quedan ${libres} disponibles`}
-                          </p>
-                        </div>
-                        <button type="button" className="ca-boton ca-boton-grande" disabled={libres === 0 || pequena} aria-haspopup="dialog" onClick={() => setElegida(t.id)}>
+                      <div className="ca-pie-ficha mt-auto pt-4 tabular-nums">
+                        <p>
+                          <span className="ca-precio">{quetzales(t.tarifa)}</span>
+                          <span className="ca-suave text-[0.9rem]"> / {dolares(t.tarifa)} por noche</span>
+                        </p>
+                        <p className={`text-[0.88rem] font-semibold ${libres === 0 || pequena ? "ca-alerta" : "ca-bien"}`}>
+                          {pequena
+                            ? `No alcanza para ${textoHuespedes(huespedes)}`
+                            : libres === 0
+                              ? "Agotada en estas fechas"
+                              : libres === 1
+                                ? "Queda 1 disponible"
+                                : `Quedan ${libres} disponibles`}
+                        </p>
+                        <button type="button" className="ca-boton ca-boton-grande mt-4 w-full" disabled={libres === 0 || pequena} aria-haspopup="dialog" onClick={() => setElegida(t.id)}>
                           Reservar esta habitación
                         </button>
                       </div>
@@ -178,15 +176,16 @@ export default function Portada({ controles, busqueda, alBuscar, alVerEstadia }:
                 </li>
               ))}
             </ul>
-            <div className="mt-8 grid gap-6 md:grid-cols-3">
+            <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
               {[
                 [FOTOS.desayuno, "Desayuno con huevos estrellados, frijoles negros y salsa", "El desayuno de la casa"],
                 [FOTOS.jardin, "Jardín de patio con árboles, setos y columnas de piedra", "El jardín del segundo patio"],
                 [FOTOS.corredor, "Corredor con arcos blancos, faroles y macetas de barro", "Los corredores al atardecer"],
+                [FOTOS.arco, "El Arco de Santa Catalina sobre una calle empedrada de Antigua Guatemala", "El Arco de Santa Catalina"],
               ].map(([foto, alt, pie]) => (
-                <figure key={pie}>
-                  <img src={foto} alt={alt} width={900} height={675} loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
-                  <figcaption className="mt-3 font-semibold">{pie}</figcaption>
+                <figure key={pie} className="min-w-0">
+                  <img src={foto} alt={alt} width={900} height={900} loading="lazy" className="aspect-square w-full rounded-xl object-cover" />
+                  <figcaption className="mt-2 text-[0.85rem] font-semibold leading-snug">{pie}</figcaption>
                 </figure>
               ))}
             </div>

@@ -7,9 +7,10 @@ import junior from "@/assets/demo-hotel/junior.jpg";
 import master from "@/assets/demo-hotel/master.jpg";
 import portada from "@/assets/demo-hotel/portada.jpg";
 import corredor from "@/assets/demo-hotel/corredor.jpg";
+import arco from "@/assets/demo-hotel/arco.jpg";
 import volcan from "@/assets/demo-hotel/volcan.jpg";
 
-export const FOTOS = { corredor, desayuno, jardin, portada, volcan };
+export const FOTOS = { arco, corredor, desayuno, jardin, portada, volcan };
 
 export const HOTEL = "Casa Añil Boutique Hotel";
 export const HORA_ENTRADA = "15:00";
