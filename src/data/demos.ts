@@ -12,7 +12,7 @@ export const GRUPOS_DEMOS: { grupo: string; categoria: CategoriaDemo; demos: Dem
       { nombre: "Restaurante", href: "/demos/restaurante/", para: "Menú en línea y pedidos" },
       { nombre: "Hotel boutique", href: "/demos/hotel-boutique/", para: "Reserva directa, portal del huésped y panel de recepción" },
       { nombre: "Taller mecánico", href: "/demos/taller-mecanico/", para: "Auxilio 24/7, ¿puedo manejar así?, seguimiento por placa y panel", avisoSiempre: true },
-      { nombre: "Diario digital", href: "/demos/medio-comunicacion/", para: "Portada, última hora, secciones y boletín", avisoSiempre: true },
+      { nombre: "Diario digital", href: "/demos/medio-comunicacion/", para: "Lector completo, última hora y sala de redacción en vivo", avisoSiempre: true },
     ],
   },
   {

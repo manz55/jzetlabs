@@ -1,4 +1,3 @@
-/* Ventana con <dialog>: el foco queda dentro, Esc la cierra y también un toque afuera. */
 import { useEffect, useRef, type ReactNode, type Ref } from "react";
 
 export default function Dialogo({
@@ -34,7 +33,6 @@ export default function Dialogo({
         e.preventDefault();
         alCerrar();
       }}
-      /* solo si el navegador la cerró por su cuenta (el aviso puede llegar tarde, ya reabierta) */
       onClose={() => abierto && !ref.current?.open && alCerrar()}
       onClick={(e) => {
         if (e.target === ref.current) alCerrar();

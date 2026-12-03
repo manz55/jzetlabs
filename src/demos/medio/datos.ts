@@ -1,16 +1,10 @@
-/*
- * Contenido de "Crónica Central". El medio, las firmas y las personas citadas son inventados
- * (lo dice la banda de arriba). Las notas no atribuyen nada a funcionarios, partidos, empresas
- * ni clubes reales. Fotos de archivo de Unsplash, servidas desde su propio servidor.
- */
-
 export type SeccionId = "nacionales" | "economia" | "tecnologia" | "deportes";
 export type Vista = "portada" | SeccionId;
 
 export const SECCIONES: { id: Vista; nombre: string; lema: string }[] = [
-  { id: "portada", nombre: "Portada", lema: "" },
-  { id: "nacionales", nombre: "Nacionales", lema: "Infraestructura, ciudad, departamentos y cultura." },
-  { id: "economia", nombre: "Economía", lema: "Exportaciones, comercio, energía y el dinero de cada día." },
+  { id: "portada", nombre: "Todas", lema: "" },
+  { id: "nacionales", nombre: "Nacional", lema: "Infraestructura, ciudad, departamentos y cultura." },
+  { id: "economia", nombre: "Economía y Negocios", lema: "Exportaciones, comercio, energía y el dinero de cada día." },
   { id: "tecnologia", nombre: "Tecnología", lema: "Software, conectividad y las herramientas que cambian el trabajo." },
   { id: "deportes", nombre: "Deportes", lema: "Competencias locales, ligas de barrio y atletismo." },
 ];
@@ -26,14 +20,13 @@ export type Nota = {
   bajada: string;
   autor: string;
   cargo: string;
-  /* hace cuántos minutos se publicó, contados desde que se abre el diario */
   minutos: number;
+  publicada?: number;
   foto?: { id: string; alt: string; pie: string };
   cuerpo: string[];
 };
 
 export const NOTAS: Nota[] = [
-  /* ---------- Nacionales ---------- */
   {
     id: "paso-elevado-ingreso-sur",
     seccion: "nacionales",
@@ -165,7 +158,6 @@ export const NOTAS: Nota[] = [
     ],
   },
 
-  /* ---------- Economía ---------- */
   {
     id: "cosecha-cafe-trazabilidad",
     seccion: "economia",
@@ -255,7 +247,6 @@ export const NOTAS: Nota[] = [
     ],
   },
 
-  /* ---------- Tecnología ---------- */
   {
     id: "software-servicios-exterior",
     seccion: "tecnologia",
@@ -344,7 +335,6 @@ export const NOTAS: Nota[] = [
     ],
   },
 
-  /* ---------- Deportes ---------- */
   {
     id: "circuito-altiplano-final",
     seccion: "deportes",
@@ -431,7 +421,6 @@ export const NOTAS: Nota[] = [
     ],
   },
 
-  /* ---------- Opinión ---------- */
   {
     id: "opinion-paradas-ordenadas",
     seccion: "opinion",
@@ -482,17 +471,11 @@ export const NOTAS: Nota[] = [
   },
 ];
 
-/* tamaños de letra del lector, de menor a mayor */
 export const TAMANOS = [16, 17.5, 19, 21, 23] as const;
 
-export const porId = (id: string | null) => NOTAS.find((n) => n.id === id);
-export const NOTICIAS = NOTAS.filter((n) => n.seccion !== "opinion");
-export const OPINION = NOTAS.filter((n) => n.seccion === "opinion");
 
-/* de la más reciente a la más antigua */
 export const recientes = (lista: Nota[]) => [...lista].sort((a, b) => a.minutos - b.minutos);
 
-/* Foto de Unsplash recortada a la medida que se necesita */
 export const foto = (id: string, ancho: number, alto: number) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${ancho}&h=${alto}&q=70`;
 
@@ -500,14 +483,16 @@ export const lectura = (n: Nota) => Math.max(1, Math.ceil([n.bajada, ...n.cuerpo
 
 export const iniciales = (nombre: string) => nombre.split(" ").slice(0, 2).map((p) => p[0]).join("");
 
-/* ---------- Tiempo, siempre en hora de Guatemala ---------- */
 const ZONA = "America/Guatemala";
 const HORA = new Intl.DateTimeFormat("es-GT", { timeZone: ZONA, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const FECHA_LARGA = new Intl.DateTimeFormat("es-GT", { timeZone: ZONA, weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const FECHA_CORTA = new Intl.DateTimeFormat("es-GT", { timeZone: ZONA, weekday: "short", day: "numeric", month: "short" });
-const FECHA_NOTA = new Intl.DateTimeFormat("es-GT", { timeZone: ZONA, day: "numeric", month: "long", year: "numeric" });
 
-export const instante = (abierto: number, minutos: number) => new Date(abierto - minutos * 60_000);
+const FECHA_NUMERICA = new Intl.DateTimeFormat("es-GT", { timeZone: ZONA, day: "2-digit", month: "2-digit", year: "numeric" });
+
+export const momento = (n: Nota) => new Date(n.publicada ?? 0);
+export const horaYFecha = (d: Date) => `${HORA.format(d)}, ${FECHA_NUMERICA.format(d)}`;
+export const diaDe = (d: Date) => FECHA_NUMERICA.format(d);
 export const hora = (d: Date) => HORA.format(d);
 export const fechaLarga = (d: Date) => {
   const t = FECHA_LARGA.format(d);
@@ -517,16 +502,16 @@ export const fechaCorta = (d: Date) => {
   const t = FECHA_CORTA.format(d).replace(/\./g, "");
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
-export const fechaNota = (d: Date) => FECHA_NOTA.format(d);
 export const anio = (d: Date) => new Intl.DateTimeFormat("es-GT", { timeZone: ZONA, year: "numeric" }).format(d);
 
 export const hace = (minutos: number) => {
+  if (minutos < 1) return "Hace un momento";
   if (minutos < 60) return `Hace ${minutos} min`;
   const h = Math.floor(minutos / 60);
+  if (h >= 24) return h < 48 ? "Ayer" : `Hace ${Math.floor(h / 24)} días`;
   return h === 1 ? "Hace 1 hora" : `Hace ${h} horas`;
 };
 
-/* Indicadores de la franja superior */
 export const CAMBIO = "Q7.66";
 export const CLIMA = { ciudad: "Guatemala", grados: 21, cielo: "Parcialmente nublado" };
 

@@ -10,7 +10,6 @@ const SUAVE = "#52525B";
 const SERIF = "'Newsreader', Georgia, 'Times New Roman', serif";
 const SANS = "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
 
-/* Todo va bajo .cronica o con el prefijo cc- para no chocar con las demás demos. */
 export const ESTILOS = `
 .cronica { background: ${PAPEL}; color: ${TINTA}; font-family: ${SANS}; font-size: 16px; line-height: 1.6; font-variant-numeric: lining-nums; }
 .cronica h1, .cronica h2, .cronica h3 { color: inherit; font-family: ${SERIF}; font-weight: 700; letter-spacing: -.012em; line-height: 1.15; }
@@ -24,11 +23,9 @@ export const ESTILOS = `
 @media (max-width: 767.98px) { .cronica .cc-solo-ancho { display: none !important; } }
 @media (min-width: 768px) { .cronica .cc-solo-chico { display: none !important; } }
 
-/* ---------- logotipo ---------- */
 .cc-logo { display: inline-flex; align-items: center; gap: .34em; font-family: ${SERIF}; font-weight: 700; text-transform: uppercase; letter-spacing: -.005em; line-height: 1; white-space: nowrap; }
 .cc-logo-filete { width: .17em; height: .82em; background: ${ROJO}; }
 
-/* ---------- encabezado ---------- */
 .cc-cabeza { --mancheta: 76px; position: sticky; top: calc(-1 * var(--mancheta)); z-index: 20; background: ${PAPEL}; }
 @media (min-width: 768px) { .cc-cabeza { --mancheta: 112px; } }
 .cc-mancheta { height: var(--mancheta); border-bottom: 1px solid ${LINEA}; }
@@ -70,7 +67,6 @@ export const ESTILOS = `
 .cc-nav-buscar { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: .45rem; min-width: 46px; padding: 0 .65rem; font-size: .85rem; font-weight: 600; border-left: 1px solid #27272A; }
 .cc-nav-buscar:hover { background: #18181B; }
 
-/* ---------- textos comunes ---------- */
 .cc-antetitulo { font-size: .76rem; font-weight: 700; color: ${ROJO}; line-height: 1.4; }
 .cc-antetitulo span { color: ${SUAVE}; font-weight: 500; }
 .cc-titular a { text-decoration: none; }
@@ -91,7 +87,39 @@ export const ESTILOS = `
 .cc-ver:hover { color: ${ROJO}; }
 .cc-iniciales { display: grid; flex-shrink: 0; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 999px; background: ${TINTA}; color: #fff; font-family: ${SERIF}; font-weight: 700; font-size: .95rem; }
 
-/* ---------- portada ---------- */
+.cc-tarjeta[data-sin-foto] { grid-template-columns: minmax(0, 1fr); }
+.cc-cintillo { background: ${ROJO}; color: #fff; font-variant-numeric: tabular-nums; }
+.cc-cintillo-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .9rem; padding-block: .55rem; }
+.cronica .cc-cintillo h2 { font-family: ${SANS}; font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.cc-cintillo-nota { grid-column: 1 / -1; grid-row: 2; display: grid; min-width: 0; text-align: left; font-size: .9rem; font-weight: 600; line-height: 1.35; }
+.cc-cintillo-nota time { font-size: .74rem; font-weight: 500; opacity: .9; }
+.cc-cintillo-nota:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.cc-cintillo-turno { grid-column: 2; grid-row: 1; min-height: 28px; padding: 0 .65rem; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.cronica .cc-cintillo :focus-visible { outline-color: #fff; }
+@media (min-width: 768px) {
+  .cc-cintillo-fila { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .cc-cintillo-nota { grid-column: 2; grid-row: 1; grid-auto-flow: column; justify-content: start; align-items: baseline; column-gap: .8rem; }
+  .cc-cintillo-nota span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .cc-cintillo-turno { grid-column: 3; }
+}
+.cc-anuncio { padding-top: 1.25rem; }
+.cc-anuncio-rotulo { font-size: .68rem; font-weight: 600; color: ${SUAVE}; margin-bottom: .25rem; }
+.cc-anuncio-caja { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .85rem 1.5rem; padding: 1rem 1.25rem; color: #fff; font-size: .9rem; }
+.cc-anuncio-marca { font-family: ${SERIF}; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.cc-anuncio-caja a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 1rem; background: #fff; color: ${TINTA}; border-radius: 3px; font-size: .8rem; font-weight: 700; text-decoration: none; }
+.cc-anuncio[data-espacio="lateral"] .cc-anuncio-caja { flex-direction: column; align-items: flex-start; padding-block: 1.5rem; }
+.cc-vacio { padding-block: 3rem; color: ${SUAVE}; }
+.sala-campo { display: grid; gap: .35rem; min-width: 0; font-size: .875rem; }
+.sala-campo > span { font-weight: 700; }
+.sala-campo input, .sala-campo select, .sala-campo textarea { width: 100%; min-width: 0; min-height: 46px; padding: .6rem .75rem; background: ${PAPEL}; border: 1px solid #A1A1AA; border-radius: 4px; font-size: 16px; }
+.sala-campo textarea { resize: vertical; line-height: 1.55; }
+.sala-campo [aria-invalid="true"] { border-color: ${ROJO}; }
+.sala-campo small { font-size: .76rem; color: ${SUAVE}; }
+.sala-campo small[data-mal="true"] { color: #B91C1C; font-weight: 600; }
+.sala-accion { display: inline-flex; align-items: center; gap: .35rem; min-height: 38px; padding: 0 .85rem; background: ${PAPEL}; border: 1px solid #D4D4D8; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+.sala-accion:hover:not(:disabled) { border-color: ${TINTA}; }
+.sala-accion[aria-pressed="true"] { background: ${ROJO}; border-color: ${ROJO}; color: #fff; }
+.sala-accion:disabled { color: #71717A; }
 .cc-contenido { min-height: 75vh; padding-bottom: 2.5rem; }
 .cc-grilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 1.25rem; }
 @media (min-width: 1024px) {
@@ -154,7 +182,6 @@ export const ESTILOS = `
 @media (min-width: 640px) { .cc-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; padding-top: .6rem; } }
 @media (min-width: 1024px) { .cc-mas .cc-rejilla, .cc-esqueleto-rejilla { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* ---------- página de sección ---------- */
 .cc-seccion-titulo { padding-block: 1.5rem .9rem; border-bottom: 1px solid ${TINTA}; }
 .cc-seccion-titulo h1 { font-size: clamp(2.2rem, 7vw, 3.2rem); }
 .cc-seccion-titulo p { color: ${SUAVE}; font-size: .95rem; margin-top: .2rem; }
@@ -165,13 +192,11 @@ export const ESTILOS = `
   .cc-rejilla-seccion > .cc-tarjeta:last-child:nth-child(odd) > .cc-foto { order: 2; }
 }
 
-/* ---------- esqueleto ---------- */
 .cc-hueso { display: block; width: 100%; background: ${LINEA}; border-radius: 2px; animation: cc-late .8s ease-in-out infinite alternate; }
 @keyframes cc-late { to { opacity: .5; } }
 .cc-esqueleto-lista > div { padding-block: 1.1rem; border-bottom: 1px solid ${LINEA}; }
 .cc-esqueleto-rejilla { column-gap: 1.25rem; row-gap: 1.5rem; padding-top: 2rem; }
 
-/* ---------- boletín ---------- */
 .cc-boletin { background: ${GRIS}; border-block: 1px solid ${LINEA}; scroll-margin-top: 80px; }
 .cc-boletin-fila { display: grid; gap: 1.5rem; padding-block: 2.25rem; }
 @media (min-width: 900px) { .cc-boletin-fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: center; padding-block: 3rem; } }
@@ -201,7 +226,6 @@ export const ESTILOS = `
 .cc-confirmado-titulo { font-family: ${SERIF}; font-size: 1.35rem; font-weight: 700; line-height: 1.2; margin-bottom: .25rem; }
 .cc-confirmado p { font-size: .92rem; }
 
-/* ---------- ventanas ---------- */
 .cc-dialogo { padding: 0; border: 0; background: ${PAPEL}; color: ${TINTA}; }
 .cc-dialogo::backdrop { background: rgba(9, 9, 11, .6); }
 .cc-dialogo { overflow: hidden; }
@@ -291,7 +315,6 @@ export const ESTILOS = `
 .cc-hoja-cerrar { position: absolute; top: .75rem; right: .75rem; display: grid; place-items: center; width: 42px; height: 42px; background: ${PAPEL}; border-radius: 3px; }
 .cc-hoja-cerrar:hover { background: ${GRIS}; }
 
-/* ---------- pie ---------- */
 .cc-pie { background: ${TINTA}; color: #fff; }
 .cc-pie > .cc-ancho { padding-block: 2.75rem 1.75rem; }
 .cc-pie-marca { padding-bottom: 1.5rem; border-bottom: 1px solid #27272A; }

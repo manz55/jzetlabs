@@ -1,11 +1,8 @@
-/*
- * Boletín matutino. Valida el correo mientras se escribe, sugiere la corrección de los dominios
- * mal tecleados y confirma con una entrada animada. En la demo no se envía ni se guarda nada.
- */
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, Check, LoaderCircle } from "lucide-react";
+import { AlertCircle, Check, LoaderCircle } from "lucide-react";
 import { animate, stagger } from "animejs";
 import { sinMovimiento } from "./animar";
+import { useEdicion } from "./edicion";
 
 const CORREO = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i;
 const ERRATAS: Record<string, string> = {
@@ -69,6 +66,7 @@ export default function Boletin() {
   const [correo, setCorreo] = useState("");
   const [tocado, setTocado] = useState(false);
   const [estado, setEstado] = useState<"escribiendo" | "enviando" | "listo">("escribiendo");
+  const { suscribir } = useEdicion();
   const campo = useRef<HTMLInputElement>(null);
   const espera = useRef(0);
   useEffect(() => () => window.clearTimeout(espera.current), []);
@@ -87,7 +85,10 @@ export default function Boletin() {
       return;
     }
     setEstado("enviando");
-    espera.current = window.setTimeout(() => setEstado("listo"), 600);
+    espera.current = window.setTimeout(() => {
+      suscribir(correo);
+      setEstado("listo");
+    }, 600);
   };
 
   return (
@@ -139,7 +140,7 @@ export default function Boletin() {
                     </>
                   ) : (
                     <>
-                      Suscribirme <ArrowRight size={16} aria-hidden />
+                      Suscribirme
                     </>
                   )}
                 </button>

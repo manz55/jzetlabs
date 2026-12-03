@@ -1,8 +1,3 @@
-/*
- * Encabezado. Todo es un solo bloque pegajoso con "top" negativo: el logotipo grande se va al
- * bajar y quedan fijas la franja (fecha, dólar, clima) y la barra de secciones con el buscador.
- * Como nada cambia de tamaño, la página no brinca.
- */
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { CloudSun, DollarSign, Mail, Search } from "lucide-react";
 import { Logo } from "./Piezas";
@@ -21,7 +16,6 @@ export default function Cabecera({ vista, ahora, alElegir, alBuscar, alBoletin }
   const menu = useRef<HTMLUListElement>(null);
   const [fija, setFija] = useState(false);
 
-  /* cuando el logotipo grande ya salió de la pantalla, aparece el pequeño en la barra */
   useEffect(() => {
     const el = mancheta.current;
     if (!el) return;
@@ -30,7 +24,6 @@ export default function Cabecera({ vista, ahora, alElegir, alBuscar, alBoletin }
     return () => ojo.disconnect();
   }, []);
 
-  /* en celular el menú se desliza: la sección activa siempre queda a la vista */
   useEffect(() => {
     const caja = menu.current;
     const activo = caja?.querySelector<HTMLElement>("[aria-current]");

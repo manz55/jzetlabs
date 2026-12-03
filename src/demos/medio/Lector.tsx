@@ -1,16 +1,12 @@
-/*
- * Lectura de una nota a pantalla completa: tamaño de letra, copiar enlace, compartir por
- * WhatsApp, barra de avance y notas relacionadas. El "atrás" del celular la cierra.
- */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, Clock, Link2, MessageCircle } from "lucide-react";
+import { Check, Clock, Link2, MessageCircle, X } from "lucide-react";
 import Dialogo from "./Dialogo";
 import { Foto, Logo, Titular } from "./Piezas";
-import { NOTICIAS, TAMANOS, fechaNota, hora, iniciales, instante, lectura, nombreSeccion, recientes, type Nota } from "./datos";
+import { TAMANOS, horaYFecha, iniciales, lectura, momento, nombreSeccion, recientes, type Nota } from "./datos";
+import { useEdicion } from "./edicion";
 
 type Props = {
   nota: Nota | undefined;
-  abierto: number;
   paso: number;
   alCambiarPaso: (p: number) => void;
   alCerrar: () => void;
@@ -22,7 +18,6 @@ async function copiar(texto: string, dentro: HTMLElement) {
     await navigator.clipboard.writeText(texto);
     return true;
   } catch {
-    /* navegadores sin permiso de portapapeles: se copia desde un campo temporal */
     const campo = document.createElement("textarea");
     campo.value = texto;
     campo.setAttribute("readonly", "");
@@ -36,20 +31,19 @@ async function copiar(texto: string, dentro: HTMLElement) {
   }
 }
 
-export default function Lector({ nota, abierto, paso, alCambiarPaso, alCerrar, alAbrir }: Props) {
+export default function Lector({ nota, paso, alCambiarPaso, alCerrar, alAbrir }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const barra = useRef<HTMLSpanElement>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
   const [copiado, setCopiado] = useState<"" | "si" | "no">("");
   const id = nota?.id;
+  const { noticias } = useEdicion();
 
-  /* cada nota empieza arriba */
   useLayoutEffect(() => {
     setCopiado("");
     if (!id) return;
     caja.current?.scrollTo({ top: 0, behavior: "instant" });
     if (barra.current) barra.current.style.transform = "scaleX(0)";
-    /* un instante después, cuando la ventana ya está abierta */
     const t = window.setTimeout(() => titulo.current?.focus({ preventScroll: true }), 60);
     return () => window.clearTimeout(t);
   }, [id]);
@@ -65,9 +59,9 @@ export default function Lector({ nota, abierto, paso, alCambiarPaso, alCerrar, a
   const copiarEnlace = async () => setCopiado((await copiar(enlace, caja.current!)) ? "si" : "no");
 
   const relacionadas = nota
-    ? [...recientes(NOTICIAS.filter((n) => n.seccion === nota.seccion && n.id !== nota.id)), ...recientes(NOTICIAS.filter((n) => n.seccion !== nota.seccion && n.id !== nota.id))].slice(0, 3)
+    ? [...recientes(noticias.filter((n) => n.seccion === nota.seccion && n.id !== nota.id)), ...recientes(noticias.filter((n) => n.seccion !== nota.seccion && n.id !== nota.id))].slice(0, 3)
     : [];
-  const cuando = nota ? instante(abierto, nota.minutos) : null;
+  const cuando = nota ? momento(nota) : null;
 
   const compartir = (
     <>
@@ -99,7 +93,7 @@ export default function Lector({ nota, abierto, paso, alCambiarPaso, alCerrar, a
           <div className="cc-lector-barra">
             <div className="cc-lector-herramientas">
               <button type="button" className="cc-herramienta cc-volver" onClick={alCerrar}>
-                <ArrowLeft size={18} aria-hidden /> <span>Volver</span>
+                <X size={18} aria-hidden /> <span>Cerrar</span>
               </button>
               <Logo className="cc-lector-logo" />
               <div className="cc-lector-acciones">
@@ -135,7 +129,7 @@ export default function Lector({ nota, abierto, paso, alCambiarPaso, alCerrar, a
                 </p>
                 <p className="cc-meta">
                   <time dateTime={cuando.toISOString()}>
-                    {fechaNota(cuando)}, {hora(cuando)}
+                    {horaYFecha(cuando)}
                   </time>
                   <span className="cc-meta-lectura">
                     <Clock size={13} aria-hidden /> {lectura(nota)} min de lectura

@@ -1,17 +1,18 @@
-/* Buscador de noticias: filtra mientras se escribe, sin importar tildes ni mayúsculas. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import Dialogo from "./Dialogo";
 import { Foto, Titular } from "./Piezas";
-import { NOTAS, NOTICIAS, hace, nombreSeccion, recientes } from "./datos";
+import { hace, nombreSeccion, recientes } from "./datos";
+import { useEdicion } from "./edicion";
 
 const plano = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const INDICE = NOTAS.map((n) => ({ n, texto: plano([n.titulo, n.bajada, n.antetitulo, n.autor, nombreSeccion(n.seccion), ...n.cuerpo].join(" ")) }));
 const SUGERENCIAS = ["café", "puertos", "ciclismo", "Atitlán", "energía"];
 
 export default function Buscador({ abierto, alCerrar, alAbrir }: { abierto: boolean; alCerrar: () => void; alAbrir: (id: string) => void }) {
   const [consulta, setConsulta] = useState("");
   const campo = useRef<HTMLInputElement>(null);
+  const { activas, noticias } = useEdicion();
+  const indice = useMemo(() => activas.map((n) => ({ n, texto: plano([n.titulo, n.bajada, n.antetitulo, n.autor, nombreSeccion(n.seccion), ...n.cuerpo].join(" ")) })), [activas]);
 
   useEffect(() => {
     if (abierto) campo.current?.focus();
@@ -19,7 +20,7 @@ export default function Buscador({ abierto, alCerrar, alAbrir }: { abierto: bool
   }, [abierto]);
 
   const palabras = plano(consulta).split(/\s+/).filter(Boolean);
-  const halladas = palabras.length ? recientes(INDICE.filter((x) => palabras.every((p) => x.texto.includes(p))).map((x) => x.n)) : recientes(NOTICIAS).slice(0, 4);
+  const halladas = palabras.length ? recientes(indice.filter((x) => palabras.every((p) => x.texto.includes(p))).map((x) => x.n)) : recientes(noticias).slice(0, 4);
   const abrir = (id: string) => {
     alCerrar();
     alAbrir(id);

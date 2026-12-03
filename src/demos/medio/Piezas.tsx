@@ -1,8 +1,6 @@
-/* Piezas que se repiten en el diario: logotipo, foto, firma y tarjetas de nota. */
 import { Clock } from "lucide-react";
 import { foto, hace, lectura, type Nota } from "./datos";
 
-/* Logotipo: solo letras y un filete rojo. */
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`cc-logo ${className}`}>
@@ -13,7 +11,6 @@ export function Logo({ className = "" }: { className?: string }) {
   );
 }
 
-/* Foto con proporción fija: el hueco queda reservado desde antes de que cargue. */
 export function Foto({
   nota,
   ancho,
@@ -66,10 +63,6 @@ export function Meta({ nota, conAutor = true }: { nota: Nota; conAutor?: boolean
   );
 }
 
-/*
- * Titular que abre la nota. Es un enlace de verdad (se puede copiar o abrir en otra pestaña)
- * y su área de toque cubre toda la tarjeta.
- */
 export function Titular({
   nota,
   alAbrir,
@@ -97,10 +90,9 @@ export function Titular({
   );
 }
 
-/* Tarjeta: en celular va en fila (texto y miniatura) y desde tableta con la foto arriba. */
 export function Tarjeta({ nota, alAbrir }: { nota: Nota; alAbrir: (id: string) => void }) {
   return (
-    <article className="cc-tarjeta" data-entra>
+    <article className="cc-tarjeta" data-entra data-sin-foto={!nota.foto || undefined}>
       <Foto nota={nota} ancho={600} alto={400} tamanos="(min-width: 640px) 22rem, 7.5rem" />
       <div className="cc-tarjeta-texto">
         <p className="cc-antetitulo">{nota.antetitulo}</p>

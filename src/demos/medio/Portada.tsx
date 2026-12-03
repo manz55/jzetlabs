@@ -1,18 +1,14 @@
-/* La portada asimétrica, las páginas de sección y su esqueleto de carga. */
-import { ArrowRight } from "lucide-react";
+import type { ReactNode } from "react";
 import { Foto, Meta, Tarjeta, Titular } from "./Piezas";
-import { NOTICIAS, OPINION, SECCIONES, hace, hora, iniciales, instante, porId, recientes, type Nota, type SeccionId, type Vista } from "./datos";
+import Anuncio from "./Anuncio";
+import { SECCIONES, hace, horaYFecha, iniciales, momento, recientes, type Nota, type SeccionId, type Vista } from "./datos";
+import { useEdicion } from "./edicion";
 
-type Comunes = { abierto: number; alAbrir: (id: string) => void };
+type Comunes = { alAbrir: (id: string) => void };
 
-/* orden de la portada, decidido por la redacción */
-const PRINCIPAL = porId("paso-elevado-ingreso-sur")!;
-const SECUNDARIAS = ["exportadores-adelantan-embarques", "tejedoras-solola-exportacion", "software-servicios-exterior"].map((id) => porId(id)!);
-const EN_PORTADA = new Set([PRINCIPAL, ...SECUNDARIAS].map((n) => n.id));
 const BLOQUES: SeccionId[] = ["economia", "tecnologia", "deportes"];
 
-/* Columna de lo último: hora exacta, hace cuánto y el titular */
-function UltimaHora({ notas, titulo, abierto, alAbrir }: Comunes & { notas: Nota[]; titulo: string }) {
+function Recientes({ notas, titulo, alAbrir, children }: Comunes & { notas: Nota[]; titulo: string; children?: ReactNode }) {
   return (
     <aside className="cc-ultima" aria-label={titulo}>
       <div className="cc-rotulo">
@@ -21,11 +17,11 @@ function UltimaHora({ notas, titulo, abierto, alAbrir }: Comunes & { notas: Nota
       </div>
       <ol>
         {notas.map((n) => {
-          const cuando = instante(abierto, n.minutos);
+          const cuando = momento(n);
           return (
             <li key={n.id} data-entra>
               <p className="cc-marca">
-                <time dateTime={cuando.toISOString()}>{hora(cuando)}</time>
+                <time dateTime={cuando.toISOString()}>{horaYFecha(cuando)}</time>
                 <span>{hace(n.minutos)}</span>
               </p>
               <Titular nota={n} alAbrir={alAbrir} />
@@ -33,15 +29,17 @@ function UltimaHora({ notas, titulo, abierto, alAbrir }: Comunes & { notas: Nota
           );
         })}
       </ol>
+      {children}
     </aside>
   );
 }
 
-function Principal({ nota, alAbrir, deSeccion = false }: { nota: Nota; alAbrir: (id: string) => void; deSeccion?: boolean }) {
+function Principal({ nota, alAbrir, deSeccion = false, urgente }: Comunes & { nota: Nota; deSeccion?: boolean; urgente?: boolean }) {
+  const { idsUrgentes } = useEdicion();
   return (
     <article className="cc-principal" data-entra>
       <Foto nota={nota} ancho={deSeccion ? 1200 : 1280} alto={deSeccion ? 675 : 640} tamanos="(min-width: 1024px) 48rem, 100vw" primera decorativa={false} />
-      <p className="cc-antetitulo cc-antetitulo-principal">{nota.antetitulo}</p>
+      <p className="cc-antetitulo cc-antetitulo-principal">{(urgente ?? idsUrgentes.includes(nota.id)) ? "Última Hora" : nota.antetitulo === "Última Hora" ? "Recién publicado" : nota.antetitulo}</p>
       <Titular nota={nota} alAbrir={alAbrir} nivel="h2" />
       <p className="cc-bajada">{nota.bajada}</p>
       <Meta nota={nota} />
@@ -49,14 +47,15 @@ function Principal({ nota, alAbrir, deSeccion = false }: { nota: Nota; alAbrir: 
   );
 }
 
-function Opinion({ alAbrir }: { alAbrir: (id: string) => void }) {
+function Opinion({ alAbrir }: Comunes) {
+  const { opinion } = useEdicion();
   return (
     <aside className="cc-opinion" aria-labelledby="cc-opinion-titulo" data-entra>
       <div className="cc-rotulo">
         <h2 id="cc-opinion-titulo">Opinión y análisis</h2>
       </div>
       <ul>
-        {OPINION.map((n) => (
+        {opinion.map((n) => (
           <li key={n.id}>
             <span className="cc-iniciales" aria-hidden>
               {iniciales(n.autor)}
@@ -73,44 +72,63 @@ function Opinion({ alAbrir }: { alAbrir: (id: string) => void }) {
   );
 }
 
-export function Portada({ abierto, alAbrir }: Comunes) {
-  const ultimas = recientes(NOTICIAS.filter((n) => !EN_PORTADA.has(n.id))).slice(0, 6);
+function SinNotas() {
+  return <p className="cc-ancho cc-vacio">No hay notas publicadas en este momento.</p>;
+}
+
+export function Portada({ alAbrir }: Comunes) {
+  const { portada, noticias } = useEdicion();
+  const [principal, ...siguientes] = portada;
+  if (!principal) return <SinNotas />;
+  const secundarias = siguientes.slice(0, 3);
+  const enPortada = new Set([principal, ...secundarias].map((n) => n.id));
+  const ultimas = recientes(noticias.filter((n) => !enPortada.has(n.id))).slice(0, 5);
   return (
-    <>
-      <div className="cc-ancho">
-        <h1 className="sr-only">Crónica Central: portada</h1>
-        <div className="cc-grilla cc-grilla-alta">
-          <Principal nota={PRINCIPAL} alAbrir={alAbrir} />
-          <UltimaHora notas={ultimas} titulo="Última hora" abierto={abierto} alAbrir={alAbrir} />
-        </div>
-        <div className="cc-grilla cc-grilla-baja">
-          <div className="cc-secundarias">
-            {SECUNDARIAS.map((n) => (
-              <Tarjeta key={n.id} nota={n} alAbrir={alAbrir} />
-            ))}
-          </div>
-          <Opinion alAbrir={alAbrir} />
-        </div>
+    <div className="cc-ancho">
+      <h1 className="sr-only">Crónica Central: edición del día</h1>
+      <Anuncio id="superior" />
+      <div className="cc-grilla cc-grilla-alta">
+        <Principal nota={principal} alAbrir={alAbrir} />
+        <Recientes notas={ultimas} titulo="Lo más reciente" alAbrir={alAbrir}>
+          <Anuncio id="lateral" />
+        </Recientes>
       </div>
-    </>
+      <div className="cc-grilla cc-grilla-baja">
+        <div className="cc-secundarias">
+          {secundarias.map((n) => (
+            <Tarjeta key={n.id} nota={n} alAbrir={alAbrir} />
+          ))}
+        </div>
+        <Opinion alAbrir={alAbrir} />
+      </div>
+    </div>
   );
 }
 
-/* Lo que va después del boletín: un bloque por sección y más de Nacionales */
-export function PortadaBaja({ alAbrir, alElegir }: { alAbrir: (id: string) => void; alElegir: (v: Vista) => void }) {
+export function PortadaBaja({ alAbrir, alElegir }: Comunes & { alElegir: (v: Vista) => void }) {
+  const { portada, noticias } = useEdicion();
+  const enPortada = new Set(portada.slice(0, 4).map((n) => n.id));
+  const deSeccion = (id: SeccionId) => recientes(noticias.filter((n) => n.seccion === id && !enPortada.has(n.id)));
+  const verSeccion = (id: SeccionId) => (
+    <button type="button" className="cc-ver" onClick={() => alElegir(id)}>
+      Ver sección
+    </button>
+  );
   return (
     <>
+      <div className="cc-ancho">
+        <Anuncio id="intermedio" />
+      </div>
       <div className="cc-ancho cc-bloques">
         {BLOQUES.map((id) => {
-          const [primera, ...resto] = recientes(NOTICIAS.filter((n) => n.seccion === id && !EN_PORTADA.has(n.id))).slice(0, 3);
+          const [primera, ...resto] = deSeccion(id).slice(0, 3);
           const nombre = SECCIONES.find((s) => s.id === id)!.nombre;
+          if (!primera) return null;
           return (
             <section key={id} aria-label={nombre}>
               <div className="cc-rotulo">
                 <h2>{nombre}</h2>
-                <button type="button" className="cc-ver" onClick={() => alElegir(id)}>
-                  Ver sección <ArrowRight size={14} aria-hidden />
-                </button>
+                {verSeccion(id)}
               </div>
               <article className="cc-bloque-primera" data-entra>
                 <Foto nota={primera} ancho={600} alto={338} tamanos="(min-width: 768px) 24rem, 100vw" />
@@ -132,13 +150,11 @@ export function PortadaBaja({ alAbrir, alElegir }: { alAbrir: (id: string) => vo
 
       <div className="cc-ancho cc-mas">
         <div className="cc-rotulo">
-          <h2>Más de Nacionales</h2>
-          <button type="button" className="cc-ver" onClick={() => alElegir("nacionales")}>
-            Ver sección <ArrowRight size={14} aria-hidden />
-          </button>
+          <h2>Más de Nacional</h2>
+          {verSeccion("nacionales")}
         </div>
         <div className="cc-rejilla">
-          {recientes(NOTICIAS.filter((n) => n.seccion === "nacionales" && !EN_PORTADA.has(n.id)))
+          {deSeccion("nacionales")
             .slice(0, 4)
             .map((n) => (
               <Tarjeta key={n.id} nota={n} alAbrir={alAbrir} />
@@ -149,34 +165,36 @@ export function PortadaBaja({ alAbrir, alElegir }: { alAbrir: (id: string) => vo
   );
 }
 
-export function Seccion({ id, abierto, alAbrir }: Comunes & { id: SeccionId }) {
+export function Seccion({ id, alAbrir }: Comunes & { id: SeccionId }) {
+  const { noticias, idsUrgentes } = useEdicion();
   const seccion = SECCIONES.find((s) => s.id === id)!;
-  const [primera, ...resto] = recientes(NOTICIAS.filter((n) => n.seccion === id));
-  const deOtras = recientes(NOTICIAS.filter((n) => n.seccion !== id)).slice(0, 5);
+  const [primera, ...resto] = recientes(noticias.filter((n) => n.seccion === id));
+  const deOtras = recientes(noticias.filter((n) => n.seccion !== id)).slice(0, 5);
   return (
-    <>
-      <div className="cc-ancho">
-        <div className="cc-seccion-titulo" data-entra>
-          <h1>{seccion.nombre}</h1>
-          <p>{seccion.lema}</p>
-        </div>
+    <div className="cc-ancho">
+      <div className="cc-seccion-titulo" data-entra>
+        <h1>{seccion.nombre}</h1>
+        <p>{seccion.lema}</p>
+      </div>
+      {primera ? (
         <div className="cc-grilla cc-grilla-alta">
           <div>
-            <Principal nota={primera} alAbrir={alAbrir} deSeccion />
+            <Principal nota={primera} alAbrir={alAbrir} deSeccion urgente={idsUrgentes.includes(primera.id)} />
             <div className="cc-rejilla cc-rejilla-seccion">
               {resto.map((n) => (
                 <Tarjeta key={n.id} nota={n} alAbrir={alAbrir} />
               ))}
             </div>
           </div>
-          <UltimaHora notas={deOtras} titulo="En otras secciones" abierto={abierto} alAbrir={alAbrir} />
+          <Recientes notas={deOtras} titulo="En otras secciones" alAbrir={alAbrir} />
         </div>
-      </div>
-    </>
+      ) : (
+        <SinNotas />
+      )}
+    </div>
   );
 }
 
-/* Mientras llega la sección: la misma forma de la página, en gris */
 export function Esqueleto() {
   return (
     <div className="cc-ancho cc-esqueleto" role="status">

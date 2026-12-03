@@ -1,4 +1,3 @@
-/* Pie editorial: secciones, directorio, privacidad, pauta y créditos. */
 import { useState } from "react";
 import { X } from "lucide-react";
 import Dialogo from "./Dialogo";

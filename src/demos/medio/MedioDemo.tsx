@@ -1,33 +1,33 @@
-/*
- * Demo: "Crónica Central", diario digital de Guatemala (medio inventado; lo dice la banda de
- * arriba). Pensada para leer en el celular: encabezado fijo, secciones con esqueleto de carga,
- * lector a pantalla completa, buscador y boletín. De las piezas compartidas solo usa la banda
- * de demos. Sin dibujos en SVG: fotos, letras e iconos Lucide.
- */
 import { useEffect, useRef, useState } from "react";
 import { BandaDemos } from "../comun";
 import { sinMovimiento, useDemora, useEscalonado } from "./animar";
+import Anuncio from "./Anuncio";
 import Boletin from "./Boletin";
 import Buscador from "./Buscador";
 import Cabecera from "./Cabecera";
-import { SECCIONES, TAMANOS, porId, type Vista } from "./datos";
+import Cintillo from "./Cintillo";
+import { SECCIONES, TAMANOS, type Vista } from "./datos";
+import { ContextoEdicion, useSalaDeRedaccion } from "./edicion";
 import { ESTILOS, LETRAS } from "./estilos";
 import Lector from "./Lector";
 import Pie from "./Pie";
 import { Esqueleto, Portada, PortadaBaja, Seccion } from "./Portada";
+import Redaccion from "./Redaccion";
+import Selector, { type Espacio } from "./Selector";
 
-const GUARDADO = "jz-medio-letra";
+const LETRA_GUARDADA = "jz-medio-letra";
+const HASH_REDACCION = "#redaccion";
 
-/* la dirección dice qué se ve: #economia es una sección y #nota/... abre el lector */
-const notaDeHash = () => porId(location.hash.startsWith("#nota/") ? location.hash.slice(6) : null)?.id ?? null;
+const notaDeHash = () => (location.hash.startsWith("#nota/") ? location.hash.slice(6) : null);
+const espacioDeHash = (): Espacio => (location.hash === HASH_REDACCION ? "redaccion" : "edicion");
 const vistaDeHash = (): Vista | null => {
-  if (location.hash.startsWith("#nota/")) return null;
+  if (location.hash.startsWith("#nota/") || location.hash === HASH_REDACCION) return null;
   return SECCIONES.find((s) => `#${s.id}` === location.hash)?.id ?? "portada";
 };
 
 function pasoGuardado() {
   try {
-    const g = localStorage.getItem(GUARDADO);
+    const g = localStorage.getItem(LETRA_GUARDADA);
     const n = g === null ? 1 : Number(g);
     return Number.isInteger(n) && n >= 0 && n < TAMANOS.length ? n : 1;
   } catch {
@@ -36,8 +36,9 @@ function pasoGuardado() {
 }
 
 export default function MedioDemo() {
-  const [abierto] = useState(() => Date.now());
-  const ahora = new Date(abierto);
+  const edicion = useSalaDeRedaccion();
+  const [abierto] = useState(() => new Date());
+  const [espacio, setEspacio] = useState(espacioDeHash);
   const [vista, setVista] = useState<Vista>(() => vistaDeHash() ?? "portada");
   const [notaId, setNotaId] = useState(notaDeHash);
   const [paso, setPaso] = useState(pasoGuardado);
@@ -45,9 +46,9 @@ export default function MedioDemo() {
   const principal = useRef<HTMLElement>(null);
   const cerrando = useRef(false);
   const [lista, cargando] = useDemora(vista, 300);
-  useEscalonado(principal, lista, !cargando);
+  const enEdicion = espacio === "edicion";
+  useEscalonado(principal, `${espacio}-${lista}`, !cargando && enEdicion);
 
-  /* las letras de este diario, también cuando se llega desde otra demo sin recargar */
   useEffect(() => {
     if (document.querySelector(`link[href="${LETRAS}"]`)) return;
     const l = document.createElement("link");
@@ -56,11 +57,12 @@ export default function MedioDemo() {
     document.head.appendChild(l);
   }, []);
 
-  /* atrás y adelante del navegador */
   useEffect(() => {
     const leer = () => {
       cerrando.current = false;
       setNotaId(notaDeHash());
+      if (notaDeHash()) return;
+      setEspacio(espacioDeHash());
       const v = vistaDeHash();
       if (v) setVista(v);
     };
@@ -72,7 +74,6 @@ export default function MedioDemo() {
     };
   }, []);
 
-  /* al cambiar de sección, la lectura empieza arriba, justo bajo la barra fija */
   const alInicio = () => {
     const el = principal.current;
     if (!el) return;
@@ -81,19 +82,29 @@ export default function MedioDemo() {
     if (scrollY > destino) scrollTo({ top: destino, behavior: "instant" });
   };
 
+  const direccionDe = (v: Vista) => (v === "portada" ? location.pathname : `#${v}`);
+
   const elegir = (v: Vista) => {
     if (v !== vista) {
-      history.pushState(null, "", v === "portada" ? location.pathname : `#${v}`);
+      history.pushState(null, "", direccionDe(v));
       setVista(v);
     }
     alInicio();
   };
 
+  const irA = (destino: Espacio) => {
+    if (destino === espacio) return;
+    history.pushState(null, "", destino === "redaccion" ? HASH_REDACCION : location.pathname);
+    setEspacio(destino);
+    setVista("portada");
+    scrollTo({ top: 0, behavior: "instant" });
+  };
+
   const abrir = (id: string) => {
     const leyendo = location.hash.startsWith("#nota/");
-    /* de una nota relacionada a otra no se apila historial: "volver" regresa a la portada */
     history[leyendo ? "replaceState" : "pushState"](leyendo ? history.state : { cc: true }, "", `#nota/${id}`);
     setNotaId(id);
+    edicion.contarLectura();
   };
 
   const cerrar = () => {
@@ -103,8 +114,7 @@ export default function MedioDemo() {
       history.back();
       return;
     }
-    /* se entró directo por el enlace de la nota: no hay a dónde regresar */
-    history.replaceState(null, "", vista === "portada" ? location.pathname : `#${vista}`);
+    history.replaceState(null, "", direccionDe(vista));
     setNotaId(null);
   };
 
@@ -112,9 +122,9 @@ export default function MedioDemo() {
     const n = Math.max(0, Math.min(TAMANOS.length - 1, p));
     setPaso(n);
     try {
-      localStorage.setItem(GUARDADO, String(n));
+      localStorage.setItem(LETRA_GUARDADA, String(n));
     } catch {
-      /* sin almacenamiento: el tamaño dura mientras la página esté abierta */
+      return;
     }
   };
 
@@ -123,36 +133,44 @@ export default function MedioDemo() {
     document.getElementById("cc-correo")?.focus({ preventScroll: true });
   };
 
-  const nota = porId(notaId);
+  const nota = edicion.porId(notaId);
   useEffect(() => {
     const seccion = SECCIONES.find((s) => s.id === vista)!;
-    document.title = nota ? `${nota.titulo}, Crónica Central` : vista === "portada" ? "Crónica Central | Demo de Jzet Labs" : `${seccion.nombre}, Crónica Central`;
-  }, [nota, vista]);
+    if (nota) document.title = `${nota.titulo}, Crónica Central`;
+    else if (!enEdicion) document.title = "Sala de Redacción, Crónica Central";
+    else document.title = vista === "portada" ? "Crónica Central | Demo de Jzet Labs" : `${seccion.nombre}, Crónica Central`;
+  }, [nota, vista, enEdicion]);
 
   return (
-    <div className="cronica">
-      <style>{ESTILOS}</style>
-      <BandaDemos />
-      <Cabecera vista={vista} ahora={ahora} alElegir={elegir} alBuscar={() => setBuscando(true)} alBoletin={irAlBoletin} />
+    <ContextoEdicion value={edicion}>
+      <div className="cronica">
+        <style>{ESTILOS}</style>
+        <BandaDemos />
+        <Selector actual={espacio} contadores={{ edicion: edicion.activas.length, redaccion: edicion.urgentes.length }} ir={irA} />
 
-      <main ref={principal} aria-busy={cargando}>
-        <div className="cc-contenido">
-          {cargando ? (
-            <Esqueleto />
-          ) : lista === "portada" ? (
-            <Portada abierto={abierto} alAbrir={abrir} />
-          ) : (
-            <Seccion id={lista} abierto={abierto} alAbrir={abrir} />
-          )}
-        </div>
-        {/* siempre en el mismo lugar: la suscripción no se borra al cambiar de sección */}
-        <Boletin />
-        {!cargando && lista === "portada" && <PortadaBaja alAbrir={abrir} alElegir={elegir} />}
-      </main>
+        {enEdicion ? (
+          <>
+            <Cintillo alAbrir={abrir} />
+            <Cabecera vista={vista} ahora={abierto} alElegir={elegir} alBuscar={() => setBuscando(true)} alBoletin={irAlBoletin} />
+            <main ref={principal} aria-busy={cargando}>
+              <div className="cc-contenido">
+                {cargando ? <Esqueleto /> : lista === "portada" ? <Portada alAbrir={abrir} /> : <Seccion id={lista} alAbrir={abrir} />}
+              </div>
+              <div className="cc-ancho pb-6 empty:hidden">
+                <Anuncio id="boletin" />
+              </div>
+              <Boletin />
+              {!cargando && lista === "portada" && <PortadaBaja alAbrir={abrir} alElegir={elegir} />}
+            </main>
+            <Pie ahora={abierto} alElegir={elegir} alBoletin={irAlBoletin} />
+          </>
+        ) : (
+          <Redaccion ahora={abierto} alVerPortada={() => irA("edicion")} alAbrir={abrir} />
+        )}
 
-      <Pie ahora={ahora} alElegir={elegir} alBoletin={irAlBoletin} />
-      <Buscador abierto={buscando} alCerrar={() => setBuscando(false)} alAbrir={abrir} />
-      <Lector nota={nota} abierto={abierto} paso={paso} alCambiarPaso={cambiarPaso} alCerrar={cerrar} alAbrir={abrir} />
-    </div>
+        <Buscador abierto={buscando} alCerrar={() => setBuscando(false)} alAbrir={abrir} />
+        <Lector nota={nota} paso={paso} alCambiarPaso={cambiarPaso} alCerrar={cerrar} alAbrir={abrir} />
+      </div>
+    </ContextoEdicion>
   );
 }

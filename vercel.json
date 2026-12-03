@@ -243,6 +243,16 @@
   ],
   "redirects": [
     {
+      "source": "/demos/diario-digital",
+      "destination": "/demos/medio-comunicacion/",
+      "permanent": false
+    },
+    {
+      "source": "/demos/diario-digital/",
+      "destination": "/demos/medio-comunicacion/",
+      "permanent": false
+    },
+    {
       "source": "/demos/hotel",
       "destination": "/demos/hotel-boutique/",
       "permanent": true
