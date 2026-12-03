@@ -112,24 +112,12 @@ export function BandaDemos() {
   );
 }
 
-/* Cierre: invita a pedir una página así */
 export function CierreJzet({ demo }: { demo: string }) {
   return (
-    <footer className="bg-[#1c1714] text-white">
-      <div className="mx-auto max-w-7xl px-5 py-14 grid md:grid-cols-[1.4fr_1fr] gap-8 items-center">
-        <div>
-          <p className="text-white/60 text-sm">Esta es una demo de {demo} hecha por Jzet Labs. El negocio y los precios son de ejemplo.</p>
-          <p className="mt-2 text-[1.8rem] sm:text-[2.3rem] font-bold leading-tight font-[family-name:var(--font-titulo)]">¿Quiere una página así para su negocio?</p>
-        </div>
-        <div className="flex flex-col sm:flex-row md:justify-end gap-3">
-          <a href={whatsappLink(`Hola, Joshua. Vi la demo de ${demo} y quiero una página así para mi negocio.`)} target="_blank" rel="noopener noreferrer" className="btn btn-principal !rounded-full">
-            Escribirle a Joshua
-          </a>
-          <a href="/web" className="btn !rounded-full border border-white/25 text-white hover:bg-white/10">
-            Ver paquetes y precios
-          </a>
-        </div>
-      </div>
+    <footer className="flex justify-center bg-[#1c1714] px-5 py-14">
+      <a href={whatsappLink(`Hola, Joshua. Vi la demo de ${demo} y quiero una página así para mi negocio.`)} target="_blank" rel="noopener noreferrer" className="btn btn-principal !rounded-full !px-10">
+        ¡Escríbeme!
+      </a>
     </footer>
   );
 }
