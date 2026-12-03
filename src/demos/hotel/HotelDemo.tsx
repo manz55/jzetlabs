@@ -10,7 +10,7 @@ import Recepcion from "./Recepcion";
 import "./hotel.css";
 
 const VISTAS = [
-  { id: "portada", nombre: "La Posada", corto: "La Posada", hash: "", titulo: HOTEL, Icono: Hotel },
+  { id: "portada", nombre: "Hotel Boutique", corto: "Hotel Boutique", hash: "", titulo: HOTEL, Icono: Hotel },
   { id: "estadia", nombre: "Portal del Huésped", corto: "Huésped", hash: "#estadia", titulo: `Mi Estadía, ${HOTEL}`, Icono: KeyRound },
   { id: "recepcion", nombre: "Panel de Recepción", corto: "Recepción", hash: "#recepcion", titulo: `Recepción, ${HOTEL}`, Icono: LayoutGrid },
 ] as const;
