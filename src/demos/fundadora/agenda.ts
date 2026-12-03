@@ -1,24 +1,50 @@
-import { HORAS, NOMBRES_CLIENTAS, SERVICIOS, servicio, type Modalidad, type ServicioId } from "./datos";
+import { CUPOS_TALLER, HORAS, oferta, type Modalidad, type OfertaId } from "./datos";
 
 export type Pago = "Transferencia BI" | "Transferencia BAC" | "VisaCuotas 3" | "VisaCuotas 6";
+export type Material = "libro" | "planner" | "carpeta";
 
-export type Reserva = {
+export type Orden = {
   codigo: string;
-  servicioId: ServicioId;
-  fecha: string;
-  hora: string;
-  nombre: string;
-  whatsapp: string;
-  pago: Pago;
+  ofertaId: OfertaId;
+  cantidad: number;
+  fecha: string | null;
+  hora: string | null;
   modalidad: Modalidad | null;
-  pagada: boolean;
+  envio: string | null;
+  nombre: string;
+  empresa: string;
+  whatsapp: string;
+  nit: string;
+  pago: Pago;
+  pagadaEl: string | null;
+  cerrada: boolean;
+  creada: string;
 };
 
-export type Agenda = { sembrada: string; reservas: Reserva[]; bloqueadas: string[] };
+export type Pendiente = { id: string; texto: string; fecha: string; hora: string; hecho: boolean };
+export type TipoNota = "Clienta" | "Conferencia" | "Acuerdo";
+export type Nota = { id: string; tipo: TipoNota; texto: string; fecha: string; fijada: boolean };
+
+export type Oficina = {
+  sembrada: string;
+  ordenes: Orden[];
+  bloqueadas: string[];
+  inventario: Record<Material, number>;
+  pendientes: Pendiente[];
+  notas: Nota[];
+};
+
+export const MATERIALES: { id: Material; nombre: string; uso: string }[] = [
+  { id: "libro", nombre: "Libro Dirigir sin apagar fuegos", uso: "Va dentro del Kit Ejecutivo" },
+  { id: "planner", nombre: "Planner trimestral físico", uso: "Va dentro del Kit Ejecutivo" },
+  { id: "carpeta", nombre: "Carpetas impresas del taller", uso: "Material para el taller de zona 10" },
+];
+export const MINIMO = 5;
 
 const dos = (n: number) => String(n).padStart(2, "0");
 export const aIso = (d: Date) => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
-export const deIso = (iso: string) => new Date(`${iso}T12:00:00`);
+export const hoyIso = () => aIso(new Date());
+const deIso = (iso: string) => new Date(`${iso}T12:00:00`);
 
 export function sumarDias(iso: string, dias: number) {
   const d = deIso(iso);
@@ -30,7 +56,9 @@ export const fechaCorta = (iso: string) => iso.split("-").reverse().join("/");
 export const horaFecha = (hora: string, iso: string) => `${hora}, ${fechaCorta(iso)}`;
 export const diaSemana = (iso: string) => deIso(iso).toLocaleDateString("es-GT", { weekday: "short" }).replace(".", "");
 export const diaMes = (iso: string) => deIso(iso).toLocaleDateString("es-GT", { day: "numeric", month: "short" }).replace(".", "");
-export const quetzales = (n: number) => `Q${n.toLocaleString("en-US")}`;
+export const fechaLarga = (iso: string) => deIso(iso).toLocaleDateString("es-GT", { weekday: "long", day: "numeric", month: "long" });
+export const quetzales = (n: number) => `Q${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+export const total = (o: Orden) => oferta(o.ofertaId).precio * o.cantidad;
 
 export function diasHabiles(desde: string, cuantos: number) {
   const dias: string[] = [];
@@ -42,68 +70,30 @@ export function diasHabiles(desde: string, cuantos: number) {
   return dias;
 }
 
-function proximoDia(desde: string, diaBuscado: number, margen: number) {
-  let iso = sumarDias(desde, margen);
-  while (deIso(iso).getDay() !== diaBuscado) iso = sumarDias(iso, 1);
-  return iso;
+export function fechaTaller(oficina: Oficina) {
+  let iso = sumarDias(oficina.sembrada, 7);
+  while (deIso(iso).getDay() !== 6) iso = sumarDias(iso, 1);
+  return { fecha: iso, hora: "08:30" };
 }
 
-export function fechaTaller(agenda: Agenda, id: ServicioId) {
-  return id === "taller-precios"
-    ? { fecha: proximoDia(agenda.sembrada, 6, 5), hora: "09:00" }
-    : { fecha: proximoDia(agenda.sembrada, 3, 3), hora: "19:00" };
+export const cuposVendidos = (o: Oficina) => o.ordenes.filter((r) => r.ofertaId === "taller").reduce((n, r) => n + r.cantidad, 0);
+export const cuposLibres = (o: Oficina) => (o.bloqueadas.includes(fechaTaller(o).fecha) ? 0 : Math.max(0, CUPOS_TALLER - cuposVendidos(o)));
+export const kitsDisponibles = (o: Oficina) => Math.min(o.inventario.libro, o.inventario.planner);
+
+export const horaOcupada = (o: Oficina, fecha: string, hora: string) => o.ordenes.some((r) => r.fecha === fecha && r.hora === hora && oferta(r.ofertaId).tipo === "sesion");
+export const horasLibres = (o: Oficina, fecha: string) => (o.bloqueadas.includes(fecha) ? [] : HORAS.filter((h) => !horaOcupada(o, fecha, h)));
+
+export function disponible(o: Oficina, orden: Pick<Orden, "ofertaId" | "cantidad" | "fecha" | "hora">) {
+  const tipo = oferta(orden.ofertaId).tipo;
+  if (tipo === "kit") return orden.cantidad <= kitsDisponibles(o);
+  if (tipo === "taller") return orden.cantidad <= cuposLibres(o);
+  return horasLibres(o, orden.fecha ?? "").includes(orden.hora ?? "");
 }
 
-export const cuposVendidos = (agenda: Agenda, id: ServicioId) => agenda.reservas.filter((r) => r.servicioId === id).length;
-export const cuposLibres = (agenda: Agenda, id: ServicioId) => Math.max(0, (servicio(id).cupos ?? 0) - cuposVendidos(agenda, id));
-
-export const horaOcupada = (agenda: Agenda, fecha: string, hora: string) =>
-  agenda.reservas.some((r) => r.fecha === fecha && r.hora === hora && servicio(r.servicioId).tipo === "sesion");
-
-export const horasLibres = (agenda: Agenda, fecha: string) =>
-  agenda.bloqueadas.includes(fecha) ? [] : HORAS.filter((h) => !horaOcupada(agenda, fecha, h));
-
-export function disponible(agenda: Agenda, id: ServicioId, fecha: string, hora: string) {
-  if (servicio(id).tipo === "sesion") return horasLibres(agenda, fecha).includes(hora);
-  return !agenda.bloqueadas.includes(fecha) && cuposLibres(agenda, id) > 0;
-}
-
-export function codigoNuevo(reservas: Reserva[]) {
+export function codigoNuevo(ordenes: Orden[]) {
   const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let codigo = "";
-  do codigo = "VM-" + Array.from({ length: 5 }, () => letras[Math.floor(Math.random() * letras.length)]).join("");
-  while (reservas.some((r) => r.codigo === codigo));
+  do codigo = "CV-" + Array.from({ length: 5 }, () => letras[Math.floor(Math.random() * letras.length)]).join("");
+  while (ordenes.some((o) => o.codigo === codigo));
   return codigo;
-}
-
-export function agendaInicial(hoy: string): Agenda {
-  const agenda: Agenda = { sembrada: hoy, reservas: [], bloqueadas: [] };
-  const dias = diasHabiles(hoy, 12);
-  const pagos: Pago[] = ["Transferencia BI", "VisaCuotas 3", "Transferencia BAC", "VisaCuotas 6"];
-  const agregar = (servicioId: ServicioId, fecha: string, hora: string, pagada: boolean) => {
-    const n = agenda.reservas.length;
-    agenda.reservas.push({
-      codigo: codigoNuevo(agenda.reservas),
-      servicioId,
-      fecha,
-      hora,
-      nombre: NOMBRES_CLIENTAS[n % NOMBRES_CLIENTAS.length],
-      whatsapp: `${5000 + ((n * 137) % 900)} ${1000 + ((n * 719) % 9000)}`,
-      pago: pagos[n % pagos.length],
-      modalidad: servicio(servicioId).tipo === "sesion" ? (n % 2 ? "Videollamada" : "Presencial en zona 10") : null,
-      pagada,
-    });
-  };
-  agregar("diagnostico", dias[0], "09:00", true);
-  agregar("mentoria", dias[0], "14:30", true);
-  agregar("marca", dias[1], "10:30", false);
-  agregar("diagnostico", dias[2], "16:00", true);
-  agregar("mentoria", dias[3], "09:00", false);
-  agregar("diagnostico", dias[5], "14:30", true);
-  const vendidos: Record<string, number> = { "taller-precios": 11, "taller-whatsapp": 12 };
-  SERVICIOS.filter((s) => s.tipo === "taller").forEach((s) => {
-    const { fecha, hora } = fechaTaller(agenda, s.id);
-    for (let i = 0; i < vendidos[s.id]; i++) agregar(s.id, fecha, hora, i % 5 !== 4);
-  });
-  return agenda;
 }

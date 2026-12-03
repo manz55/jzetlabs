@@ -1,58 +1,62 @@
-import retrato from "@/assets/demo-fundadora/retrato.jpg";
-import retratoPie from "@/assets/demo-fundadora/retrato-2.jpg";
+import graduada from "@/assets/demo-cosmeticos/graduada-2.jpg";
 import mesa from "@/assets/demo-fundadora/mentoria.jpg";
 import salon from "@/assets/demo-fundadora/salon.jpg";
 import spa from "@/assets/demo-fundadora/spa.jpg";
-import graduada from "@/assets/demo-cosmeticos/graduada-2.jpg";
 
-export const FOTOS = { retrato, retratoPie, mesa };
+const unsplash = (id: string, ancho: number) => `https://images.unsplash.com/photo-${id}?w=${ancho}&q=80&auto=format&fit=crop`;
 
-export type ServicioId = "diagnostico" | "marca" | "mentoria" | "taller-precios" | "taller-whatsapp";
-export type Modalidad = "Videollamada" | "Presencial en zona 10";
-
-export type Servicio = {
-  id: ServicioId;
-  tipo: "sesion" | "taller";
-  nombre: string;
-  precio: number;
-  duracion: string;
-  detalle: string;
-  incluye: string[];
-  cupos?: number;
-  lugar?: string;
+export const FOTOS = {
+  retrato: unsplash("1684262855358-88f296a2cfc2", 1100),
+  perfil: unsplash("1684262855355-7e3ff866e6a6", 900),
+  avatar: unsplash("1684262855355-7e3ff866e6a6", 200),
+  mesa,
 };
 
-export const SERVICIOS: Servicio[] = [
-  { id: "diagnostico", tipo: "sesion", nombre: "Diagnóstico de negocio", precio: 450, duracion: "60 min", detalle: "Revisamos tus precios, tus ventas del último trimestre y de dónde llegan tus clientas.", incluye: ["Hoja de números de tu negocio", "Tres decisiones para este mes", "Grabación de la sesión"] },
-  { id: "marca", tipo: "sesion", nombre: "Sesión de marca personal", precio: 650, duracion: "90 min", detalle: "Definimos qué vendes, a quién y cómo contarlo en tu perfil sin sonar a todas.", incluye: ["Revisión de tu Instagram", "Guion de presentación", "Calendario de cuatro semanas"] },
-  { id: "mentoria", tipo: "sesion", nombre: "Mentoría mensual", precio: 1800, duracion: "4 sesiones de 60 min", detalle: "Un mes de trabajo conmigo. Eliges la fecha de la primera sesión y las otras tres las fijamos juntas.", incluye: ["Una sesión por semana", "Dudas por WhatsApp de lunes a viernes", "Cierre de mes con números"] },
-  { id: "taller-precios", tipo: "taller", nombre: "Taller presencial: precios que dejan ganancia", precio: 350, duracion: "3 horas", detalle: "Sales con el costo real de tus tres productos más vendidos y su precio nuevo.", incluye: ["Plantilla de costos", "Café y refacción", "Parqueo en el edificio"], cupos: 16, lugar: "Zona 10, Ciudad de Guatemala" },
-  { id: "taller-whatsapp", tipo: "taller", nombre: "Taller en vivo: vender por WhatsApp sin rogar", precio: 225, duracion: "2 horas", detalle: "Qué contestar cuando preguntan el precio, cómo dar seguimiento y cuándo cerrar.", incluye: ["Mensajes listos para adaptar", "Ronda de casos reales", "Grabación por siete días"], cupos: 30, lugar: "En vivo por Zoom" },
+export type OfertaId = "diagnostico" | "advisory" | "taller" | "kit";
+export type Tipo = "sesion" | "taller" | "kit";
+export type Modalidad = "Videollamada" | "Presencial en zona 10";
+
+export type Oferta = {
+  id: OfertaId;
+  tipo: Tipo;
+  nombre: string;
+  corto: string;
+  precio: number;
+  formato: string;
+  paraQuien: string;
+  incluye: string[];
+  accion: string;
+};
+
+export const OFERTAS: Oferta[] = [
+  { id: "diagnostico", tipo: "sesion", nombre: "Sesión de Diagnóstico Directivo", corto: "Diagnóstico Directivo", precio: 850, formato: "90 minutos, 1 a 1", paraQuien: "Para la fundadora que sigue resolviendo todo en persona y necesita saber qué soltar primero.", incluye: ["Auditoría de rentabilidad", "Cuello de botella operativo", "Plan de 90 días por escrito"], accion: "Agendar diagnóstico" },
+  { id: "advisory", tipo: "sesion", nombre: "Programa Advisory Trimestral", corto: "Advisory Trimestral", precio: 4500, formato: "3 meses, sesiones quincenales", paraQuien: "Para CEOs que ya tienen equipo y necesitan que la empresa funcione sin su presencia diaria.", incluye: ["Estructura de gerencias", "Tablero de KPIs", "Proyección de flujo de caja"], accion: "Agendar primera sesión" },
+  { id: "taller", tipo: "taller", nombre: "Taller Presencial Finanzas y Gobierno para Fundadoras", corto: "Taller Finanzas y Gobierno", precio: 650, formato: "Hotel Westin Camino Real, zona 10", paraQuien: "Para dueñas que quieren leer sus números y armar su primer consejo asesor.", incluye: ["Media jornada de trabajo", "Material impreso", "Café y refacción"], accion: "Apartar mi cupo" },
+  { id: "kit", tipo: "kit", nombre: "Kit Ejecutivo: libro y planner trimestral", corto: "Kit Ejecutivo", precio: 380, formato: "Envío a toda Guatemala", paraQuien: "Para quien quiere empezar a ordenar su semana de dirección desde su escritorio.", incluye: ["Libro Dirigir sin apagar fuegos", "Planner trimestral físico", "Envío a domicilio"], accion: "Comprar el kit" },
 ];
 
-export const servicio = (id: ServicioId) => SERVICIOS.find((s) => s.id === id)!;
+export const oferta = (id: OfertaId) => OFERTAS.find((o) => o.id === id)!;
 
-export const HORAS = ["09:00", "10:30", "14:30", "16:00"];
+export const CUPOS_TALLER = 18;
+export const HORAS = ["08:00", "10:00", "14:30", "16:30"];
 
-export const TRAYECTORIA = [
-  { anio: "2014", cargo: "Ejecutiva de ventas", texto: "Distribuidora de consumo masivo, con rutas en Mixco y Villa Nueva." },
-  { anio: "2018", cargo: "Jefa comercial", texto: "A cargo de un equipo de 14 personas en una cadena de tiendas de belleza." },
-  { anio: "2021", cargo: "Consultora independiente", texto: "Primeras asesorías a salones, reposterías y tiendas en línea." },
-  { anio: "2023", cargo: "Talleres en zona 10", texto: "Grupos pequeños, presenciales una vez al mes y en vivo entre semana." },
+export const LOGROS = [
+  ["+12", "años dirigiendo operaciones en Centroamérica"],
+  ["+180", "empresarias mentorizadas"],
+  ["2", "empresas fundadas en Guatemala"],
+];
+
+export const ROLES = [
+  { cargo: "Fundadora de dos empresas", texto: "Una operadora logística y una firma de formación directiva, ambas con gerencia propia." },
+  { cargo: "Consejera de directorios", texto: "Participo en consejos de empresas familiares que están ordenando su relevo y sus finanzas." },
+  { cargo: "Conferencista regional", texto: "Gremiales, cámaras y convenciones en Guatemala, El Salvador y Costa Rica." },
+  { cargo: "Mentora de empresarias", texto: "El paso de autoempleada a directora general, con números y estructura." },
 ];
 
 export const CASOS = [
-  { nombre: "Karla Orozco", negocio: "Salón de uñas en Mixco", foto: salon, resultado: "De Q9,500 a Q15,200 al mes", plazo: "En cuatro meses de mentoría", cita: "Subí tres precios con los números en la mano. Se fueron dos clientas y gané más que nunca." },
-  { nombre: "Lucía Barrios", negocio: "Spa en Antigua Guatemala", foto: spa, resultado: "Agenda llena de jueves a sábado", plazo: "Dos meses después del taller de WhatsApp", cita: "Dejé de contestar solo el precio. Ahora pregunto, ofrezco horario y pido anticipo." },
-  { nombre: "Andrea Soto", negocio: "Maquillista en Quetzaltenango", foto: graduada, resultado: "Primer curso propio con 12 alumnas", plazo: "Tras tres sesiones de marca personal", cita: "Tenía años enseñando gratis a mis amigas. Me faltaba ponerle nombre, fecha y precio." },
+  { nombre: "María Renée Arriola", empresa: "Cadena de salones, Guatemala y Mixco", foto: salon, antes: "Atendía clientas seis días a la semana", despues: "Tres sedes con administradora y ella en dirección", oferta: "advisory" as OfertaId },
+  { nombre: "Lucía Barrios", empresa: "Spa en Antigua Guatemala", foto: spa, antes: "Margen de 9% sin saber por qué", despues: "Margen de 21% en cinco meses", oferta: "diagnostico" as OfertaId },
+  { nombre: "Andrea Soto", empresa: "Academia en Quetzaltenango", foto: graduada, antes: "Ingresos que dependían de sus clases", despues: "Dos instructoras y matrícula abierta todo el año", oferta: "taller" as OfertaId },
 ];
 
-export const PREGUNTAS = [
-  { p: "¿Cómo pago?", r: "Por transferencia a Banco Industrial o BAC, o con un link de VisaCuotas en 3 o 6 cuotas. Tu espacio queda apartado y lo confirmo cuando entra el pago." },
-  { p: "¿Puedo cambiar mi horario?", r: "Sí, con 24 horas de anticipación y sin costo. Me escribes por WhatsApp y te muevo a otro espacio libre." },
-  { p: "¿Das factura?", r: "Sí, factura electrónica FEL. Solo mándame tu NIT después de reservar." },
-  { p: "¿Sirve si todavía no vendo?", r: "El diagnóstico sí, siempre que ya tengas decidido qué vas a ofrecer. La mentoría mensual la recomiendo cuando ya hay ventas que ordenar." },
-  { p: "¿Dónde son las sesiones presenciales?", r: "En una sala de trabajo en zona 10. La dirección exacta y las indicaciones de parqueo van en tu confirmación." },
-];
-
-export const NOMBRES_CLIENTAS = ["Mariela Torres", "Daniela Ortiz", "Paola Méndez", "Sofía Castillo", "Gabriela Ruano", "Ana Lucía Pineda", "Rocío Estrada", "Melissa Chacón", "Fernanda Aguilar", "Wendy Morales", "Claudia Recinos", "Jimena Solares", "Vivian Marroquín", "Heidy López", "Alejandra Cifuentes", "Karen Juárez", "Mónica Sandoval", "Brenda Alvarado", "Silvia Cordón", "Natalia Herrera", "Lourdes Samayoa", "Evelyn Pac", "Marta Julia Ríos", "Diana Escobar"];
+export const DEPARTAMENTOS = ["Guatemala", "Sacatepéquez", "Quetzaltenango", "Escuintla", "Chimaltenango", "Alta Verapaz", "Huehuetenango", "Izabal", "Petén", "Otro departamento"];

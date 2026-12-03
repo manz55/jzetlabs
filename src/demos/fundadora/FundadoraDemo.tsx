@@ -1,28 +1,23 @@
 import { useEffect, useState } from "react";
 import { BandaDemos, CierreJzet } from "../comun";
-import type { ServicioId } from "./datos";
-import { useAgenda } from "./estado";
-import Panel from "./Panel";
-import Portada from "./Portada";
-import Reserva from "./Reserva";
+import Tienda from "./Tienda";
+import BarraEspacios, { ESPACIOS, type Espacio } from "./BarraEspacios";
+import type { OfertaId } from "./datos";
+import { useOficina } from "./estado";
+import Oficina from "./Oficina";
+import Sitio from "./Sitio";
 import "./fundadora.css";
+import "./oficina.css";
 
-const VISTAS = [
-  { id: "portada", nombre: "Portada", hash: "", titulo: "Valeria Mendoza, estrategia comercial en Guatemala" },
-  { id: "reserva", nombre: "Reservar", hash: "#reservar", titulo: "Reservar con Valeria Mendoza" },
-  { id: "panel", nombre: "Panel de la fundadora", hash: "#panel", titulo: "Panel de Valeria Mendoza" },
-] as const;
-type Vista = (typeof VISTAS)[number]["id"];
-
-const vistaDelHash = (): Vista => VISTAS.find((v) => v.hash && v.hash === location.hash)?.id ?? "portada";
+const espacioDelHash = (): Espacio => ESPACIOS.find((e) => e.hash && e.hash === location.hash)?.id ?? "sitio";
 
 export default function FundadoraDemo() {
-  const controles = useAgenda();
-  const [vista, setVista] = useState(vistaDelHash);
-  const [elegido, setElegido] = useState<ServicioId>("diagnostico");
+  const controles = useOficina();
+  const [espacio, setEspacio] = useState(espacioDelHash);
+  const [elegida, setElegida] = useState<OfertaId>("diagnostico");
 
   useEffect(() => {
-    const cambio = () => setVista(vistaDelHash());
+    const cambio = () => setEspacio(espacioDelHash());
     addEventListener("hashchange", cambio);
     addEventListener("popstate", cambio);
     return () => {
@@ -32,33 +27,31 @@ export default function FundadoraDemo() {
   }, []);
 
   useEffect(() => {
-    document.title = `${VISTAS.find((v) => v.id === vista)!.titulo} | Demo de Jzet Labs`;
-  }, [vista]);
+    document.title = `${ESPACIOS.find((e) => e.id === espacio)!.titulo} | Demo de Jzet Labs`;
+  }, [espacio]);
 
-  const ir = (destino: Vista) => {
-    history.pushState(null, "", VISTAS.find((v) => v.id === destino)!.hash || location.pathname);
-    setVista(destino);
+  const ir = (destino: Espacio) => {
+    history.pushState(null, "", ESPACIOS.find((e) => e.id === destino)!.hash || location.pathname);
+    setEspacio(destino);
     window.scrollTo({ top: 0, behavior: "instant" });
   };
-  const reservar = (id?: ServicioId) => {
-    if (id) setElegido(id);
-    ir("reserva");
+  const elegir = (id: OfertaId) => {
+    setElegida(id);
+    ir("agenda");
   };
 
   return (
-    <div className="vm min-h-screen overflow-x-clip">
+    <div className="cv min-h-screen overflow-x-clip">
       <BandaDemos />
-      <div className="vm-selector print:hidden" role="group" aria-label="Vistas de la demo">
-        {VISTAS.map((v) => (
-          <button key={v.id} type="button" aria-pressed={v.id === vista} onClick={() => ir(v.id)}>{v.nombre}</button>
-        ))}
-      </div>
-      {vista === "portada" && <Portada agenda={controles.agenda} alReservar={reservar} />}
-      {vista === "reserva" && <Reserva agenda={controles.agenda} elegido={elegido} alElegir={setElegido} alReservar={controles.reservar} alVerPanel={() => ir("panel")} />}
-      {vista === "panel" && <Panel {...controles} alNueva={() => reservar()} alVerPagina={() => ir("portada")} />}
-      <div className="print:hidden">
-        <CierreJzet demo="marca personal y mentorías" />
-      </div>
+      <BarraEspacios actual={espacio} alIr={ir} />
+      {espacio === "sitio" && <Sitio oficina={controles.oficina} alElegir={elegir} />}
+      {espacio === "agenda" && <Tienda oficina={controles.oficina} elegida={elegida} alElegir={setElegida} alOrdenar={controles.ordenar} alVerOficina={() => ir("oficina")} />}
+      {espacio === "oficina" && <Oficina {...controles} alVerSitio={() => ir("sitio")} alNueva={() => ir("agenda")} />}
+      {espacio !== "oficina" && (
+        <div className="print:hidden">
+          <CierreJzet demo="marca personal ejecutiva" />
+        </div>
+      )}
     </div>
   );
 }
