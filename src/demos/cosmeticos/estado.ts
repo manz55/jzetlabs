@@ -1,124 +1,100 @@
 import { useEffect, useState } from "react";
 import {
   PRODUCTOS,
-  STOCK_BAJO,
   claveStock,
-  entrega,
-  fechasDe,
+  experiencia,
+  fecha,
   horaActual,
-  hoyIso,
+  momento,
   producto,
-  servicio,
+  tonoDe,
+  hoyIso,
   sumarDias,
-  type EntregaId,
-  type Pago,
-  type ServicioId,
+  STOCK_BAJO,
+  type Acabado,
+  type ExperienciaId,
+  type Franja,
+  type Piel,
+  type Subtono,
 } from "./datos";
 
-export type Linea = { productoId: string; tonoId: string; cantidad: number };
-export type Reserva = { servicioId: ServicioId; fecha: string; hora: string; cupos: number };
-export type Cita = Reserva & { confirmada: boolean };
-export type EstadoPedido = "nuevo" | "preparado" | "enviado";
+export type Ficha = { tonoId: string; subtono: Subtono; piel: Piel; acabado: Acabado; alergias: string };
+export type Clienta = { nombre: string; whatsapp: string; nivel: "Ámbar Gold" | "Ámbar Rosa"; puntos: number };
+export type Promo = { id: string; titulo: string; detalle: string; codigo: string; vence: string; activa: boolean };
 
-export type Cliente = { nombre: string; whatsapp: string; nit: string; direccion: string; entregaId: EntregaId; pago: Pago };
+export const ESTADOS = ["Por confirmar", "Apartado confirmado", "Cita agendada"] as const;
+export type Estado = (typeof ESTADOS)[number];
 
-export type Pedido = Cliente & {
-  codigo: string;
-  fecha: string;
-  hora: string;
-  lineas: (Linea & { precio: number })[];
-  citas: Cita[];
-  estado: EstadoPedido;
-};
+type Comun = { codigo: string; nombre: string; whatsapp: string; creada: string; hora: string; nota: string; cupon: string; estado: Estado };
+export type Apartado = Comun & { tipo: "apartado"; productoId: string; tonoId: string };
+export type Cita = Comun & { tipo: "cita"; experienciaId: ExperienciaId; fecha: string; franja: Franja; horaCita: string };
+export type Solicitud = Apartado | Cita;
 
-type Ambar = { sembrado: string; stock: Record<string, number>; bolsa: Linea[]; reservas: Reserva[]; pedidos: Pedido[] };
+export type PedidoNuevo =
+  | Pick<Apartado, "tipo" | "nombre" | "whatsapp" | "nota" | "cupon" | "productoId" | "tonoId">
+  | Pick<Cita, "tipo" | "nombre" | "whatsapp" | "nota" | "cupon" | "experienciaId" | "fecha" | "franja">;
 
-export const subtotalLineas = (lineas: Linea[]) => lineas.reduce((s, l) => s + producto(l.productoId).precio * l.cantidad, 0);
-export const subtotalReservas = (reservas: Reserva[]) => reservas.reduce((s, r) => s + servicio(r.servicioId).precio * r.cupos, 0);
-export const costoEnvio = (lineas: Linea[], id: EntregaId) => (lineas.length ? entrega(id).costo : 0);
-export const totalPedido = (p: Pedido) =>
-  p.lineas.reduce((s, l) => s + l.precio * l.cantidad, 0) + subtotalReservas(p.citas) + costoEnvio(p.lineas, p.entregaId);
+type Ambar = { sembrado: string; ficha: Ficha; stock: Record<string, number>; promos: Promo[]; activados: string[]; solicitudes: Solicitud[] };
+
+export const SOFIA: Clienta = { nombre: "Sofía Castellanos", whatsapp: "5512 4087", nivel: "Ámbar Gold", puntos: 1240 };
+export const META_PUNTOS = 2000;
+
+export const CLIENTAS: Clienta[] = [
+  SOFIA,
+  { nombre: "Andrea Morales", whatsapp: "5544 1290", nivel: "Ámbar Gold", puntos: 1675 },
+  { nombre: "María José Castillo", whatsapp: "4478 3321", nivel: "Ámbar Rosa", puntos: 620 },
+  { nombre: "Lucía Herrera", whatsapp: "5021 9087", nivel: "Ámbar Rosa", puntos: 485 },
+  { nombre: "Paola Estrada", whatsapp: "4120 7753", nivel: "Ámbar Gold", puntos: 1430 },
+];
+
+export const historial = (hoy: string) => [
+  { fecha: sumarDias(hoy, -24), hora: "16:00", titulo: "Maquillaje Social de Larga Duración", detalle: "Boda en Antigua. Usamos Arena Cálido 04 y rubor Durazno.", monto: 425 },
+  { fecha: sumarDias(hoy, -61), hora: "10:30", titulo: "Base HD Líquida, Arena Cálido 04", detalle: "Comprada en el estudio.", monto: 245 },
+  { fecha: sumarDias(hoy, -96), hora: "09:00", titulo: "Diagnóstico de Colorimetría y Tono", detalle: "Subtono cálido confirmado. Piel mixta.", monto: 175 },
+  { fecha: sumarDias(hoy, -96), hora: "09:50", titulo: "Bálsamo Labial, Canela", detalle: "Comprado en el estudio.", monto: 89 },
+];
 
 function semillas(hoy: string): Ambar {
-  const agotados = ["base:c3", "base:o2", "corrector:f1", "balsamo:cereza"];
-  const pocos = ["base:n2", "corrector:c2", "rubor:ciruela"];
+  const fijos: Record<string, number> = { "base:c3": 0, "base:o2": 0, "corrector:f1": 0, "balsamo:cereza": 0, "base:n2": 2, "corrector:c2": 2, "rubor:ciruela": 1 };
   const stock: Record<string, number> = {};
   PRODUCTOS.forEach((p) =>
     p.tonos.forEach((t, i) => {
       const clave = claveStock(p.id, t.id);
-      stock[clave] = agotados.includes(clave) ? 0 : pocos.includes(clave) ? 2 : 5 + ((i * 5 + p.precio) % 11);
+      stock[clave] = fijos[clave] ?? 4 + ((i * 5 + p.precio) % 9);
     }),
   );
-  const sabado = fechasDe("curso", hoy)[0];
-  const base = { nit: "CF", direccion: "", pago: "Transferencia BI" as Pago, entregaId: "estudio" as EntregaId, fecha: hoy };
-  const pedidos: Pedido[] = [
-    {
-      ...base,
-      codigo: "AM-1043",
-      hora: "10:42",
-      nombre: "Andrea Morales",
-      whatsapp: "5544 1290",
-      entregaId: "capital",
-      direccion: "12 calle 4-35, zona 14",
-      lineas: [
-        { productoId: "base", tonoId: "c2", cantidad: 1, precio: 245 },
-        { productoId: "balsamo", tonoId: "rosate", cantidad: 2, precio: 89 },
-      ],
-      citas: [],
-      estado: "nuevo",
-    },
-    {
-      ...base,
-      codigo: "AM-1042",
-      hora: "09:15",
-      nombre: "María José Castillo",
-      whatsapp: "4478 3321",
-      nit: "4829175-3",
-      pago: "Tarjeta con Visanet",
-      lineas: [],
-      citas: [{ servicioId: "social", fecha: hoy, hora: "16:00", cupos: 1, confirmada: false }],
-      estado: "nuevo",
-    },
-    {
-      ...base,
-      codigo: "AM-1041",
-      hora: "08:30",
-      nombre: "Lucía Herrera",
-      whatsapp: "5021 9087",
-      pago: "Transferencia BAC",
-      lineas: [{ productoId: "serum", tonoId: "unico", cantidad: 1, precio: 195 }],
-      citas: [{ servicioId: "social", fecha: hoy, hora: "11:00", cupos: 1, confirmada: true }],
-      estado: "preparado",
-    },
-    {
-      ...base,
-      codigo: "AM-1040",
-      hora: "17:05",
-      fecha: sumarDias(hoy, -1),
-      nombre: "Sofía Recinos",
-      whatsapp: "3012 6648",
-      entregaId: "departamento",
-      direccion: "4a avenida 2-18, zona 3, Quetzaltenango",
-      lineas: [{ productoId: "rubor", tonoId: "terracota", cantidad: 1, precio: 135 }],
-      citas: [],
-      estado: "enviado",
-    },
-    {
-      ...base,
-      codigo: "AM-1039",
-      hora: "12:20",
-      fecha: sumarDias(hoy, -1),
-      nombre: "Paola Estrada",
-      whatsapp: "4120 7753",
-      lineas: [],
-      citas: [{ servicioId: "curso", fecha: sabado, hora: "09:00", cupos: 5, confirmada: true }],
-      estado: "nuevo",
-    },
-  ];
-  return { sembrado: hoy, stock, bolsa: [], reservas: [], pedidos };
+  const comun = { creada: hoy, nota: "", cupon: "" };
+  return {
+    sembrado: hoy,
+    ficha: { tonoId: "c2", subtono: "Cálido", piel: "Mixta", acabado: "Luminoso natural", alergias: "Sensibilidad a fragancias fuertes." },
+    stock,
+    activados: [],
+    promos: [
+      { id: "p1", titulo: "15% en la reposición de tu base", detalle: "Al apartar el mismo tono que ya usas.", codigo: "REPOSICION15", vence: sumarDias(hoy, 28), activa: true },
+      { id: "p2", titulo: "Regalo de cumpleaños en estudio", detalle: "Un bálsamo labial al visitarnos en tu mes.", codigo: "CUMPLEAMBAR", vence: sumarDias(hoy, 60), activa: true },
+      { id: "p3", titulo: "2x1 en diagnóstico con una amiga", detalle: "Dos diagnósticos de colorimetría por el precio de uno.", codigo: "AMIGAS2X1", vence: sumarDias(hoy, 14), activa: true },
+      { id: "p4", titulo: "Ritual de piel antes de tu evento", detalle: "Q75 menos al sumarlo a un maquillaje social.", codigo: "PIELLISTA", vence: sumarDias(hoy, 45), activa: false },
+    ],
+    solicitudes: [
+      { ...comun, tipo: "apartado", codigo: "AM-2043", nombre: "Andrea Morales", whatsapp: "5544 1290", hora: "11:20", productoId: "base", tonoId: "n2", nota: "Paso a recogerlo el sábado.", estado: "Por confirmar" },
+      { ...comun, tipo: "cita", codigo: "AM-2042", nombre: "María José Castillo", whatsapp: "4478 3321", hora: "10:05", experienciaId: "social", fecha: sumarDias(hoy, 2), franja: "Por la tarde", horaCita: "", estado: "Por confirmar" },
+      { ...comun, tipo: "cita", codigo: "AM-2041", nombre: "Lucía Herrera", whatsapp: "5021 9087", hora: "08:40", experienciaId: "ritual", fecha: hoy, franja: "Por la tarde", horaCita: "16:00", estado: "Cita agendada" },
+      { ...comun, tipo: "apartado", codigo: "AM-2040", nombre: "Sofía Castellanos", whatsapp: SOFIA.whatsapp, creada: sumarDias(hoy, -1), hora: "18:15", productoId: "serum", tonoId: "unico", estado: "Apartado confirmado" },
+    ],
+  };
 }
 
-const LLAVE = "jzet-ambar-studio";
+export const resumenSolicitud = (s: Solicitud) => {
+  if (s.tipo === "apartado") return `${producto(s.productoId).nombre}, ${tonoDe(s.productoId, s.tonoId).nombre}`;
+  return experiencia(s.experienciaId).nombre;
+};
+
+export const detalleSolicitud = (s: Solicitud) => {
+  if (s.tipo === "apartado") return `Solicitado a las ${momento(s.hora, s.creada)}`;
+  return s.horaCita ? `Cita: ${momento(s.horaCita, s.fecha)}` : `Pediste ${fecha(s.fecha)}, ${s.franja.toLowerCase()}`;
+};
+
+const LLAVE = "jzet-ambar-vip";
 
 function leer(): Ambar {
   const hoy = hoyIso();
@@ -131,11 +107,6 @@ function leer(): Ambar {
   return semillas(hoy);
 }
 
-export const cuposTomados = (pedidos: Pedido[], id: ServicioId, fecha: string, hora: string) =>
-  pedidos.flatMap((p) => p.citas).reduce((s, c) => (c.servicioId === id && c.fecha === fecha && c.hora === hora ? s + c.cupos : s), 0);
-
-const mismaReserva = (a: Reserva, b: Reserva) => a.servicioId === b.servicioId && a.fecha === b.fecha && a.hora === b.hora;
-
 export function useAmbar() {
   const [ambar, setAmbar] = useState(leer);
 
@@ -147,97 +118,60 @@ export function useAmbar() {
     }
   }, [ambar]);
 
-  const existencias = (productoId: string, tonoId: string) => ambar.stock[claveStock(productoId, tonoId)] ?? 0;
-  const enBolsa = (productoId: string, tonoId: string) => ambar.bolsa.find((l) => l.productoId === productoId && l.tonoId === tonoId)?.cantidad ?? 0;
-  const cuposLibres = (r: Omit<Reserva, "cupos">) => {
-    const apartados = ambar.reservas.find((x) => mismaReserva(x, { ...r, cupos: 0 }))?.cupos ?? 0;
-    return Math.max(0, servicio(r.servicioId).capacidad - cuposTomados(ambar.pedidos, r.servicioId, r.fecha, r.hora) - apartados);
-  };
-
-  const cambiarCantidad = (productoId: string, tonoId: string, cantidad: number) =>
-    setAmbar((a) => {
-      const resto = a.bolsa.filter((l) => !(l.productoId === productoId && l.tonoId === tonoId));
-      if (cantidad <= 0) return { ...a, bolsa: resto };
-      const existe = resto.length < a.bolsa.length;
-      const nueva = { productoId, tonoId, cantidad };
-      return { ...a, bolsa: existe ? a.bolsa.map((l) => (l.productoId === productoId && l.tonoId === tonoId ? nueva : l)) : [...a.bolsa, nueva] };
-    });
-
-  const cambiarCupos = (reserva: Reserva, cupos: number) =>
-    setAmbar((a) => ({
-      ...a,
-      reservas: cupos <= 0 ? a.reservas.filter((r) => !mismaReserva(r, reserva)) : a.reservas.map((r) => (mismaReserva(r, reserva) ? { ...r, cupos } : r)),
-    }));
-
-  const cambiarPedido = (codigo: string, cambio: (p: Pedido) => Pedido) =>
-    setAmbar((a) => ({ ...a, pedidos: a.pedidos.map((p) => (p.codigo === codigo ? cambio(p) : p)) }));
-
   const hoy = hoyIso();
-  const pedidosHoy = ambar.pedidos.filter((p) => p.fecha === hoy);
-  const citas = ambar.pedidos.flatMap((p) => p.citas.map((c, indice) => ({ ...c, indice, codigo: p.codigo, nombre: p.nombre, whatsapp: p.whatsapp })));
-  const porDespachar = ambar.pedidos.filter((p) => p.lineas.length && p.estado !== "enviado").length;
-  const sinConfirmar = citas.filter((c) => !c.confirmada).length;
+  const vigentes = ambar.promos.filter((p) => p.activa && p.vence >= hoy);
+  const existencias = (productoId: string, tonoId: string) => ambar.stock[claveStock(productoId, tonoId)] ?? 0;
+  const cambiarSolicitud = (codigo: string, cambio: (s: Solicitud) => Solicitud) =>
+    setAmbar((a) => ({ ...a, solicitudes: a.solicitudes.map((s) => (s.codigo === codigo ? cambio(s) : s)) }));
+  const horaOcupada = (dia: string, hora: string) => ambar.solicitudes.some((s) => s.tipo === "cita" && s.estado === "Cita agendada" && s.fecha === dia && s.horaCita === hora);
 
   return {
     ...ambar,
+    vigentes,
     existencias,
-    enBolsa,
-    cuposLibres,
-    cambiarCantidad,
-    cambiarCupos,
-    citas,
+    horaOcupada,
     resumen: {
-      ventasHoy: pedidosHoy.reduce((s, p) => s + totalPedido(p), 0),
-      porDespachar,
-      maquillajesHoy: citas.filter((c) => c.fecha === hoy && c.servicioId === "social").length,
+      apartadosHoy: ambar.solicitudes.filter((s) => s.tipo === "apartado" && s.creada === hoy).length,
+      citas: ambar.solicitudes.filter((s) => s.tipo === "cita" && s.estado === "Cita agendada" && s.fecha >= hoy).length,
+      clientas: CLIENTAS.length,
+      vigentes: vigentes.length,
+      porAtender: ambar.solicitudes.filter((s) => s.estado === "Por confirmar").length,
       stockBajo: Object.values(ambar.stock).filter((n) => n <= STOCK_BAJO).length,
-      pendientes: porDespachar + sinConfirmar,
-      enBolsa: ambar.bolsa.reduce((s, l) => s + l.cantidad, 0) + ambar.reservas.reduce((s, r) => s + r.cupos, 0),
     },
-    agregar(productoId: string, tonoId: string) {
-      const cantidad = enBolsa(productoId, tonoId);
-      if (cantidad >= existencias(productoId, tonoId)) return false;
-      cambiarCantidad(productoId, tonoId, cantidad + 1);
+    solicitar(nueva: PedidoNuevo) {
+      const codigo = `AM-${Math.max(...ambar.solicitudes.map((s) => Number(s.codigo.slice(3)))) + 1}`;
+      const comun = { codigo, creada: hoy, hora: horaActual(), estado: "Por confirmar" as const };
+      const solicitud: Solicitud = nueva.tipo === "cita" ? { ...nueva, ...comun, horaCita: "" } : { ...nueva, ...comun };
+      setAmbar((a) => ({ ...a, activados: a.activados.filter((c) => c !== nueva.cupon), solicitudes: [solicitud, ...a.solicitudes] }));
+      return codigo;
+    },
+    confirmarApartado(s: Apartado) {
+      if (s.estado !== "Por confirmar" || !existencias(s.productoId, s.tonoId)) return;
+      const clave = claveStock(s.productoId, s.tonoId);
+      setAmbar((a) => ({
+        ...a,
+        stock: { ...a.stock, [clave]: a.stock[clave] - 1 },
+        solicitudes: a.solicitudes.map((x) => (x.codigo === s.codigo ? { ...x, estado: "Apartado confirmado" } : x)),
+      }));
+    },
+    agendarCita(codigo: string, dia: string, horaCita: string) {
+      if (horaOcupada(dia, horaCita)) return;
+      cambiarSolicitud(codigo, (s) => (s.tipo === "cita" ? { ...s, fecha: dia, horaCita, estado: "Cita agendada" } : s));
+    },
+    guardarFicha: (cambios: Partial<Ficha>) => setAmbar((a) => ({ ...a, ficha: { ...a.ficha, ...cambios } })),
+    alternarCupon: (codigo: string) =>
+      setAmbar((a) => ({ ...a, activados: a.activados.includes(codigo) ? a.activados.filter((c) => c !== codigo) : [...a.activados, codigo] })),
+    alternarPromo: (id: string) => setAmbar((a) => ({ ...a, promos: a.promos.map((p) => (p.id === id ? { ...p, activa: !p.activa } : p)) })),
+    crearPromo(promo: Omit<Promo, "id" | "activa">) {
+      if (ambar.promos.some((p) => p.codigo === promo.codigo)) return false;
+      setAmbar((a) => ({ ...a, promos: [{ ...promo, id: crypto.randomUUID(), activa: true }, ...a.promos] }));
       return true;
-    },
-    reservar(r: Omit<Reserva, "cupos">) {
-      if (!cuposLibres(r)) return false;
-      setAmbar((a) => {
-        const nueva = { ...r, cupos: 1 };
-        const existe = a.reservas.some((x) => mismaReserva(x, nueva));
-        return { ...a, reservas: existe ? a.reservas.map((x) => (mismaReserva(x, nueva) ? { ...x, cupos: x.cupos + 1 } : x)) : [...a.reservas, nueva] };
-      });
-      return true;
-    },
-    confirmarPedido(cliente: Cliente) {
-      const faltaStock = ambar.bolsa.some((l) => l.cantidad > existencias(l.productoId, l.tonoId));
-      const faltaCupo = ambar.reservas.some(
-        (r) => cuposTomados(ambar.pedidos, r.servicioId, r.fecha, r.hora) + r.cupos > servicio(r.servicioId).capacidad,
-      );
-      if (faltaStock || faltaCupo || (!ambar.bolsa.length && !ambar.reservas.length)) return null;
-      const ultimo = Math.max(...ambar.pedidos.map((p) => Number(p.codigo.slice(3))));
-      const pedido: Pedido = {
-        ...cliente,
-        codigo: `AM-${ultimo + 1}`,
-        fecha: hoyIso(),
-        hora: horaActual(),
-        lineas: ambar.bolsa.map((l) => ({ ...l, precio: producto(l.productoId).precio })),
-        citas: ambar.reservas.map((r) => ({ ...r, confirmada: false })),
-        estado: "nuevo",
-      };
-      const stock = { ...ambar.stock };
-      ambar.bolsa.forEach((l) => (stock[claveStock(l.productoId, l.tonoId)] -= l.cantidad));
-      setAmbar({ ...ambar, stock, bolsa: [], reservas: [], pedidos: [pedido, ...ambar.pedidos] });
-      return pedido;
     },
     ajustarStock: (productoId: string, tonoId: string, paso: number) =>
       setAmbar((a) => {
         const clave = claveStock(productoId, tonoId);
         return { ...a, stock: { ...a.stock, [clave]: Math.max(0, a.stock[clave] + paso) } };
       }),
-    avanzarPedido: (codigo: string) => cambiarPedido(codigo, (p) => ({ ...p, estado: p.estado === "nuevo" ? "preparado" : "enviado" })),
-    confirmarCita: (codigo: string, indice: number) =>
-      cambiarPedido(codigo, (p) => ({ ...p, citas: p.citas.map((c, i) => (i === indice ? { ...c, confirmada: true } : c)) })),
     restablecer: () => setAmbar(semillas(hoyIso())),
   };
 }

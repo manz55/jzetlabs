@@ -8,7 +8,7 @@ export const GRUPOS_DEMOS: { grupo: string; categoria: CategoriaDemo; demos: Dem
     categoria: "sitio",
     demos: [
       { nombre: "Fundadora", href: "/demos/fundadora/", para: "Marca ejecutiva, agenda con tienda y oficina de la CEO" },
-      { nombre: "Cosméticos", href: "/demos/cosmeticos/", para: "Maquillaje, skincare y estudio" },
+      { nombre: "Cosméticos", href: "/demos/cosmeticos/", para: "Catálogo, perfil VIP y estudio" },
       { nombre: "Restaurante", href: "/demos/restaurante/", para: "Menú en línea y pedidos" },
       { nombre: "Hotel boutique", href: "/demos/hotel-boutique/", para: "Reserva directa, portal del huésped y panel de recepción" },
       { nombre: "Taller mecánico", href: "/demos/taller-mecanico/", para: "Auxilio 24/7, ¿puedo manejar así?, seguimiento por placa y panel", avisoSiempre: true },

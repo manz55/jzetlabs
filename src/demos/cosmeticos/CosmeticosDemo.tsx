@@ -1,26 +1,28 @@
 import { useEffect, useState } from "react";
-import { LayoutDashboard, ShoppingBag, Store } from "lucide-react";
+import { Crown, Flower2, LayoutDashboard } from "lucide-react";
 import { BandaDemos, CierreJzet } from "../comun";
-import Bolsa from "./Bolsa";
 import { useAmbar } from "./estado";
-import Panel from "./Panel";
-import Tienda from "./Tienda";
+import Estudio from "./Estudio";
+import Marca from "./Marca";
+import Perfil from "./Perfil";
+import Solicitar, { type Interes } from "./Solicitar";
 import "./cosmeticos.css";
 
 const VISTAS = [
-  { id: "tienda", nombre: "Tienda y Estudio", hash: "", titulo: "Ámbar Cosmetics & Studio", Icono: Store },
-  { id: "bolsa", nombre: "Mi Bolsa y Citas", hash: "#bolsa", titulo: "Mi bolsa y citas en Ámbar", Icono: ShoppingBag },
-  { id: "panel", nombre: "Panel de Ámbar", hash: "#panel", titulo: "Panel de Ámbar", Icono: LayoutDashboard },
+  { id: "marca", nombre: "La Marca y Catálogo", hash: "", titulo: "Ámbar Cosmetics & Studio", Icono: Flower2 },
+  { id: "perfil", nombre: "Mi Perfil VIP", hash: "#perfil", titulo: "Mi Perfil VIP en Ámbar", Icono: Crown },
+  { id: "estudio", nombre: "Control de Estudio", hash: "#panel", titulo: "Control de Estudio de Ámbar", Icono: LayoutDashboard },
 ] as const;
 
 export type Vista = (typeof VISTAS)[number]["id"];
 
-const vistaDelHash = (): Vista => VISTAS.find((v) => v.hash && v.hash === location.hash)?.id ?? "tienda";
+const vistaDelHash = (): Vista => VISTAS.find((v) => v.hash && v.hash === location.hash)?.id ?? "marca";
 
 export default function CosmeticosDemo() {
   const ambar = useAmbar();
   const [vista, setVista] = useState(vistaDelHash);
-  const contadores: Record<Vista, number> = { tienda: 0, bolsa: ambar.resumen.enBolsa, panel: ambar.resumen.pendientes };
+  const [interes, setInteres] = useState<Interes | null>(null);
+  const contadores: Record<Vista, number> = { marca: 0, perfil: ambar.resumen.vigentes, estudio: ambar.resumen.porAtender };
 
   useEffect(() => {
     const cambio = () => setVista(vistaDelHash());
@@ -65,12 +67,21 @@ export default function CosmeticosDemo() {
           ))}
         </div>
       </nav>
-      {vista === "tienda" && <Tienda ambar={ambar} alIr={ir} />}
-      {vista === "bolsa" && <Bolsa ambar={ambar} alIr={ir} />}
-      {vista === "panel" && <Panel ambar={ambar} alIr={ir} />}
-      {vista !== "panel" && (
+      {vista === "marca" && <Marca ambar={ambar} alIr={ir} alSolicitar={setInteres} />}
+      {vista === "perfil" && <Perfil ambar={ambar} alIr={ir} alSolicitar={setInteres} />}
+      {vista === "estudio" && <Estudio ambar={ambar} alIr={ir} />}
+      <Solicitar
+        interes={interes}
+        ambar={ambar}
+        alCerrar={() => setInteres(null)}
+        alVerPerfil={() => {
+          setInteres(null);
+          ir("perfil");
+        }}
+      />
+      {vista !== "estudio" && (
         <div className="print:hidden">
-          <CierreJzet demo="tienda de cosméticos" />
+          <CierreJzet demo="marca de cosméticos y estudio" />
         </div>
       )}
     </div>
