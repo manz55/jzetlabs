@@ -76,9 +76,9 @@ export default function Bodega({ controles, nuevoDeMostrador }: { controles: Con
                 </button>
               ))}
             </div>
-            <ul className="mt-4 max-h-[44rem] divide-y divide-slate-200 overflow-y-auto border-y border-slate-200">
+            <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
               {visibles.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 pr-1">
+                <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
                   <Foto p={p} decorativa className="block h-12 w-12 shrink-0 rounded-lg bg-slate-100 object-cover" />
                   <p className="min-w-0 flex-1 basis-40">
                     <span className="block text-[0.92rem] font-bold leading-snug">{p.nombre}</span>
@@ -110,7 +110,7 @@ export default function Bodega({ controles, nuevoDeMostrador }: { controles: Con
                   <button key={f.id} type="button" className="ik-pildora" aria-pressed={cola === f.id} onClick={() => setCola(f.id)}>{f.nombre}</button>
                 ))}
               </div>
-              <ul className="mt-4 grid max-h-[34rem] gap-3 overflow-y-auto">
+              <ul className="mt-4 grid gap-3">
                 {enCola.map((p) => {
                   const obra = p.datos.entrega === "obra";
                   return (
@@ -143,7 +143,7 @@ export default function Bodega({ controles, nuevoDeMostrador }: { controles: Con
             <div className="ik-tarjeta p-5">
               <h2 className="text-[1.1rem]">Créditos por cobrar</h2>
               <p className="ik-gris ik-num mt-1 text-[0.84rem]">Constructora Los Encinos: {qz(creditoUsado(pedidos))} utilizado</p>
-              <ul className="mt-3 max-h-72 divide-y divide-slate-200 overflow-y-auto">
+              <ul className="mt-3 divide-y divide-slate-200">
                 {creditos.map((p) => (
                   <li key={p.numero} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <p className="min-w-0">
