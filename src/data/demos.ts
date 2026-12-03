@@ -7,7 +7,7 @@ export const GRUPOS_DEMOS: { grupo: string; categoria: CategoriaDemo; demos: Dem
     grupo: "Landing pages",
     categoria: "sitio",
     demos: [
-      { nombre: "Fundadora", href: "/demos/fundadora/", para: "Marca personal de una emprendedora" },
+      { nombre: "Fundadora", href: "/demos/fundadora/", para: "Marca personal, mentorías y talleres con reserva y panel" },
       { nombre: "Cosméticos", href: "/demos/cosmeticos/", para: "Marca de maquillaje con cursos" },
       { nombre: "Restaurante", href: "/demos/restaurante/", para: "Menú en línea y pedidos" },
       { nombre: "Hotel boutique", href: "/demos/hotel/", para: "Disponibilidad, habitaciones y reserva con chat" },

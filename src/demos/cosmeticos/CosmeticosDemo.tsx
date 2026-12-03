@@ -475,9 +475,6 @@ export default function CosmeticosDemo() {
                 <Brush size={20} style={{ color: DORADO }} /> Te ayudamos a escoger tu tono, sin compromiso
               </li>
             </ul>
-            <a href="/demos/fundadora/" className="mt-6 inline-flex items-center gap-1.5 border-b border-black pb-0.5 text-[0.9rem] font-semibold hover:text-[#c8781e] hover:border-[#c8781e] transition">
-              Ámbar es una de las empresas de Valeria Ríos <ArrowRight size={16} />
-            </a>
           </div>
           <img src={espejo} alt="Tocador con espejo de luces y maquillaje" className="w-full aspect-[4/3] object-cover" loading="lazy" />
         </div>

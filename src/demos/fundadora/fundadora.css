@@ -1,0 +1,125 @@
+.vm {
+  --noche: #111a29;
+  --tinta: #17202f;
+  --gris: #e9ecf0;
+  --linea: #d5dae2;
+  --texto: #4b5567;
+  --rojo: #9f2b23;
+  --verde: #1f6b4a;
+  background: #f8f9fa;
+  color: var(--texto);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.vm h1, .vm h2, .vm h3, .vm-firma { font-family: "Playfair Display", Georgia, serif; color: var(--tinta); letter-spacing: -0.01em; }
+.vm h3 { font-size: 1.3rem; line-height: 1.3; }
+.vm strong, .vm legend { color: var(--tinta); }
+
+.vm-selector { display: flex; justify-content: center; gap: 0.25rem; padding: 0.6rem 0.75rem; background: #fff; border-bottom: 1px solid var(--linea); }
+.vm-selector button { min-width: 0; min-height: 2.6rem; padding: 0.4rem 1rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600; line-height: 1.2; }
+.vm-selector button[aria-pressed="true"] { background: var(--noche); color: #fff; }
+
+.vm-nav { position: sticky; top: 0; z-index: 30; background: var(--noche); border-bottom: 1px solid rgb(255 255 255 / 0.12); color: #fff; }
+.vm-nav nav { font-size: 0.9rem; font-weight: 500; }
+.vm-nav nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.vm .vm-firma { font-size: 1.3rem; font-weight: 700; }
+.vm-nav .vm-firma, .vm .vm-noche .vm-firma { color: #fff; }
+
+.vm-boton { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; padding: 0.6rem 1.25rem; border: 1px solid var(--rojo); border-radius: 6px; background: var(--rojo); color: #fff; font-size: 0.92rem; font-weight: 700; line-height: 1.3; text-align: center; transition: filter 0.15s, transform 0.15s; }
+.vm-boton:hover { filter: brightness(1.12); }
+.vm-boton:active { transform: scale(0.98); }
+.vm-boton:disabled { cursor: not-allowed; border-color: var(--linea); background: var(--gris); color: #6b7383; filter: none; }
+.vm-boton-grande { min-height: 3.25rem; padding-inline: 1.6rem; font-size: 1rem; }
+.vm-boton-chico { min-height: 2.5rem; padding: 0.35rem 0.9rem; font-size: 0.84rem; }
+.vm-boton-linea { background: transparent; border-color: rgb(255 255 255 / 0.4); }
+.vm-boton-claro { background: #fff; border-color: var(--linea); color: var(--tinta); }
+.vm-boton-claro:hover { filter: none; border-color: var(--tinta); }
+
+.vm .vm-noche { background: var(--noche); color: #c3cad8; }
+.vm .vm-h1 { color: #fff; font-size: clamp(2.5rem, 6vw, 4.4rem); line-height: 1.04; }
+.vm-entrada { max-width: 34rem; margin-top: 1.5rem; font-size: 1.1rem; }
+.vm-siguiente { margin-top: 1.75rem; font-size: 0.92rem; color: #fff; }
+.vm figcaption { margin-top: 0.75rem; font-size: 0.85rem; }
+
+.vm-seccion { padding-block: 4.5rem; scroll-margin-top: 4rem; }
+.vm-gris { background: var(--gris); }
+.vm .vm-h2 { font-size: clamp(1.9rem, 4vw, 2.75rem); line-height: 1.12; }
+.vm-bajada { max-width: 36rem; margin-top: 0.9rem; }
+.vm-menor { font-size: 0.86rem; }
+
+.vm-lista { margin-top: 2rem; border-top: 1px solid var(--tinta); }
+.vm-fila { display: grid; gap: 1rem; padding-block: 1.75rem; border-bottom: 1px solid var(--linea); }
+.vm-fila p { margin-top: 0.35rem; }
+.vm-precio { display: grid; align-content: start; font-size: 0.86rem; }
+.vm .vm-precio strong, .vm .vm-monto { display: block; font-size: 1.75rem; line-height: 1.2; }
+@media (min-width: 900px) {
+  .vm-fila { grid-template-columns: minmax(0, 1fr) 12rem 10rem; gap: 2rem; align-items: center; }
+}
+
+.vm-tarjeta { min-width: 0; padding: 1.5rem; background: #fff; border: 1px solid var(--linea); border-radius: 10px; }
+.vm-tarjeta > p, .vm-tarjeta > h3 { margin-top: 0.6rem; }
+.vm .vm-tarjeta > h2 { font-size: 1.45rem; }
+.vm fieldset.vm-tarjeta legend { float: left; width: 100%; margin-bottom: 1rem; font-family: "Playfair Display", Georgia, serif; font-size: 1.35rem; font-weight: 700; }
+.vm fieldset.vm-tarjeta legend + * { clear: both; }
+.vm-cuando { font-weight: 700; color: var(--tinta); }
+.vm-cuando::first-letter, .vm-diaagenda p:first-child::first-letter { text-transform: uppercase; }
+.vm-cupos { margin-top: 1.25rem; font-size: 0.9rem; }
+.vm-cupos p + .vm-barra { margin-top: 0.5rem; }
+.vm-barra { height: 6px; margin-bottom: 0.5rem; overflow: hidden; border-radius: 99px; background: var(--gris); }
+.vm-barra span { display: block; height: 100%; background: var(--noche); transition: width 0.4s; }
+
+.vm-hito { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; padding-block: 1.25rem; border-top: 1px solid var(--linea); }
+.vm-hito time { font-family: "Playfair Display", Georgia, serif; font-size: 1.3rem; font-weight: 700; color: var(--tinta); }
+
+.vm-caso { overflow: hidden; background: #fff; border: 1px solid var(--linea); border-radius: 10px; }
+.vm-caso img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; }
+.vm-caso blockquote { margin-block: 1.25rem; color: var(--tinta); }
+.vm-autora { font-weight: 700; color: var(--tinta); }
+
+.vm-pregunta { border-bottom: 1px solid var(--linea); }
+.vm-pregunta summary { cursor: pointer; padding-block: 1.1rem; font-weight: 700; color: var(--tinta); }
+.vm-pregunta p { padding-bottom: 1.25rem; }
+.vm-legal { font-size: 0.88rem; }
+
+.vm-opcion { display: grid; min-width: 0; align-content: center; gap: 0.15rem; padding: 0.85rem 1rem; border: 1px solid var(--linea); border-radius: 8px; background: #fff; text-align: left; line-height: 1.35; color: var(--tinta); }
+.vm-opcion span { font-weight: 700; font-size: 0.95rem; }
+.vm-opcion small { color: var(--texto); font-size: 0.8rem; }
+.vm-opcion:hover { border-color: var(--tinta); }
+.vm-opcion[aria-pressed="true"] { background: var(--noche); border-color: var(--noche); color: #fff; }
+.vm-opcion[aria-pressed="true"] small { color: #c3cad8; }
+.vm-opcion:disabled { cursor: not-allowed; border-style: dashed; border-color: var(--linea); background: var(--gris); color: #7a8292; }
+.vm-dias { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: 0.6rem; }
+.vm-dia, .vm-hora { justify-items: center; text-align: center; padding-inline: 0.4rem; }
+.vm-hora { min-height: 3.5rem; }
+
+.vm-campo { display: grid; min-width: 0; gap: 0.35rem; font-size: 0.86rem; font-weight: 700; color: var(--tinta); }
+.vm-campo input, .vm-campo select { width: 100%; min-width: 0; min-height: 2.9rem; padding: 0.5rem 0.75rem; border: 1px solid #b9c0cc; border-radius: 6px; background: #fff; font-size: 1rem; font-weight: 500; }
+.vm-resumen { position: sticky; top: 1rem; display: grid; gap: 0.6rem; }
+.vm-error { font-size: 0.9rem; font-weight: 700; color: var(--rojo); }
+
+.vm-pase { margin-top: 1.75rem; overflow: hidden; background: #fff; border: 1px solid var(--tinta); border-radius: 10px; }
+.vm-pase header { padding: 1.5rem; background: var(--noche); color: #fff; print-color-adjust: exact; }
+.vm .vm-pase header strong { display: block; margin-top: 0.5rem; font-size: 2rem; letter-spacing: 0.08em; color: #fff; }
+.vm-pase dl { padding: 0.5rem 1.5rem; }
+.vm-pase dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding-block: 0.8rem; border-bottom: 1px solid var(--linea); }
+.vm-pase dl div:last-child { border-bottom: 0; }
+.vm-pase dd { font-weight: 700; color: var(--tinta); }
+
+.vm-kpi { display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; padding: 1.25rem; background: #fff; border: 1px solid var(--linea); border-radius: 10px; }
+.vm-kpi dt { font-size: 0.85rem; line-height: 1.35; }
+.vm-kpi dd { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; line-height: 1.1; color: var(--tinta); }
+.vm-aviso { min-height: 3.5rem; padding-block: 0.9rem; font-size: 0.9rem; font-weight: 700; color: var(--verde); }
+.vm-pildora { min-height: 2.4rem; padding: 0.3rem 0.95rem; border: 1px solid var(--linea); border-radius: 999px; font-size: 0.85rem; font-weight: 700; color: var(--tinta); }
+.vm-pildora span { margin-left: 0.35rem; font-weight: 500; opacity: 0.7; }
+.vm-pildora[aria-pressed="true"] { background: var(--noche); border-color: var(--noche); color: #fff; }
+.vm-reserva { padding-block: 1.25rem; border-top: 1px solid var(--linea); font-size: 0.94rem; }
+.vm .vm-reserva h3 { font-size: 1.15rem; }
+.vm-estado { font-size: 0.82rem; font-weight: 700; color: var(--verde); }
+.vm-estado-pendiente { color: var(--rojo); }
+.vm-diaagenda { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block: 0.65rem; border-top: 1px solid var(--linea); }
+.vm-diaagenda p:first-child { font-weight: 700; color: var(--tinta); }
+
+@media print {
+  .vm .banda-demos { display: none; }
+}
