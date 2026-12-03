@@ -1,6 +1,5 @@
-/* Cita rápida: la ventana que se abre desde Inicio para apartar sin salir de la página. */
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, CalendarCheck, Check, CircleAlert, MessageCircle, X } from "lucide-react";
+import { CalendarCheck, Check, CircleAlert, MessageCircle, X } from "lucide-react";
 import {
   MOTIVOS, PEDIATRAS, TEL_EMERGENCIAS, enlaceWhatsApp, estaLibre, faltaEnCita, fechaLarga, formatoQ, hora12, horasDelDia, mayus,
   mensajeDeCita, mesesDeEdad, motivoPor, pediatraPor, proximosDias,
@@ -49,7 +48,6 @@ export function CitaRapida({ clinica, pedido, alCerrar, alPortal }: { clinica: C
     ventana.current?.scrollTo({ top: 0 });
   }
 
-  /* un cambio en cualquier campo quita el aviso */
   const poner = (cambio: (v: string) => void) => (e: { target: { value: string } }) => {
     cambio(e.target.value);
     setAviso("");
@@ -104,7 +102,7 @@ export function CitaRapida({ clinica, pedido, alCerrar, alPortal }: { clinica: C
                 <MessageCircle size={18} aria-hidden /> Enviar confirmación por WhatsApp
               </a>
               <button type="button" className="pa-btn pa-contorno" onClick={alPortal}>
-                Ver el carné en Portal Padres <ArrowRight size={18} aria-hidden />
+                Ver el carné en Portal Padres
               </button>
             </div>
           </>

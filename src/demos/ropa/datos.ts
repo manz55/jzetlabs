@@ -1,9 +1,3 @@
-/*
- * Datos de la demo "Vértice Studio": catálogo, existencias por talla, la orden en
- * curso y las órdenes recibidas. Tienda, Outfit y Panel leen y escriben aquí mismo,
- * y se guarda en el navegador (también se actualiza entre pestañas).
- * Fotos libres de Unsplash (src/assets/demo-ropa/FUENTES.md).
- */
 import { useEffect, useState } from "react";
 import cargo from "@/assets/demo-ropa/cargo.jpg";
 import mezclilla from "@/assets/demo-ropa/chaqueta-mezclilla.jpg";
@@ -37,7 +31,6 @@ export type Producto = {
   categoria: Categoria;
   precio: number;
   foto: string;
-  /** qué parte de la foto se ve al recortar */
   foco: string;
   detalle: string;
 };
@@ -56,10 +49,8 @@ export const PRODUCTOS: Producto[] = [
   { id: "mochila", nombre: "Mochila urbana", categoria: "accesorios", precio: 229, foto: mochila, foco: "50% 50%", detalle: "Compartimiento principal y bolsa frontal." },
 ];
 export const productoDe = (id: string) => PRODUCTOS.find((p) => p.id === id)!;
-/** las 8 prendas del catálogo; los accesorios se ofrecen al armar el outfit */
 export const CATALOGO = PRODUCTOS.filter((p) => p.categoria !== "accesorios");
 
-/* ---------- reglas de la tienda ---------- */
 export const DESCUENTO_OUTFIT = 0.15;
 export type Zona = "ciudad" | "departamentos";
 export const ENVIOS: Record<Zona, { nombre: string; precio: number; plazo: string }> = {
@@ -76,10 +67,8 @@ export const HORARIO = "Lunes a sábado, de 9:00 a 18:00";
 
 const redondear = (n: number) => Math.round(n * 100) / 100;
 export const qz = (n: number) => `Q${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-/** para las cifras animadas, que cuentan en centavos enteros */
 export const enCentavos = (c: number) => qz(c / 100);
 
-/* ---------- estado ---------- */
 export type Pieza = { id: string; talla: Talla };
 export type Linea = Pieza & { cantidad: number };
 export type Combo = { clave: string; piezas: Pieza[]; cantidad: number };
@@ -168,7 +157,6 @@ function inicial(): Estado {
   };
 }
 
-/* ---------- cuentas ---------- */
 export const unidadesEnOrden = (e: Estado) =>
   e.lineas.reduce((s, l) => s + l.cantidad, 0) + e.combos.reduce((s, c) => s + c.cantidad * c.piezas.length, 0);
 
@@ -177,9 +165,7 @@ export const apartadas = (e: Estado, id: string, talla: Talla) =>
   e.combos.reduce((s, c) => s + c.cantidad * c.piezas.filter((p) => p.id === id && p.talla === talla).length, 0);
 
 export const existencia = (e: Estado, id: string, talla: Talla) => e.stock[id]?.[talla] ?? 0;
-/** lo que todavía se puede agregar */
 export const libres = (e: Estado, id: string, talla: Talla) => Math.max(0, existencia(e, id, talla) - apartadas(e, id, talla));
-/** la orden pide más de lo que hay (por ejemplo, si el panel bajó la existencia) */
 export const sinCupo = (e: Estado, p: Pieza) => apartadas(e, p.id, p.talla) > existencia(e, p.id, p.talla);
 
 export const precioCombo = (e: Estado, piezas: Pieza[]) => {
@@ -218,7 +204,6 @@ export function textoDeOrden(o: Orden) {
   ].join("\n");
 }
 
-/* ---------- guardado ---------- */
 const CLAVE = "demo-vertice-v1";
 
 function leerGuardado(texto: string | null): Estado | null {
@@ -248,7 +233,6 @@ export function useVertice() {
     try {
       localStorage.setItem(CLAVE, JSON.stringify(estado));
     } catch {
-      /* sin espacio o en modo privado: sigue funcionando sin guardar */
     }
   }, [estado]);
 
@@ -272,7 +256,6 @@ export function useVertice() {
       return { ...e, lineas };
     });
 
-  /** cambia una línea; subir solo si queda existencia, 0 la quita */
   const ponerLinea = (id: string, talla: Talla, cantidad: number) =>
     setEstado((e) => {
       const actual = e.lineas.find((l) => l.id === id && l.talla === talla);
@@ -301,7 +284,6 @@ export function useVertice() {
 
   const ponerDatos = (cambio: Partial<Cliente>) => setEstado((e) => ({ ...e, datos: { ...e.datos, ...cambio } }));
 
-  /** registra la orden en curso, aparta las existencias y deja la bandeja vacía */
   const registrar = (): Orden | null => {
     const e = estado;
     const piezas: Pieza[] = [...e.lineas, ...e.combos.flatMap((c) => c.piezas)];
@@ -325,7 +307,6 @@ export function useVertice() {
       ordenes: e.ordenes.map((o) => (o.numero === numero ? { ...o, estado: SIGUIENTE_ESTADO[o.estado]?.a ?? o.estado } : o)),
     }));
 
-  /** cancelar devuelve las prendas a la existencia */
   const cancelar = (numero: string) =>
     setEstado((e) => {
       const orden = e.ordenes.find((o) => o.numero === numero);

@@ -1,6 +1,5 @@
-/* Vista "Servicios y Citas": portada, compromisos, diagnóstico capilar, catálogo y sucursales. */
 import { useRef, useState } from "react";
-import { ArrowRight, Check, Clock, FileSignature, FlaskConical, Leaf, MapPin, Navigation, Plus, ShieldCheck } from "lucide-react";
+import { Check, Clock, FileSignature, FlaskConical, Leaf, MapPin, Navigation, Plus, ShieldCheck } from "lucide-react";
 import { useAlVer, useCarga, useEscalonado } from "./animar";
 import {
   CATEGORIAS, DIAGNOSTICO, EQUIPO, ESTADOS_PELO, FOTOS, OBJETIVOS, SERVICIOS, SUCURSALES,
@@ -74,7 +73,7 @@ function Portada({ citas, suc, alSuc, alAgendar, alDiagnostico }: { citas: Cita[
           </h1>
           <div className="al-portada-botones">
             <button type="button" className="al-btn al-terra al-grande" onClick={alAgendar}>
-              Agendar cita <ArrowRight size={18} aria-hidden />
+              Agendar cita
             </button>
             <button type="button" className="al-btn al-linea al-grande" onClick={alDiagnostico}>
               Diagnosticar mi cabello
@@ -220,7 +219,7 @@ function Diagnostico({ elegidos, alAgregar, alAgendar }: { elegidos: ServicioId[
                 alAgendar();
               }}
             >
-              {agregado ? "Elegir hora" : "Agendar con esta recomendación"} <ArrowRight size={18} aria-hidden />
+              {agregado ? "Elegir hora" : "Agendar con esta recomendación"}
             </button>
             <p className="al-resultado-nota">El precio final se cierra por escrito en su diagnóstico, antes de iniciar.</p>
           </div>

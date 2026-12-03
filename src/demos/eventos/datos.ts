@@ -246,7 +246,6 @@ export function useImperial() {
     try {
       localStorage.setItem(CLAVE, JSON.stringify(estado));
     } catch {
-      // almacenamiento bloqueado: el estado vive solo en memoria
     }
   }, [estado]);
 
@@ -265,7 +264,6 @@ export function useImperial() {
     [estado.ordenes],
   );
 
-  // la ocupación se pondera por precio de renta, no por cantidad de piezas
   const ocupacion = useCallback(
     (fecha: string) => {
       const todo = IDS.reduce((s, id) => s + ARTICULOS[id].total * ARTICULOS[id].precio, 0);

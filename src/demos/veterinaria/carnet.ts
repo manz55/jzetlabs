@@ -3,9 +3,9 @@ import { ultimasAplicaciones } from "./expediente";
 
 export function vigencia(proxima: string) {
   const dias = diasHasta(proxima);
-  if (dias < 0) return { texto: "Vencido", clase: "hv-chip-vencida", borde: "border-l-[#DC2626]" };
-  if (dias <= 14) return { texto: "Refuerzo próximo", clase: "hv-chip-pronto", borde: "border-l-[#EA580C]" };
-  return { texto: "Vigente", clase: "hv-chip-bien", borde: "border-l-[#0D9488]" };
+  if (dias < 0) return { texto: "Vencido", clase: "hv-chip-vencida" };
+  if (dias <= 14) return { texto: "Refuerzo próximo", clase: "hv-chip-pronto" };
+  return { texto: "Vigente", clase: "hv-chip-bien" };
 }
 
 export const pesoActual = (mascota: Mascota) => {

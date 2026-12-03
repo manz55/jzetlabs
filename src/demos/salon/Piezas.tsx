@@ -1,9 +1,7 @@
-/* Piezas pequeñas que usan las tres vistas: el logotipo, las fotos y las cifras que cuentan. */
 import { useRef, useState } from "react";
 import { useCifra } from "./animar";
 import { foto, qz } from "./datos";
 
-/* logotipo solo con letras */
 export function Logo() {
   return (
     <span className="al-logo">

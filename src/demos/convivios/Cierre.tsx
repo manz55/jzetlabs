@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
-import { Banknote, Check, ChefHat, CircleCheck, CircleDollarSign, Copy, Landmark, PackagePlus, ReceiptText, TicketCheck } from "lucide-react";
+import { Check, ChefHat, CircleCheck, Copy, PackagePlus, ReceiptText } from "lucide-react";
+import { Atajos, Kpis, Modulos } from "../panel";
 import { CONVIVIO, STANDS, diaLargo, qz, reporteWhatsApp, resumen, type Feria, type Filtro } from "./datos";
 import { FiltroStands } from "./Piezas";
 
@@ -18,10 +19,12 @@ async function copiar(texto: string) {
   }
 }
 
+const TEMA = { tinta: "#18181B", linea: "#EAE2D8", radio: "1rem" };
 const COLUMNAS = ["Iniciales", "Vendidas", "Sobrantes", "Efectivo", "Transferencia", "Total"];
 
 export function Cierre({ feria, alCaja, alDespacho, alStock }: { feria: Feria; alCaja: () => void; alDespacho: () => void; alStock: () => void }) {
   const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [modulo, setModulo] = useState<"liquidacion" | "mensaje">("liquidacion");
   const [copia, setCopia] = useState<"" | "lista" | "fallo">("");
   const r = resumen(feria);
   const reporte = reporteWhatsApp(feria);
@@ -37,11 +40,6 @@ export function Cierre({ feria, alCaja, alDespacho, alStock }: { feria: Feria; a
 
   const enviar = async () => setCopia((await copiar(reporte)) ? "lista" : "fallo");
 
-  const indicadores = [
-    { nombre: "Efectivo en caja", valor: qz(r.efectivo), nota: "Debe coincidir al contar", icono: Banknote },
-    { nombre: "Transferencias BI/BAC", valor: qz(transferencias), nota: `BI ${qz(r.bi)}, BAC ${qz(r.bac)}`, icono: Landmark },
-  ];
-
   return (
     <div className="tf-ancho !max-w-[90rem] py-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -50,22 +48,6 @@ export function Cierre({ feria, alCaja, alDespacho, alStock }: { feria: Feria; a
           <p className="mt-1 text-sm font-semibold text-[#6B6560] first-letter:uppercase">
             {diaLargo()}, cuadre para la junta directiva de {CONVIVIO.lugar}
           </p>
-        </div>
-        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-          <button type="button" onClick={alCaja} className="tf-boton tf-linea">
-            <ReceiptText size={16} aria-hidden /> Hacer Pedido / Caja
-          </button>
-          <button type="button" onClick={alDespacho} className="tf-boton tf-linea">
-            <ChefHat size={16} aria-hidden /> Vista de Stands
-            {r.pendientes > 0 && <span className="tf-cuenta">{r.pendientes}</span>}
-          </button>
-          <button type="button" onClick={alStock} className="tf-boton tf-linea">
-            <PackagePlus size={16} aria-hidden /> Cargar porciones
-          </button>
-          <button type="button" onClick={enviar} className="tf-boton tf-verde !min-h-12 max-sm:order-first max-sm:w-full">
-            {copia === "lista" ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
-            {copia === "lista" ? "Reporte copiado" : "Copiar reporte de cierre para WhatsApp"}
-          </button>
         </div>
       </div>
 
@@ -89,39 +71,39 @@ export function Cierre({ feria, alCaja, alDespacho, alStock }: { feria: Feria; a
         </p>
       )}
 
-      <dl className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-4">
-        <div className="min-w-0 rounded-2xl bg-[#18181B] p-4 text-white lg:p-5">
-          <dt className="flex items-start justify-between gap-2 text-sm font-bold text-white/75">
-            Total recaudado
-            <CircleDollarSign size={18} aria-hidden className="shrink-0" />
-          </dt>
-          <dd className="mt-2 text-2xl font-extrabold lg:text-3xl">{qz(r.total)}</dd>
-          <dd className="mt-1 text-xs font-semibold text-white/65">{r.cobrados} tickets cobrados</dd>
-        </div>
-        {indicadores.map(({ nombre, valor, nota, icono: Icono }) => (
-          <div key={nombre} className="tf-tarjeta p-4 lg:p-5">
-            <dt className="flex items-start justify-between gap-2 text-sm font-bold text-[#52525B]">
-              {nombre}
-              <Icono size={18} aria-hidden className="shrink-0 text-[#B91C1C]" />
-            </dt>
-            <dd className="mt-2 text-2xl font-extrabold text-[#18181B] lg:text-3xl">{valor}</dd>
-            <dd className="mt-1 text-xs font-semibold text-[#6B6560]">{nota}</dd>
-          </div>
-        ))}
-        <div className="tf-tarjeta p-4 lg:p-5">
-          <dt className="flex items-start justify-between gap-2 text-sm font-bold text-[#52525B]">
-            Tickets despachados vs. pendientes
-            <TicketCheck size={18} aria-hidden className="shrink-0 text-[#B91C1C]" />
-          </dt>
-          <dd className="mt-2 text-2xl font-extrabold lg:text-3xl">
-            <span className="text-[#15803D]">{r.entregados}</span> <span className="text-base font-bold text-[#6B6560]">vs.</span> <span className={r.pendientes ? "text-[#B91C1C]" : "text-[#18181B]"}>{r.pendientes}</span>
-          </dd>
-          <dd className="mt-1 text-xs font-semibold text-[#6B6560]">{r.pendientes ? "Faltan órdenes por entregar" : "Todo entregado"}</dd>
-        </div>
-      </dl>
+      <div className="mt-5">
+        <Kpis
+          tema={TEMA}
+          items={[
+            { etiqueta: "Total recaudado", valor: qz(r.total), nota: `${r.cobrados} tickets cobrados` },
+            { etiqueta: "Efectivo en caja", valor: qz(r.efectivo), nota: "debe coincidir al contar" },
+            { etiqueta: "Transferencias BI y BAC", valor: qz(transferencias), nota: `BI ${qz(r.bi)}, BAC ${qz(r.bac)}` },
+            { etiqueta: "Tickets despachados", valor: r.entregados, nota: r.pendientes ? `${r.pendientes} pendientes de entregar` : "todo entregado" },
+          ]}
+        />
+        <Atajos
+          tema={TEMA}
+          items={[
+            { texto: copia === "lista" ? "Reporte copiado" : "Copiar reporte para WhatsApp", Icono: copia === "lista" ? Check : Copy, alTocar: enviar },
+            { texto: "Hacer pedido en caja", Icono: ReceiptText, alTocar: alCaja },
+            { texto: "Ver pedidos de stands", Icono: ChefHat, alTocar: alDespacho },
+            { texto: "Cargar porciones", Icono: PackagePlus, alTocar: alStock },
+          ]}
+        />
+        <Modulos
+          tema={TEMA}
+          actual={modulo}
+          alCambiar={setModulo}
+          items={[
+            { id: "liquidacion", nombre: "Liquidación por stand" },
+            { id: "mensaje", nombre: "Mensaje para la directiva" },
+          ]}
+        />
+      </div>
 
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-12">
-        <section aria-labelledby="tf-liquidacion" className="tf-tarjeta p-4 sm:p-6 xl:col-span-8">
+      <div>
+        {modulo === "liquidacion" && (
+        <section aria-labelledby="tf-liquidacion" className="tf-tarjeta min-w-0 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="tf-liquidacion" className="text-xl font-extrabold">Liquidación por Stand</h2>
             <FiltroStands actual={filtro} alElegir={setFiltro} etiqueta="Filtrar la liquidación por puesto" />
@@ -181,11 +163,14 @@ export function Cierre({ feria, alCaja, alDespacho, alStock }: { feria: Feria; a
           </div>
           <p className="mt-3 text-xs font-semibold text-[#6B6560]">Iniciales es el total cargado a cada platillo en Gestión de Menú.</p>
         </section>
+        )}
 
-        <section aria-labelledby="tf-reporte" className="tf-tarjeta p-5 xl:col-span-4">
+        {modulo === "mensaje" && (
+        <section aria-labelledby="tf-reporte" className="tf-tarjeta mx-auto max-w-2xl p-6">
           <h2 id="tf-reporte" className="text-xl font-extrabold">Mensaje para la directiva</h2>
           <pre tabIndex={0} aria-label="Vista previa del mensaje" className={`mt-4 max-h-[28rem] overflow-y-auto whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-[#DCF8C6] p-4 font-[inherit] text-[0.82rem] leading-relaxed text-[#111B21] ${copia === "lista" ? "ring-2 ring-[#15803D]" : ""}`}>{reporte}</pre>
         </section>
+        )}
       </div>
     </div>
   );

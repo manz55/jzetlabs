@@ -1,9 +1,6 @@
-/*
- * Vista "Panel Salón": lo que usan la dueña y los coloristas. Cifras del día, citas por estado,
- * estación o lavacabezas, la fórmula aplicada (que pasa al expediente) y el aviso por WhatsApp.
- */
 import { useRef, useState, type FormEvent } from "react";
-import { Check, CheckCircle2, ChevronDown, FlaskConical, MessageCircle } from "lucide-react";
+import { CalendarPlus, Check, CheckCircle2, ChevronDown, ClipboardList, FlaskConical, Inbox, MessageCircle, Palette } from "lucide-react";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "../panel";
 import { useEscalonado } from "./animar";
 import {
   ESTACIONES, NOMBRE_ESTADO, OXIDANTES, POROSIDADES, SUCURSALES,
@@ -11,6 +8,9 @@ import {
   type Atelier, type Cita, type Formula,
 } from "./datos";
 import { Cifra } from "./Piezas";
+
+const TEMA = { tinta: "#3a2a22", linea: "#e6dcd3", radio: ".9rem" };
+type ModuloSalon = "hoy" | "proximas" | "retoques";
 
 export type FiltroPanel = "todas" | "en-sillon" | "por-confirmar" | "completada";
 
@@ -21,21 +21,29 @@ const FILTROS: { id: FiltroPanel; nombre: string }[] = [
   { id: "completada", nombre: "Completadas" },
 ];
 
-export function Panel({ atelier, filtro, alFiltrar, alVer }: { atelier: Atelier; filtro: FiltroPanel; alFiltrar: (f: FiltroPanel) => void; alVer: (clienta: string) => void }) {
+export function Panel({ atelier, filtro, alFiltrar, alVer, alAgendar }: { atelier: Atelier; filtro: FiltroPanel; alFiltrar: (f: FiltroPanel) => void; alVer: (clienta: string) => void; alAgendar: () => void }) {
+  const [modulo, setModulo] = useState<ModuloSalon>("hoy");
   const hoy = dia(0);
   const vigentes = atelier.citas.filter((c) => c.estado !== "cancelada" && c.fecha >= hoy);
   const deHoy = vigentes.filter((c) => c.fecha === hoy);
   const sillones = deHoy.filter((c) => c.estado === "en-sillon").length;
-  /* a quiénes les toca color de aquí a un mes (o se les pasó hace menos de un mes) */
-  const retoques = atelier.clientas.filter((c) => {
+  const porRetocar = atelier.clientas.flatMap((c) => {
     const r = retoqueDe(atelier.citas, c.id);
-    return r && Math.abs(r.dias) <= 30;
-  }).length;
+    return r && Math.abs(r.dias) <= 30 ? [{ clienta: c, retoque: r }] : [];
+  });
   const facturacion = deHoy.reduce((n, c) => n + totalDe(c.servicios), 0);
   const cumple = (c: Cita, f: FiltroPanel) => f === "todas" || c.estado === f;
-  const lista = vigentes.filter((c) => cumple(c, filtro)).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+  const delModulo = modulo === "proximas" ? vigentes.filter((c) => c.fecha > hoy) : deHoy;
+  const porConfirmar = vigentes.filter((c) => c.estado === "por-confirmar");
+  const lista = delModulo.filter((c) => cumple(c, filtro)).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
   const rejilla = useRef<HTMLUListElement>(null);
-  useEscalonado(rejilla, filtro);
+  useEscalonado(rejilla, `${modulo}-${filtro}`);
+
+  const abrir = (destino: ModuloSalon, estado: FiltroPanel = "todas") => {
+    setModulo(destino);
+    alFiltrar(estado);
+    mostrarModulos();
+  };
 
   return (
     <div className="al-ancho al-interior">
@@ -48,45 +56,62 @@ export function Panel({ atelier, filtro, alFiltrar, alVer }: { atelier: Atelier;
         </div>
       </header>
 
-      <dl className="al-cifras">
-        <div>
-          <dt>Citas hoy</dt>
-          <dd>
-            <Cifra valor={deHoy.length} />
-          </dd>
-          <small>{vigentes.length - deHoy.length} en próximos días</small>
-        </div>
-        <div>
-          <dt>Sillones activos</dt>
-          <dd>
-            <Cifra valor={sillones} />
-          </dd>
-          <small>de {ESTACIONES.length * SUCURSALES.length} estaciones</small>
-        </div>
-        <div>
-          <dt>Retoques del mes</dt>
-          <dd>
-            <Cifra valor={retoques} />
-          </dd>
-          <small>les toca color en 30 días</small>
-        </div>
-        <div>
-          <dt>Facturación estimada</dt>
-          <dd>
-            <Cifra valor={facturacion} dinero />
-          </dd>
-          <small>citas de hoy, precio inicial</small>
-        </div>
-      </dl>
+      <Kpis
+        tema={TEMA}
+        items={[
+          { etiqueta: "Citas hoy", valor: <Cifra valor={deHoy.length} />, nota: `${vigentes.length - deHoy.length} en próximos días` },
+          { etiqueta: "Sillones activos", valor: <Cifra valor={sillones} />, nota: `de ${ESTACIONES.length * SUCURSALES.length} estaciones` },
+          { etiqueta: "Retoques del mes", valor: <Cifra valor={porRetocar.length} />, nota: "les toca color en 30 días" },
+          { etiqueta: "Facturación estimada", valor: <Cifra valor={facturacion} dinero />, nota: "citas de hoy, precio inicial" },
+        ]}
+      />
+      <Atajos
+        tema={TEMA}
+        items={[
+          { texto: "Registrar cita", Icono: CalendarPlus, alTocar: alAgendar },
+          { texto: `Confirmar pendientes (${porConfirmar.length})`, Icono: Inbox, alTocar: () => abrir(porConfirmar.some((c) => c.fecha === hoy) ? "hoy" : "proximas", "por-confirmar") },
+          { texto: "Avisar retoques de color", Icono: Palette, alTocar: () => abrir("retoques") },
+          { texto: "Abrir expedientes", Icono: ClipboardList, alTocar: () => alVer(atelier.clientas[0].id) },
+        ]}
+      />
+      <Modulos
+        tema={TEMA}
+        actual={modulo}
+        alCambiar={(m) => abrir(m)}
+        items={[
+          { id: "hoy", nombre: "Agenda de hoy", cuenta: deHoy.length },
+          { id: "proximas", nombre: "Próximos días", cuenta: vigentes.length - deHoy.length },
+          { id: "retoques", nombre: "Retoques de color", cuenta: porRetocar.length },
+        ]}
+      />
 
-      <div className="al-pildoras" role="group" aria-label="Filtrar citas">
-        {FILTROS.map((f) => (
-          <button key={f.id} type="button" aria-pressed={filtro === f.id} onClick={() => alFiltrar(f.id)}>
-            {f.nombre} <i>{vigentes.filter((c) => cumple(c, f.id)).length}</i>
-          </button>
-        ))}
-      </div>
-
+      {modulo === "retoques" ? (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {porRetocar.map(({ clienta, retoque }) => (
+            <li key={clienta.id} className="al-cita">
+              <div>
+                <h3>{clienta.nombre}</h3>
+                <p>{nombresDe(retoque.ultima.servicios)}</p>
+                <p className="al-cita-detalle">{retoque.dias < 0 ? `Atrasado ${-retoque.dias} días` : `Le toca en ${retoque.dias} días`}, {fechaLarga(retoque.fecha)}</p>
+              </div>
+              <div className="al-acciones">
+                <a className="al-btn al-terra" href={whatsapp(`Hola, ${clienta.nombre.split(" ")[0]}. Ya se acerca su retoque de color en Atelier L’Art. ¿Le apartamos un horario?`)} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle size={15} aria-hidden /> Avisar por WhatsApp
+                </a>
+                <button type="button" className="al-btn al-linea" onClick={() => alVer(clienta.id)}>Ver expediente</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          <div className="al-pildoras" role="group" aria-label="Filtrar citas">
+            {FILTROS.map((f) => (
+              <button key={f.id} type="button" aria-pressed={filtro === f.id} onClick={() => alFiltrar(f.id)}>
+                {f.nombre} <i>{delModulo.filter((c) => cumple(c, f.id)).length}</i>
+              </button>
+            ))}
+          </div>
       {lista.length ? (
         <ul ref={rejilla} className="al-citas">
           {lista.map((c) => (
@@ -96,6 +121,8 @@ export function Panel({ atelier, filtro, alFiltrar, alVer }: { atelier: Atelier;
       ) : (
         <p className="al-vacio">No hay citas en este estado.</p>
       )}
+        </>
+      )}
     </div>
   );
 }
@@ -104,7 +131,6 @@ function Tarjeta({ cita, atelier, alVer }: { cita: Cita; atelier: Atelier; alVer
   const clienta = atelier.clientas.find((c) => c.id === cita.clienta);
   const nombre = clienta?.nombre ?? "Clienta";
   const esHoy = faltan(cita.fecha) === 0;
-  /* estaciones que ya tiene otra persona sentada en esta sucursal */
   const ocupadas = new Map(
     atelier.citas.filter((c) => c.id !== cita.id && c.suc === cita.suc && c.fecha === dia(0) && c.estado === "en-sillon" && c.estacion).map((c) => [c.estacion, atelier.clientas.find((x) => x.id === c.clienta)?.nombre.split(" ")[0] ?? ""]),
   );
@@ -191,7 +217,6 @@ function Tarjeta({ cita, atelier, alVer }: { cita: Cita; atelier: Atelier; alVer
 
 const VACIA: Formula = { mezcla: "", oxidante: "20 Vol", minutos: 35, porosidad: "Media", tratamiento: "", nota: "" };
 
-/* fórmulas frecuentes: se guardan con un toque y después se pueden ajustar */
 const FRECUENTES: { nombre: string; formula: Pick<Formula, "mezcla" | "oxidante" | "minutos"> & { tratamiento?: string } }[] = [
   { nombre: "Matiz frío 8.12 + 20 Vol", formula: { mezcla: "Matiz frío 8.12", oxidante: "20 Vol", minutos: 20 } },
   { nombre: "Cobertura raíz 6.0 + 20 Vol", formula: { mezcla: "Cobertura de raíz 6.0", oxidante: "20 Vol", minutos: 35 } },
@@ -199,16 +224,13 @@ const FRECUENTES: { nombre: string; formula: Pick<Formula, "mezcla" | "oxidante"
 ];
 
 function Editor({ cita, atelier, nombre }: { cita: Cita; atelier: Atelier; nombre: string }) {
-  /* la última fórmula de la clienta, para partir de ella */
   const anterior = atelier.citas
     .filter((c) => c.clienta === cita.clienta && c.id !== cita.id && c.formula && c.fecha <= cita.fecha)
     .sort((a, b) => b.fecha.localeCompare(a.fecha))[0]?.formula;
-  /* la porosidad es de la clienta: se parte de la última anotada */
   const enBlanco: Formula = { ...VACIA, porosidad: anterior?.porosidad ?? VACIA.porosidad };
   const [f, setF] = useState<Formula>(cita.formula ?? enBlanco);
   const [error, setError] = useState("");
   const [guardada, setGuardada] = useState(false);
-  /* lo que había antes del último toque rápido, para poder deshacerlo */
   const [previa, setPrevia] = useState<{ formula: Formula | null } | null>(null);
 
   const poner = (x: Partial<Formula>) => {

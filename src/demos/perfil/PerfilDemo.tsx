@@ -1,13 +1,5 @@
-/*
- * Demo: perfil de la clienta de "Sofía Morales", consultora de belleza (persona inventada).
- * Es la hoja de papel de las reuniones convertida en preguntas de una en una:
- * letra grande, botones grandes y nada que escribir con formato raro.
- * La clienta lo llena en su teléfono y a la consultora le llega por WhatsApp;
- * la consultora ve sus fichas ordenadas en su panel.
- * Estética de papel: crema, tinta y vino, Fraunces y líneas finas, como una ficha impresa.
- */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, Pencil, Plus, Printer, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, Pencil, Plus, Printer, Trash2, X, UserRound, LayoutDashboard } from "lucide-react";
 import { BandaDemos, PartesDemo, CierreJzet, MensajeWhatsApp } from "../comun";
 import { PaginaSofia } from "./Pagina";
 import { Inicio, Mensajes, type Pestana } from "./Inicio";
@@ -27,9 +19,6 @@ const MANO = '"Caveat", cursive';
 
 type Vista = "clienta" | "panel";
 
-/* ---------- piezas pequeñas ---------- */
-
-/* Lista de opciones como en una hoja: una por renglón, con su casilla */
 function Elegir({ opciones, valor, alCambiar, varias = false }: { opciones: Opcion[]; valor: string | string[]; alCambiar: (v: string | string[]) => void; varias?: boolean }) {
   const lista = Array.isArray(valor) ? valor : [valor];
   return (
@@ -150,7 +139,6 @@ function Quitar({ onClick }: { onClick: () => void }) {
   );
 }
 
-/* Los productos de la reunión, con foto y precio: se toca, no se escribe */
 function ElegirProductos({ p, set }: { p: Perfil; set: (c: Partial<Perfil>) => void }) {
   const marcar = (id: string, lista: "llevo" | "quiero") => {
     const otra = lista === "llevo" ? "quiero" : "llevo";
@@ -207,7 +195,6 @@ function ElegirProductos({ p, set }: { p: Perfil; set: (c: Partial<Perfil>) => v
   );
 }
 
-/* La rutina que le toca según lo que contestó: la ve ella al terminar y la consultora en la ficha */
 function Rutina({ p, consultora = false }: { p: Perfil; consultora?: boolean }) {
   const { pasos, tip } = rutinaPara(p);
   return (
@@ -229,15 +216,13 @@ function Rutina({ p, consultora = false }: { p: Perfil; consultora?: boolean }) 
           </li>
         ))}
       </ol>
-      <div className="mt-5 border-l-4 bg-white px-5 py-4" style={{ borderColor: VINO }}>
+      <div className="mt-5 border bg-white px-5 py-4" style={{ borderColor: VINO }}>
         <p className="text-[1.1rem] font-semibold">{consultora ? "El tip que le di" : "Mi tip para ti"}</p>
         <p className="mt-1 text-[1.02rem] leading-snug opacity-75">{tip}</p>
       </div>
     </section>
   );
 }
-
-/* ---------- las preguntas ---------- */
 
 type Paso = {
   seccion: string;
@@ -528,8 +513,6 @@ const PASOS: Paso[] = [
   },
 ];
 
-/* ---------- la ficha (la ve la clienta al revisar y la consultora en su panel) ---------- */
-
 function Ficha({ p, alEditar }: { p: Perfil; alEditar?: (paso: number) => void }) {
   const bloque = (titulo: string, paso: number, filas: [string, string | string[] | undefined][]) => {
     const llenas = filas.filter(([, v]) => (Array.isArray(v) ? v.length : v));
@@ -600,8 +583,6 @@ function Ficha({ p, alEditar }: { p: Perfil; alEditar?: (paso: number) => void }
   );
 }
 
-/* ---------- la clienta llena su perfil ---------- */
-
 const BORRADOR = "perfil-belleza:borrador";
 const leerBorrador = (): { p: Perfil; paso: number } | null => {
   try {
@@ -615,7 +596,6 @@ const leerBorrador = (): { p: Perfil; paso: number } | null => {
 function Formulario({ alGuardar }: { alGuardar: (p: Perfil) => void }) {
   const inicial = useMemo(leerBorrador, []);
   const [perfil, setPerfil] = useState<Perfil>(inicial?.p ? { ...VACIO, ...inicial.p } : VACIO);
-  // -1 = bienvenida, PASOS.length = revisar, PASOS.length + 1 = enviado
   const [paso, setPaso] = useState<number>(inicial ? inicial.paso : -1);
   const [aviso, setAviso] = useState("");
   const [mensaje, setMensaje] = useState<string | null>(null);
@@ -629,7 +609,6 @@ function Formulario({ alGuardar }: { alGuardar: (p: Perfil) => void }) {
       if (paso >= 0 && paso < ENVIADO) localStorage.setItem(BORRADOR, JSON.stringify({ p: perfil, paso }));
       else localStorage.removeItem(BORRADOR);
     } catch {
-      /* sin almacenamiento */
     }
   }, [perfil, paso, ENVIADO]);
 
@@ -672,10 +651,8 @@ function Formulario({ alGuardar }: { alGuardar: (p: Perfil) => void }) {
     setPaso(-1);
   };
 
-  /* portada */
   if (paso === -1) return <PaginaSofia alEmpezar={() => setPaso(0)} />;
 
-  /* enviado */
   if (paso === ENVIADO) {
     return (
       <div className="mx-auto max-w-xl px-5 pb-16 pt-12">
@@ -686,7 +663,7 @@ function Formulario({ alGuardar }: { alGuardar: (p: Perfil) => void }) {
         <div className="mt-8">
           <Rutina p={perfil} />
         </div>
-        <div className="mt-8 border-l-4 bg-white px-5 py-4" style={{ borderColor: VINO }}>
+        <div className="mt-8 border bg-white px-5 py-4" style={{ borderColor: VINO }}>
           <p className="text-[1.15rem] font-semibold">Tu muestra gratis</p>
           <p className="mt-1 text-[1.02rem] leading-snug opacity-75">Cuando te entregue, te llevo una muestra de {rutinaPara(perfil).pasos[1].producto.nombre.toLowerCase()} para que la pruebes en casa.</p>
         </div>
@@ -730,7 +707,6 @@ function Formulario({ alGuardar }: { alGuardar: (p: Perfil) => void }) {
 
   return (
     <div className="mx-auto max-w-xl px-5 pb-40 pt-6">
-      {/* avance */}
       <div className="flex items-baseline justify-between gap-3 text-[1rem]">
         <span className="font-semibold" style={{ color: VINO }}>{actual ? actual.seccion : "Revisar"}</span>
         <span className="opacity-60">{actual ? `Pregunta ${paso + 1} de ${total}` : "Último paso"}</span>
@@ -765,11 +741,10 @@ function Formulario({ alGuardar }: { alGuardar: (p: Perfil) => void }) {
         </div>
       )}
 
-      {/* barra de abajo, siempre a la mano */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t" style={{ borderColor: LINEA, background: "rgba(253,230,218,.96)" }}>
         <div className="mx-auto max-w-xl px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
           {aviso && (
-            <p role="alert" className="mb-2 border-l-4 bg-white px-4 py-2 text-[1.05rem] font-semibold" style={{ borderColor: VINO, color: VINO }}>
+            <p role="alert" className="mb-2 border bg-white px-4 py-2 text-[1.05rem] font-semibold" style={{ borderColor: VINO, color: VINO }}>
               {aviso}
             </p>
           )}
@@ -779,11 +754,11 @@ function Formulario({ alGuardar }: { alGuardar: (p: Perfil) => void }) {
             </button>
             {actual ? (
               <button type="button" onClick={siguiente} className="flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-4 text-[1.2rem] font-semibold text-white transition active:scale-[0.99]" style={{ background: TINTA }}>
-                {volverARevisar ? "Guardar" : "Siguiente"} <ArrowRight size={21} />
+                {volverARevisar ? "Guardar" : "Siguiente"}
               </button>
             ) : (
               <button type="button" onClick={enviar} className="flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-4 text-[1.2rem] font-semibold text-white" style={{ background: VINO }}>
-                <span className="whitespace-nowrap">Enviar perfil</span> <ArrowRight size={21} />
+                <span className="whitespace-nowrap">Enviar perfil</span>
               </button>
             )}
           </div>
@@ -792,8 +767,6 @@ function Formulario({ alGuardar }: { alGuardar: (p: Perfil) => void }) {
     </div>
   );
 }
-
-/* ---------- panel de la consultora ---------- */
 
 const diasParaCumple = (p: Perfil) => {
   if (!p.cumple.d || !p.cumple.m) return 999;
@@ -840,7 +813,6 @@ function Panel({ store }: { store: ReturnType<typeof usePerfiles> }) {
   const reofrecer = perfiles
     .map((x) => ({ x, piel: x.llevo.map(producto).filter((pr) => pr?.piel) }))
     .filter(({ x, piel }) => piel.length && dias(x) >= 40);
-  // seguimiento después de la venta: a los 2 días, a las 2 semanas y a los 2 meses
   const ETAPAS = [
     { desde: 2, hasta: 6, cuando: "2 días", que: "preguntarle cómo le fue" },
     { desde: 13, hasta: 20, cuando: "2 semanas", que: "ver si ya nota cambios" },
@@ -852,7 +824,6 @@ function Panel({ store }: { store: ReturnType<typeof usePerfiles> }) {
     const e = ETAPAS.find((t) => d >= t.desde && d <= t.hasta);
     return e ? [{ x, e }] : [];
   });
-  // pedidos e inventario
   const conPedido = perfiles.filter((x) => x.llevo.length);
   const porEntregar = conPedido.filter((x) => x.estado === "por-entregar");
   const porCobrar = conPedido.filter((x) => x.estado !== "pagado");
@@ -934,7 +905,7 @@ function Panel({ store }: { store: ReturnType<typeof usePerfiles> }) {
             <Rutina p={p} consultora />
           </div>
         </div>
-        <section className="mt-10 border-l-4 bg-white p-5 print:border" style={{ borderColor: VINO }}>
+        <section className="mt-10 border bg-white p-5 print:border" style={{ borderColor: VINO }}>
           <h3 className="text-[1.1rem] font-semibold">Notas</h3>
           <p className="text-[0.95rem] opacity-60">La clienta no las ve.</p>
           <textarea aria-label="Qué se llevó, cuándo entregar, qué le recomendé"
@@ -1085,7 +1056,6 @@ function Panel({ store }: { store: ReturnType<typeof usePerfiles> }) {
   );
 }
 
-/* Anotar lo que la clienta va pagando; cuando completa, el pedido pasa a pagado */
 function Abonar({ x, alAbonar }: { x: Perfil; alAbonar: (monto: number) => void }) {
   const [monto, setMonto] = useState("");
   const falta = saldo(x);
@@ -1117,8 +1087,6 @@ function Toast({ texto }: { texto: string }) {
   );
 }
 
-/* ---------- la página ---------- */
-
 export default function PerfilDemo() {
   const store = usePerfiles();
   const [vista, setVista] = useState<Vista>(() => (location.hash === "#panel" ? "panel" : "clienta"));
@@ -1135,7 +1103,6 @@ export default function PerfilDemo() {
     try {
       localStorage.setItem("perfil-belleza:letra", grande ? "grande" : "normal");
     } catch {
-      /* nada */
     }
     return () => {
       document.documentElement.style.fontSize = "";
@@ -1143,7 +1110,6 @@ export default function PerfilDemo() {
   }, [grande]);
 
   useEffect(() => {
-    // los links con #panel (por ejemplo desde la página principal) cambian de vista sin recargar
     const cambio = () => setVista(location.hash === "#panel" ? "panel" : "clienta");
     addEventListener("hashchange", cambio);
     return () => removeEventListener("hashchange", cambio);
@@ -1154,6 +1120,8 @@ export default function PerfilDemo() {
     document.title = vista === "panel" ? "Panel | (Tu nombre)" : "Tu perfil de belleza | Demo de Jzet Labs";
     window.scrollTo({ top: 0 });
   }, [vista]);
+
+  const porLeer = useBandeja().lista.filter((e) => !e.leido).length;
 
   return (
     <div className="min-h-screen text-[1.0625rem]" style={{ background: PAPEL, color: TINTA }}>
@@ -1190,7 +1158,7 @@ export default function PerfilDemo() {
       <div className="print:hidden">
         <BandaDemos />
       </div>
-      <PartesDemo fondo={"#2b2622"} actual={vista} alCambiar={setVista} partes={[{ id: "clienta", nombre: "Perfil de la clienta", quien: "Contesta en su teléfono y recibe su rutina" }, { id: "panel", nombre: "Panel de la consultora", quien: "Usted ve a cada clienta y qué le toca" }] as const} />
+      <PartesDemo fondo={"#2b2622"} actual={vista} alCambiar={setVista} partes={[{ id: "clienta", nombre: "Perfil de la clienta", Icono: UserRound }, { id: "panel", nombre: "Panel de la consultora", Icono: LayoutDashboard, cuenta: porLeer }] as const} />
       <header className="sticky top-0 z-20 border-b print:hidden" style={{ borderColor: LINEA, background: PAPEL }}>
         <div className="pf-cont flex items-center justify-between gap-4 py-3">
           <button type="button" onClick={() => setVista("clienta")} className="text-left leading-tight">
@@ -1216,7 +1184,7 @@ export default function PerfilDemo() {
 
       {vista === "clienta" ? <Formulario alGuardar={store.agregar} /> : <Panel store={store} />}
 
-      {vista === "panel" && (
+      {vista !== "panel" && (
         <div className="print:hidden">
           <CierreJzet demo="perfil de belleza" />
         </div>

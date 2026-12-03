@@ -1,11 +1,8 @@
+import { Atajos, Kpis, Modulos } from "../panel";
 import { useState } from "react";
 import {
-  AlertTriangle,
-  ArrowRight,
-  Boxes,
   Check,
   CheckCircle2,
-  ClipboardList,
   PackagePlus,
   PhoneCall,
   Printer,
@@ -26,6 +23,8 @@ import {
 } from "./datos";
 
 type FiltroCola = "todas" | "por-armar" | "en-ruta" | "entregada";
+const TEMA = { tinta: "#0F172A", linea: "#e2e8f0", radio: "1rem" };
+type ModuloBodega = "cola" | "rutas" | "reposicion";
 type ModalBodega = "telefonico" | "ingreso" | "manifiesto" | null;
 
 const BADGE_ESTADO: Record<EstadoOrden, { texto: string; clase: string }> = {
@@ -39,6 +38,7 @@ export function PanelBodega({ store }: { store: DistStore }) {
   const [filtro, setFiltro] = useState<FiltroCola>("todas");
   const [buscar, setBuscar] = useState("");
   const [modal, setModal] = useState<ModalBodega>(null);
+  const [modulo, setModulo] = useState<ModuloBodega>("cola");
   const [aviso, setAviso] = useState<string | null>(null);
 
   const facturadoHoy = store.ordenes.reduce((s, o) => s + o.total, 0);
@@ -86,36 +86,6 @@ export function PanelBodega({ store }: { store: DistStore }) {
             </p>
           </div>
 
-          <div
-            role="group"
-            aria-label="Atajos operativos"
-            className="flex flex-wrap gap-2.5"
-          >
-            <button
-              type="button"
-              onClick={() => setModal("telefonico")}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#1E3A8A] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#172E6E] active:scale-[0.98]"
-            >
-              <PhoneCall size={15} aria-hidden />
-              Crear pedido telefónico
-            </button>
-            <button
-              type="button"
-              onClick={() => setModal("ingreso")}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#D97706] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#B45309] active:scale-[0.98]"
-            >
-              <PackagePlus size={15} aria-hidden />
-              Registrar ingreso de contenedor/proveedor
-            </button>
-            <button
-              type="button"
-              onClick={() => setModal("manifiesto")}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-extrabold text-[#0F172A] transition hover:border-[#0F172A] active:scale-[0.98]"
-            >
-              <Printer size={15} aria-hidden />
-              Imprimir manifiesto de ruta
-            </button>
-          </div>
         </div>
 
         {aviso && (
@@ -138,49 +108,41 @@ export function PanelBodega({ store }: { store: DistStore }) {
           </div>
         )}
 
-        <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4 print:hidden">
-          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
-            <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-              <ClipboardList size={15} aria-hidden className="text-[#1E3A8A]" />
-              Facturado hoy (Q)
-            </dt>
-            <dd className="mt-2 text-2xl font-extrabold text-[#0F172A] tabular-nums">
-              {qz(facturadoHoy)}
-            </dd>
-          </div>
-          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
-            <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-              <Boxes size={15} aria-hidden className="text-[#D97706]" />
-              Órdenes por armar en bodega
-            </dt>
-            <dd className="mt-2 text-2xl font-extrabold text-[#0F172A] tabular-nums">
-              {porArmar}
-            </dd>
-          </div>
-          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
-            <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-              <Truck size={15} aria-hidden className="text-[#1E3A8A]" />
-              Camiones en ruta
-            </dt>
-            <dd className="mt-2 text-2xl font-extrabold text-[#0F172A] tabular-nums">
-              {rutasActivas} / {RUTAS.length}
-            </dd>
-          </div>
-          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
-            <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-              <AlertTriangle size={15} aria-hidden className="text-[#D97706]" />
-              Productos con stock crítico
-            </dt>
-            <dd className="mt-2 text-2xl font-extrabold text-[#D97706] tabular-nums">
-              {criticos.length}
-            </dd>
-          </div>
-        </dl>
+        <div className="print:hidden">
+          <Kpis
+            tema={TEMA}
+            items={[
+              { etiqueta: "Facturado hoy", valor: qz(facturadoHoy), nota: `${store.ordenes.length} órdenes registradas` },
+              { etiqueta: "Órdenes por armar", valor: porArmar, nota: "pendientes en bodega" },
+              { etiqueta: "Camiones en ruta", valor: `${rutasActivas} de ${RUTAS.length}`, nota: "flotilla propia" },
+              { etiqueta: "Productos con stock crítico", valor: criticos.length, nota: `menos de ${STOCK_CRITICO} cajas` },
+            ]}
+          />
+          <Atajos
+            tema={TEMA}
+            items={[
+              { texto: "Crear pedido telefónico", Icono: PhoneCall, alTocar: () => setModal("telefonico") },
+              { texto: "Registrar ingreso de proveedor", Icono: PackagePlus, alTocar: () => setModal("ingreso") },
+              { texto: "Imprimir manifiesto de ruta", Icono: Printer, alTocar: () => setModal("manifiesto") },
+            ]}
+          />
+          <Modulos
+            tema={TEMA}
+            actual={modulo}
+            alCambiar={setModulo}
+            items={[
+              { id: "cola", nombre: "Armado y despacho", cuenta: porArmar },
+              { id: "rutas", nombre: "Rutas", cuenta: rutasActivas },
+              { id: "reposicion", nombre: "Reposición", cuenta: criticos.length },
+            ]}
+          />
+        </div>
 
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12 print:hidden">
+        <div className="print:hidden">
+          {modulo === "cola" && (
           <section
             aria-labelledby="titulo-cola-despacho"
-            className="min-w-0 rounded-2xl border border-slate-200 bg-white xl:col-span-8"
+            className="min-w-0 rounded-2xl border border-slate-200 bg-white"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
               <div>
@@ -318,7 +280,6 @@ export function PanelBodega({ store }: { store: DistStore }) {
                           }`}
                         >
                           {accionLabel}
-                          <ArrowRight size={13} aria-hidden />
                         </button>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
@@ -332,14 +293,15 @@ export function PanelBodega({ store }: { store: DistStore }) {
               })}
             </ul>
           </section>
+          )}
 
-          <aside className="grid min-w-0 gap-5 xl:sticky xl:top-20 xl:col-span-4">
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
+          {modulo === "rutas" && (
+            <section className="rounded-2xl border border-slate-200 bg-white p-6">
               <h2 className="flex items-center gap-2 text-base font-extrabold text-[#0F172A]">
                 <Truck size={18} aria-hidden className="text-[#1E3A8A]" />
                 Estado de Rutas
               </h2>
-              <ul className="mt-4 grid gap-3">
+              <ul className="mt-4 grid gap-3 md:grid-cols-2">
                 {RUTAS.map((r) => {
                   const pedidosRuta = store.ordenes.filter(
                     (o) => o.rutaId === r.id && o.estado !== "entregada",
@@ -390,8 +352,10 @@ export function PanelBodega({ store }: { store: DistStore }) {
                 })}
               </ul>
             </section>
+          )}
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
+          {modulo === "reposicion" && (
+            <section className="rounded-2xl border border-slate-200 bg-white p-6">
               <h2 className="flex items-center gap-2 text-base font-extrabold text-[#0F172A]">
                 <Warehouse size={18} aria-hidden className="text-[#D97706]" />
                 Reposición y Stock Bajo
@@ -405,7 +369,7 @@ export function PanelBodega({ store }: { store: DistStore }) {
                   Todo el inventario está por encima del mínimo operativo.
                 </p>
               ) : (
-                <ul className="mt-3 grid gap-2.5">
+                <ul className="mt-3 grid gap-2.5 md:grid-cols-2">
                   {criticos.map((p) => (
                     <li
                       key={p.id}
@@ -434,7 +398,7 @@ export function PanelBodega({ store }: { store: DistStore }) {
                 </ul>
               )}
             </section>
-          </aside>
+          )}
         </div>
       </div>
 

@@ -1,9 +1,5 @@
-/*
- * Vista "Tienda" en cuatro niveles: equipo estrella, catálogo, Plan Retoma y, al final,
- * el acceso al taller. "Mi Orden" se abre desde el menú.
- */
 import { useRef, useState } from "react";
-import { ArrowLeftRight, ArrowRight, Check, Clock, CreditCard, FileText, MapPin, Plus, Search, ShieldCheck, Truck, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, Check, Clock, CreditCard, FileText, MapPin, Plus, Search, ShieldCheck, Truck, Wrench, X } from "lucide-react";
 import { irA, useDemora, useEscalonado } from "./animar";
 import { Cifra } from "./Cifra";
 import { Foto } from "./Marca";
@@ -16,7 +12,6 @@ const CONFIANZA = [
   { icono: Truck, titulo: "Entrega asegurada en ciudad", texto: "Hoy mismo con pedidos confirmados antes de las 14:00." },
 ];
 
-/* lo que la tienda puede hacer con un equipo, además de verlo */
 export type Acciones = {
   alAgregar: (clave: string) => void;
   alFicha: (id: string, cap: Capacidad | null, color?: string) => void;
@@ -24,13 +19,11 @@ export type Acciones = {
   comparados: string[];
 };
 
-/* la presentación disponible más económica; si no queda ninguna, la más económica */
 function preferida(p: Producto, n: Nexus) {
   const claves = clavesDe(p);
   const hay = claves.filter((k) => n.inventario[k].stock > 0);
   return [...(hay.length ? hay : claves)].sort((a, b) => n.inventario[a].precio - n.inventario[b].precio)[0];
 }
-/* la capacidad con la que abre cada tarjeta: la primera con existencias */
 const capInicial = (p: Producto, n: Nexus) => p.capacidades.find((c) => n.inventario[claveDe(p.id, c)].stock > 0) ?? p.capacidades[0] ?? null;
 
 function Destacado({ n, alAgregar, alFicha }: { n: Nexus } & Acciones) {
@@ -79,7 +72,7 @@ function Destacado({ n, alAgregar, alFicha }: { n: Nexus } & Acciones) {
               )}
             </button>
             <button type="button" className="nx-btn nx-claro" onClick={() => irA("nx-catalogo")}>
-              Ver catálogo <ArrowRight size={18} aria-hidden />
+              Ver catálogo
             </button>
           </div>
         </div>
@@ -168,7 +161,6 @@ function Tarjeta({ p, n, alAgregar, alFicha, alComparar, comparados }: { p: Prod
           </small>
         </div>
       ) : p.accesorio ? (
-        /* deja los precios a la misma altura que en los teléfonos */
         <div className="nx-puntos nx-sin-puntos" aria-hidden />
       ) : (
         <p className="nx-puntos">
@@ -259,7 +251,6 @@ function Catalogo({ n, ...acciones }: { n: Nexus } & Acciones) {
   const rejilla = useRef<HTMLDivElement>(null);
   useEscalonado(rejilla, clave, 35, !cargando);
 
-  /* se ordena por el precio que muestra la tarjeta al abrir */
   const precioDe = (p: Producto) => n.inventario[claveDe(p.id, capInicial(p, n))].precio;
   const encontrados = buscar(texto, filtrar(filtro, n.productos));
   const lista = orden === "destacados" ? encontrados : [...encontrados].sort((a, b) => (precioDe(a) - precioDe(b)) * (orden === "menor" ? 1 : -1));

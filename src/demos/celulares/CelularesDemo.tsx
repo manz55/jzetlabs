@@ -1,10 +1,6 @@
-/*
- * Demo: Nexus Mobile GT (tienda de celulares inventada). Tres vistas en la misma dirección
- * que comparten datos en vivo: Tienda, Reparaciones (#reparaciones) y Panel Admin (#admin).
- */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LayoutDashboard, ShoppingBag, Store, Wrench } from "lucide-react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { irA, useEntradaVista } from "./animar";
 import { BandejaComparar, Comparador } from "./Comparador";
 import { FichaEquipo, type Abierta } from "./FichaEquipo";
@@ -23,7 +19,6 @@ function leer(): Vista {
   if (h.startsWith("#reparaciones") || h === "#taller") return "reparaciones";
   return "tienda";
 }
-/* enlace que se manda por WhatsApp: #reparaciones/ORD-408 */
 const ordenDelEnlace = () => location.hash.match(/^#reparaciones\/(ORD-\d+)$/i)?.[1].toUpperCase();
 
 const VISTAS = [
@@ -42,14 +37,12 @@ export default function CelularesDemo() {
   const n = useNexus();
   const [vista, setVista] = useState<Vista>(leer);
   const [ordenAbierta, setOrdenAbierta] = useState(false);
-  /* el rastreador abre con una orden en curso a la vista */
   const [codigo, setCodigo] = useState(() => ordenDelEnlace() ?? "ORD-408");
   const [ficha, setFicha] = useState<Abierta | null>(null);
   const [comparados, setComparados] = useState<string[]>([]);
   const [comparando, setComparando] = useState(false);
   const [seccion, setSeccion] = useState<Seccion>("ordenes");
   const [aviso, setAviso] = useState("");
-  /* sección a la que hay que bajar cuando la vista nueva ya esté pintada */
   const destino = useRef(ordenDelEnlace() ? "nx-rastreo" : "");
   const principal = useRef<HTMLElement>(null);
   useEntradaVista(principal, vista);
@@ -62,7 +55,6 @@ export default function CelularesDemo() {
     document.head.appendChild(l);
   }, []);
 
-  /* cada vista empieza arriba: sin esto, al volver atrás o recargar el título queda bajo el menú */
   useLayoutEffect(() => {
     const antes = history.scrollRestoration;
     history.scrollRestoration = "manual";
@@ -74,7 +66,6 @@ export default function CelularesDemo() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [vista]);
 
-  /* atrás y adelante del navegador */
   useEffect(() => {
     const cambio = () => {
       setOrdenAbierta(false);
@@ -103,7 +94,6 @@ export default function CelularesDemo() {
     return () => window.clearTimeout(t);
   }, [vista]);
 
-  /* lo que se anuncia al agregar un equipo se quita solo */
   useEffect(() => {
     if (!aviso) return;
     const t = window.setTimeout(() => setAviso(""), 2600);
@@ -185,12 +175,12 @@ export default function CelularesDemo() {
           )}
         </main>
 
+        {vista !== "admin" && <CierreJzet demo="tienda de celulares" />}
         <Pie conBarra={conBarra} conBandeja={conBandeja} />
 
         <p className="nx-oculto" role="status">
           {aviso}
         </p>
-        {/* abajo, a la mano: la comparación en curso y, en el celular, la orden */}
         {(conBarra || conBandeja) && (
           <div className="nx-flotante">
             {conBandeja && <BandejaComparar ids={comparados} alQuitar={comparar} alAbrir={() => setComparando(true)} />}

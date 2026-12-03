@@ -42,7 +42,7 @@ export function Nav({ vista, alVista, alSeccion, alAgendar }: { vista: Vista; al
   };
 
   return (
-    <header ref={barra} className="sticky top-0 z-40 border-b border-[#DBE4F0] bg-white/95 backdrop-blur print:hidden">
+    <header ref={barra} className="sticky top-0 z-30 border-b border-[#DBE4F0] bg-white/95 backdrop-blur print:hidden">
       <div className="cm-ancho !max-w-[92rem] grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-2.5 lg:grid-cols-[auto_1fr_auto]">
         <button type="button" onClick={elegir(() => alVista("inicio"))} aria-label="Centro Médico Altamira, ir a la portada" className="min-h-11 justify-self-start text-left">
           <LogoMarca />

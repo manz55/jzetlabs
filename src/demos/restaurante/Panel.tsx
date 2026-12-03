@@ -1,9 +1,10 @@
-/* Vista "Panel Cocina y Salón": tablero de pedidos, mesas y reservas, y platillos agotados. */
 import { useEffect, useState } from "react";
 import { Armchair, Bike, BookOpen, ChevronRight, Flame, RotateCcw, ShoppingBag, Undo2, Users } from "lucide-react";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "../panel";
 import { CARTA, FILTROS, ZONAS, detalleLinea, fechaCorta, fechaLarga, foto, hoyISO, nombreEtapa, platoDe, qz, reloj, totalPedido, zonaDe, type Brasa, type Etapa, type Pedido } from "./datos";
 
 export type Seccion = "cocina" | "salon" | "carta";
+const TEMA = { tinta: "#1c1410", linea: "#e8ded2", radio: ".9rem" };
 
 const COLUMNAS: { etapa: Etapa; nombre: string }[] = [
   { etapa: "recibido", nombre: "Recibido" },
@@ -19,7 +20,6 @@ function siguiente(p: Pedido) {
   return "Marcar entregado";
 }
 
-/* para que "hace 5 min" siga corriendo */
 function useAhora() {
   const [ahora, setAhora] = useState(() => Date.now());
   useEffect(() => {
@@ -35,11 +35,10 @@ export function Panel({ b, seccion, alSeccion }: { b: Brasa; seccion: Seccion; a
   const ocupadas = mesas.filter((m) => m.ocupada).length;
   const porLlegar = reservas.filter((r) => r.estado === "confirmada" && r.fecha === hoyISO()).length;
 
-  const secciones = [
-    { id: "cocina", nombre: "Cocina", icono: Flame, cuenta: activos.length },
-    { id: "salon", nombre: "Salón", icono: Armchair, cuenta: ocupadas },
-    { id: "carta", nombre: "Carta", icono: BookOpen, cuenta: agotados.length },
-  ] as const;
+  const abrir = (destino: Seccion) => {
+    alSeccion(destino);
+    mostrarModulos();
+  };
 
   return (
     <section className="bm-vista bm-panel">
@@ -54,36 +53,33 @@ export function Panel({ b, seccion, alSeccion }: { b: Brasa; seccion: Seccion; a
           </button>
         </div>
 
-        <dl className="bm-cifras">
-          <div>
-            <dt>Pedidos activos</dt>
-            <dd>{activos.length}</dd>
-          </div>
-          <div>
-            <dt>En parrilla</dt>
-            <dd>{activos.filter((p) => p.etapa === "parrilla").length}</dd>
-          </div>
-          <div>
-            <dt>Mesas ocupadas</dt>
-            <dd>
-              {ocupadas}
-              <small> / {mesas.length}</small>
-            </dd>
-          </div>
-          <div>
-            <dt>Reservas por llegar hoy</dt>
-            <dd>{porLlegar}</dd>
-          </div>
-        </dl>
-
-        <div className="bm-secciones" role="group" aria-label="Partes del panel">
-          {secciones.map(({ id, nombre, icono: Icono, cuenta }) => (
-            <button key={id} type="button" aria-pressed={seccion === id} onClick={() => alSeccion(id)}>
-              <Icono size={17} aria-hidden /> {nombre}
-              <i aria-label={id === "cocina" ? `${cuenta} activos` : id === "salon" ? `${cuenta} ocupadas` : `${cuenta} agotados`}>{cuenta}</i>
-            </button>
-          ))}
-        </div>
+        <Kpis
+          tema={TEMA}
+          items={[
+            { etiqueta: "Pedidos activos", valor: activos.length, nota: "sin entregar" },
+            { etiqueta: "En parrilla", valor: activos.filter((p) => p.etapa === "parrilla").length, nota: "cocinándose ahora" },
+            { etiqueta: "Mesas ocupadas", valor: `${ocupadas} de ${mesas.length}`, nota: "en el salón" },
+            { etiqueta: "Reservas por llegar hoy", valor: porLlegar, nota: "confirmadas" },
+          ]}
+        />
+        <Atajos
+          tema={TEMA}
+          items={[
+            { texto: "Atender pedidos en cocina", Icono: Flame, alTocar: () => abrir("cocina") },
+            { texto: "Asignar mesas y reservas", Icono: Armchair, alTocar: () => abrir("salon") },
+            { texto: "Marcar un platillo agotado", Icono: BookOpen, alTocar: () => abrir("carta") },
+          ]}
+        />
+        <Modulos
+          tema={TEMA}
+          actual={seccion}
+          alCambiar={alSeccion}
+          items={[
+            { id: "cocina", nombre: "Cocina", cuenta: activos.length },
+            { id: "salon", nombre: "Salón y reservas", cuenta: porLlegar },
+            { id: "carta", nombre: "Carta y agotados", cuenta: agotados.length },
+          ]}
+        />
 
         {seccion === "cocina" && <Cocina b={b} />}
         {seccion === "salon" && <Salon b={b} />}

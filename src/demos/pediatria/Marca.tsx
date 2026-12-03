@@ -1,4 +1,3 @@
-/* Piezas fijas de la marca: logotipo (letras y tres álamos en CSS), foto con respaldo y pie de página. */
 import { useState } from "react";
 import { MapPin, Phone } from "lucide-react";
 import { TEL_EMERGENCIAS } from "./datos";
@@ -19,7 +18,6 @@ export function Logo() {
   );
 }
 
-/* si la foto no carga, queda el bloque de color y no un icono roto */
 export function Foto({ src, alt, className = "", prioridad = false }: { src: string; alt: string; className?: string; prioridad?: boolean }) {
   const [fallo, setFallo] = useState(false);
   return (

@@ -1,7 +1,3 @@
-/*
- * Rutina de lunes a sábado: marcar lo hecho y editar cada día (enfoque, descanso, agregar, cambiar
- * o quitar ejercicios). Abajo, las clases que el socio tiene reservadas.
- */
 import { useState, type FormEvent } from "react";
 import { Check, Moon, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { CLASES, DIAS, sedeDe, type Club, type DiaRutina, type Socio } from "./datos";
@@ -30,7 +26,6 @@ function revisar(b: Borrador) {
   return "";
 }
 
-/* hoy según el calendario; el domingo muestra el lunes */
 const diaQueToca = () => Math.max(0, new Date().getDay() - 1);
 
 function Numero({ nombre, valor, alCambiar }: { nombre: string; valor: string; alCambiar: (v: string) => void }) {
@@ -142,7 +137,6 @@ export function Rutina({ club, socio, alHorarios }: { club: Club; socio: Socio; 
       dia: sesion.dia,
       nombre: b.descanso ? "Descanso" : b.nombre.trim(),
       descanso: b.descanso,
-      /* en un día de descanso se conservan los ejercicios que ya estaban bien escritos */
       ejercicios: b.ejercicios.filter((e) => e.nombre.trim()).map((e) => ({ id: e.id, nombre: e.nombre.trim(), series: Number(e.series) || 1, reps: Number(e.reps) || 1, peso: Number(e.peso) || 0, hecho: e.hecho })),
     });
     setEditando(null);

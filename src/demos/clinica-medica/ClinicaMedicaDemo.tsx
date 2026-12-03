@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CircleAlert, CircleCheck } from "lucide-react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import type { Dia } from "./AgendaDelDia";
 import { solicitudVacia } from "./agenda";
 import { SECCIONES, hoyIso, tipoDe, type Cita, type ServicioId } from "./datos";
@@ -167,6 +167,7 @@ export default function ClinicaMedicaDemo() {
             />
           )}
         </main>
+        {vista !== "panel" && <CierreJzet demo="centro médico" />}
         <Pie />
         <div role="status" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 print:hidden">
           {aviso.texto && (

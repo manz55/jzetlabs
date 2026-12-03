@@ -1,5 +1,3 @@
-/* Ficha técnica de cada teléfono: colores, especificaciones y contenido de la caja. */
-
 export type Color = { nombre: string; tono: string };
 
 export type Ficha = {

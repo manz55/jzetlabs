@@ -1,8 +1,3 @@
-/*
- * Promos, buscador de tono y catálogo de Sofía. Resuelve los "¿precio?", "¿hay?", "¿qué tono me queda?"
- * y "¿cómo se usa?" que hoy le preguntan uno por uno por mensaje. Lo que dice si hay o no sale de su inventario.
- * Tres secciones, cada una en su franja. Las columnas crecen con el ancho de la pantalla.
- */
 import { useEffect, useMemo, useState } from "react";
 import { animate, stagger } from "animejs";
 import { Check, Minus, Plus, ShieldCheck, ShoppingBag, X } from "lucide-react";
@@ -41,7 +36,6 @@ function Cuenta({ fin }: { fin: Date }) {
   );
 }
 
-/* Las promos en abanico: al pasar el mouse o tocar una, se abre y las demás se hacen angostas */
 function Abanico({ alAgregar }: { alAgregar: (key: string, nombre: string, precio: number) => void }) {
   const [a, setA] = useState(0);
   useEffect(() => {
@@ -169,12 +163,10 @@ export function Tienda() {
 
   return (
     <>
-      {/* promos */}
       <Seccion id="promos" etiqueta="Promos" titulo="Promos de esta campaña" sub="Pasa el mouse o toca una para verla completa." fondo="#ffffff" bajo={<Cuenta fin={CAMPANA.fin} />}>
         <Abanico alAgregar={agregar} />
       </Seccion>
 
-      {/* 03 tu tono */}
       <Seccion id="tono" etiqueta="Tu tono" titulo="¿Qué tono me queda?" sub="Dos preguntas y listo." fondo="#f9cdb9">
         <div className="grid gap-[clamp(1.5rem,4vw,4rem)] lg:grid-cols-2">
           <div className="grid content-start gap-7">
@@ -219,7 +211,6 @@ export function Tienda() {
         </div>
       </Seccion>
 
-      {/* catálogo */}
       <Seccion id="catalogo" etiqueta="Catálogo" titulo="Mi catálogo" sub={<><span className="block text-[clamp(1.5rem,1.1rem+1.4vw,2.3rem)] font-semibold leading-tight opacity-100" style={{ fontFamily: SERIF, color: VINO }}>Entrega el mismo día</span><span className="mt-1 block opacity-80">Productos de mi inventario</span></>} fondo="#ffffff">
         <div className="flex flex-wrap gap-3" role="group" aria-label="Filtrar por marca">
           {marcas.map((m) => (
@@ -250,7 +241,6 @@ export function Tienda() {
       </Seccion>
       {ver && <Detalle p={ver} stock={stock[ver.id] ?? 0} alCerrar={() => setVer(null)} alVer={setVer} alAgregar={() => { agregar(ver.id, ver.nombre, ver.precio); setVer(null); }} />}
 
-      {/* el pedido: barra fija mientras haya algo */}
       {piezas > 0 && !verPedido && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t print:hidden" style={{ borderColor: LINEA, background: "rgba(253,230,218,.97)" }}>
           <div className="pf-cont flex items-center justify-between gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">

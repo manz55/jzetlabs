@@ -1,7 +1,3 @@
-/*
- * Una sección de la página de la clienta: una franja de color con su título,
- * para que cada parte se note separada de la otra. Usa todo el ancho de la pantalla.
- */
 import type { ReactNode } from "react";
 import { TINTA, VINO } from "./datos";
 

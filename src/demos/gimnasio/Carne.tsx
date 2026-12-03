@@ -1,4 +1,3 @@
-/* Carné digital: el mismo estado que ve recepción, la prueba de lectura en la talanquera y las entradas del día. */
 import { useState } from "react";
 import { CircleCheck, CircleX, Clock3, Fingerprint, RefreshCw, ScanLine } from "lucide-react";
 import { accesoDe, fechaEn, planDe, sedeDe, textoDias, type Acceso, type Club, type Lectura, type Socio } from "./datos";
@@ -21,7 +20,6 @@ export function Carne({ club, socio, alRenovar }: { club: Club; socio: Socio; al
   const acceso = accesoDe(socio);
   const banda = BANDA[acceso];
   const Icono = banda.icono;
-  /* la respuesta de la última prueba; se borra si cambia el estado del socio */
   const [prueba, setPrueba] = useState<{ de: string; lectura: Lectura } | null>(null);
   const clave = `${socio.id}-${acceso}`;
   const lectura = prueba?.de === clave ? prueba.lectura : null;

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
-import { ArrowRight, Banknote, CalendarClock, ChevronRight, Clock, ReceiptText, Smartphone } from "lucide-react";
+import { Banknote, CalendarClock, ChevronRight, Clock, ReceiptText, Smartphone } from "lucide-react";
 import { CONVIVIO, productosDe, productosEnCarta, IDS_STAND, type Feria } from "./datos";
 import { Foto } from "./Piezas";
 
@@ -20,7 +20,7 @@ export function Hero({ feria, alCaja, alStands }: { feria: Feria; alCaja: () => 
           <p className="mt-6 max-w-xl text-[1.05rem] text-white/75">Consulta platillos disponibles en tiempo real, pide en Caja Central y recoge en tu stand con tu número de orden.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <button type="button" onClick={alCaja} className="tf-boton tf-rojo !min-h-12 !px-6">
-              Hacer mi pedido <ArrowRight size={17} aria-hidden />
+              Hacer mi pedido
             </button>
             <button type="button" onClick={alStands} className="tf-boton !min-h-12 !border-white/30 !px-6 text-white hover:!border-white hover:bg-white/10">
               <Smartphone size={17} aria-hidden /> Ver pantallas de stands

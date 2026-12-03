@@ -1,4 +1,3 @@
-/* Disponibilidad: cada hora se abre o se cierra, y el portal de padres lo respeta. */
 import { useState } from "react";
 import { Lock, LockOpen, UserRound } from "lucide-react";
 import {
@@ -9,7 +8,6 @@ import {
 export function Horarios({ clinica }: { clinica: Clinica }) {
   const dias = proximosDias();
   const [pediatraId, setPediatra] = useState(PEDIATRAS[0].id);
-  // abre en el primer día que todavía tiene horas por delante
   const [fecha, setFecha] = useState(() => dias.find((d) => horasDelDia(d).some((h) => !yaPaso(d, h))) ?? dias[0]);
   const cerradas = clinica.cerrados[claveDia(pediatraId, fecha)] ?? [];
   const horas = horasDelDia(fecha);

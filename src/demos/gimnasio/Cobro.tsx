@@ -1,4 +1,3 @@
-/* Registrar un cobro en recepción: periodo, forma de pago, recibo y, si hubo error, anularlo. */
 import { useState, type FormEvent } from "react";
 import { Banknote, CircleCheck, CreditCard, Landmark, QrCode, Undo2 } from "lucide-react";
 import { montoDe, planDe, qz, textoDias, type Club, type Pago, type PeriodoId, type Socio } from "./datos";
@@ -10,7 +9,6 @@ export function Cobro({ club, socio, alCerrar, alVer }: { club: Club; socio: Soc
   const [metodo, setMetodo] = useState<"efectivo" | "pos" | "transferencia">("efectivo");
   const [numero, setNumero] = useState("");
   const [intento, setIntento] = useState(false);
-  /* el recibo y el socio tal como estaba antes, para poder anular */
   const [hecho, setHecho] = useState<{ pago: Pago; antes: Socio } | null>(null);
 
   const falta = metodo === "transferencia" && numero.trim().length < 4;

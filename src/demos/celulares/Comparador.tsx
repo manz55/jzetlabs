@@ -1,11 +1,9 @@
-/* Comparador de dos teléfonos lado a lado. */
 import { useState } from "react";
 import { ArrowLeftRight, Check, Plus, X } from "lucide-react";
 import { Foto } from "./Marca";
 import { Ventana } from "./Ventana";
 import { articuloDe, claveDe, fichaDe, foto, producto, qd, qz, type Capacidad, type Nexus } from "./datos";
 
-/* la bandeja de abajo: dice cuántos van elegidos y abre la comparación */
 export function BandejaComparar({ ids, alQuitar, alAbrir }: { ids: string[]; alQuitar: (id: string) => void; alAbrir: () => void }) {
   return (
     <div className="nx-bandeja">

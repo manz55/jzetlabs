@@ -1,22 +1,24 @@
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { ArchiveRestore, ArchiveX, Ban, CircleCheck, CirclePlus, Plus, ReceiptText, RotateCcw, Store } from "lucide-react";
 import { FOTOS_PLATILLO, IDS_STAND, MAXIMO_PORCIONES, PRODUCTOS, STANDS, productosEnCarta, qz, type Feria, type Filtro, type ProductoId, type StandId } from "./datos";
-import { irA } from "./animar";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "../panel";
 import { FiltroStands, Foto } from "./Piezas";
+
+const TEMA = { tinta: "#18181B", linea: "#EAE2D8", radio: "1rem" };
+type ModuloMenu = "carta" | "alta" | "bajas";
 
 const soloDigitos = (texto: string, largo: number) => texto.replace(/\D/g, "").slice(0, largo);
 
 export function GestionMenu({ feria, alCaja, alCarta }: { feria: Feria; alCaja: () => void; alCarta: () => void }) {
   const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [modulo, setModulo] = useState<ModuloMenu>("carta");
   const enCarta = productosEnCarta();
   const deBaja = Object.keys(PRODUCTOS).filter((id) => PRODUCTOS[id].baja);
   const delFiltro = (id: ProductoId) => filtro === "todos" || PRODUCTOS[id].stand === filtro;
-  const indicadores = [
-    { nombre: "Platillos en carta", valor: enCarta.length },
-    { nombre: "Porciones disponibles", valor: enCarta.reduce((s, id) => s + feria.quedan(id), 0) },
-    { nombre: "Agotados", valor: enCarta.filter((id) => feria.quedan(id) <= 0).length },
-    { nombre: "Dados de baja", valor: deBaja.length },
-  ];
+  const abrir = (destino: ModuloMenu) => {
+    setModulo(destino);
+    mostrarModulos();
+  };
 
   return (
     <div className="tf-ancho !max-w-[90rem] py-6">
@@ -25,45 +27,60 @@ export function GestionMenu({ feria, alCaja, alCarta }: { feria: Feria; alCaja: 
           <h1 className="text-2xl font-extrabold sm:text-3xl">Gestión de Menú</h1>
           <p className="mt-1 text-sm font-semibold text-[#6B6560]">Define las porciones de cada platillo, da de alta nuevos y da de baja los que ya no se venden.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => irA("tf-alta")} className="tf-boton tf-rojo">
-            <CirclePlus size={17} aria-hidden /> Nuevo platillo
-          </button>
-          <button type="button" onClick={alCarta} className="tf-boton tf-linea">
-            <Store size={16} aria-hidden /> Ver carta pública
-          </button>
-          <button type="button" onClick={alCaja} className="tf-boton tf-linea">
-            <ReceiptText size={16} aria-hidden /> Hacer Pedido / Caja
-          </button>
-        </div>
       </div>
 
-      <dl className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-4">
-        {indicadores.map(({ nombre, valor }) => (
-          <div key={nombre} className="min-w-0 rounded-2xl bg-[#F9F5F0] px-4 py-3">
-            <dt className="text-xs font-bold text-[#52525B]">{nombre}</dt>
-            <dd className="text-2xl font-extrabold text-[#18181B]">{valor}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="mt-5">
+        <Kpis
+          tema={TEMA}
+          items={[
+            { etiqueta: "Platillos en carta", valor: enCarta.length, nota: "visibles al público" },
+            { etiqueta: "Porciones disponibles", valor: enCarta.reduce((s, id) => s + feria.quedan(id), 0), nota: "en todos los stands" },
+            { etiqueta: "Agotados", valor: enCarta.filter((id) => feria.quedan(id) <= 0).length, nota: "sin porciones" },
+            { etiqueta: "Dados de baja", valor: deBaja.length, nota: "fuera de la carta" },
+          ]}
+        />
+        <Atajos
+          tema={TEMA}
+          items={[
+            { texto: "Nuevo platillo", Icono: CirclePlus, alTocar: () => abrir("alta") },
+            { texto: "Ver carta pública", Icono: Store, alTocar: alCarta },
+            { texto: "Hacer pedido en caja", Icono: ReceiptText, alTocar: alCaja },
+          ]}
+        />
+        <Modulos
+          tema={TEMA}
+          actual={modulo}
+          alCambiar={setModulo}
+          items={[
+            { id: "carta", nombre: "Platillos y porciones", cuenta: enCarta.length },
+            { id: "alta", nombre: "Nuevo platillo" },
+            { id: "bajas", nombre: "Dados de baja", cuenta: deBaja.length },
+          ]}
+        />
+      </div>
 
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-12">
-        <section aria-labelledby="tf-platillos" className="min-w-0 xl:col-span-8">
+      <div>
+        {modulo !== "alta" && (
+        <section aria-labelledby="tf-platillos" className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="tf-platillos" className="text-xl font-extrabold">Platillos y porciones</h2>
+            <h2 id="tf-platillos" className="text-xl font-extrabold">{modulo === "carta" ? "Platillos y porciones" : "Dados de baja"}</h2>
             <FiltroStands actual={filtro} alElegir={setFiltro} etiqueta="Filtrar los platillos por puesto" />
           </div>
-          <ul className="mt-4 grid gap-3">
-            {enCarta.filter(delFiltro).map((id) => (
-              <Fila key={id} feria={feria} id={id} />
-            ))}
-          </ul>
-          {enCarta.filter(delFiltro).length === 0 && <p className="mt-4 rounded-2xl border border-dashed border-[#D9CFC3] p-6 text-center font-semibold">No hay platillos en la carta de este puesto.</p>}
-
-          {deBaja.filter(delFiltro).length > 0 && (
+          {modulo === "carta" && (
             <>
-              <h3 className="mt-8 text-base font-extrabold">Dados de baja</h3>
-              <p className="text-sm text-[#6B6560]">No aparecen en la carta ni en caja. Lo que ya se vendió sigue en el cierre.</p>
+              <ul className="mt-4 grid gap-3">
+                {enCarta.filter(delFiltro).map((id) => (
+                  <Fila key={id} feria={feria} id={id} />
+                ))}
+              </ul>
+              {enCarta.filter(delFiltro).length === 0 && <p className="mt-4 rounded-2xl border border-dashed border-[#D9CFC3] p-6 text-center font-semibold">No hay platillos en la carta de este puesto.</p>}
+            </>
+          )}
+
+          {modulo === "bajas" && (
+            <>
+              <p className="mt-3 text-sm text-[#6B6560]">No aparecen en la carta ni en caja. Lo que ya se vendió sigue en el cierre.</p>
+              {deBaja.filter(delFiltro).length === 0 && <p className="mt-4 rounded-2xl border border-dashed border-[#D9CFC3] p-6 text-center font-semibold">No hay platillos dados de baja.</p>}
               <ul className="mt-3 grid gap-3">
                 {deBaja.filter(delFiltro).map((id) => (
                   <li key={id} className="tf-tarjeta flex flex-wrap items-center justify-between gap-3 p-4">
@@ -82,8 +99,13 @@ export function GestionMenu({ feria, alCaja, alCarta }: { feria: Feria; alCaja: 
             </>
           )}
         </section>
+        )}
 
-        <Alta feria={feria} />
+        {modulo === "alta" && (
+          <div className="mx-auto max-w-2xl">
+            <Alta feria={feria} />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -177,7 +199,7 @@ function Alta({ feria }: { feria: Feria }) {
   }
 
   return (
-    <form id="tf-alta" noValidate onSubmit={darDeAlta} className="tf-tarjeta grid scroll-mt-32 gap-4 p-5 lg:scroll-mt-24 xl:col-span-4">
+    <form id="tf-alta" noValidate onSubmit={darDeAlta} className="tf-tarjeta grid scroll-mt-32 gap-4 p-5 lg:scroll-mt-24">
       <h2 className="text-xl font-extrabold">Nuevo platillo</h2>
       <label className="block">
         <span className="tf-rotulo">Nombre</span>
@@ -211,7 +233,7 @@ function Alta({ feria }: { feria: Feria }) {
       </div>
       <fieldset className="min-w-0">
         <legend className="tf-rotulo">Foto</legend>
-        <div className="grid grid-cols-5 gap-2 xl:grid-cols-3">
+        <div className="grid grid-cols-5 gap-2">
           {FOTOS_PLATILLO.map((f) => (
             <button key={f.foto} type="button" aria-label={`Foto de ${f.nombre}`} aria-pressed={datos.foto === f.foto} onClick={() => cambiar({ foto: f.foto })} className={`overflow-hidden rounded-lg ring-offset-2 ${datos.foto === f.foto ? "ring-2 ring-[#B91C1C]" : datos.foto ? "opacity-60 hover:opacity-100" : "hover:ring-2 hover:ring-[#D9CFC3]"}`}>
               <Foto id={f.foto} alt="" ancho={200} alto={140} className="aspect-[10/7] w-full" />

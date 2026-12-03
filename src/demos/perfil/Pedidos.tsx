@@ -1,8 +1,3 @@
-/*
- * Los pedidos de la consultora: cada uno es una tarjeta con quién lo pidió, qué lleva, cuánto gana,
- * a dónde va y en qué paso está. Si tiene mensajero, el pedido pasa por "en proceso" y "enviado";
- * si lo entrega ella misma, solo está pendiente o entregado.
- */
 import { useState, type ReactNode } from "react";
 import { Check, MapPin, MessageCircle, Phone, Truck } from "lucide-react";
 import { LINEA, TINTA, VINO, producto, qz, telTexto, totalDe, type Entrada, type Fase, type Extra, type Perfil } from "./datos";

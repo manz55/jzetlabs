@@ -1,11 +1,6 @@
-/*
- * Demo: Centro Pediátrico Los Álamos (negocio inventado). Tres vistas en la misma dirección
- * que comparten datos en vivo: Inicio (sitio público), Portal Padres (#portal) y
- * Panel Pediatra (#panel).
- */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { House, LayoutDashboard, UsersRound } from "lucide-react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { irA } from "../hotel/animar";
 import type { Borrador } from "./Agendar";
 import { CitaRapida, type PedidoRapido } from "./CitaRapida";
@@ -17,7 +12,6 @@ import { PEDIATRAS, useClinicaPediatrica } from "./datos";
 import { ESTILOS, LETRAS } from "./estilos";
 
 type Vista = "inicio" | "portal" | "panel";
-/* #consultorio y #hijos son enlaces de la versión anterior */
 function leer(): Vista {
   const h = location.hash;
   if (h === "#panel" || h === "#consultorio") return "panel";
@@ -49,7 +43,6 @@ export default function PediatriaDemo() {
   const [rapida, setRapida] = useState<PedidoRapido | null>(null);
   const [vacunas, setVacunas] = useState<string[]>([]);
   const [borrador, setBorrador] = useState<Borrador>({ motivo: "control", pediatraId: PEDIATRAS[0].id, meses: null, vez: 0 });
-  /* sección a la que hay que bajar cuando la vista nueva ya esté pintada */
   const destino = useRef("");
 
   useLayoutEffect(() => {
@@ -60,7 +53,6 @@ export default function PediatriaDemo() {
     document.head.appendChild(l);
   }, []);
 
-  /* atrás y adelante del navegador */
   useEffect(() => {
     const cambio = () => setVista(leer());
     addEventListener("hashchange", cambio);
@@ -132,6 +124,7 @@ export default function PediatriaDemo() {
       )}
       {vista === "portal" && <Portal clinica={clinica} borrador={borrador} setBorrador={setBorrador} vacunas={vacunas} setVacunas={setVacunas} />}
       {vista === "panel" && <Panel clinica={clinica} />}
+      {vista !== "panel" && <CierreJzet demo="pediatría" />}
       <Pie conBarra={vista !== "panel"} />
 
       {rapida && <CitaRapida clinica={clinica} pedido={rapida} alCerrar={() => setRapida(null)} alPortal={() => ir("portal", "pa-micarne")} />}

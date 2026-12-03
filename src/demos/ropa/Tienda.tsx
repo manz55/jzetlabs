@@ -1,6 +1,5 @@
-/* Vista "Tienda": portada de temporada, catálogo por categoría y talla. */
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Repeat, Ruler, ShoppingBag, Sparkles, Truck, Wallet } from "lucide-react";
+import { Check, Repeat, Ruler, ShoppingBag, Sparkles, Truck, Wallet } from "lucide-react";
 import portada from "@/assets/demo-ropa/portada.jpg";
 import { sinMovimiento, useDemora, useEscalonado } from "../hotel/animar";
 import { Foto, Tallas } from "./Piezas";
@@ -18,7 +17,6 @@ type Props = {
 
 export function Tienda({ v, filtro, alFiltrar, alAgregar, alGuia, alCatalogo, alOutfit }: Props) {
   const rejilla = useRef<HTMLUListElement>(null);
-  /* esqueleto de 300 ms al entrar y en cada cambio de filtro */
   const [arranque, setArranque] = useState(() => !sinMovimiento());
   useEffect(() => {
     if (!arranque) return;
@@ -42,7 +40,7 @@ export function Tienda({ v, filtro, alFiltrar, alAgregar, alGuia, alCatalogo, al
           </p>
           <div className="vx-portada-botones">
             <button type="button" className="vx-btn vx-negro" onClick={alCatalogo}>
-              Ver la colección <ArrowRight size={18} aria-hidden />
+              Ver la colección
             </button>
             <button type="button" className="vx-btn vx-contorno" onClick={alOutfit}>
               Arma tu outfit, 15% menos
@@ -115,7 +113,7 @@ export function Tienda({ v, filtro, alFiltrar, alAgregar, alGuia, alCatalogo, al
             <p>Una prenda de arriba, un pantalón y un accesorio. El descuento se aplica solo.</p>
           </div>
           <button type="button" className="vx-btn vx-blanco" onClick={alOutfit}>
-            Armar mi outfit <ArrowRight size={18} aria-hidden />
+            Armar mi outfit
           </button>
         </div>
       </section>
@@ -128,7 +126,6 @@ function Tarjeta({ p, v, alAgregar, alGuia }: { p: Producto; v: Vertice; alAgreg
   const [talla, setTalla] = useState<Talla | null>(null);
   const [falta, setFalta] = useState(false);
   const agotada = tallasDe(p).every((t) => (estado.stock[p.id]?.[t] ?? 0) === 0);
-  /* si el panel deja en cero la talla elegida, se suelta */
   const elegida = talla && (estado.stock[p.id]?.[talla] ?? 0) > 0 ? talla : null;
   const quedan = elegida ? libres(estado, p.id, elegida) : 0;
   const enOrden = elegida ? apartadas(estado, p.id, elegida) : 0;

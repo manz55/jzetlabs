@@ -1,4 +1,3 @@
-/* Inscripción rápida: tres datos y el socio queda activo, con su carné listo. */
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, QrCode, X } from "lucide-react";
 import { PLANES, SEDES, fechaEn, planDe, qz, type Club, type PlanId, type SedeId } from "./datos";

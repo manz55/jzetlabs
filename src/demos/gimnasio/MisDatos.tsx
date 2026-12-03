@@ -1,4 +1,3 @@
-/* Datos personales y de factura, forma de pago, tarjeta, débito automático e historial de pagos. */
 import { useState, type FormEvent } from "react";
 import { CreditCard, ReceiptText } from "lucide-react";
 import { NOMBRE_METODO, qz, type Club, type Metodo, type Pago, type Socio } from "./datos";

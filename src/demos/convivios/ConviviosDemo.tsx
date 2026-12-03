@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { irA } from "./animar";
 import { Admin, type Pestana } from "./Admin";
 import { Caja, type Modo } from "./Caja";
@@ -71,7 +71,6 @@ export default function ConviviosDemo() {
     document.title = TITULOS[vista];
     const id = destino.current;
     if (!id) return;
-    // se espera a que el esqueleto de la carta cambie por las tarjetas, porque mueve las secciones
     const t = window.setTimeout(() => {
       destino.current = "";
       document.getElementById(id)?.scrollIntoView({ behavior: "instant", block: "start" });
@@ -138,6 +137,7 @@ export default function ConviviosDemo() {
           )}
           {vista === "admin" && <Admin feria={feria} pestana={pestana} ir={(direccion) => (direccion === "#caja" ? irPedido("caja") : ir(direccion))} />}
         </main>
+        {vista !== "admin" && <CierreJzet demo="convivios y stands" />}
         <Pie />
       </div>
     </>

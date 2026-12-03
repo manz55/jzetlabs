@@ -1,8 +1,3 @@
-/*
- * La conversación entre la consultora y una persona que le escribió desde su página.
- * Si es una cita o una clase, aquí se acuerda el día, la hora y el lugar, y eso queda guardado
- * para que el panel y la página lo muestren. En su negocio, los mensajes salen por WhatsApp.
- */
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, Check, MapPin, Phone, Send } from "lucide-react";
 import { MESES, TINTA, TIPOS_BANDEJA, VINO, telTexto, useBandeja, type Mensaje } from "./datos";

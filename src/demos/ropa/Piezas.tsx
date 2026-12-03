@@ -1,4 +1,3 @@
-/* Piezas que comparten las tres vistas: foto, selector de talla, cantidad, cifra animada y ventana. */
 import { useEffect, useRef, type ReactNode } from "react";
 import { Minus, Plus, X } from "lucide-react";
 import { useCifra } from "../hotel/animar";
@@ -48,12 +47,10 @@ export function Cantidad({ valor, alCambiar, tope, que }: { valor: number; alCam
   );
 }
 
-/* el total cuenta desde la cifra anterior hasta la nueva */
 export function Cifra({ valor, className }: { valor: number; className?: string }) {
   const ref = useRef<HTMLElement>(null);
   const centavos = Math.round(valor * 100);
   useCifra(ref, centavos, enCentavos);
-  /* el texto lo maneja la animación; React solo pone el primero */
   const primero = useRef(enCentavos(centavos));
   return (
     <strong ref={ref} className={className}>
@@ -62,7 +59,6 @@ export function Cifra({ valor, className }: { valor: number; className?: string 
   );
 }
 
-/* Ventana sobre <dialog>: Esc, toque afuera y foco atrapado. */
 export function Ventana({ abierta, alCerrar, titulo, nota, clase = "vx-modal", children }: { abierta: boolean; alCerrar: () => void; titulo: string; nota?: string; clase?: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {

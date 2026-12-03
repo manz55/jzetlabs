@@ -1,4 +1,3 @@
-/* Cotizador transparente (equipo, falla, calidad y entrega) y agenda de ingreso en ventana. */
 import { useState, type FormEvent } from "react";
 import { BatteryCharging, CalendarCheck, Clock, Droplets, PlugZap, ShieldCheck, Smartphone, Store, Truck } from "lucide-react";
 import { Cifra } from "./Cifra";
@@ -9,7 +8,6 @@ const ICONOS = { pantalla: Smartphone, bateria: BatteryCharging, carga: PlugZap,
 const FRANJAS = ["09:00 a 11:00", "11:00 a 13:00", "14:00 a 16:00", "16:00 a 18:00"];
 const DIAS_CORTOS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 
-/* los próximos seis días en que abre el taller (domingo cerrado), desde mañana */
 function proximosDias() {
   const dias: number[] = [];
   const d = new Date();
@@ -20,7 +18,6 @@ function proximosDias() {
   }
   return dias;
 }
-/* el sábado solo se atiende por la mañana */
 const franjasDe = (dia: number) => (new Date(dia).getDay() === 6 ? FRANJAS.slice(0, 2) : FRANJAS);
 
 type Cotizacion = { modelo: string; falla: Falla; calidad: Calidad; recoleccion: boolean; precio: number; minutos: number };

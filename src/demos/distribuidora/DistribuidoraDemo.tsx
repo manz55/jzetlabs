@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { irA, useVista } from "./animar";
 import { CatalogoView } from "./CatalogoView";
 import { LETRAS, SECCIONES, TEMA, calcularLineas, useDistribuidora } from "./datos";
@@ -157,6 +157,7 @@ export default function DistribuidoraDemo() {
           {vista === "bodega" && <PanelBodega store={store} />}
         </main>
 
+        {vista !== "bodega" && <CierreJzet demo="distribuidora" />}
         <Pie />
       </div>
     </>

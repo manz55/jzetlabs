@@ -39,7 +39,7 @@ export default function Admin({ ambar }: { ambar: Controles }) {
         </button>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Citas de salón hoy", resumen.citasHoy],
           ["Apartados por confirmar", resumen.apartadosPorConfirmar],

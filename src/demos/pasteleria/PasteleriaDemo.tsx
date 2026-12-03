@@ -1,12 +1,5 @@
-/*
- * Demo: "Dulce Abril, pastelería por encargo" (negocio inventado, datos de ejemplo, fotos de Unsplash).
- * Lo que más les cuesta a las pastelerías: enseñar todo lo que hacen y contestar cotizaciones por mensaje.
- * Aquí la clienta ve la vitrina con fotos, escoge tamaño y sabor con el precio a la vista,
- * elige un día con cupo y aparta con la mitad. La pastelería ve en Administración qué preparar,
- * entregas, cobros y lo que queda en la vitrina.
- */
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Check, Clock, MapPin, Truck, X } from "lucide-react";
+import { Check, Clock, MapPin, Truck, X, Store, LayoutDashboard } from "lucide-react";
 import PanelPasteleria from "./PanelPasteleria";
 import { BandaDemos, PartesDemo, Cajon, CierreJzet, MensajeWhatsApp } from "../comun";
 import {
@@ -19,7 +12,6 @@ import decorando from "@/assets/demo-pasteleria/decorando.jpg";
 
 const btn = "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-semibold transition active:scale-[0.98]";
 
-/* toldo de rayas con borde de festón, como el de una pastelería de barrio */
 const ESTILOS = `
 .pasteleria h1, .pasteleria h2, .pasteleria h3 { color: inherit; }
 .toldo { height: 26px; background: repeating-linear-gradient(90deg, ${FRAMBUESA} 0 26px, ${NATA} 26px 52px);
@@ -35,8 +27,6 @@ const ESTILOS = `
 .pastel-admin { display: grid; gap: 3rem; }
 @media (min-width: 1024px) { .pastel-admin { grid-template-columns: 1.55fr 1fr; } }
 `;
-
-/* ---------------- la página ---------------- */
 
 export default function PasteleriaDemo() {
   const store = usePedidos();
@@ -57,7 +47,7 @@ export default function PasteleriaDemo() {
     <div className="pasteleria min-h-screen" style={{ background: LECHE, color: CHOCO }}>
       <style>{ESTILOS}</style>
       <BandaDemos />
-      <PartesDemo fondo={"#241410"} actual={vista} alCambiar={setVista} partes={[{ id: "tienda", nombre: "La tienda", quien: "La clienta escoge su pastel y lo aparta" }, { id: "admin", nombre: "Administración", quien: "Usted ve qué hornear y qué entregar" }] as const} />
+      <PartesDemo fondo={"#241410"} actual={vista} alCambiar={setVista} partes={[{ id: "tienda", nombre: "La tienda", Icono: Store }, { id: "admin", nombre: "Administración", Icono: LayoutDashboard, cuenta: store.pedidos.filter((x) => x.estado === "por-hacer").length }] as const} />
       {vista === "tienda" ? <Tienda store={store} quedan={vit.quedan} /> : <PanelPasteleria store={store} vit={vit} />}
       <CierreJzet demo="pastelería por encargo" />
     </div>
@@ -92,7 +82,6 @@ function Tienda({ store, quedan }: { store: ReturnType<typeof usePedidos>; queda
         </div>
       </header>
 
-      {/* portada */}
       <section id="inicio" className="text-white" style={{ background: CHOCO }}>
         <div className="pastel-hero mx-auto max-w-6xl px-5 py-12 md:py-16">
           <div>
@@ -104,7 +93,7 @@ function Tienda({ store, quedan }: { store: ReturnType<typeof usePedidos>; queda
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#vitrina" className={`${btn}`} style={{ background: LECHE, color: CHOCO }}>
-                Ver la vitrina <ArrowRight size={18} />
+                Ver la vitrina
               </a>
               <button type="button" onClick={() => setMsg("Hola, Dulce Abril. Quiero cotizar un pastel como el de esta foto:\n[foto de referencia]\nPara 25 personas, el sábado.")} className={`${btn} border-2 border-white/40`}>
                 Tengo mi propia idea
@@ -120,7 +109,6 @@ function Tienda({ store, quedan }: { store: ReturnType<typeof usePedidos>; queda
       </section>
       <div className="feston-abajo" style={{ ["--c" as string]: CHOCO }} aria-hidden />
 
-      {/* vitrina */}
       <section id="vitrina" className="mx-auto max-w-6xl scroll-mt-28 px-5 py-14 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -161,7 +149,6 @@ function Tienda({ store, quedan }: { store: ReturnType<typeof usePedidos>; queda
         </div>
       </section>
 
-      {/* idea propia */}
       <section className="mx-auto max-w-6xl px-5">
         <div className="grid overflow-hidden rounded-[1.8rem] sm:grid-cols-[1fr_1.3fr]" style={{ background: NATA }}>
           <img src={decorando} alt="Pastelera decorando un pastel rosa" loading="lazy" className="h-56 w-full object-cover sm:h-full" />
@@ -169,13 +156,12 @@ function Tienda({ store, quedan }: { store: ReturnType<typeof usePedidos>; queda
             <h2 className="text-[1.9rem] font-semibold leading-tight" style={{ fontFamily: SERIF }}>¿Viste un diseño en Instagram?</h2>
             <p className="mt-3 text-[1.05rem] opacity-80">Mándanos la foto de referencia, para cuántas personas y la fecha. Te cotizamos el mismo día y te decimos si tenemos cupo.</p>
             <button type="button" onClick={() => setMsg("Hola, Dulce Abril. Quiero cotizar un pastel como el de esta foto:\n[foto de referencia]\nPara 25 personas, el sábado.")} className={`${btn} mt-6 text-white`} style={{ background: CHOCO }}>
-              Mandar mi foto por WhatsApp <ArrowRight size={18} />
+              Mandar mi foto por WhatsApp
             </button>
           </div>
         </div>
       </section>
 
-      {/* postres listos */}
       <section id="hoy" className="mx-auto max-w-6xl scroll-mt-28 px-5 py-14 md:py-16">
         <h2 className={titulo} style={{ fontFamily: SERIF }}>Para hoy, sin encargar</h2>
         <p className="mt-2 text-[1.05rem] opacity-75">Lo que salió del horno esta mañana. Apártalo y pasas por él.</p>
@@ -206,7 +192,6 @@ function Tienda({ store, quedan }: { store: ReturnType<typeof usePedidos>; queda
         </div>
       </section>
 
-      {/* clientas */}
       <div className="feston-arriba" style={{ ["--c" as string]: FRAMBUESA }} aria-hidden />
       <section id="clientas" className="scroll-mt-28 text-white" style={{ background: FRAMBUESA }}>
         <div className="mx-auto max-w-6xl px-5 py-14 md:py-16">
@@ -230,7 +215,6 @@ function Tienda({ store, quedan }: { store: ReturnType<typeof usePedidos>; queda
       </section>
       <div className="feston-abajo" style={{ ["--c" as string]: FRAMBUESA }} aria-hidden />
 
-      {/* preguntas y cómo pedir */}
       <section id="preguntas" className="mx-auto grid max-w-6xl scroll-mt-28 gap-10 px-5 py-14 md:grid-cols-[1fr_1.3fr] md:py-16">
         <div>
           <h2 className={titulo} style={{ fontFamily: SERIF }}>Cómo pedir</h2>
@@ -279,8 +263,6 @@ function Tienda({ store, quedan }: { store: ReturnType<typeof usePedidos>; queda
   );
 }
 
-/* ---------------- la ficha del pastel: tamaño, sabor, día y apartar ---------------- */
-
 function Ficha({ pastel, alCerrar, store }: { pastel: Pastel | null; alCerrar: () => void; store: ReturnType<typeof usePedidos> }) {
   const [tamano, setTamano] = useState("");
   const [sabor, setSabor] = useState("vainilla");
@@ -296,7 +278,6 @@ function Ficha({ pastel, alCerrar, store }: { pastel: Pastel | null; alCerrar: (
   const [texto2, setTexto2] = useState("");
   const [verMsg, setVerMsg] = useState(false);
 
-  // cada vez que abren otro pastel, empieza con lo que lleva en la foto
   useEffect(() => {
     if (!pastel) return;
     setTamano(pastel.tamanos[Math.min(1, pastel.tamanos.length - 1)]);
@@ -471,4 +452,3 @@ function Ficha({ pastel, alCerrar, store }: { pastel: Pastel | null; alCerrar: (
   );
 }
 
-/* ---------------- administración: pedidos, cocina y cobros ---------------- */

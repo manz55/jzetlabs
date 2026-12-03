@@ -1,8 +1,3 @@
-/*
- * Datos de Atelier L'Art (salón inventado): sucursales, equipo, servicios, diagnóstico capilar,
- * citas, fórmulas de color y expedientes. Las tres vistas leen y escriben el mismo estado, que se
- * guarda en este navegador y vuelve a empezar cada día para que las fechas siempre tengan sentido.
- */
 import { useCallback, useEffect, useState } from "react";
 
 export const foto = (id: string, ancho: number, alto: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${ancho}&h=${alto}&q=74`;
@@ -10,8 +5,6 @@ export const foto = (id: string, ancho: number, alto: number) => `https://images
 export const FOTOS = {
   portada: "1712213396688-c6f2d536671f",
 };
-
-/* ---------------- sucursales y equipo ---------------- */
 
 export type SucId = "z10" | "cayala";
 export type Sucursal = {
@@ -21,7 +14,6 @@ export type Sucursal = {
   referencia: string;
   mapa: string;
   horario: [string, string][];
-  /* [abre, cierra] de lunes a sábado y de domingo, en horas */
   semana: [number, number];
   domingo: [number, number];
   foto: string;
@@ -79,8 +71,6 @@ export const estilista = (id: string) => EQUIPO.find((e) => e.id === id)!;
 export const ESTACIONES = ["Sillón 1", "Sillón 2", "Lavacabezas VIP"] as const;
 export type Estacion = (typeof ESTACIONES)[number];
 
-/* ---------------- servicios ---------------- */
-
 export type ServicioId = "balayage" | "canas" | "corte" | "ondas" | "kerastase" | "olaplex" | "gel" | "spa";
 export type Servicio = {
   id: ServicioId;
@@ -89,7 +79,6 @@ export type Servicio = {
   detalle: string;
   dura: number;
   precio: number;
-  /* días para volver a retocar */
   retoque?: number;
   foto: string;
   alt: string;
@@ -111,7 +100,6 @@ export const totalDe = (ids: ServicioId[]) => ids.reduce((n, i) => n + servicio(
 export const duraDe = (ids: ServicioId[]) => ids.reduce((n, i) => n + servicio(i).dura, 0);
 export const llevaPelo = (ids: ServicioId[]) => ids.some((i) => servicio(i).cat !== "Manicure");
 
-/* quién puede atender esos servicios; si hay cabello y uñas, las uñas las toma la manicurista en la misma visita */
 export function especialistas(suc: SucId, ids: ServicioId[]) {
   const cats = ids.map((i) => servicio(i).cat);
   const pelo = cats.filter((c) => c !== "Manicure");
@@ -120,8 +108,6 @@ export function especialistas(suc: SucId, ids: ServicioId[]) {
   const manos = pelo.length && cats.includes("Manicure") ? EQUIPO.find((e) => e.suc === suc && e.hace.includes("Manicure")) : undefined;
   return { lista, manos };
 }
-
-/* ---------------- diagnóstico capilar ---------------- */
 
 export const ESTADOS_PELO = [
   { id: "natural", nombre: "Cabello natural", detalle: "Sin tinte ni decoloración en el último año" },
@@ -162,8 +148,6 @@ export const DIAGNOSTICO: Record<EstadoPelo, Record<Objetivo, Resultado>> = {
   },
 };
 
-/* ---------------- fechas y formatos ---------------- */
-
 export const qz = (n: number) => `Q${n.toLocaleString("en-US")}`;
 export const tiempo = (min: number) => {
   const h = Math.floor(min / 60);
@@ -191,7 +175,6 @@ export const numeroDia = (f: string) => aFecha(f).getDate();
 export const fechaLarga = (f: string) => `${DIAS[aFecha(f).getDay()]} ${numeroDia(f)} de ${MESES[aFecha(f).getMonth()]}`;
 export const fechaMedia = (f: string) => `${numeroDia(f)} ${mesCorto(f)} ${aFecha(f).getFullYear()}`;
 export const fechaCercana = (f: string) => (f === dia(0) ? "Hoy" : f === dia(1) ? "Mañana" : `${diaCorto(f)} ${numeroDia(f)} ${mesCorto(f)}`);
-/* días de calendario entre hoy y la fecha (negativo si ya pasó) */
 export const faltan = (f: string) => Math.round((aFecha(f).getTime() - masDias(0).getTime()) / 864e5);
 export const aMin = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
 export const aHora = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -207,8 +190,6 @@ export const abiertaAhora = (s: Sucursal) => {
   return ahora.getHours() >= abre && ahora.getHours() < cierra;
 };
 export const whatsapp = (texto: string) => `https://wa.me/?text=${encodeURIComponent(texto)}`;
-
-/* ---------------- citas, fórmulas y clientas ---------------- */
 
 export type EstadoCita = "por-confirmar" | "confirmada" | "en-sillon" | "completada" | "cancelada";
 export const NOMBRE_ESTADO: Record<EstadoCita, string> = {
@@ -274,7 +255,6 @@ function inicial(): Estado {
   const f = (mezcla: string, oxidante: string, minutos: number, porosidad: Porosidad, tratamiento: string, nota: string): Formula => ({ mezcla, oxidante, minutos, porosidad, tratamiento, nota });
 
   const citas: Cita[] = [
-    /* hoy */
     c("h1", "mariajose", "z10", ["balayage", "olaplex"], "andrea", 0, "09:00", "completada", "Sillón 2", f("30 g polvo decolorante + 60 g oxidante, matiz 9.1 + 9.2 (1:1)", "20 Vol", 40, "Media", "Olaplex No.1 y No.2", "Subió a nivel 8 parejo. Próxima visita: matizar.")),
     c("h2", "gabriela", "z10", ["canas"], "andrea", 0, "13:00", "en-sillon", "Sillón 1"),
     c("h3", "monica", "z10", ["corte"], "daniel", 0, "15:00", "por-confirmar"),
@@ -282,11 +262,9 @@ function inicial(): Estado {
     c("h5", "lucia", "cayala", ["kerastase"], "mariana", 0, "11:00", "en-sillon", "Lavacabezas VIP"),
     c("h6", "daniela", "cayala", ["corte", "ondas"], "jose", 0, "12:00", "completada", "Sillón 1"),
     c("h7", "anasofia", "cayala", ["balayage"], "mariana", 0, "16:00", "por-confirmar"),
-    /* próximas */
     c("p1", "monica", "cayala", ["spa"], "fer", 1, "11:00", "confirmada"),
     c("p2", "daniela", "z10", ["ondas"], "daniel", 2, "17:00", "por-confirmar"),
     c("p3", "valeria", "z10", ["canas", "kerastase"], "andrea", 6, "10:00", "confirmada"),
-    /* historial */
     c("v1", "valeria", "z10", ["canas", "kerastase"], "andrea", -17, "10:00", "completada", "Sillón 1", f("40 g tinte 7.1 + 20 g tinte 8.12", "20 Vol", 35, "Media", "Ritual de hidratación Kérastase", "Cobertura completa en raíz. Emulsionar en medios los últimos 5 minutos.")),
     c("v2", "valeria", "z10", ["balayage", "olaplex"], "andrea", -84, "09:30", "completada", "Sillón 2", f("35 g polvo decolorante + 70 g oxidante, matiz 8.12 + 9.1 (2:1)", "30 Vol", 40, "Media", "Olaplex No.1 y No.2", "Balayage desde medios. Evitar solapar sobre la iluminación anterior.")),
     c("v3", "valeria", "z10", ["canas", "corte"], "andrea", -168, "11:00", "completada", "Sillón 1", f("45 g tinte 6.0 + 15 g tinte 7.1", "20 Vol", 35, "Baja", "Sellador de color", "Primer registro de la fórmula base.")),
@@ -307,7 +285,6 @@ function leer(): Estado {
       if (e.dia === dia(0) && Array.isArray(e.citas) && Array.isArray(e.clientas)) return e;
     }
   } catch {
-    /* sin acceso al guardado: se empieza de nuevo */
   }
   return inicial();
 }
@@ -320,13 +297,11 @@ export function useAtelier() {
     try {
       localStorage.setItem(CLAVE, JSON.stringify(estado));
     } catch {
-      /* sin guardado, la demo sigue funcionando */
     }
   }, [estado]);
 
   const agendar = useCallback(
     (n: NuevaCita) => {
-      /* mismo teléfono y mismo nombre: es la misma clienta y se usa su expediente */
       const ya = estado.clientas.find((c) => c.tel === n.tel && c.nombre.toLowerCase() === n.nombre.toLowerCase());
       const clienta: Clienta = ya ?? { id: `c${estado.folio}`, nombre: n.nombre, tel: n.tel, desde: new Date().getFullYear(), base: "Se registra en su primera visita", cuidado: "Se anota durante el diagnóstico en sillón." };
       const cita: Cita = {
@@ -356,7 +331,6 @@ export function useAtelier() {
 }
 export type Atelier = ReturnType<typeof useAtelier>;
 
-/* horas libres (cada media hora) en las que quienes atienden no tienen otra cita encima */
 export function horasLibres(citas: Cita[], suc: SucId, quienes: string[], fecha: string, dura: number, ignorar = "") {
   const [abre, cierra] = horarioDe(sucursal(suc), fecha);
   const ocupado = citas
@@ -373,7 +347,6 @@ export function horasLibres(citas: Cita[], suc: SucId, quienes: string[], fecha:
   return libres;
 }
 
-/* primera hora disponible de una sucursal, para mostrarla en la portada */
 export function proximaHora(citas: Cita[], suc: SucId) {
   for (let n = 0; n < 7; n++) {
     let mejor: { hora: string; quien: Estilista } | null = null;
@@ -386,7 +359,6 @@ export function proximaHora(citas: Cita[], suc: SucId) {
   return null;
 }
 
-/* el retoque de color más próximo de una clienta, según su última visita de color */
 export function retoqueDe(citas: Cita[], clienta: string) {
   const ultima = citas
     .filter((c) => c.clienta === clienta && (c.estado === "completada" || c.estado === "en-sillon") && c.servicios.some((s) => servicio(s).retoque))

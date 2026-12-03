@@ -1,10 +1,5 @@
-/*
- * Demo: Atelier L'Art, Salón & Colorimetría (salón inventado). Tres vistas en la misma dirección
- * que comparten datos en vivo: Servicios y Citas, Expediente Capilar (#expediente) y Panel Salón
- * (#panel). De lo compartido entre demos solo usa la banda superior.
- */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { irA, useVista } from "./animar";
 import { useAtelier, type ServicioId, type SucId } from "./datos";
 import { ESTILOS, LETRAS } from "./estilos";
@@ -33,9 +28,7 @@ export default function SalonDemo() {
   const [reservando, setReservando] = useState(false);
   const [clienta, setClienta] = useState("valeria");
   const principal = useRef<HTMLElement>(null);
-  /* sección de la portada a la que hay que bajar cuando ya esté pintada */
   const destino = useRef("");
-  /* la cita ya quedó registrada: al cerrar la hoja se vacía la selección */
   const confirmada = useRef(false);
   useVista(principal, vista);
 
@@ -47,7 +40,6 @@ export default function SalonDemo() {
     document.head.appendChild(l);
   }, []);
 
-  /* cada vista empieza arriba, también al volver atrás */
   useLayoutEffect(() => {
     const antes = history.scrollRestoration;
     history.scrollRestoration = "manual";
@@ -146,6 +138,7 @@ export default function SalonDemo() {
               atelier={atelier}
               filtro={filtroPanel}
               alFiltrar={setFiltroPanel}
+              alAgendar={() => setReservando(true)}
               alVer={(id) => {
                 setClienta(id);
                 ir("expediente");
@@ -155,6 +148,7 @@ export default function SalonDemo() {
         </main>
 
         <div className={conDock ? "al-con-dock" : undefined}>
+          {vista !== "panel" && <CierreJzet demo="salón de belleza" />}
           <Pie />
         </div>
 

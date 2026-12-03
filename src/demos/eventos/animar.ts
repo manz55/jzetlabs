@@ -7,13 +7,11 @@ export function irA(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: sinMovimiento() ? "instant" : "smooth", block: "start" });
 }
 
-// solo opacidad: un transform movería los elementos fijos
 export function useVista(ref: RefObject<HTMLElement | null>, vista: string) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || sinMovimiento()) return;
     const a = animate(el, { opacity: [0, 1], duration: 420, ease: "outCubic" });
-    // si el navegador frena los cuadros, nada debe quedar invisible
     const seguro = window.setTimeout(() => a.complete(), 800);
     return () => {
       window.clearTimeout(seguro);

@@ -1,10 +1,8 @@
-/* Panel: registro rápido de un equipo que llega al mostrador. */
 import { useState, type FormEvent } from "react";
 import { CircleCheck, ClipboardPlus } from "lucide-react";
 import { FALLAS, MARCAS, MODELOS, PUNTOS, SIN_REVISAR, textoTiempo, type Falla, type Nexus, type Recepcion, type Reparacion } from "./datos";
 
 const TARIFAS = MARCAS.flatMap((m) => MODELOS[m]);
-/* si el modelo está en la lista de precios, se propone el costo y el tiempo */
 const tarifaDe = (modelo: string, f: Falla) => TARIFAS.find((m) => m.nombre.toLowerCase() === modelo.trim().toLowerCase())?.tarifa[f];
 
 const VACIO = { cliente: "", modelo: "", falla: "pantalla" as Falla, costo: "", imei: "", recepcion: SIN_REVISAR as Recepcion };
@@ -14,7 +12,6 @@ export function IngresoTaller({ n, alVer }: { n: Nexus; alVer: (id: string) => v
   const [error, setError] = useState("");
   const [nuevo, setNuevo] = useState<Reparacion | null>(null);
   const sugerido = tarifaDe(datos.modelo, datos.falla);
-  /* lo que escriba el dueño manda sobre el precio de lista */
   const costo = datos.costo || (sugerido ? String(sugerido[0]) : "");
 
   const cambiar = (c: Partial<typeof VACIO>) => {

@@ -1,4 +1,3 @@
-/* Barra lateral de recepción: la talanquera de Zona 14 y su bitácora en vivo. */
 import { useEffect, useState } from "react";
 import { DoorClosed, DoorOpen, ShieldAlert, Wifi } from "lucide-react";
 import type { Club } from "./datos";
@@ -6,14 +5,12 @@ import { RESPUESTA } from "./Carne";
 import { CAMPO, CARBON, ROTULO } from "./Piezas";
 
 export const MOTIVOS = ["Falló la huella", "Visita", "Proveedor o mantenimiento", "Emergencia"];
-/* lo que tarda en cerrarse sola */
 const ABIERTA_MS = 6000;
 
 export function Talanquera({ club, motivo, alMotivo, alAbrir }: { club: Club; motivo: string; alMotivo: (m: string) => void; alAbrir: () => void }) {
   const [, repintar] = useState(0);
   const lecturas = club.lecturas.filter((l) => l.sede === "z14");
   const ultima = lecturas[0];
-  /* el nombre actual, por si el socio lo corrigió después de pasar */
   const nombreDe = (l: (typeof lecturas)[number]) => club.socios.find((s) => s.id === l.socio)?.nombre ?? l.nombre;
 
   useEffect(() => {
@@ -29,7 +26,7 @@ export function Talanquera({ club, motivo, alMotivo, alAbrir }: { club: Club; mo
   const Puerta = abierta ? DoorOpen : rechazo ? ShieldAlert : DoorClosed;
 
   return (
-    <aside aria-label="Control de acceso" className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 md:grid-cols-[repeat(2,minmax(0,1fr))] xl:sticky xl:top-20 xl:col-span-4 xl:grid-cols-[minmax(0,1fr)] xl:gap-3">
+    <aside aria-label="Control de acceso" className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 xl:gap-3">
       <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 xl:p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">

@@ -1,8 +1,3 @@
-/*
- * El inventario explicado sin vueltas: cuánto te queda de cada cosa, cuántos días te alcanza,
- * qué reponer a la empresa, qué se vende más y cómo van los ingresos y gastos al ritmo actual.
- * Los ritmos de venta son de ejemplo; en su negocio salen de sus ventas reales.
- */
 import { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock, Minus, Plus, TrendingUp } from "lucide-react";
 import { HISTORIA, LINEA, MESES, PRODUCTOS, RITMO, ROSA, TINTA, VINO, qz, type Producto } from "./datos";
@@ -47,7 +42,6 @@ export function InventarioTab({ stock, disponible, apartado, sumar, minimo, pone
   const primero = [...filas].sort((a, b) => a.dias - b.dias)[0];
   const ritmoVenta = [...filas].sort((a, b) => b.ritmo - a.ritmo);
 
-  // lo que pasa si sigues a este ritmo
   const cierreNov = Math.round((vendido / diaDelMes) * 30);
   const gastoNov = 980;
   const dic = Math.round(cierreNov * 1.12);

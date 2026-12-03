@@ -1,6 +1,5 @@
-/* Esquema de vacunas por edad: se elige la etapa y se agregan dosis a la cita. */
 import { useRef, useState } from "react";
-import { ArrowRight, Check, Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { useDemora, useEscalonado } from "../hotel/animar";
 import { ETAPAS, VACUNAS, formatoQ, type EtapaId } from "./datos";
 
@@ -76,7 +75,7 @@ export function Vacunas({ elegidas, alAlternar, alAgendar }: { elegidas: string[
           <p>Esquema orientativo. El pediatra revisa el carné de su hijo y confirma qué dosis le corresponden antes de aplicar cualquier vacuna.</p>
           {elegidas.length > 0 && (
             <button type="button" className="pa-btn pa-cita" onClick={alAgendar}>
-              Continuar con {elegidas.length} {elegidas.length === 1 ? "vacuna" : "vacunas"} <ArrowRight size={18} aria-hidden />
+              Continuar con {elegidas.length} {elegidas.length === 1 ? "vacuna" : "vacunas"}
             </button>
           )}
         </div>

@@ -1,13 +1,11 @@
-/* Mi cuenta: odontograma de 32 piezas, plan de tratamiento, abonos y saldo pendiente. */
 import { useState } from "react";
-import { ArrowRight, CalendarCheck, ShieldCheck } from "lucide-react";
+import { CalendarCheck, ShieldCheck } from "lucide-react";
 import type { Pedido } from "./Agendar";
 import {
   CLASE_ESTADO, PACIENTE_SESION, cuentaDe, fechaCorta, fechaLarga, formatoQ, hora12, iso, mayus, odontologoPor, tratamientoPor,
   type Clinica, type ItemPlan,
 } from "./datos";
 
-/* numeración dental internacional, vista de frente */
 const CUADRANTES = [
   { nombre: "Superior derecho", piezas: [18, 17, 16, 15, 14, 13, 12, 11] },
   { nombre: "Superior izquierdo", piezas: [21, 22, 23, 24, 25, 26, 27, 28] },
@@ -41,7 +39,7 @@ export function Cuenta({ clinica, alAgendar }: { clinica: Clinica; alAgendar: (p
     if (clinica.citas.some((c) => c.planId === i.id && c.fecha >= hoy)) return <span className="vv-suave">Cita reservada</span>;
     return (
       <button type="button" className="vv-enlace" onClick={() => alAgendar({ tratamientoId: i.tratamientoId!, planId: i.id, nombre: paciente.nombre })}>
-        Agendar <ArrowRight size={15} aria-hidden />
+        Agendar
       </button>
     );
   };

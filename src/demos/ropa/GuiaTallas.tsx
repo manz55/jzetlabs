@@ -1,4 +1,3 @@
-/* Guía de tallas: medidas de la prenda en centímetros, tomadas en plano. */
 import { useState } from "react";
 import { Ventana } from "./Piezas";
 

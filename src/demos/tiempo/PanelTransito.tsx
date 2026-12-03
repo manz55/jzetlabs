@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowRightLeft, Check } from "lucide-react";
+import { ArrowRightLeft, Check } from "lucide-react";
 import { HOY, type Estadia } from "./datos";
 import {
   conexionesInterSede,
@@ -66,7 +66,7 @@ export default function PanelTransito({
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 text-[0.78rem] font-bold text-white/70">
                     {desde.nombreCorto} {desde.codigo}
-                    <ArrowRight size={14} className="text-[#f59e0b]" />
+                    <span>a</span>
                     {hacia.nombreCorto} {hacia.codigo}
                     <span>Contrato #{socio.contrato}</span>
                   </p>

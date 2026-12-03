@@ -1,4 +1,3 @@
-/* Taller técnico: ingreso rápido con checklist y control de cada orden. */
 import { useRef } from "react";
 import { CircleCheck, MessageCircle, Truck } from "lucide-react";
 import { useEscalonado } from "./animar";
@@ -92,7 +91,6 @@ function Orden({ r, n, alVer }: { r: Reparacion; n: Nexus; alVer: (id: string) =
             ))}
           </select>
         </label>
-        {/* las notas se guardan mientras se escriben: el cliente las ve en su rastreador */}
         <label className="nx-ficha-campo">
           <span>Notas de diagnóstico</span>
           <textarea className="nx-campo" rows={4} maxLength={280} placeholder={SIN_NOTAS} value={r.notas === SIN_NOTAS ? "" : r.notas} onChange={(e) => n.editarReparacion(r.id, { notas: e.target.value || SIN_NOTAS })} />

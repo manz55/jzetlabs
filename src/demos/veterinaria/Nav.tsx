@@ -56,7 +56,7 @@ export function Nav({ vista, alVista, alSeccion, alAgendar }: { vista: Vista; al
   };
 
   return (
-    <header ref={barra} className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-[#FAFAF9]/95 backdrop-blur">
+    <header ref={barra} className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-[#FAFAF9]/95 backdrop-blur">
       <div className="hv-ancho !max-w-[90rem] grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-2.5 lg:grid-cols-[auto_1fr_auto] min-[1300px]:gap-x-5">
         <button type="button" onClick={elegir(() => alVista("inicio"))} aria-label="Huella Vital, ir a la portada" className="min-h-11 justify-self-start text-left">
           <Logo />

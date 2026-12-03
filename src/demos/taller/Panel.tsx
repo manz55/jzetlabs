@@ -1,12 +1,13 @@
-/* Panel Taller: cifras del día, ingreso por placa y las tarjetas de los vehículos en bahía. */
 import { useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Banknote, CalendarClock, CarFront, CircleCheck, Hourglass, MessageCircle, Plus, ScanLine, Search, Send, ThumbsUp, X } from "lucide-react";
+import { CalendarClock, CarFront, CircleCheck, Hourglass, MessageCircle, Plus, ScanLine, Search, Send, ThumbsUp, X } from "lucide-react";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "../panel";
 import { useEscalonado } from "./animar";
 import { Campo, Cifra, Placa, Ventana } from "./Piezas";
 import { BAHIAS, COMBUSTIBLE, ETAPAS, JEFES, SEMAFORO, TIPOS_NOTA, enTaller, enlaceWhatsApp, fechaCorta, mensajeEstado, miles, nombreEtapa, normalizarPlaca, ordenDe, qz, totalDe, type Orden, type Taller, type TipoNota } from "./datos";
 
 const ACCIONES = ["Recibir vehículo", "Pasar a diagnóstico", "Enviar a aprobación", "Aprobó por teléfono", "Pasar a prueba en ruta", "Entregar al cliente"];
-const numero = (n: number) => String(n);
+const TEMA = { tinta: "#0F172A", linea: "#E2E8F0", radio: ".9rem" };
+type ModuloTaller = "bahia" | "ingreso" | "citas" | "entregados";
 const PESTANAS: { id: FiltroPanel; nombre: string }[] = [
   { id: "todos", nombre: "Todos" },
   { id: "aprobacion", nombre: "Esperando aprobación" },
@@ -22,25 +23,23 @@ export function Panel({ taller, filtro, alFiltrar, alVer }: { taller: Taller; fi
   const bahia = ordenes.filter(enTaller);
   const pendientes = bahia.filter((o) => o.etapa === 3);
   const listos = bahia.filter((o) => o.etapa === 5);
-  /* todo lo que se está trabajando: ni espera respuesta ni está por entregarse */
   const trabajando = bahia.filter((o) => o.etapa !== 3 && o.etapa !== 5);
   const citas = ordenes.filter((o) => o.etapa === 0);
   const entregados = ordenes.filter((o) => o.etapa === 6);
   const facturacion = [...bahia, ...entregados].reduce((s, o) => s + totalDe(o), 0);
-  /* lo que espera respuesta va primero; después lo que está por entregarse */
   const peso = (o: Orden) => [9, 3, 4, 0, 2, 1][o.etapa];
   const listas: Record<FiltroPanel, Orden[]> = { todos: bahia, aprobacion: pendientes, bahia: trabajando, listos };
   const visibles = listas[filtro].slice().sort((a, b) => peso(a) - peso(b));
 
   const tarjetas = useRef<HTMLDivElement>(null);
-  useEscalonado(tarjetas, filtro, true);
+  const [modulo, setModulo] = useState<ModuloTaller>("bahia");
+  useEscalonado(tarjetas, `${modulo}-${filtro}`, true);
 
-  const kpis = [
-    { nombre: "Autos en bahía", valor: bahia.length, formato: numero, icono: CarFront },
-    { nombre: "Pendientes de aprobación", valor: pendientes.length, formato: numero, icono: Hourglass },
-    { nombre: "Listos para entrega", valor: listos.length, formato: numero, icono: CircleCheck },
-    { nombre: "Facturación estimada del día", valor: facturacion, formato: qz, icono: Banknote },
-  ];
+  function abrir(destino: ModuloTaller, nuevoFiltro?: FiltroPanel) {
+    setModulo(destino);
+    if (nuevoFiltro) alFiltrar(nuevoFiltro);
+    mostrarModulos();
+  }
 
   const enlaceDe = (o: Orden) => `${location.origin}${location.pathname}#seguimiento/${o.placa}`;
 
@@ -52,48 +51,72 @@ export function Panel({ taller, filtro, alFiltrar, alVer }: { taller: Taller; fi
           <p>{new Date().toLocaleDateString("es-GT", { weekday: "long", day: "numeric", month: "long" })}</p>
         </header>
 
-        <ul className="at-kpis">
-          {kpis.map(({ nombre, valor, formato, icono: Icono }) => (
-            <li key={nombre}>
-              <Icono size={22} aria-hidden />
-              <Cifra valor={valor} formato={formato} desdeCero />
-              <span>{nombre}</span>
-            </li>
-          ))}
-        </ul>
+        <Kpis
+          tema={TEMA}
+          items={[
+            { etiqueta: "Autos en bahía", valor: bahia.length, nota: `${trabajando.length} en trabajo` },
+            { etiqueta: "Pendientes de aprobación", valor: pendientes.length, nota: "esperan al cliente" },
+            { etiqueta: "Listos para entrega", valor: listos.length, nota: `${entregados.length} entregados hoy` },
+            { etiqueta: "Facturación estimada", valor: <Cifra valor={facturacion} formato={qz} desdeCero />, nota: "órdenes del día" },
+          ]}
+        />
+        <Atajos
+          tema={TEMA}
+          items={[
+            { texto: "Ingresar vehículo por placa", Icono: Plus, alTocar: () => abrir("ingreso") },
+            { texto: "Recibir citas", Icono: CalendarClock, alTocar: () => abrir("citas") },
+            { texto: "Ver aprobaciones pendientes", Icono: Hourglass, alTocar: () => abrir("bahia", "aprobacion") },
+            { texto: "Entregar vehículos listos", Icono: CarFront, alTocar: () => abrir("bahia", "listos") },
+          ]}
+        />
+        <Modulos
+          tema={TEMA}
+          actual={modulo}
+          alCambiar={setModulo}
+          items={[
+            { id: "bahia", nombre: "Vehículos en bahía", cuenta: bahia.length },
+            { id: "ingreso", nombre: "Ingreso por placa" },
+            { id: "citas", nombre: "Citas por recibir", cuenta: citas.length },
+            { id: "entregados", nombre: "Entregados hoy", cuenta: entregados.length },
+          ]}
+        />
 
-        <div className="at-panel-cuerpo">
-          <div className="at-panel-lado">
+        {modulo === "ingreso" && (
+          <div className="mx-auto max-w-2xl">
             <Ingreso taller={taller} alVer={alVer} />
-            {citas.length > 0 && (
-              <section className="at-caja">
-                <h2>
-                  <CalendarClock size={19} aria-hidden /> Citas por recibir
-                </h2>
-                <ul className="at-citas">
-                  {citas.map((o) => (
-                    <li key={o.codigo}>
-                      <div>
-                        <b>
-                          {o.placa}, {o.cita && `${fechaCorta(o.cita.fecha)}, ${o.cita.hora}`}
-                        </b>
-                        <span>
-                          {o.cliente}, {o.vehiculo}
-                        </span>
-                        <span>
-                          {o.servicio}, {qz(o.costo)}
-                        </span>
-                      </div>
-                      <button type="button" className="at-btn at-pizarra" onClick={() => taller.avanzar(o.codigo)}>
-                        Recibir vehículo
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
           </div>
+        )}
 
+        {modulo === "citas" && (
+          <section className="at-caja">
+            <h2>
+              <CalendarClock size={19} aria-hidden /> Citas por recibir
+            </h2>
+            {!citas.length && <p className="at-vacio-corto">No hay citas pendientes.</p>}
+            <ul className="at-citas">
+              {citas.map((o) => (
+                <li key={o.codigo}>
+                  <div>
+                    <b>
+                      {o.placa}, {o.cita && `${fechaCorta(o.cita.fecha)}, ${o.cita.hora}`}
+                    </b>
+                    <span>
+                      {o.cliente}, {o.vehiculo}
+                    </span>
+                    <span>
+                      {o.servicio}, {qz(o.costo)}
+                    </span>
+                  </div>
+                  <button type="button" className="at-btn at-pizarra" onClick={() => taller.avanzar(o.codigo)}>
+                    Recibir vehículo
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {modulo === "bahia" && (
           <section className="at-panel-bahias">
             <div className="at-pestanas" role="group" aria-label="Filtrar vehículos">
               {PESTANAS.map(({ id, nombre }) => (
@@ -102,32 +125,33 @@ export function Panel({ taller, filtro, alFiltrar, alVer }: { taller: Taller; fi
                 </button>
               ))}
             </div>
-            <h2>Vehículos en bahía</h2>
             <div ref={tarjetas} className="at-tarjetas">
               {visibles.map((o) => (
                 <Tarjeta key={o.codigo} taller={taller} orden={o} alMensaje={() => setMensaje(o)} alVer={() => alVer(o.placa)} />
               ))}
               {!visibles.length && <p className="at-vacio-corto">No hay vehículos en esta lista.</p>}
             </div>
-            {entregados.length > 0 && (
-              <div className="at-caja at-entregados">
-                <h2>Entregados hoy</h2>
-                <ul>
-                  {entregados.map((o) => (
-                    <li key={o.codigo}>
-                      <b>{o.placa}</b>
-                      <span>{o.vehiculo}</span>
-                      <strong>{qz(totalDe(o))}</strong>
-                      <button type="button" className="at-enlace" onClick={() => setMensaje(o)}>
-                        Avisar
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </section>
-        </div>
+        )}
+
+        {modulo === "entregados" && (
+          <section className="at-caja at-entregados">
+            <h2>Entregados hoy</h2>
+            {!entregados.length && <p className="at-vacio-corto">Todavía no se ha entregado ningún vehículo.</p>}
+            <ul>
+              {entregados.map((o) => (
+                <li key={o.codigo}>
+                  <b>{o.placa}</b>
+                  <span>{o.vehiculo}</span>
+                  <strong>{qz(totalDe(o))}</strong>
+                  <button type="button" className="at-enlace" onClick={() => setMensaje(o)}>
+                    Avisar
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
 
       {mensaje && (
@@ -242,7 +266,6 @@ function Tarjeta({ taller, orden: o, alMensaje, alVer }: { taller: Taller; orden
       <button type="button" className={`at-btn at-lleno ${o.etapa === 3 ? "at-contorno" : "at-pizarra"}`} onClick={() => (o.etapa === 3 ? taller.aprobar(o.codigo) : taller.avanzar(o.codigo))}>
         {o.etapa === 3 ? <ThumbsUp size={17} aria-hidden /> : null}
         {ACCIONES[o.etapa]}
-        {o.etapa !== 3 ? <ArrowRight size={17} aria-hidden /> : null}
       </button>
       <div className="at-tarjeta-pie">
         <button type="button" className="at-enlace" onClick={alMensaje}>
@@ -256,7 +279,6 @@ function Tarjeta({ taller, orden: o, alMensaje, alVer }: { taller: Taller; orden
   );
 }
 
-/* campo rápido del mecánico: lo que se anota aquí aparece de una vez en el reporte del cliente */
 function Anotar({ taller, orden: o }: { taller: Taller; orden: Orden }) {
   const [tipo, setTipo] = useState<TipoNota>("optimo");
   const [texto, setTexto] = useState("");
@@ -392,7 +414,7 @@ function Ingreso({ taller, alVer }: { taller: Taller; alVer: (placa: string) => 
             <CircleCheck size={19} aria-hidden /> {creada.codigo} creada para {creada.placa}.
           </p>
           <button type="button" className="at-enlace" onClick={() => alVer(creada.placa)}>
-            Ver en Seguimiento por Placa <ArrowRight size={16} aria-hidden />
+            Ver en Seguimiento por Placa
           </button>
         </div>
       )}

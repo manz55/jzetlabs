@@ -1,15 +1,14 @@
-/*
- * El inicio del panel de la consultora: resúmenes cortos (4 cosas cada uno) y un botón para ver todo en su sección.
- * Lo que llega de su página (mensajes, pedidos, citas) cae aquí. La meta y el regalo por compras los ajusta ella.
- */
 import { useState, type ReactNode } from "react";
-import { Bell, CalendarDays, ChevronRight, Gift, MapPin, Minus, MessageCircle, Package, Pencil, Plus, ShoppingBag, Sparkles, UserPlus, Users, Wallet } from "lucide-react";
+import { Bell, CalendarDays, ChevronRight, Gift, MapPin, Minus, MessageCircle, Package, Pencil, Plus, ShoppingBag, Sparkles, UserPlus, Users } from "lucide-react";
 import { LINEA, MESES, TINTA, TIPOS_BANDEJA, VINO, HISTORIAL_EJ, qz, saldo, useBandeja, type Entrada, type Perfil, type Producto, type TipoBandeja } from "./datos";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "../panel";
 import { cuandoTexto } from "./Conversacion";
 import { InsigniaFase, type PedidoV } from "./Pedidos";
 import type { Nivel } from "./Inventario";
 
 const SERIF = '"Fraunces", Georgia, serif';
+const TEMA = { tinta: TINTA, linea: LINEA, radio: "1rem" };
+type ModuloInicio = "hoy" | "ventas" | "clientas";
 const ICONO: Record<TipoBandeja, typeof Bell> = { chat: MessageCircle, pedido: ShoppingBag, facial: Sparkles, reunion: Users, evento: CalendarDays, aviso: Bell, equipo: UserPlus };
 export type Pestana = "inicio" | "mensajes" | "pedidos" | "inventario" | "clientas";
 
@@ -60,6 +59,7 @@ export function Inicio({ perfiles, pedidos, filas, meta, ponerMeta, regaloCada, 
 }) {
   const { lista, cambiar } = useBandeja();
   const [editaMeta, setEditaMeta] = useState(false);
+  const [modulo, setModulo] = useState<ModuloInicio>("hoy");
   const [metaTexto, setMetaTexto] = useState(String(meta));
   const sinLeer = lista.filter((e) => !e.leido);
   const citas = lista.filter((e) => ["facial", "reunion", "evento"].includes(e.tipo) && !e.hecho).sort((a, b) => (a.cuando ?? "9").localeCompare(b.cuando ?? "9"));
@@ -72,20 +72,39 @@ export function Inicio({ perfiles, pedidos, filas, meta, ponerMeta, regaloCada, 
   const maxVend = Math.max(1, ...vendidos.map((v) => v.n));
   const guardarMeta = () => { const n = Math.round(Number(metaTexto.replace(/[^\d]/g, ""))); if (n > 0) ponerMeta(n); setEditaMeta(false); };
 
-  const kpi = (I: typeof Bell, valor: string, titulo: string, nota: string, alerta: boolean, alTocar: () => void) => (
-    <button type="button" onClick={alTocar} className="pf-card flex items-center gap-4 rounded-2xl bg-white p-5 text-left" style={{ border: `1.5px solid ${alerta ? VINO : LINEA}` }}>
-      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full text-white" style={{ background: alerta ? VINO : TINTA }}><I size={26} /></span>
-      <span className="min-w-0 leading-tight">
-        <span className="block text-[clamp(1.9rem,1.5rem+1vw,2.6rem)] font-semibold leading-none" style={{ fontFamily: SERIF }}>{valor}</span>
-        <b className="mt-1 block text-[1.1rem]">{titulo}</b>
-        <span className="block text-[0.95rem] opacity-65">{nota}</span>
-      </span>
-    </button>
-  );
-
   return (
-    <div className="mt-6 grid gap-5">
-      <section className="grid gap-5 rounded-2xl p-5 text-white sm:p-7 lg:grid-cols-[1.4fr_1fr]" style={{ background: VINO }}>
+    <div className="mt-6">
+      <Kpis
+        tema={TEMA}
+        items={[
+          { etiqueta: `Vendido en ${MESES[hoy.getMonth()]}`, valor: qz(vendido), nota: `${Math.round((vendido / meta) * 100)}% de la meta` },
+          { etiqueta: "Mensajes nuevos", valor: sinLeer.length, nota: `${citas.length} clases y citas por atender` },
+          { etiqueta: "Pedidos por entregar", valor: pendientes.length, nota: `ganas ${qz(porGanar)}` },
+          { etiqueta: "Por cobrar", valor: qz(porCobrar.reduce((t, x) => t + saldo(x), 0)), nota: `${porCobrar.length} ${porCobrar.length === 1 ? "pedido" : "pedidos"}` },
+        ]}
+      />
+      <Atajos
+        tema={TEMA}
+        items={[
+          { texto: "Contestar mensajes", Icono: MessageCircle, alTocar: () => irA("mensajes") },
+          { texto: "Despachar pedidos", Icono: Package, alTocar: () => irA("pedidos") },
+          { texto: "Reponer productos", Icono: ShoppingBag, alTocar: () => irA("inventario") },
+          { texto: "Cambiar la meta del mes", Icono: Pencil, alTocar: () => { setMetaTexto(String(meta)); setEditaMeta(true); setModulo("ventas"); mostrarModulos(); } },
+        ]}
+      />
+      <Modulos
+        tema={TEMA}
+        actual={modulo}
+        alCambiar={setModulo}
+        items={[
+          { id: "hoy", nombre: "Mensajes y citas", cuenta: sinLeer.length },
+          { id: "ventas", nombre: "Ventas y pedidos", cuenta: pendientes.length },
+          { id: "clientas", nombre: "Clientas e inventario", cuenta: alertas.length },
+        ]}
+      />
+
+      {modulo === "ventas" && (
+      <section className="mb-5 grid gap-5 rounded-2xl p-5 text-white sm:p-7 lg:grid-cols-[1.4fr_1fr]" style={{ background: VINO }}>
         <div>
           <p className="text-[1.05rem] opacity-80">Vendido en {MESES[hoy.getMonth()]}</p>
           <p className="mt-1 text-[clamp(2.6rem,2rem+2vw,4rem)] font-medium leading-none" style={{ fontFamily: SERIF }}>{qz(vendido)}</p>
@@ -112,38 +131,13 @@ export function Inicio({ perfiles, pedidos, filas, meta, ponerMeta, regaloCada, 
           <div className="rounded-xl bg-white/15 p-4"><dt className="text-[0.98rem] opacity-85">Total por ganar</dt><dd className="mt-1 text-[1.9rem] font-semibold leading-none" style={{ fontFamily: SERIF }}>{qz(porGanar)}</dd></div>
         </dl>
       </section>
-
-      <div className="pf-auto" style={{ ["--min" as string]: "14.5rem" }}>
-        {kpi(MessageCircle, String(sinLeer.length), "Mensajes nuevos", "de la página", sinLeer.length > 0, () => irA("mensajes"))}
-        {kpi(Package, String(pendientes.length), "Pedidos por entregar", `ganas ${qz(porGanar)}`, pendientes.length > 0, () => irA("pedidos"))}
-        {kpi(Wallet, qz(porCobrar.reduce((t, x) => t + saldo(x), 0)), "Por cobrar", `${porCobrar.length} ${porCobrar.length === 1 ? "pedido" : "pedidos"}`, porCobrar.length > 0, () => irA("pedidos"))}
-        {kpi(CalendarDays, String(citas.length), "Clases y citas", "por atender", citas.length > 0, () => irA("mensajes"))}
-        {kpi(ShoppingBag, String(alertas.length), "Por reponer", alertas.length === 1 ? "producto" : "productos", alertas.length > 0, () => irA("inventario"))}
-      </div>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-12">
+        {modulo === "hoy" && (
+          <>
         <Tarjeta className="lg:col-span-7" titulo="Resumen de mensajería" nota="Actividad más reciente de la página." pie={verMas(lista.length > 4 ? `Ver más mensajes (${lista.length - 4} más)` : "Ir a mensajería", () => irA("mensajes"))}>
           {lista.length === 0 ? vacio("Sin mensajes registrados.") : <ul className="grid gap-2.5">{lista.slice(0, 4).map((e) => <Fila key={e.id} e={e} abrirChat={abrirChat} />)}</ul>}
-        </Tarjeta>
-
-        <Tarjeta className="lg:col-span-5" titulo="Pedidos por entregar" nota={`Total por ganar: ${qz(porGanar)}`} pie={verMas(`Ver todos los pedidos (${pedidos.length})`, () => irA("pedidos"))}>
-          {orden.length === 0 ? vacio("Sin pedidos registrados.") : (
-            <ul className="grid gap-2.5">
-              {orden.slice(0, 4).map((p) => (
-                <li key={p.id} className="rounded-xl p-3.5" style={{ background: "#fdf3ed" }}>
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="min-w-0 leading-tight"><b className="block truncate text-[1.1rem]">{p.nombre}</b><span className="text-[0.92rem] opacity-65">{p.origen === "pagina" ? "Origen: página web" : "Clienta registrada"}, {qz(p.total)}</span></span>
-                    <span className="shrink-0 text-right leading-tight"><span className="block text-[0.8rem] opacity-65">Ganas</span><b className="text-[1.3rem]" style={{ fontFamily: SERIF, color: "#1f5a37" }}>{qz(p.ganancia)}</b></span>
-                  </div>
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                    <InsigniaFase fase={p.fase} />
-                    {p.fase === "pendiente" && !p.mensajero && <button type="button" onClick={() => cambiarFase(p, "entregado")} className={`${boton} text-white`} style={{ background: TINTA }}>Marcar entregado</button>}
-                    {p.fase !== "entregado" && p.mensajero && <button type="button" onClick={() => irA("pedidos")} className={`${boton} border-2`} style={{ borderColor: TINTA }}>Ver paso</button>}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
         </Tarjeta>
 
         <Tarjeta className="lg:col-span-5" titulo="Resumen de citas y clases" nota="Solicitudes de la página: fecha, hora y lugar." pie={verMas(`Ver todas (${citas.length})`, () => irA("mensajes"))}>
@@ -174,7 +168,63 @@ export function Inicio({ perfiles, pedidos, filas, meta, ponerMeta, regaloCada, 
           )}
         </Tarjeta>
 
-        <Tarjeta className="lg:col-span-4" titulo="Clientas recurrentes" nota="Clientas con más de una compra." pie={verMas("Ver todas mis clientas", () => irA("clientas"))}
+        <Tarjeta className="lg:col-span-12" titulo="Recordatorios" nota="Para escribirles hoy">
+          {seguimiento.length + cumples.length === 0 ? vacio("Hoy no hay a quién escribirle.") : (
+            <ul className="pf-auto" style={{ ["--min" as string]: "21rem" }}>
+              {seguimiento.map(({ x, e }) => (
+                <li key={x.id} className="flex items-center gap-3 rounded-xl p-3" style={{ background: "#fdf3ed" }}>
+                  <span className="min-w-0 flex-1 leading-tight"><b className="block truncate">{x.nombre} {x.apellido}</b><span className="text-[0.92rem] opacity-70">Compró hace {e.cuando}: {e.que}</span></span>
+                  <button type="button" aria-label={`Escribirle a ${x.nombre}`} onClick={() => avisar(`En su negocio, este botón abre WhatsApp con ${x.nombre}.`)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-white" style={{ background: TINTA }}><MessageCircle size={19} /></button>
+                </li>
+              ))}
+              {cumples.map((c) => { const d = diasCumple(c); return (
+                <li key={c.id} className="flex items-center justify-between gap-3 rounded-xl p-3" style={{ background: "#fdf3ed" }}><span className="font-semibold">Cumpleaños de {c.nombre}</span><span className="shrink-0 font-bold" style={{ color: VINO }}>{d === 0 ? "hoy" : d === 1 ? "mañana" : `en ${d} días`}</span></li>
+              ); })}
+            </ul>
+          )}
+        </Tarjeta>
+          </>
+        )}
+        {modulo === "ventas" && (
+          <>
+        <Tarjeta className="lg:col-span-7" titulo="Pedidos por entregar" nota={`Total por ganar: ${qz(porGanar)}`} pie={verMas(`Ver todos los pedidos (${pedidos.length})`, () => irA("pedidos"))}>
+          {orden.length === 0 ? vacio("Sin pedidos registrados.") : (
+            <ul className="grid gap-2.5">
+              {orden.slice(0, 4).map((p) => (
+                <li key={p.id} className="rounded-xl p-3.5" style={{ background: "#fdf3ed" }}>
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 leading-tight"><b className="block truncate text-[1.1rem]">{p.nombre}</b><span className="text-[0.92rem] opacity-65">{p.origen === "pagina" ? "Origen: página web" : "Clienta registrada"}, {qz(p.total)}</span></span>
+                    <span className="shrink-0 text-right leading-tight"><span className="block text-[0.8rem] opacity-65">Ganas</span><b className="text-[1.3rem]" style={{ fontFamily: SERIF, color: "#1f5a37" }}>{qz(p.ganancia)}</b></span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <InsigniaFase fase={p.fase} />
+                    {p.fase === "pendiente" && !p.mensajero && <button type="button" onClick={() => cambiarFase(p, "entregado")} className={`${boton} text-white`} style={{ background: TINTA }}>Marcar entregado</button>}
+                    {p.fase !== "entregado" && p.mensajero && <button type="button" onClick={() => irA("pedidos")} className={`${boton} border-2`} style={{ borderColor: TINTA }}>Ver paso</button>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Tarjeta>
+
+        <Tarjeta className="lg:col-span-5" titulo="Lo más vendido">
+          {vendidos.length === 0 ? vacio("Aún no hay ventas.") : (
+            <ul className="grid gap-3">
+              {vendidos.slice(0, 5).map(({ pr, n }) => (
+                <li key={pr.id} className="flex items-center gap-3">
+                  <img src={pr.foto} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+                  <span className="min-w-0 flex-1"><b className="block truncate text-[1.02rem]">{pr.nombre}</b><span className="mt-1 block h-2.5 overflow-hidden rounded-full" style={{ background: LINEA }}><span className="block h-full rounded-full" style={{ width: `${(n / maxVend) * 100}%`, background: TINTA }} /></span></span>
+                  <span className="shrink-0 tabular-nums">{n}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Tarjeta>
+          </>
+        )}
+        {modulo === "clientas" && (
+          <>
+        <Tarjeta className="lg:col-span-7" titulo="Clientas recurrentes" nota="Clientas con más de una compra." pie={verMas("Ver todas mis clientas", () => irA("clientas"))}
           derecha={<span className="flex flex-col items-end gap-1 text-[0.9rem]"><span className="opacity-70">Regalo cada</span><span className="flex items-center gap-1.5"><Paso valor={regaloCada} alCambiar={ponerRegalo} etiqueta="compras" /><span>compras</span></span></span>}>
           {recurrentes.length === 0 ? vacio("Aún no hay clientas recurrentes.") : (
             <ul className="grid gap-2.5">
@@ -202,7 +252,7 @@ export function Inicio({ perfiles, pedidos, filas, meta, ponerMeta, regaloCada, 
           )}
         </Tarjeta>
 
-        <Tarjeta className="lg:col-span-3" titulo="Control de inventario" nota="Productos con menor cobertura." pie={verMas("Ver inventario completo", () => irA("inventario"))}>
+        <Tarjeta className="lg:col-span-5" titulo="Control de inventario" nota="Productos con menor cobertura." pie={verMas("Ver inventario completo", () => irA("inventario"))}>
           {alertas.length === 0 ? vacio("Inventario sin alertas.") : (
             <ul className="grid gap-3.5">
               {alertas.slice(0, 4).map((f) => (
@@ -215,36 +265,8 @@ export function Inicio({ perfiles, pedidos, filas, meta, ponerMeta, regaloCada, 
             </ul>
           )}
         </Tarjeta>
-
-        <Tarjeta className="lg:col-span-4" titulo="Lo más vendido">
-          {vendidos.length === 0 ? vacio("Aún no hay ventas.") : (
-            <ul className="grid gap-3">
-              {vendidos.slice(0, 5).map(({ pr, n }) => (
-                <li key={pr.id} className="flex items-center gap-3">
-                  <img src={pr.foto} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
-                  <span className="min-w-0 flex-1"><b className="block truncate text-[1.02rem]">{pr.nombre}</b><span className="mt-1 block h-2.5 overflow-hidden rounded-full" style={{ background: LINEA }}><span className="block h-full rounded-full" style={{ width: `${(n / maxVend) * 100}%`, background: TINTA }} /></span></span>
-                  <span className="shrink-0 tabular-nums">{n}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Tarjeta>
-
-        <Tarjeta className="lg:col-span-8" titulo="Recordatorios" nota="Para escribirles hoy">
-          {seguimiento.length + cumples.length === 0 ? vacio("Hoy no hay a quién escribirle.") : (
-            <ul className="pf-auto" style={{ ["--min" as string]: "21rem" }}>
-              {seguimiento.map(({ x, e }) => (
-                <li key={x.id} className="flex items-center gap-3 rounded-xl p-3" style={{ background: "#fdf3ed" }}>
-                  <span className="min-w-0 flex-1 leading-tight"><b className="block truncate">{x.nombre} {x.apellido}</b><span className="text-[0.92rem] opacity-70">Compró hace {e.cuando}: {e.que}</span></span>
-                  <button type="button" aria-label={`Escribirle a ${x.nombre}`} onClick={() => avisar(`En su negocio, este botón abre WhatsApp con ${x.nombre}.`)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-white" style={{ background: TINTA }}><MessageCircle size={19} /></button>
-                </li>
-              ))}
-              {cumples.map((c) => { const d = diasCumple(c); return (
-                <li key={c.id} className="flex items-center justify-between gap-3 rounded-xl p-3" style={{ background: "#fdf3ed" }}><span className="font-semibold">Cumpleaños de {c.nombre}</span><span className="shrink-0 font-bold" style={{ color: VINO }}>{d === 0 ? "hoy" : d === 1 ? "mañana" : `en ${d} días`}</span></li>
-              ); })}
-            </ul>
-          )}
-        </Tarjeta>
+          </>
+        )}
       </div>
     </div>
   );
@@ -270,7 +292,6 @@ export function Fila({ e, abrirChat }: { e: Entrada; abrirChat: (id: string) => 
   );
 }
 
-/* Todo lo que llegó de la página, con filtro por tipo */
 export function Mensajes({ abrirChat }: { abrirChat: (id: string) => void }) {
   const { lista } = useBandeja();
   const [tipo, setTipo] = useState<"todo" | "nuevos" | TipoBandeja>("todo");

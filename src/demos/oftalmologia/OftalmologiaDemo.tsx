@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { CircleAlert, CircleCheck } from "lucide-react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { Catalogo } from "./Catalogo";
 import { SECCIONES, aroPorId } from "./datos";
 import { useClinica } from "./estado";
@@ -175,6 +175,7 @@ export default function OftalmologiaDemo() {
           {vista === "receta" && <MiReceta clinica={clinica} activo={activo} alElegir={setActivo} alAvisar={avisar} alAgendar={irAgendar} />}
           {vista === "panel" && <Panel clinica={clinica} activo={activo} alElegir={setActivo} alAvisar={avisar} />}
         </main>
+        {vista !== "panel" && <CierreJzet demo="oftalmología y óptica" />}
         <Pie />
         <div role="status" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
           {aviso.texto && (

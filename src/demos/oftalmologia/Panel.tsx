@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { CalendarPlus, Eye, Glasses, MessageCircle, PackageCheck, Stethoscope, Wallet } from "lucide-react";
+import { useState } from "react";
+import { CalendarPlus, Eye, MessageCircle } from "lucide-react";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "../panel";
 import { fechaLarga, hoyIso } from "./agenda";
 import { AgendaClinica } from "./AgendaClinica";
 import { aroPorId, qz } from "./datos";
@@ -15,6 +16,9 @@ type Props = {
   alElegir: (id: string) => void;
   alAvisar: (texto: string, alerta?: boolean) => void;
 };
+
+const TEMA = { tinta: "#0F172A", linea: "#E2E8F0", radio: "1rem" };
+type ModuloOptica = "agenda" | "editor";
 
 function AvisosDeLentes({ clinica }: { clinica: ClinicaViva }) {
   if (!clinica.listas.length) return <p>No hay lentes listos por entregar. Marca una orden como “Listos para entrega” y aparecerá aquí.</p>;
@@ -45,22 +49,18 @@ export function Panel({ clinica, activo, alElegir, alAvisar }: Props) {
   const [pestana, setPestana] = useState<PestanaEditor>("graduacion");
   const [enfoque, setEnfoque] = useState(0);
   const [seleccion, setSeleccion] = useState<Seleccion>({ servicio: "visual", area: "" });
-  const editor = useRef<HTMLElement>(null);
+  const [modulo, setModulo] = useState<ModuloOptica>("agenda");
 
-  const kpis = [
-    { texto: "Consultas hoy", valor: String(clinica.kpis.consultas), icono: Stethoscope },
-    { texto: "Lentes en taller óptico", valor: String(clinica.kpis.enTaller), icono: Glasses },
-    { texto: "Cobrado hoy (Q)", valor: qz(clinica.kpis.cobrado), icono: Wallet },
-    { texto: "Lentes listos para entrega", valor: String(clinica.kpis.listas), icono: PackageCheck },
-  ];
-
-  const mostrarEditor = () => editor.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  function mostrarEditor() {
+    setModulo("editor");
+    mostrarModulos();
+  }
 
   function elegirDeAgenda(id: string, tipo: "cita" | "orden") {
     alElegir(id);
     setEnfoque(0);
     setPestana(tipo === "orden" ? "entrega" : "graduacion");
-    if (!matchMedia("(min-width: 80rem)").matches) mostrarEditor();
+    mostrarEditor();
   }
 
   function actualizarGraduacion() {
@@ -71,57 +71,58 @@ export function Panel({ clinica, activo, alElegir, alAvisar }: Props) {
 
   return (
     <div className="cv-ancho !max-w-[90rem] py-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl">Panel Clínica y Taller</h1>
-          <p className="text-sm first-letter:uppercase">{fechaLarga(hoyIso())}</p>
-        </div>
-        <div role="group" aria-label="Atajos rápidos" className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap">
-          <button type="button" onClick={() => setVentana("cita")} className="cv-boton cv-zafiro">
-            <CalendarPlus size={17} aria-hidden className="shrink-0" /> Nueva cita en recepción
-          </button>
-          <button type="button" onClick={actualizarGraduacion} className="cv-boton cv-linea">
-            <Eye size={17} aria-hidden className="shrink-0" /> Actualizar graduación OD/OI
-          </button>
-          <button type="button" onClick={() => setVentana("avisos")} className="cv-boton cv-linea">
-            <MessageCircle size={17} aria-hidden className="shrink-0" /> Notificar lentes listos por WhatsApp
-          </button>
-        </div>
+      <div>
+        <h1 className="text-3xl">Panel Clínica y Taller</h1>
+        <p className="text-sm first-letter:uppercase">{fechaLarga(hoyIso())}</p>
       </div>
 
-      <dl className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-6">
-        {kpis.map(({ texto, valor, icono: Icono }) => (
-          <div key={texto} className="min-w-0 rounded-2xl bg-[#F1F5F9] p-4 xl:p-5">
-            <dt className="flex items-start justify-between gap-2 text-xs font-bold leading-snug text-[#475569]">
-              {texto}
-              <Icono size={17} aria-hidden className="shrink-0 text-[#1E3A8A]" />
-            </dt>
-            <dd className="mt-1 text-3xl font-extrabold tabular-nums text-[#0F172A]">{valor}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <div className="min-w-0 xl:col-span-8">
-          <AgendaClinica clinica={clinica} activo={activo} alElegir={elegirDeAgenda} alAvisar={alAvisar} />
-        </div>
-        <aside ref={editor} aria-label="Editor rápido de graduación y entrega" className="min-w-0 scroll-mt-36 xl:sticky xl:top-20 xl:col-span-4 xl:max-h-[calc(100dvh-6rem)] xl:self-start xl:overflow-y-auto">
-          <EditorRapido
-            clinica={clinica}
-            activo={activo}
-            pestana={pestana}
-            enfoque={enfoque}
-            alElegir={(id) => {
-              setEnfoque(0);
-              alElegir(id);
-            }}
-            alPestana={(p) => {
-              setEnfoque(0);
-              setPestana(p);
-            }}
-            alAvisar={alAvisar}
-          />
-        </aside>
+      <div className="mt-5">
+        <Kpis
+          tema={TEMA}
+          items={[
+            { etiqueta: "Consultas hoy", valor: clinica.kpis.consultas, nota: "en la agenda del día" },
+            { etiqueta: "Lentes en taller óptico", valor: clinica.kpis.enTaller, nota: "en proceso" },
+            { etiqueta: "Cobrado hoy", valor: qz(clinica.kpis.cobrado), nota: "consultas y órdenes" },
+            { etiqueta: "Listos para entrega", valor: clinica.kpis.listas, nota: "avisar al paciente" },
+          ]}
+        />
+        <Atajos
+          tema={TEMA}
+          items={[
+            { texto: "Nueva cita en recepción", Icono: CalendarPlus, alTocar: () => setVentana("cita") },
+            { texto: "Actualizar graduación OD/OI", Icono: Eye, alTocar: actualizarGraduacion },
+            { texto: "Avisar lentes listos", Icono: MessageCircle, alTocar: () => setVentana("avisos") },
+          ]}
+        />
+        <Modulos
+          tema={TEMA}
+          actual={modulo}
+          alCambiar={setModulo}
+          items={[
+            { id: "agenda", nombre: "Agenda y taller" },
+            { id: "editor", nombre: "Graduación y entrega", cuenta: clinica.kpis.listas },
+          ]}
+        />
+        {modulo === "agenda" && <AgendaClinica clinica={clinica} activo={activo} alElegir={elegirDeAgenda} alAvisar={alAvisar} />}
+        {modulo === "editor" && (
+          <section aria-label="Editor de graduación y entrega" className="mx-auto min-w-0 max-w-3xl">
+            <EditorRapido
+              clinica={clinica}
+              activo={activo}
+              pestana={pestana}
+              enfoque={enfoque}
+              alElegir={(id) => {
+                setEnfoque(0);
+                alElegir(id);
+              }}
+              alPestana={(p) => {
+                setEnfoque(0);
+                setPestana(p);
+              }}
+              alAvisar={alAvisar}
+            />
+          </section>
+        )}
       </div>
 
       {ventana === "cita" && (

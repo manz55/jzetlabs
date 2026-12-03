@@ -1,7 +1,3 @@
-/*
- * Agenda en vista dividida: a la izquierda se elige; a la derecha, un resumen que acompaña
- * al bajar suma el total, confirma la cita y prepara el mensaje de WhatsApp.
- */
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, CalendarCheck, Check, CircleAlert, MessageCircle, X } from "lucide-react";
 import { irA, useCifra } from "../hotel/animar";
@@ -11,7 +7,6 @@ import {
   type Cita, type Clinica, type MotivoId, type Paciente, type Unidad,
 } from "./datos";
 
-/* lo que se va armando desde otras secciones; "vez" cambia cuando alguien pide agendar */
 export type Borrador = { motivo: MotivoId; pediatraId: string; meses: number | null; vez: number; pacienteId?: string };
 
 type Props = {
@@ -36,7 +31,6 @@ export function Agendar({ clinica, borrador, alCambiar, vacunas, alQuitar, alVac
   const [aviso, setAviso] = useState("");
   const [confirmadaId, setConfirmada] = useState<string | null>(null);
 
-  // la calculadora manda la edad y el carné manda al hijo; cualquier pedido nuevo vuelve al resumen
   const [vez, setVez] = useState(borrador.vez);
   if (vez !== borrador.vez) {
     setVez(borrador.vez);
@@ -53,20 +47,17 @@ export function Agendar({ clinica, borrador, alCambiar, vacunas, alQuitar, alVac
   const dias = proximosDias();
   const libresDe = (doc: string, fecha: string) => horasDelDia(fecha).filter((h) => estaLibre(clinica, doc, fecha, h));
   const pediatra = pediatraPor(borrador.pediatraId);
-  // sin elección propia (o si ese día se llenó), se propone la primera fecha con espacio
   const fecha = fechaElegida && libresDe(pediatra.id, fechaElegida).length ? fechaElegida : (dias.find((d) => libresDe(pediatra.id, d).length) ?? "");
   const hora = fecha && horaElegida && libresDe(pediatra.id, fecha).includes(horaElegida) ? horaElegida : "";
   const total = totalCita(motivo, vacunas);
   const confirmada = vacunas.length === 0 ? (clinica.citas.find((c) => c.id === confirmadaId) ?? null) : null;
 
-  /* cualquier cambio vuelve de la confirmación al resumen */
   function elegir(cambio: () => void) {
     cambio();
     setConfirmada(null);
     setAviso("");
   }
 
-  /* un hijo que ya está en el carné: no hay que volver a escribir sus datos */
   function llenarCon(p: Paciente) {
     const m = mesesDe(p.nacimiento);
     setNino(p.nombre);
@@ -353,7 +344,6 @@ function Resumen({ confirmada, clinica, motivo, pediatra, fecha, hora, nino, vac
   );
 }
 
-/* el total cuenta hasta su nuevo valor */
 function Cifra({ valor }: { valor: number }) {
   const ref = useRef<HTMLElement>(null);
   const [inicial] = useState(valor);
@@ -370,7 +360,6 @@ function Dato({ t, d }: { t: string; d: string }) {
   );
 }
 
-/* en celular: el total a la vista mientras se llena la agenda y el resumen queda abajo */
 function Barra({ total }: { total: number | null }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {

@@ -1,4 +1,3 @@
-/* Lo que abren los atajos de recepción: cobro rápido, mostrador (socio nuevo o visita) y recordatorio masivo. */
 import { useState, type FormEvent } from "react";
 import { Banknote, ChevronRight, CircleCheck, CreditCard, DoorOpen, FileText, Landmark, MessageCircle, Search, Send, Ticket, UserPlus } from "lucide-react";
 import { NOMBRE_METODO, PLANES, PRECIO_VISITA, SEDES, fechaEn, planDe, qz, textoDias, type Club, type PlanId, type SedeId, type Socio } from "./datos";
@@ -6,12 +5,10 @@ import { enlaceWhatsApp, mensajeDe } from "./avisos";
 import { Opciones } from "./Pago";
 import { BORDE, CAMPO, ROTULO, VERDE, Ventana } from "./Piezas";
 
-/* para buscar sin importar tildes ni mayúsculas */
 export const plano = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 export function CobroRapido({ club, alElegir, alCerrar }: { club: Club; alElegir: (id: number) => void; alCerrar: () => void }) {
   const [busqueda, setBusqueda] = useState("");
-  /* primero quien debe y después por fecha de vencimiento */
   const lista = [...club.socios].sort((a, b) => a.dias - b.dias).filter((s) => plano(s.nombre).includes(plano(busqueda.trim())));
   return (
     <Ventana titulo="Cobro rápido" sub="Escoja al socio. Primero salen los que deben." alCerrar={alCerrar}>
@@ -201,7 +198,6 @@ export function Mostrador({ club, alCerrar, alVerFicha }: { club: Club; alCerrar
 }
 
 export function Masivo({ club, alCerrar }: { club: Club; alCerrar: () => void }) {
-  /* la lista se fija al abrir, para que no cambie mientras se revisa */
   const [ids] = useState(() => club.socios.filter((s) => s.dias <= 0).map((s) => s.id));
   const [registrados, setRegistrados] = useState(false);
   const deudores = ids.map((id) => club.socios.find((s) => s.id === id)).filter((s): s is Socio => !!s);

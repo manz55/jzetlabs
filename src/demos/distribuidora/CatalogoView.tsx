@@ -1,23 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowRight,
-  BadgePercent,
-  Banknote,
-  Building2,
-  Check,
-  CheckCircle2,
-  CreditCard,
-  Landmark,
-  MapPin,
-  Minus,
-  Package,
-  Plus,
-  Search,
-  ShoppingCart,
-  Trash2,
-  Truck,
-  X,
-} from "lucide-react";
+import { BadgePercent, Banknote, Building2, Check, CheckCircle2, CreditCard, Landmark, MapPin, Minus, Package, Plus, Search, ShoppingCart, Trash2, Truck, X } from "lucide-react";
 import { irA, useCarga, useEscalonado } from "./animar";
 import {
   CATEGORIAS,
@@ -154,7 +136,6 @@ export function CatalogoView({
                 className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-5 text-sm font-bold text-white transition hover:bg-[#172E6E] active:scale-[0.98]"
               >
                 Ver precios
-                <ArrowRight size={16} aria-hidden />
               </button>
             </form>
 
@@ -584,7 +565,6 @@ export function CatalogoView({
                   className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#1E3A8A] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#172E6E]"
                 >
                   Abrir Portal de Tiendas
-                  <ArrowRight size={16} aria-hidden />
                 </button>
               </div>
             </div>
@@ -990,7 +970,6 @@ function DrawerPedido({
               className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#D97706] px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#B45309] disabled:cursor-not-allowed disabled:opacity-45"
             >
               Confirmar orden de abastecimiento
-              <ArrowRight size={17} aria-hidden />
             </button>
           </div>
         </form>
@@ -1047,7 +1026,6 @@ function ModalOrdenConfirmada({
             className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-4 text-sm font-bold text-white transition hover:bg-[#172E6E]"
           >
             Seguir orden en Portal de Tiendas
-            <ArrowRight size={16} aria-hidden />
           </button>
           <button
             type="button"

@@ -1,16 +1,14 @@
-/*
- * Panel Admin de Vértice Studio: las órdenes que entran desde la tienda y el inventario
- * por talla con sus precios. Lo que se cambia aquí se ve al instante en la tienda.
- */
 import { useState } from "react";
-import { Check, ClipboardList, Minus, Package, Plus, RotateCcw, Truck } from "lucide-react";
+import { Check, Inbox, Minus, PackagePlus, Plus, RotateCcw, Tag, Truck, TriangleAlert } from "lucide-react";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "../panel";
 import { Foto } from "./Piezas";
 import {
   ENVIOS, NOMBRE_ESTADO, PRODUCTOS, SIGUIENTE_ESTADO, existencia, nombreTalla, qz, tallasDe,
   type EstadoOrden, type Orden, type Producto, type Talla, type Vertice,
 } from "./datos";
 
-export type Seccion = "ordenes" | "inventario";
+export type Seccion = "ordenes" | "inventario" | "reponer";
+const TEMA = { tinta: "#1f241c", linea: "#e2e2dc", radio: ".8rem" };
 type FiltroOrden = "abiertas" | "todas" | EstadoOrden;
 const FILTROS: { id: FiltroOrden; nombre: string }[] = [
   { id: "abiertas", nombre: "Por atender" },
@@ -32,6 +30,11 @@ export function Admin({ v, seccion, alSeccion }: { v: Vertice; seccion: Seccion;
   const bajas = PRODUCTOS.flatMap((p) => tallasDe(p).map((t) => existencia(estado, p.id, t)));
   const agotadas = bajas.filter((n) => n === 0).length;
   const pocas = bajas.filter((n) => n > 0 && n <= POCAS).length;
+  const porReponer = PRODUCTOS.flatMap((p) => tallasDe(p).filter((t) => existencia(estado, p.id, t) <= POCAS).map((t) => ({ p, t })));
+  const abrir = (destino: Seccion) => {
+    alSeccion(destino);
+    mostrarModulos();
+  };
   const lista = estado.ordenes.filter((o) => (filtro === "todas" ? true : filtro === "abiertas" ? abierta(o) : o.estado === filtro));
 
   return (
@@ -41,21 +44,34 @@ export function Admin({ v, seccion, alSeccion }: { v: Vertice; seccion: Seccion;
         <p>Órdenes de la tienda y existencias por talla.</p>
       </header>
 
-      <ul className="vx-cifras">
-        <li data-fuerte="true"><span>Órdenes nuevas</span><b>{nuevas}</b><small>por confirmar</small></li>
-        <li><span>Por cobrar</span><b>{qz(porCobrar)}</b><small>órdenes sin entregar</small></li>
-        <li><span>Tallas agotadas</span><b>{agotadas}</b><small>ya no se venden en la tienda</small></li>
-        <li><span>Tallas por acabarse</span><b>{pocas}</b><small>con {POCAS} unidades o menos</small></li>
-      </ul>
-
-      <div className="vx-segmentos vx-admin-secciones" role="group" aria-label="Secciones del panel">
-        <button type="button" aria-pressed={seccion === "ordenes"} onClick={() => alSeccion("ordenes")}>
-          <ClipboardList size={17} aria-hidden /> Órdenes
-        </button>
-        <button type="button" aria-pressed={seccion === "inventario"} onClick={() => alSeccion("inventario")}>
-          <Package size={17} aria-hidden /> Inventario y precios
-        </button>
-      </div>
+      <Kpis
+        tema={TEMA}
+        items={[
+          { etiqueta: "Órdenes nuevas", valor: nuevas, nota: "por confirmar" },
+          { etiqueta: "Por cobrar", valor: qz(porCobrar), nota: "órdenes sin entregar" },
+          { etiqueta: "Tallas agotadas", valor: agotadas, nota: "ya no se venden en la tienda" },
+          { etiqueta: "Tallas por acabarse", valor: pocas, nota: `con ${POCAS} unidades o menos` },
+        ]}
+      />
+      <Atajos
+        tema={TEMA}
+        items={[
+          { texto: `Confirmar órdenes (${nuevas})`, Icono: Inbox, alTocar: () => { setFiltro("abiertas"); abrir("ordenes"); } },
+          { texto: "Ingresar stock", Icono: PackagePlus, alTocar: () => abrir("inventario") },
+          { texto: "Reponer tallas bajas", Icono: TriangleAlert, alTocar: () => abrir("reponer") },
+          { texto: "Cambiar precios", Icono: Tag, alTocar: () => abrir("inventario") },
+        ]}
+      />
+      <Modulos
+        tema={TEMA}
+        actual={seccion}
+        alCambiar={alSeccion}
+        items={[
+          { id: "ordenes", nombre: "Órdenes", cuenta: nuevas },
+          { id: "inventario", nombre: "Inventario y precios" },
+          { id: "reponer", nombre: "Por reponer", cuenta: porReponer.length },
+        ]}
+      />
 
       {seccion === "ordenes" ? (
         <section aria-label="Órdenes">
@@ -74,6 +90,20 @@ export function Admin({ v, seccion, alSeccion }: { v: Vertice; seccion: Seccion;
             </ul>
           )}
         </section>
+      ) : seccion === "reponer" ? (
+        <ul className="vx-inventario">
+          {porReponer.map(({ p, t }) => (
+            <li key={`${p.id}-${t}`} className="vx-articulo">
+              <div className="vx-articulo-quien">
+                <Foto p={p} className="vx-mini" decorativa />
+                <h2>{p.nombre}</h2>
+              </div>
+              <ul className="vx-existencias">
+                <Existencia p={p} t={t} v={v} />
+              </ul>
+            </li>
+          ))}
+        </ul>
       ) : (
         <section aria-label="Inventario y precios">
           <p className="vx-nota">Escribe o ajusta las unidades. Una talla en 0 queda deshabilitada en la tienda.</p>
@@ -163,7 +193,6 @@ function FilaProducto({ p, v }: { p: Producto; v: Vertice }) {
       <div className="vx-articulo-quien">
         <Foto p={p} className="vx-mini" decorativa />
         <h2>{p.nombre}</h2>
-        {/* la clave vuelve a pintar el campo si el precio cambia desde otra pestaña */}
         <Precio key={precio} nombre={p.nombre} valor={precio} alGuardar={(n) => v.ponerPrecio(p.id, n)} />
       </div>
       <ul className="vx-existencias">

@@ -1,8 +1,5 @@
-/* Inicio: el sitio público del centro. Portada, servicios, la doctora, lo que dicen los papás y cómo llegar. */
 import { useEffect, useState } from "react";
-import {
-  ArrowRight, Baby, CalendarCheck, Car, Clock, HeartPulse, MapPin, MessageCircle, Quote, ShieldCheck, Syringe, Thermometer,
-} from "lucide-react";
+import { Baby, CalendarCheck, Car, Clock, HeartPulse, MapPin, MessageCircle, Quote, ShieldCheck, Syringe, Thermometer } from "lucide-react";
 import { irA } from "../hotel/animar";
 import type { PedidoRapido } from "./CitaRapida";
 import { Foto } from "./Marca";
@@ -15,7 +12,6 @@ const SERVICIOS: { motivo: MotivoId; titulo: string; texto: string; icono: typeo
   { motivo: "recien", titulo: "Recién nacido y lactancia", texto: "Las primeras semanas: peso, ombligo, sueño y apoyo para amamantar.", icono: Baby },
 ];
 
-/* Testimonios de muestra: se cambian por reseñas verdaderas del centro antes de publicar para un cliente. */
 const TESTIMONIOS = [
   { texto: "Entramos a la hora apartada y la doctora nos explicó cada vacuna sin prisa. Salimos sabiendo cuándo volver.", quien: "Mamá de una bebé de 6 meses" },
   { texto: "Mi hijo le tenía miedo a la consulta. Le hablaron a él primero y se dejó revisar tranquilo.", quien: "Papá de un niño de 4 años" },
@@ -42,7 +38,7 @@ export function Inicio({ alAgendar, alPortal }: { alAgendar: (p?: Partial<Pedido
                 <CalendarCheck size={18} aria-hidden /> Agendar consulta
               </button>
               <button type="button" className="pa-btn pa-contorno" onClick={() => irA("pa-servicios")}>
-                Ver servicios y tarifas <ArrowRight size={18} aria-hidden />
+                Ver servicios y tarifas
               </button>
             </div>
             <ul className="pa-promesas">
@@ -91,7 +87,7 @@ export function Inicio({ alAgendar, alPortal }: { alAgendar: (p?: Partial<Pedido
           </ul>
           <p className="pa-pie-vacunas">
             <button type="button" className="pa-enlace" onClick={() => alPortal("pa-vacunas")}>
-              Ver el precio de cada vacuna por edad <ArrowRight size={16} aria-hidden />
+              Ver el precio de cada vacuna por edad
             </button>
           </p>
         </div>
@@ -207,7 +203,6 @@ export function Inicio({ alAgendar, alPortal }: { alAgendar: (p?: Partial<Pedido
   );
 }
 
-/* en celular: el botón de cita aparece cuando la portada ya quedó arriba */
 function Flotante({ alAgendar }: { alAgendar: () => void }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {

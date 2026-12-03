@@ -9,7 +9,6 @@ const ESMERALDA_OSCURA = "#0F766E";
 const TEXTO = "#16323B";
 const SUAVE = "#526670";
 
-/* Todo va bajo .vv o con el prefijo vv- para no chocar con las demás demos. */
 export const ESTILOS = `
 .vv { background: ${BLANCO}; color: ${TEXTO}; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-weight: 400; font-size: 16px; line-height: 1.6; font-variant-numeric: tabular-nums lining-nums; min-height: 100vh; }
 .vv h1, .vv h2, .vv h3 { color: ${PETROLEO}; font-family: inherit; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
@@ -26,7 +25,6 @@ export const ESTILOS = `
 .vv-con-icono { display: flex; align-items: flex-start; gap: .5rem; }
 .vv-con-icono svg { flex-shrink: 0; margin-top: .22rem; }
 
-/* píldora de vistas */
 .vv-franja { display: flex; justify-content: center; padding: .6rem 1rem; background: ${PETROLEO}; }
 .vv-pildora { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 27rem; padding: 4px; gap: 4px; background: rgba(255,255,255,.12); border-radius: 999px; }
 .vv-pildora button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 40px; padding-inline: .6rem; border-radius: 999px; color: #fff; font-size: .88rem; font-weight: 600; white-space: nowrap; transition: background-color .2s, color .2s; }
@@ -34,13 +32,11 @@ export const ESTILOS = `
 .vv-solo-ancho { display: none; }
 @media (min-width: 480px) { .vv-solo-ancho { display: inline; } }
 
-/* logo */
 .vv-logo { display: inline-flex; align-items: center; gap: .75rem; line-height: 1; text-align: left; }
 .vv-marca { width: 13px; height: 13px; margin-left: 5px; flex-shrink: 0; transform: rotate(45deg); background: ${ESMERALDA}; box-shadow: 0 0 0 4px #fff, 0 0 0 5.5px ${PETROLEO}; }
 .vv-logo-tipo { display: block; font-size: .7rem; font-weight: 500; color: ${SUAVE}; }
 .vv-logo-nombre { display: block; margin-top: .2rem; font-size: 1.2rem; font-weight: 700; letter-spacing: -.025em; color: ${PETROLEO}; }
 
-/* menú fijo */
 .vv-cabeza { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid ${BORDE}; }
 .vv-cabeza-fila { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 68px; }
 .vv-logo-boton { flex-shrink: 0; }
@@ -55,7 +51,6 @@ export const ESTILOS = `
 @media (max-width: 370px) { .vv-cabeza-botones .vv-btn { display: none; } }
 @media (min-width: 960px) { .vv-menu { display: flex; } .vv-hamburguesa, .vv-menu-movil { display: none; } }
 
-/* botones */
 .vv-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: .6rem 1.2rem; border: 1px solid transparent; border-radius: 10px; font-weight: 600; font-size: .95rem; line-height: 1.25; text-align: center; text-decoration: none; transition: background-color .15s, border-color .15s, transform .1s; }
 .vv-btn:active:not(:disabled) { transform: translateY(1px); }
 .vv-btn:disabled { cursor: not-allowed; }
@@ -72,11 +67,9 @@ export const ESTILOS = `
 .vv-enlace { display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; color: ${ESMERALDA_OSCURA}; font-size: .9rem; font-weight: 600; white-space: nowrap; }
 .vv-enlace:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-/* fotos */
 .vv-foto { display: block; overflow: hidden; background: #DCE8EA; }
 .vv-foto img { width: 100%; height: 100%; object-fit: cover; }
 
-/* portada */
 .vv-portada { padding-block: 2.25rem 3rem; }
 .vv-portada-rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: center; }
 .vv-ante { color: ${ESMERALDA_OSCURA}; font-weight: 600; font-size: .95rem; }
@@ -102,7 +95,6 @@ export const ESTILOS = `
   .vv-proxima { position: absolute; left: -1.5rem; bottom: 1.5rem; width: 22rem; margin: 0; }
 }
 
-/* secciones */
 .vv-seccion { padding-block: 3.25rem; }
 @media (min-width: 960px) { .vv-seccion { padding-block: 5rem; } }
 .vv-hielo { background: ${HIELO}; border-block: 1px solid ${BORDE}; }
@@ -110,7 +102,6 @@ export const ESTILOS = `
 .vv-titulo h2 { font-size: clamp(1.6rem, 3.6vw, 2.15rem); }
 .vv-titulo p { margin-top: .4rem; color: ${SUAVE}; }
 
-/* catálogo */
 .vv-filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
 .vv-filtros button, .vv-pagos button { min-height: 42px; padding-inline: 1rem; border: 1px solid #CBD5E1; border-radius: 999px; background: #fff; font-size: .9rem; font-weight: 600; transition: background-color .15s, border-color .15s; }
 .vv-filtros button[aria-pressed="true"] { background: ${PETROLEO}; border-color: ${PETROLEO}; color: #fff; }
@@ -128,7 +119,6 @@ export const ESTILOS = `
 .vv-hueso { display: block; border-radius: 6px; background: linear-gradient(100deg, #EDF1F5 30%, #F8FAFC 50%, #EDF1F5 70%); background-size: 220% 100%; animation: vv-brillo 1.2s linear infinite; }
 @keyframes vv-brillo { from { background-position: 120% 0; } to { background-position: -100% 0; } }
 
-/* agenda en vista dividida */
 .vv-dividida { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 @media (min-width: 960px) { .vv-dividida { grid-template-columns: minmax(0, 1fr) 23.5rem; gap: 2rem; } }
 .vv-pasos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
@@ -167,7 +157,6 @@ export const ESTILOS = `
 .vv-horas button:disabled { text-decoration: line-through; }
 .vv-pagos { display: flex; flex-wrap: wrap; gap: .5rem; }
 
-/* tarjeta fija */
 .vv-tarjeta { min-width: 0; padding: 1.35rem; background: ${PETROLEO}; color: #fff; border-radius: 16px; box-shadow: 0 28px 50px -30px rgba(15,76,92,.75); }
 @media (min-width: 960px) { .vv-tarjeta { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: thin; } }
 .vv .vv-tarjeta h3 { color: #fff; font-size: 1.15rem; }
@@ -188,7 +177,6 @@ export const ESTILOS = `
 .vv-sello { display: grid; place-items: center; width: 50px; height: 50px; margin-bottom: .75rem; border-radius: 14px; background: ${ESMERALDA}; }
 .vv-folio { margin-top: .25rem; font-size: .85rem; color: #A7F3E4; font-weight: 600; }
 
-/* barra compacta (celular) */
 .vv-barra { position: fixed; z-index: 25; inset-inline: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .65rem .65rem .65rem 1rem; background: ${PETROLEO}; color: #fff; border-radius: 14px; box-shadow: 0 18px 36px -16px rgba(8,40,48,.7); transform: translateY(calc(100% + 2rem)); visibility: hidden; transition: transform .35s cubic-bezier(.2,.8,.2,1), visibility 0s .35s; }
 .vv-barra[data-visible="true"] { transform: none; visibility: visible; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
 .vv-barra p { display: grid; line-height: 1.3; }
@@ -196,7 +184,6 @@ export const ESTILOS = `
 .vv-barra strong { font-size: 1.15rem; font-weight: 700; }
 @media (min-width: 960px) { .vv-barra { display: none; } }
 
-/* especialistas */
 .vv-equipo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 @media (min-width: 960px) { .vv-equipo { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; } }
 .vv-equipo li { overflow: hidden; border: 1px solid ${BORDE}; border-radius: 14px; }
@@ -213,7 +200,6 @@ export const ESTILOS = `
 .vv-instalaciones li::marker { color: ${ESMERALDA}; }
 @media (min-width: 800px) { .vv-instalaciones { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vv-instalaciones .vv-foto { aspect-ratio: auto; height: 100%; min-height: 19rem; } .vv-instalaciones > div { padding: 2.5rem; } }
 
-/* mi cuenta */
 .vv-saldos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 @media (min-width: 960px) { .vv-saldos { grid-template-columns: 1.2fr 1fr 1fr 1.5fr; } }
 .vv-saldos > div, .vv-indicadores > div { padding: 1rem 1.1rem; background: #fff; border: 1px solid ${BORDE}; border-radius: 14px; }
@@ -268,7 +254,6 @@ button.vv-plan-pieza:disabled { cursor: default; }
 .vv-cuadre span { display: flex; justify-content: space-between; gap: 1rem; }
 .vv-cuadre span:last-child { padding-top: .4rem; border-top: 1px solid #CBD5E1; font-weight: 700; color: ${PETROLEO}; }
 
-/* panel de la clínica */
 .vv-cabeza-panel { flex-wrap: wrap; padding-block: .6rem; }
 .vv-pestanas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; padding: 4px; background: ${HIELO}; border: 1px solid ${BORDE}; border-radius: 12px; }
 .vv-pestanas button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 40px; padding-inline: .5rem; border-radius: 9px; font-size: .86rem; font-weight: 600; }
@@ -359,7 +344,6 @@ button.vv-plan-pieza:disabled { cursor: default; }
 .vv-select-estado { min-height: 34px; padding: .15rem .5rem; border: 1px solid var(--linea); border-radius: 8px; background-color: var(--fondo); color: var(--linea); font-size: .8rem !important; font-weight: 600 !important; }
 .vv-select-estado:disabled { cursor: default; }
 
-/* pie */
 .vv-pie { padding-block: 3rem 2rem; background: ${PETROLEO}; color: rgba(255,255,255,.82); font-size: .9rem; }
 .vv-pie-columnas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 @media (min-width: 640px) { .vv-pie-columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

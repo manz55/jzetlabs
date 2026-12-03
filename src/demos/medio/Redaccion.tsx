@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Archive, ArchiveRestore, Newspaper, PenLine, RotateCcw, Star, Zap } from "lucide-react";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "../panel";
 import { fechaLarga, horaYFecha, momento, nombreSeccion, recientes } from "./datos";
 import { ANUNCIOS, useEdicion } from "./edicion";
 import { Logo } from "./Piezas";
@@ -14,27 +15,23 @@ const FILTROS = [
 type Filtro = (typeof FILTROS)[number]["id"];
 
 const POR_TANDA = 6;
+const TEMA = { tinta: "#09090b", linea: "#e4e4e7", radio: ".5rem" };
+type ModuloSala = "publicar" | "notas" | "pauta";
 const cifra = (n: number) => n.toLocaleString("en-US");
 
 function Indicadores() {
   const { totalLecturas, noticias, opinion, totalSuscriptores, nuevosSuscriptores, anuncios } = useEdicion();
   const activos = ANUNCIOS.filter((a) => anuncios[a.id]);
-  const indicadores = [
-    { nombre: "Lecturas activas hoy", valor: cifra(totalLecturas), detalle: "Suma cada nota abierta" },
-    { nombre: "Notas publicadas", valor: cifra(noticias.length + opinion.length), detalle: `${opinion.length} de opinión` },
-    { nombre: "Suscriptores al boletín", valor: cifra(totalSuscriptores), detalle: nuevosSuscriptores.length ? `Más reciente: ${nuevosSuscriptores[0]}` : "Envío de lunes a viernes, 06:30" },
-    { nombre: "Espacios publicitarios activos", valor: `${activos.length} de ${ANUNCIOS.length}`, detalle: `Q${cifra(activos.reduce((t, a) => t + a.tarifa, 0))} al mes` },
-  ];
   return (
-    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-      {indicadores.map((k) => (
-        <div key={k.nombre} className="min-w-0 rounded-lg border border-zinc-200 bg-white p-4 sm:p-5">
-          <dt className="text-xs font-semibold text-zinc-600 sm:text-sm">{k.nombre}</dt>
-          <dd className="mt-1 text-2xl font-bold tabular-nums sm:text-3xl">{k.valor}</dd>
-          <dd className="mt-1 truncate text-xs tabular-nums text-zinc-500">{k.detalle}</dd>
-        </div>
-      ))}
-    </dl>
+    <Kpis
+      tema={TEMA}
+      items={[
+        { etiqueta: "Lecturas activas hoy", valor: cifra(totalLecturas), nota: "suma cada nota abierta" },
+        { etiqueta: "Notas publicadas", valor: cifra(noticias.length + opinion.length), nota: `${opinion.length} de opinión` },
+        { etiqueta: "Suscriptores al boletín", valor: cifra(totalSuscriptores), nota: nuevosSuscriptores.length ? `Más reciente: ${nuevosSuscriptores[0]}` : "envío de lunes a viernes, 06:30" },
+        { etiqueta: "Espacios publicitarios activos", valor: `${activos.length} de ${ANUNCIOS.length}`, nota: `Q${cifra(activos.reduce((t, a) => t + a.tarifa, 0))} al mes` },
+      ]}
+    />
   );
 }
 
@@ -146,37 +143,52 @@ function Pauta() {
 
 export default function Redaccion({ ahora, alVerPortada, alAbrir }: { ahora: Date; alVerPortada: () => void; alAbrir: (id: string) => void }) {
   const { restablecer } = useEdicion();
+  const [modulo, setModulo] = useState<ModuloSala>("publicar");
+
+  function abrir(destino: ModuloSala) {
+    setModulo(destino);
+    mostrarModulos();
+  }
+
+  function escribir() {
+    abrir("publicar");
+    requestAnimationFrame(() => document.getElementById("sala-titular")?.focus({ preventScroll: true }));
+  }
   return (
     <main className="sala min-h-[80vh] bg-zinc-100 pb-12">
-      <div className="cc-ancho grid gap-6 pt-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-950 pb-4">
-          <div>
-            <Logo className="text-base" />
-            <h1 className="mt-2 text-3xl sm:text-4xl">Sala de Redacción</h1>
-            <p className="text-sm text-zinc-600">{fechaLarga(ahora)}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="sala-accion" onClick={() => document.getElementById("sala-titular")?.focus()}>
-              <PenLine size={14} strokeWidth={1.75} aria-hidden /> Escribir nota
-            </button>
-            <button type="button" className="sala-accion" onClick={alVerPortada}>
-              <Newspaper size={14} strokeWidth={1.75} aria-hidden /> Ver portada
-            </button>
-            <button type="button" className="sala-accion" onClick={restablecer}>
-              <RotateCcw size={14} strokeWidth={1.75} aria-hidden /> Restablecer edición
-            </button>
-          </div>
+      <div className="cc-ancho pt-6">
+        <div className="mb-5 border-b border-zinc-950 pb-4">
+          <Logo className="text-base" />
+          <h1 className="mt-2 text-3xl sm:text-4xl">Sala de Redacción</h1>
+          <p className="text-sm text-zinc-600">{fechaLarga(ahora)}</p>
         </div>
         <Indicadores />
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-          <div className="min-w-0 xl:col-span-5">
+        <Atajos
+          tema={TEMA}
+          items={[
+            { texto: "Escribir nota", Icono: PenLine, alTocar: escribir },
+            { texto: "Gestionar Última Hora", Icono: Zap, alTocar: () => abrir("notas") },
+            { texto: "Ver portada", Icono: Newspaper, alTocar: alVerPortada },
+            { texto: "Restablecer edición", Icono: RotateCcw, alTocar: restablecer },
+          ]}
+        />
+        <Modulos
+          tema={TEMA}
+          actual={modulo}
+          alCambiar={setModulo}
+          items={[
+            { id: "publicar", nombre: "Publicar nota" },
+            { id: "notas", nombre: "Gestión de notas" },
+            { id: "pauta", nombre: "Pauta publicitaria" },
+          ]}
+        />
+        {modulo === "publicar" && (
+          <div className="mx-auto max-w-3xl">
             <Publicador alVerPortada={alVerPortada} />
           </div>
-          <div className="grid min-w-0 gap-6 xl:col-span-7">
-            <Pauta />
-            <Notas alAbrir={alAbrir} />
-          </div>
-        </div>
+        )}
+        {modulo === "notas" && <Notas alAbrir={alAbrir} />}
+        {modulo === "pauta" && <Pauta />}
       </div>
     </main>
   );

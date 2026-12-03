@@ -1,4 +1,3 @@
-/* Auxilio vial 24/7: falla, zona y ubicación, y el mensaje listo para WhatsApp. */
 import { useState } from "react";
 import { BatteryWarning, Check, CircleDot, LocateFixed, Send, Thermometer, Truck } from "lucide-react";
 import { Campo, Ventana } from "./Piezas";

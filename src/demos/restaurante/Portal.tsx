@@ -1,4 +1,3 @@
-/* Vista "Mi Pedido / Reserva": el seguimiento de la orden en vivo y la mesa reservada. */
 import { useLayoutEffect, useRef, useState } from "react";
 import { animate } from "animejs";
 import { Bike, CalendarDays, Check, ClipboardCheck, Clock, Flame, MapPin, MessageCircle, Package, ShoppingBag, Users } from "lucide-react";

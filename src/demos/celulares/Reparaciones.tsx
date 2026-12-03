@@ -1,7 +1,3 @@
-/*
- * Vista "Reparaciones", de lo urgente a lo informativo: cabecera con los dos accesos,
- * cotizador y rastreador lado a lado, y abajo el respaldo del laboratorio y el tarifario.
- */
 import { CalendarCheck, Clock, Search } from "lucide-react";
 import { irA } from "./animar";
 import { Cotizador } from "./Cotizador";
@@ -37,7 +33,6 @@ export function Reparaciones({ n, codigo, alCodigo }: { n: Nexus; codigo: string
           n={n}
           alAgendada={(id) => {
             alCodigo(id);
-            /* se espera a que la ventana cierre para poder bajar */
             window.setTimeout(() => irA("nx-rastreo"), 120);
           }}
         />

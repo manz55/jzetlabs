@@ -1,4 +1,3 @@
-/* Carné digital: cada dosis del esquema, cuál ya se puso y registrar las que se aplican hoy. */
 import { useState, type FormEvent } from "react";
 import { Check, Search, Syringe } from "lucide-react";
 import {
@@ -142,11 +141,9 @@ export function Carne({ clinica, pacienteId, alElegir }: { clinica: Clinica; pac
   );
 }
 
-/* registro rápido: dosis, lote y listo, con fecha de hoy */
 function Rapido({ paciente, alGuardar }: { paciente: Paciente; alGuardar: (d: Aplicada, nombre: string) => void }) {
   const { meses, faltan } = resumenCarne(paciente);
   const sinPoner = DOSIS.filter((d) => !paciente.aplicadas.some((a) => a.clave === d.clave));
-  /* primero las pendientes; después las que se pueden adelantar según indicación */
   const opciones = [...faltan, ...sinPoner.filter((d) => !faltan.includes(d) && d.mes <= meses + 6)];
   const [elegida, setElegida] = useState("");
   const [lote, setLote] = useState("");

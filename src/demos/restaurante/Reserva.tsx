@@ -1,4 +1,3 @@
-/* Ventana para reservar: zona, personas, fecha, hora (solo las que tienen cupo) y datos. */
 import { useState, type FormEvent } from "react";
 import { Check, MessageCircle } from "lucide-react";
 import { Contador, Ventana } from "./Piezas";
@@ -17,7 +16,6 @@ export function Horas({ horas, valor, alElegir }: { horas: { hora: string; libre
   );
 }
 
-/* se monta de nuevo cada vez que se abre, así empieza limpia con la zona elegida */
 export function Reserva({ b, zonaInicial, alCerrar, alVer }: { b: Brasa; zonaInicial: ZonaId; alCerrar: () => void; alVer: () => void }) {
   const primerDia = horasDe(hoyISO()).length ? hoyISO() : masDias(1);
   const [zona, setZona] = useState<ZonaId>(zonaInicial);

@@ -1,9 +1,5 @@
-/*
- * Piezas que comparten las demos: la banda de arriba, el cierre de Jzet Labs,
- * la vista de "así le llega el mensaje" y el contador de cantidad.
- */
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { ArrowRight, LayoutGrid, Minus, Plus, X } from "lucide-react";
+import { LayoutGrid, Minus, Plus, X, type LucideIcon } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { GRUPOS_DEMOS, type DemoItem } from "@/data/demos";
 import { whatsappLink } from "@/data/site";
@@ -14,7 +10,6 @@ export const DEMOS = GRUPOS_DEMOS.flatMap((g) => g.demos);
 
 export const qz = (n: number) => `Q${n.toLocaleString("en-US")}`;
 
-/* Cambia de demo sin recargar (o abre normal con Ctrl/Cmd) */
 function alTocarDemo(e: ReactMouseEvent<HTMLAnchorElement>, href: string, activa: boolean, cerrar: () => void) {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
   if (activa) {
@@ -28,7 +23,6 @@ function alTocarDemo(e: ReactMouseEvent<HTMLAnchorElement>, href: string, activa
   }
 }
 
-/* Banda de arriba: dice que es demo, cuál es, y abre un panel ordenado con las otras */
 export function BandaDemos() {
   const aqui = location.pathname.endsWith("/") ? location.pathname : location.pathname + "/";
   const actual = DEMOS.find((d) => d.href === aqui);
@@ -48,7 +42,6 @@ export function BandaDemos() {
     };
     addEventListener("keydown", tecla);
     addEventListener("pointerdown", fuera);
-    // precarga todas al abrir, para que el cambio sea inmediato
     DEMOS.forEach((d) => precargar(d.href));
     return () => {
       removeEventListener("keydown", tecla);
@@ -59,7 +52,7 @@ export function BandaDemos() {
     <div ref={caja} className="banda-demos relative z-40 bg-[#1c1714] text-white/85 text-[0.82rem]">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2">
         <a href="/" className="min-w-0 shrink truncate hover:text-white">
-          ← <span className={actual?.avisoSiempre ? undefined : "hidden sm:inline"}>Demo de </span><b className="text-white">Jzet Labs</b>
+          <span className={actual?.avisoSiempre ? undefined : "hidden sm:inline"}>Demo de </span><b className="text-white">Jzet Labs</b>
           <span className="hidden sm:inline">, datos de ejemplo</span>
         </a>
         <div className="flex shrink-0 items-center gap-2">
@@ -122,7 +115,6 @@ export function CierreJzet({ demo }: { demo: string }) {
   );
 }
 
-/* "Así le llega": muestra el mensaje como burbuja de WhatsApp, sin enviarlo */
 export function MensajeWhatsApp({
   mensaje,
   alCerrar,
@@ -146,12 +138,12 @@ export function MensajeWhatsApp({
         </div>
         {accion && (
           <button type="button" onClick={accion.alTocar} className="mt-4 btn btn-secundario !rounded-full w-full">
-            {accion.texto} <ArrowRight size={18} />
+            {accion.texto}
           </button>
         )}
         <p className="mt-4 text-sm text-suave">Esto es una demo: no se envía nada. ¿Quiere una página así?</p>
         <a href={whatsappLink(`Hola, Joshua. Vi la demo de ${demo} y quiero una página así para mi negocio.`)} target="_blank" rel="noopener noreferrer" className="mt-4 btn btn-principal !rounded-full w-full">
-          Quiero una así <ArrowRight size={18} />
+          Quiero una así
         </a>
       </div>
     </Modal>
@@ -174,7 +166,6 @@ export function Contador({ valor, alCambiar, claro = false }: { valor: number; a
   );
 }
 
-/* Bolsa lateral que sale desde la derecha */
 export function Cajon({ abierto, alCerrar, children, fondo = "#fbf9f6" }: { abierto: boolean; alCerrar: () => void; children: ReactNode; fondo?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -198,77 +189,38 @@ export function Cajon({ abierto, alCerrar, children, fondo = "#fbf9f6" }: { abie
   );
 }
 
-/**
- * Barra para cambiar entre las partes de una demo (lo que ve el cliente, lo que ve el negocio...).
- * Cada botón dice qué es y quién lo usa, para que se entienda sin explicar nada.
- */
 export function PartesDemo<T extends string>({
   partes,
   actual,
   alCambiar,
   fondo,
 }: {
-  partes: readonly { id: T; nombre: string; quien: string }[];
+  partes: readonly { id: T; nombre: string; Icono: LucideIcon; cuenta?: number }[];
   actual: T;
   alCambiar: (id: T) => void;
   fondo: string;
 }) {
-  const numeros = ["", "", "dos", "tres", "cuatro"];
   return (
-    <div className="partes-demo text-white print:hidden" style={{ background: fondo }}>
-      <div className="mx-auto max-w-6xl px-4 py-3">
-        <p className="text-[0.85rem] text-white/75">
-          Esta demo tiene {numeros[partes.length] ?? partes.length} partes. Toque una para verla:
-        </p>
-        <div className="mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${partes.length}, minmax(0, 1fr))` }} role="group" aria-label="Partes de la demo">
-          {partes.map((p) => {
-            const activa = p.id === actual;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => alCambiar(p.id)}
-                aria-pressed={activa}
-                className={`rounded-xl border px-3 py-2 text-left transition active:scale-[0.98] ${activa ? "border-white bg-white" : "border-white/25 bg-white/5 hover:bg-white/15"}`}
-                style={activa ? { color: fondo } : undefined}
-              >
-                <span className="block text-[0.92rem] font-bold leading-tight sm:text-[1rem]">{p.nombre}</span>
-                <span className={`mt-0.5 block text-[0.75rem] leading-snug sm:text-[0.82rem] ${activa ? "opacity-75" : "text-white/70"}`}>{p.quien}</span>
-              </button>
-            );
-          })}
-        </div>
+    <div className="partes-demo flex justify-center px-3 py-3 print:hidden" style={{ background: fondo }}>
+      <div className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1.5" role="group" aria-label="Vistas de la demo">
+        {partes.map(({ id, nombre, Icono, cuenta }) => {
+          const activa = id === actual;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => alCambiar(id)}
+              aria-pressed={activa}
+              className={`inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[0.85rem] font-bold transition active:scale-[0.98] ${activa ? "text-white" : "hover:bg-black/5"}`}
+              style={activa ? { background: fondo } : { color: fondo }}
+            >
+              <Icono size={16} strokeWidth={1.5} aria-hidden className="max-sm:hidden" />
+              {nombre}
+              {!!cuenta && <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-[0.7rem] ${activa ? "bg-white/25" : "bg-black/10"}`}>{cuenta}</span>}
+            </button>
+          );
+        })}
       </div>
     </div>
-  );
-}
-
-/**
- * Para las demos que eran solo página: agrega la segunda parte (el panel del negocio).
- * La página va como "children" y el panel como "panel"; el enlace #panel abre directo el panel.
- */
-export function PaginaYPanel({ fondo, pagina, panel: nombrePanel, panelEl, titulo, children }: { fondo: string; pagina: [string, string]; panel: [string, string]; panelEl: ReactNode; titulo: [string, string]; children: ReactNode }) {
-  const leer = () => (location.hash === "#panel" ? "panel" : "pagina") as "pagina" | "panel";
-  const [vista, setVista] = useState<"pagina" | "panel">(leer);
-  useEffect(() => {
-    const cambio = () => setVista(leer());
-    addEventListener("hashchange", cambio);
-    return () => removeEventListener("hashchange", cambio);
-  }, []);
-  useEffect(() => {
-    history.replaceState(null, "", vista === "pagina" ? location.pathname : "#panel");
-    document.title = vista === "panel" ? titulo[1] : titulo[0];
-    window.scrollTo(0, 0);
-  }, [vista, titulo]);
-  return (
-    <>
-      <PartesDemo
-        fondo={fondo}
-        actual={vista}
-        alCambiar={setVista}
-        partes={[{ id: "pagina", nombre: pagina[0], quien: pagina[1] }, { id: "panel", nombre: nombrePanel[0], quien: nombrePanel[1] }] as const}
-      />
-      {vista === "pagina" ? children : panelEl}
-    </>
   );
 }

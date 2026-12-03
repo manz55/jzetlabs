@@ -1,7 +1,3 @@
-/*
- * "Mi Orden": ventana centrada con forma de ticket. El cliente elige contado o cuotas y la
- * entrega, pone su nombre y la orden sale lista a WhatsApp (queda registrada en el panel).
- */
 import { useRef, useState, type FormEvent } from "react";
 import { CircleCheck, MessageCircle, Minus, Plus, Store, Trash2, Truck } from "lucide-react";
 import { Cifra } from "./Cifra";

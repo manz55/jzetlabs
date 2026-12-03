@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, CalendarRange, Check, ChevronsUp, Coins, Receipt, Ship, UserPlus, Users, X } from "lucide-react";
+import { Banknote, CalendarRange, Check, ChevronsUp, Coins, Receipt, Ship, UserPlus, Users, X } from "lucide-react";
 import { type Solicitud, type TipoSolicitud } from "./datos";
 import {
   compararSolicitud,
@@ -114,7 +114,7 @@ export default function PanelSolicitudes({
                       <dt className="c-suave col-span-3 font-bold sm:col-span-1">{c.etiqueta}</dt>
                       <dd className="c-suave">{c.actual}</dd>
                       <dd aria-label="cambia a">
-                        <ArrowRight size={14} className="text-[var(--dorado)]" />
+                        a
                       </dd>
                       <dd className="font-bold">{c.nuevo}</dd>
                     </div>

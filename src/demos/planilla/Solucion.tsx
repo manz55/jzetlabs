@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Calculator, Check, CheckCircle2, DatabaseBackup, History, Lock, PiggyBank, Timer, UserRound } from "lucide-react";
+import { Calculator, Check, CheckCircle2, DatabaseBackup, History, Lock, PiggyBank, Timer, UserRound } from "lucide-react";
 import { Calculadora } from "./Calculadora";
 import { FOTOS, PLANES, type PlanId } from "./datos";
 import { Dialogo, Foto } from "./Piezas";
@@ -72,7 +72,6 @@ export function Solucion({ alSeccion, alSolicitar }: { alSeccion: (id: string) =
             </button>
             <button type="button" onClick={() => alSeccion("planes")} className="cn-boton cn-borde min-h-12 px-6 text-base">
               Ver planes
-              <ArrowRight size={17} aria-hidden />
             </button>
           </div>
         </div>

@@ -1,4 +1,3 @@
-/* Logo (solo letras, con un corte oliva en CSS) y pie de página. */
 import { Clock, Repeat, ShieldCheck, Truck } from "lucide-react";
 import { ENVIOS, HORARIO, qz } from "./datos";
 

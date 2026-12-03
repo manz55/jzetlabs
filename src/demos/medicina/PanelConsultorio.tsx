@@ -1,11 +1,6 @@
-/*
- * Consultorio del Dr. Samayoa: la mesa de trabajo del médico.
- * Identidad propia: verde pino y ocre de los sobres de laboratorio; Lora para los títulos y Public Sans para lo demás.
- * Distinto a los demás paneles: es una historia clínica de tres columnas, no pestañas.
- *   Izquierda: quién viene y quién está descompensado. Centro: el paciente (gráfica, nota y receta). Derecha: recetas y laboratorios por revisar.
- */
 import { useState, type ReactNode } from "react";
-import { Activity, Check, FileText, FlaskConical, Pill, Plus, Send, X } from "lucide-react";
+import { Activity, Check, ClipboardList, FileText, FlaskConical, HeartPulse, MessageCircle, Pill, Plus, Send, X } from "lucide-react";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "../panel";
 import { MensajeWhatsApp } from "../comun";
 
 const PINO = "#1d4a42";
@@ -42,7 +37,6 @@ function Btn({ children, alTocar, tipo = "lleno", ancho = false }: { children: R
   return <button type="button" onClick={alTocar} className={`inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[0.95rem] font-semibold transition hover:brightness-110 active:scale-[0.98] ${ancho ? "w-full" : ""}`} style={s}>{children}</button>;
 }
 
-/* gráfica de presión y azúcar de la semana, con la franja de lo normal */
 function Grafica({ datos }: { datos: Lectura[] }) {
   const v = datos.filter((d) => d.sis > 0);
   if (v.length < 2) return <p className="rounded-lg p-4 text-[0.92rem]" style={{ background: "#fff", border: `1.5px dashed ${PINO2}` }}>Aún no hay suficientes lecturas para dibujar la semana. {v[0] ? `Última: ${v[0].sis}/${v[0].dia2}, glucosa ${v[0].glu}.` : "Sin lecturas."}</p>;
@@ -72,6 +66,7 @@ export default function PanelConsultorio({ m }: { m: Med }) {
   const [pedidos, setPedidos] = useState<string[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [nuevo, setNuevo] = useState(false);
+  const [modulo, setModulo] = useState<"consulta" | "pendientes">("consulta");
 
   const p = pacientes.find((x) => x.quien === sel) ?? marta;
   const cita = m.agenda.find((c) => c.quien === p.quien);
@@ -86,12 +81,42 @@ export default function PanelConsultorio({ m }: { m: Med }) {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-5 py-3">
           <span className="grid h-10 w-10 place-items-center rounded-lg bg-white/10"><Activity size={22} /></span>
           <div className="leading-tight"><p className="text-[1.3rem] font-semibold" style={{ fontFamily: TITULO }}>Consultorio, Dr. Ricardo Samayoa</p><p className="text-[0.78rem] opacity-70">Sábado 21 de noviembre, {m.agenda.filter((c) => !c.listo).length} pacientes por ver, {altos} con lectura alta</p></div>
-          <button type="button" onClick={m.reiniciar} className="ml-auto text-[0.85rem] font-semibold underline opacity-75">Volver a los datos de ejemplo</button>
+          <button type="button" onClick={m.reiniciar} className="ml-auto text-[0.85rem] font-semibold underline opacity-75">Restablecer el día</button>
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-7xl gap-5 px-5 py-6 lg:grid-cols-[17rem_1fr_19rem]">
-        {/* izquierda: a quién ver */}
+      <div className="mx-auto max-w-7xl px-5 pt-6">
+        <Kpis
+          tema={{ tinta: TINTA, linea: "#cfdcd6", radio: ".9rem" }}
+          items={[
+            { etiqueta: "Citas de hoy", valor: m.agenda.length, nota: `${m.agenda.filter((c) => c.listo).length} atendidas` },
+            { etiqueta: "Pacientes con lectura alta", valor: altos, nota: "revisar primero" },
+            { etiqueta: "Laboratorios por revisar", valor: labs.filter((l) => !l.visto).length, nota: `${labs.filter((l) => !l.visto && l.fuera > 0).length} fuera de rango` },
+            { etiqueta: "Recetas por renovar", valor: m.renovar ? 1 : 0, nota: m.renovar ? "esperando firma" : "al día" },
+          ]}
+        />
+        <Atajos
+          tema={{ tinta: PINO }}
+          items={[
+            { texto: "Registrar lectura de hoy", Icono: HeartPulse, alTocar: () => setNuevo(true) },
+            { texto: "Atender la consulta", Icono: ClipboardList, alTocar: () => { setModulo("consulta"); mostrarModulos(); } },
+            { texto: "Revisar recetas y laboratorios", Icono: MessageCircle, alTocar: () => { setModulo("pendientes"); mostrarModulos(); } },
+          ]}
+        />
+        <Modulos
+          tema={{ tinta: TINTA }}
+          actual={modulo}
+          alCambiar={setModulo}
+          items={[
+            { id: "consulta", nombre: "Consulta", cuenta: m.agenda.filter((c) => !c.listo).length },
+            { id: "pendientes", nombre: "Recetas y laboratorios", cuenta: labs.filter((l) => !l.visto).length + (m.renovar ? 1 : 0) },
+          ]}
+        />
+      </div>
+
+      <div className={`mx-auto grid max-w-7xl gap-5 px-5 pb-8 ${modulo === "consulta" ? "lg:grid-cols-[17rem_1fr]" : "md:grid-cols-2"}`}>
+        {modulo === "consulta" && (
+          <>
         <aside className="grid content-start gap-5">
           <section>
             <h2 className="text-[1.1rem] font-semibold" style={{ fontFamily: TITULO }}>Agenda de hoy</h2>
@@ -112,7 +137,7 @@ export default function PanelConsultorio({ m }: { m: Med }) {
             <ul className="mt-2 grid gap-1.5">
               {crónicos.map((c) => (
                 <li key={c.quien}><button type="button" onClick={() => setSel(c.quien)} className="flex w-full items-center gap-3 rounded-lg border-2 bg-white p-2.5 text-left" style={{ borderColor: sel === c.quien ? PINO : "rgba(29,74,66,.15)" }}>
-                  <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: c.alto ? ROJO : c.dias > 7 ? OCRE : PINO2 }} />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: c.alto ? ROJO : c.dias > 7 ? OCRE : PINO2 }} />
                   <span className="min-w-0 flex-1 leading-tight"><b className="block truncate text-[0.92rem]">{c.quien}</b><span className="block truncate text-[0.8rem] opacity-70">{c.alto ? "Lectura alta" : c.dias > 7 ? `No anota hace ${c.dias} días` : "Estable"}</span></span>
                 </button></li>
               ))}
@@ -120,7 +145,6 @@ export default function PanelConsultorio({ m }: { m: Med }) {
           </section>
         </aside>
 
-        {/* centro: el paciente */}
         <main className="min-w-0 rounded-2xl border-2 bg-white p-5" style={{ borderColor: PINO }}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div><h1 className="text-[1.9rem] leading-tight" style={{ fontFamily: TITULO, fontWeight: 600 }}>{p.quien}</h1><p className="opacity-75">{p.edad} años, {p.tiene}, Alergia: <b style={{ color: p.alergia !== "Ninguna" ? ROJO : "inherit" }}>{p.alergia}</b></p></div>
@@ -154,9 +178,12 @@ export default function PanelConsultorio({ m }: { m: Med }) {
           <button type="button" onClick={() => setNuevo(true)} className="mt-4 text-[0.88rem] font-semibold underline opacity-70">Registrar una lectura de hoy</button>
         </main>
 
-        {/* derecha: pendientes del doctor */}
-        <aside className="grid content-start gap-5">
-          <section className="rounded-2xl p-4 text-white" style={{ background: PINO }}>
+          </>
+        )}
+
+        {modulo === "pendientes" && (
+          <>
+          <section className="content-start rounded-2xl p-4 text-white" style={{ background: PINO }}>
             <h2 className="flex items-center gap-2 text-[1.1rem] font-semibold" style={{ fontFamily: TITULO }}><Pill size={18} /> Recetas por renovar</h2>
             {m.renovar ? (<div className="mt-2"><p><b>Marta Lidia Ramírez</b> pide su receta de losartán, metformina y aspirina. Le quedan 4 días.</p><button type="button" onClick={m.firmarReceta} className="mt-3 min-h-[2.75rem] rounded-lg bg-white px-4 py-2 font-bold" style={{ color: PINO }}>Firmar y mandar</button></div>) : <p className="mt-2 text-white/80">{m.renovada ? "Receta de Marta Lidia firmada y enviada." : "No hay pedidos. Pruebe pedir una desde «Mi control»."}</p>}
           </section>
@@ -172,7 +199,8 @@ export default function PanelConsultorio({ m }: { m: Med }) {
               ))}
             </ul>
           </section>
-        </aside>
+          </>
+        )}
       </div>
 
       {nuevo && <LecturaHoy alCerrar={() => setNuevo(false)} />}

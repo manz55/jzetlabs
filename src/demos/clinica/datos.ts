@@ -1,11 +1,4 @@
-/*
- * Clínica Dental Valleverde (negocio inventado). Tratamientos, especialistas, horarios,
- * citas y cuentas de pacientes, compartidos por el portal del paciente y el panel.
- * Todo se guarda en el navegador, así una cita agendada en el portal aparece en el panel.
- */
 import { useEffect, useMemo, useState } from "react";
-
-/* ---------- fotos (Unsplash) ---------- */
 
 const unsplash = (id: string, ancho: number, alto: number) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&crop=faces&w=${ancho}&h=${alto}&q=75`;
@@ -14,8 +7,6 @@ export const FOTOS = {
   portada: unsplash("1606811841689-23dfddce3e95", 1200, 900),
   consultorio: unsplash("1629909613654-28e377c37b09", 1200, 900),
 };
-
-/* ---------- tratamientos ---------- */
 
 export const ESPECIALIDADES = ["Preventiva", "Ortodoncia", "Estética", "Implantes"] as const;
 export type Especialidad = (typeof ESPECIALIDADES)[number];
@@ -28,9 +19,7 @@ export type Tratamiento = {
   minutos: number;
   visitas: string;
   detalle: string;
-  /* el precio final depende de la evaluación */
   desde?: boolean;
-  /* pagos mensuales sin recargo que se pueden elegir */
   cuotas?: number[];
 };
 
@@ -56,8 +45,6 @@ export const COMPLEMENTOS: Complemento[] = [
   { id: "sedacion", nombre: "Sedación consciente", detalle: "Para pacientes con ansiedad dental.", precio: 650, minutos: 30 },
 ];
 
-/* ---------- especialistas ---------- */
-
 export type Odontologo = { id: string; nombre: string; area: string; atiende: Especialidad[]; dias: number[]; diasTexto: string; foto: string };
 export const ODONTOLOGOS: Odontologo[] = [
   { id: "castellanos", nombre: "Dra. Gabriela Castellanos", area: "Odontología general y preventiva", atiende: ["Preventiva"], dias: [1, 2, 3, 4, 5, 6], diasTexto: "Lunes a sábado", foto: unsplash("1765005204058-10418f5123c5", 600, 700) },
@@ -66,8 +53,6 @@ export const ODONTOLOGOS: Odontologo[] = [
   { id: "arriola", nombre: "Dr. Rodrigo Arriola", area: "Implantología y cirugía oral", atiende: ["Implantes"], dias: [1, 2, 4, 5], diasTexto: "Lunes, martes, jueves y viernes", foto: unsplash("1758691463582-11aea602cd4a", 600, 700) },
 ];
 export const odontologoPor = (id: string) => ODONTOLOGOS.find((o) => o.id === id) ?? ODONTOLOGOS[0];
-
-/* ---------- formato y fechas ---------- */
 
 const NUMERO = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const formatoQ = (n: number) => `${n < 0 ? "-" : ""}Q${NUMERO.format(Math.abs(n))}`;
@@ -96,7 +81,6 @@ export const hora12 = (hora: string) => {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")}\u00a0${h < 12 ? "a.\u00a0m." : "p.\u00a0m."}`;
 };
 
-/* turnos de atención; el sábado solo por la mañana y el domingo cerrado */
 const turnos = (fecha: string): [number, number][] => {
   const dia = desdeIso(fecha).getDay();
   if (dia === 0) return [];
@@ -120,8 +104,6 @@ const minutosAhora = () => {
   return d.getHours() * 60 + d.getMinutes();
 };
 
-/* ---------- citas y pacientes ---------- */
-
 export const ESTADOS = ["Confirmada", "En sala", "Completada"] as const;
 export type EstadoCita = (typeof ESTADOS)[number];
 
@@ -138,9 +120,7 @@ export type Cita = {
   pacienteId: string;
   estado: EstadoCita;
   origen: "portal" | "agenda";
-  /* cuando la cita corresponde a un punto del plan de tratamiento */
   planId?: string;
-  /* ya se pagó en recepción: no suma al saldo */
   cobrada?: boolean;
 };
 
@@ -153,7 +133,6 @@ export type Medio = (typeof MEDIOS)[number];
 export type Abono = { id: string; fecha: string; monto: number; medio: Medio };
 export type Paciente = { id: string; nombre: string; telefono: string; plan: ItemPlan[]; abonos: Abono[] };
 
-/* la persona que tiene la sesión abierta en el portal */
 export const PACIENTE_SESION = "VV-1042";
 
 const haceDias = (n: number) => {
@@ -193,7 +172,6 @@ const choca = (citas: Cita[], fecha: string, doctorId: string, inicio: number, m
 
 export type Bloque = { hora: string; libre: boolean };
 
-/* bloques de media hora donde cabe una cita de esa duración con ese especialista */
 export function bloques(citas: Cita[], fecha: string, doctorId: string, minutos: number): Bloque[] {
   if (!odontologoPor(doctorId).dias.includes(desdeIso(fecha).getDay())) return [];
   const hoy = iso(new Date());
@@ -204,7 +182,6 @@ export function bloques(citas: Cita[], fecha: string, doctorId: string, minutos:
   return out;
 }
 
-/* citas ya reservadas en recepción: siempre las mismas para cada fecha */
 function citasIniciales(): Cita[] {
   const out: Cita[] = [];
   const hoy = iso(new Date());
@@ -213,7 +190,6 @@ function citasIniciales(): Cita[] {
     const dia = desdeIso(fecha).getDate();
     ODONTOLOGOS.forEach((doc, d) => {
       if (!doc.dias.includes(desdeIso(fecha).getDay())) return;
-      // en ortodoncia la mayoría de visitas son controles
       const suyos = doc.id === "batres"
         ? ["control", "control", "brackets", "control", "alineadores"].map(tratamientoPor)
         : BASE.filter((t) => doc.atiende.includes(t.especialidad));
@@ -227,13 +203,11 @@ function citasIniciales(): Cita[] {
         out.push({
           id: `A-${fecha}-${doc.id}-${hora}`, fecha, hora, doctorId: doc.id, tratamientoId: t.id, complementos: [], minutos: t.minutos,
           total: t.precio, meses: 1, pacienteId: `VV-${1043 + ((dia * 3 + d * 5 + i * 7) % NOMBRES.length)}`, estado, origen: "agenda",
-          // casi todo lo atendido ya quedó pagado; una de cada cuatro queda por cobrar
           cobrada: estado === "Completada" && (d + i) % 4 !== 0,
         });
       });
     });
   });
-  // el próximo control de la paciente con sesión abierta
   const fecha = proximosDias().find((f) => f > hoy && [1, 3, 5].includes(desdeIso(f).getDay()));
   if (fecha) {
     const libre = bloques(out, fecha, "montenegro", 60).find((b) => b.libre && b.hora >= "09:00");
@@ -243,15 +217,9 @@ function citasIniciales(): Cita[] {
   return out;
 }
 
-/* ---------- cuentas ---------- */
-
 export const estadoDeItem = (citas: Cita[], item: ItemPlan): EstadoPlan =>
   citas.some((c) => c.planId === item.id && c.estado === "Completada") ? "Realizado" : item.estado;
 
-/*
- * Saldo: lo ya realizado o en curso del plan, más las citas completadas que no son parte
- * del plan, menos los abonos. Lo pendiente del plan todavía no se cobra.
- */
 export function cuentaDe(citas: Cita[], paciente: Paciente) {
   const plan = paciente.plan.map((i) => ({ ...i, estado: estadoDeItem(citas, i) }));
   const porCitas = citas.filter((c) => c.pacienteId === paciente.id && c.estado === "Completada" && !c.cobrada && !paciente.plan.some((i) => i.id === c.planId));
@@ -260,8 +228,6 @@ export function cuentaDe(citas: Cita[], paciente: Paciente) {
   const porRealizar = plan.filter((i) => i.estado === "Pendiente").reduce((s, i) => s + i.monto, 0);
   return { plan, porCitas, cargado, abonado, porRealizar, saldo: cargado - abonado };
 }
-
-/* ---------- estado guardado ---------- */
 
 type Estado = { sembrado: string; citas: Cita[]; precios: Record<string, number>; pacientes: Paciente[] };
 const CLAVE = "valleverde-v2";
@@ -274,13 +240,11 @@ function cargar(): Estado {
     if (g && Array.isArray(g.citas) && Array.isArray(g.pacientes) && g.pacientes.some((p) => p.id === PACIENTE_SESION) && g.precios) {
       const hoy = iso(new Date());
       if (g.sembrado === hoy) return g;
-      // otro día: se renueva la agenda de recepción y se conservan las reservas del portal
       const delPortal = g.citas.filter((c) => c.origen === "portal" && c.fecha >= hoy);
       const nuevas = citasIniciales().filter((c) => !choca(delPortal, c.fecha, c.doctorId, aMinutos(c.hora), c.minutos));
       return { ...g, sembrado: hoy, citas: [...nuevas, ...delPortal] };
     }
   } catch {
-    /* sin datos guardados */
   }
   return estadoInicial();
 }
@@ -312,7 +276,6 @@ export function useClinica() {
     try {
       localStorage.setItem(CLAVE, JSON.stringify(estado));
     } catch {
-      /* modo privado */
     }
   }, [estado]);
 
@@ -323,7 +286,6 @@ export function useClinica() {
   return {
     ...estado,
     tratamientos,
-    /* devuelve la cita creada, o null si ese horario ya no está libre */
     agendar(r: Reserva): Cita | null {
       const minutos = minutosDe(r.tratamientoId, r.complementos);
       if (!bloques(estado.citas, r.fecha, r.doctorId, minutos).some((b) => b.hora === r.hora && b.libre)) return null;

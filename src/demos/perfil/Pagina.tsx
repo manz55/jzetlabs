@@ -1,11 +1,5 @@
-/*
- * La página de Sofía para sus clientas: se ve más de lo que se lee.
- * Cada parte es una franja de color con su número, usa todo el ancho de la pantalla y se acomoda en cualquier tamaño.
- * Orden de la venta: quién es y qué promete, promos, su tono, catálogo, lo que hace, trabajos, opiniones, cómo pedir y contacto.
- * Todo es de ejemplo (persona y marcas inventadas).
- */
 import { useCallback, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Gift, MessageCircle, Package, RefreshCw, ShieldCheck, Sparkles, Truck, Users, Wallet, Clock } from "lucide-react";
+import { Check, Gift, MessageCircle, Package, RefreshCw, ShieldCheck, Sparkles, Truck, Users, Wallet, Clock, ChevronRight, ChevronLeft } from "lucide-react";
 import estudio from "@/assets/demo-cosmeticos/estudio.jpg";
 import lookGlam from "@/assets/demo-cosmeticos/rostro.jpg";
 import lookDelineado from "@/assets/demo-cosmeticos/delineado.jpg";
@@ -78,7 +72,7 @@ function Portada({ alEmpezar }: { alEmpezar: () => void }) {
           </h1>
           <p className="mt-4 max-w-xl text-[clamp(1.15rem,1rem+0.7vw,1.6rem)] leading-snug opacity-80">Contesta desde tu teléfono y te digo qué usar en la mañana y en la noche.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <button type="button" onClick={alEmpezar} className="inline-flex min-h-[3.75rem] items-center justify-center gap-2 rounded-full px-9 text-[1.3rem] font-semibold text-white transition active:scale-[0.99]" style={{ background: TINTA }}>Hacer mi rutina <ArrowRight size={22} /></button>
+            <button type="button" onClick={alEmpezar} className="inline-flex min-h-[3.75rem] items-center justify-center gap-2 rounded-full px-9 text-[1.3rem] font-semibold text-white transition active:scale-[0.99]" style={{ background: TINTA }}>Hacer mi rutina <ChevronRight size={22} /></button>
             <a href="#promos" className="inline-flex min-h-[3.75rem] items-center justify-center rounded-full border-2 px-8 text-[1.2rem] font-semibold" style={{ borderColor: TINTA }}>Ver promos</a>
           </div>
           <ul className="mt-8 grid gap-3 sm:grid-cols-3">
@@ -119,7 +113,6 @@ export function PaginaSofia({ alEmpezar }: { alEmpezar: () => void }) {
       <Experiencias />
       <Trabajos />
 
-      {/* 07 opiniones */}
       <Seccion id="opiniones" etiqueta="Opiniones" titulo="Lo que dicen mis clientas" fondo={TINTA} oscuro>
         <div className="pf-auto" style={{ ["--min" as string]: "18rem" }}>
           {OPINIONES.map((o) => (
@@ -133,7 +126,6 @@ export function PaginaSofia({ alEmpezar }: { alEmpezar: () => void }) {
         <p className="mt-8 flex items-center gap-4 rounded-2xl bg-white/10 p-5 text-[clamp(1.15rem,1.05rem+0.4vw,1.4rem)]"><ShieldCheck size={32} className="shrink-0" style={{ color: "#f2c230" }} /><span><b>Todo es original.</b> Si no te gusta, te lo cambio.</span></p>
       </Seccion>
 
-      {/* 08 cómo pido */}
       <Seccion id="como" etiqueta="Cómo pido" titulo="Así pides" fondo="#f9cdb9">
         <ul className="pf-auto" style={{ ["--min" as string]: "13rem" }}>
           {COMO.map(({ I, t, d }) => (
@@ -142,7 +134,6 @@ export function PaginaSofia({ alEmpezar }: { alEmpezar: () => void }) {
         </ul>
       </Seccion>
 
-      {/* 09 contacto */}
       <Seccion id="contacto" etiqueta="Contacto" titulo="Hablemos" fondo="#ffffff">
         <div className="grid gap-[clamp(1rem,3vw,2.5rem)] lg:grid-cols-2">
           <div className="rounded-3xl p-[clamp(1.25rem,3vw,2.5rem)]" style={{ background: "#fde6da" }}><Avisame /></div>
@@ -150,7 +141,6 @@ export function PaginaSofia({ alEmpezar }: { alEmpezar: () => void }) {
         </div>
       </Seccion>
 
-      {/* cierre */}
       <section className="text-white" style={{ background: VINO, borderTop: `6px solid ${TINTA}` }}>
         <div className="pf-cont flex flex-col gap-6 py-[clamp(2.5rem,5vw,5rem)] md:flex-row md:items-center md:justify-between">
           <div>
@@ -158,7 +148,7 @@ export function PaginaSofia({ alEmpezar }: { alEmpezar: () => void }) {
             <p className="mt-2 text-[clamp(1.1rem,1rem+0.5vw,1.4rem)] text-white/80">Tu rutina en 3 minutos y tu muestra gratis.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <button type="button" onClick={alEmpezar} className="inline-flex min-h-[3.75rem] items-center justify-center gap-2 rounded-full bg-white px-9 text-[1.25rem] font-semibold" style={{ color: TINTA }}>Hacer mi rutina <ArrowRight size={22} /></button>
+            <button type="button" onClick={alEmpezar} className="inline-flex min-h-[3.75rem] items-center justify-center gap-2 rounded-full bg-white px-9 text-[1.25rem] font-semibold" style={{ color: TINTA }}>Hacer mi rutina</button>
             <span className="inline-flex min-h-[3.75rem] items-center justify-center gap-2 rounded-full border-2 border-white/40 px-8 text-[1.2rem] font-semibold"><MessageCircle size={21} /> 5555 0101</span>
           </div>
         </div>
@@ -183,7 +173,7 @@ function Experiencias() {
               <span className="flex flex-1 flex-col p-5">
                 <span className="text-[1.4rem] font-medium leading-tight" style={{ fontFamily: SERIF }}>{h.t}</span>
                 <span className="mt-1.5 text-[1.1rem] opacity-75">{h.d}</span>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[1.05rem] font-semibold" style={{ color: VINO }}>Ver qué incluye <ArrowRight size={18} /></span>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[1.05rem] font-semibold" style={{ color: VINO }}>Ver qué incluye</span>
               </span>
             </button>
           </Rev>
@@ -246,8 +236,8 @@ function Trabajos() {
               <img key={n} src={t.fotos[n].f} alt={t.fotos[n].p} className="pf-zoom mx-auto block max-h-[60svh] w-full object-contain" />
               <figcaption className="absolute inset-x-0 bottom-0 px-5 pb-4 pt-12 text-[1.15rem] font-semibold text-white" style={{ background: "linear-gradient(transparent, rgba(30,10,30,.8))" }}>{t.fotos[n].p}, {n + 1} de {t.fotos.length}</figcaption>
               {t.fotos.length > 1 && (<>
-                <button type="button" aria-label="Foto anterior" onClick={() => ir(-1)} className="pf-btn absolute left-3 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/95 shadow-md" style={{ color: TINTA }}><ArrowLeft size={22} /></button>
-                <button type="button" aria-label="Foto siguiente" onClick={() => ir(1)} className="pf-btn absolute right-3 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/95 shadow-md" style={{ color: TINTA }}><ArrowRight size={22} /></button>
+                <button type="button" aria-label="Foto anterior" onClick={() => ir(-1)} className="pf-btn absolute left-3 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/95 shadow-md" style={{ color: TINTA }}><ChevronLeft size={22} /></button>
+                <button type="button" aria-label="Foto siguiente" onClick={() => ir(1)} className="pf-btn absolute right-3 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/95 shadow-md" style={{ color: TINTA }}></button>
               </>)}
             </figure>
             <div className="mt-4 flex gap-2.5 overflow-x-auto pb-1">
@@ -262,7 +252,6 @@ function Trabajos() {
 
 const claseCampo = "w-full min-h-[3.25rem] rounded-xl border-2 border-black/20 bg-white px-4 text-[1.15rem] outline-none focus:border-black/80 placeholder:text-black/40";
 
-/* Avísame de las promos: en lugar del grupo de WhatsApp donde se pierde todo */
 function Avisame() {
   const { agregar } = useAvisos();
   const bandeja = useBandeja();
@@ -296,7 +285,6 @@ function Avisame() {
   );
 }
 
-/* Únete a mi equipo: para las directoras que buscan consultoras */
 function Unete() {
   const { agregar } = useInteresadas();
   const bandeja = useBandeja();

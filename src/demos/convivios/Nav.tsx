@@ -56,7 +56,7 @@ export function Nav({ vista, pendientes, alVista, alSeccion, alCaja }: { vista: 
   };
 
   return (
-    <header ref={barra} className="sticky top-0 z-40 border-b border-[#EAE2D8] bg-[#FFFDFB]/95 backdrop-blur">
+    <header ref={barra} className="sticky top-0 z-30 border-b border-[#EAE2D8] bg-[#FFFDFB]/95 backdrop-blur">
       <div className="tf-ancho !max-w-[90rem] grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-2.5 lg:grid-cols-[auto_1fr_auto] min-[1280px]:gap-x-5">
         <button type="button" onClick={elegir(() => alVista("menu"))} aria-label="TICKETFEST, ir a la portada" className="min-h-11 justify-self-start text-left">
           <Logo />

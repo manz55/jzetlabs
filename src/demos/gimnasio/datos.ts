@@ -1,7 +1,3 @@
-/*
- * Datos de IronPeak Performance Club (gimnasio inventado) y el estado que comparten las tres vistas:
- * una inscripción, un cobro o una reserva se ven al instante en la portada, el pase y recepción.
- */
 import { useState } from "react";
 
 export const qz = (n: number) => `Q${n.toLocaleString("en-US")}`;
@@ -17,8 +13,6 @@ export const FOTOS = {
   zona14: "1685633224767-361354e84e2b",
   carretera: "1685633224408-b42cdcff553b",
 };
-
-/* ---------- planes ---------- */
 
 export type PlanId = "esencial" | "ilimitado" | "duo";
 
@@ -58,8 +52,6 @@ export const PLANES: Plan[] = [
 
 export const planDe = (id: PlanId) => PLANES.find((p) => p.id === id)!;
 
-/* ---------- sedes ---------- */
-
 export type SedeId = "z14" | "caes";
 
 export const HORARIO = [
@@ -89,8 +81,6 @@ export const SEDES = [
 
 export const sedeDe = (id: SedeId) => SEDES.find((s) => s.id === id)!;
 export const mapa = (direccion: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${direccion}, Guatemala`)}`;
-
-/* ---------- clases ---------- */
 
 export const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"] as const;
 
@@ -140,13 +130,10 @@ const SEMANA: Molde[][] = [
 
 export const CLASES: Clase[] = SEMANA.flatMap((lista, dia) => lista.map(([hora, nombre, coach, sala, sede, cupo, libres], i) => ({ id: `${dia}-${i}`, dia, hora, nombre, coach, sala, sede, cupo, libres })));
 
-/* el día de hoy en la lista de arriba; el domingo se muestra el lunes */
 export const diaDeHoy = () => {
   const d = new Date().getDay();
   return d === 0 ? 0 : d - 1;
 };
-
-/* ---------- socios ---------- */
 
 export const EJERCICIOS = ["Press Banca", "Sentadilla", "Peso Muerto"] as const;
 export type Ejercicio = (typeof EJERCICIOS)[number];
@@ -190,22 +177,17 @@ export type Socio = Personales & {
   id: number;
   plan: PlanId;
   sede: SedeId;
-  /* días que le quedan; cero o menos es mensualidad vencida */
   dias: number;
-  /* hasta cuándo dura el pase de tolerancia; null si no tiene */
   tolerancia: string | null;
-  /* hora a la que entró hoy */
   entrada: string | null;
   tarjeta: Tarjeta | null;
   debito: boolean;
   notas: Nota[];
   pagos: Pago[];
   avisos: { whatsapp: boolean; correo: boolean };
-  /* cómo prefiere pagar el socio */
   preferido: Metodo;
   huella: boolean;
   medidas: Record<Cuerpo, Medida | null>;
-  /* entrenos que quiere hacer al mes */
   meta: number;
   visitas: number;
   marcas: Record<Ejercicio, Medida>;
@@ -219,7 +201,6 @@ export const BARRA = 45;
 export type Estado = "vencido" | "pronto" | "al-dia";
 export const estadoDe = (dias: number): Estado => (dias <= 0 ? "vencido" : dias <= 7 ? "pronto" : "al-dia");
 
-/* para recepción: el que debe pero tiene pase de tolerancia va aparte */
 export type Grupo = Estado | "tolerancia";
 export const grupoDe = (s: Socio): Grupo => (s.dias <= 0 && s.tolerancia ? "tolerancia" : estadoDe(s.dias));
 
@@ -245,13 +226,10 @@ export function textoDias(dias: number) {
   return dias === 1 ? "Le queda 1 día" : `Le quedan ${dias} días`;
 }
 
-/* DPI de 13 números en grupos de 4, 5 y 4 */
 export const formatoDpi = (t: string) => [t.slice(0, 4), t.slice(4, 9), t.slice(9, 13)].filter(Boolean).join(" ");
 export const formatoTelefono = (t: string) => [t.slice(0, 4), t.slice(4, 8)].filter(Boolean).join(" ");
 
 export const metodoDebito = (s: Socio) => (s.tarjeta ? `${s.tarjeta.marca} •••• ${s.tarjeta.ultimos}, ${s.debito ? "débito automático activo" : "sin débito automático"}` : "Sin tarjeta guardada");
-
-/* ---------- rutina ---------- */
 
 const redondo = (n: number) => Math.max(5, Math.round(n / 5) * 5);
 
@@ -271,8 +249,6 @@ function rutinaDe(banca: number, sentadilla: number, muerto: number): DiaRutina[
     dia("Sábado", "Cardio y abdomen", [["Bicicleta por intervalos", 5, 2, 0], ["Abdominales en banco", 3, 15, 0], ["Elevación de piernas", 3, 12, 0]]),
   ];
 }
-
-/* ---------- socios de arranque ---------- */
 
 const m = (ahora: number, antes: number): Medida => ({ ahora, antes });
 
@@ -298,7 +274,6 @@ function socio(f: Ficha): Socio {
   const [banca, sentadilla, muerto] = f.fuerza;
   const metodo: Metodo = f.debito ? "tarjeta" : f.id % 2 ? "efectivo" : "pos";
   const detalle = f.debito ? `${f.tarjeta!.marca} •••• ${f.tarjeta!.ultimos} (débito automático)` : "Cobrado en recepción";
-  /* los dos últimos meses pagados */
   const pagos: Pago[] = [0, 1].map((i) => {
     const hasta = f.dias - i * 30;
     return { recibo: `R-${String(f.id * 10 - i).padStart(6, "0")}`, fecha: fechaEn(hasta - 30, true), periodo: "1 mes", metodo, detalle, monto: planDe(f.plan).precio, hasta: fechaEn(hasta, true) };
@@ -337,7 +312,6 @@ function socio(f: Ficha): Socio {
 const visa = (ultimos: string, vence = "08/28"): Tarjeta => ({ marca: "Visa", ultimos, vence });
 const master = (ultimos: string, vence = "03/29"): Tarjeta => ({ marca: "Mastercard", ultimos, vence });
 
-/* en orden de urgencia: primero quien debe */
 const SOCIOS: Socio[] = [
   socio({ id: 1002, nombre: "Héctor Ruano", plan: "esencial", sede: "z14", dias: -15, cuerpo: [196, 27, 82], fuerza: [135, 185, 225], visitas: 2, nacimiento: "1988-03-14", contacto: "Rosa Ruano (mamá)", tarjeta: visa("1190", "01/27") }),
   socio({ id: 1003, nombre: "José Pablo Ramírez", plan: "duo", sede: "caes", dias: -8, cuerpo: [172, 19.5, 78], fuerza: [155, 225, 275], visitas: 4, nacimiento: "1992-07-02", contacto: "Karla Ramírez (hermana)" }),
@@ -355,12 +329,9 @@ const SOCIOS: Socio[] = [
   socio({ id: 1014, nombre: "Marvin de León", plan: "esencial", sede: "caes", dias: 29, entrada: "10:05 a.m.", cuerpo: [168, 20, 74], fuerza: [135, 195, 235], visitas: 3, nacimiento: "1987-07-19", contacto: "Irma de León (mamá)" }),
 ];
 
-/* ---------- talanquera ---------- */
-
 export type Resultado = "paso" | "tolerancia" | "rechazo" | "manual";
 export type Lectura = { n: number; ts: number; hora: string; socio: number | null; nombre: string; metodo: string; sede: SedeId; resultado: Resultado };
 
-/* las entradas de la mañana, de la más reciente a la más antigua */
 const minutos = (hora: string) => {
   const [h, resto] = hora.split(":");
   return ((Number(h) % 12) + (hora.includes("p.m.") ? 12 : 0)) * 60 + parseInt(resto, 10);
@@ -369,17 +340,14 @@ const LECTURAS: Lectura[] = SOCIOS.filter((s) => s.entrada)
   .sort((a, b) => minutos(b.entrada!) - minutos(a.entrada!))
   .map((s, i) => ({ n: 100 - i, ts: 0, hora: s.entrada!, socio: s.id, nombre: s.nombre, metodo: i % 3 === 1 ? "QR App" : "Huella", sede: s.sede, resultado: "paso" as const }));
 
-/* la forma de pago solo la manda recepción; en línea queda como efectivo por confirmar */
 export type Alta = { nombre: string; plan: PlanId; sede: SedeId; telefono: string; metodo?: Metodo; detalle?: string };
 
-/* pase para entrar un solo día */
 export const PRECIO_VISITA = 50;
 
 export function useClub() {
   const [socios, setSocios] = useState<Socio[]>(SOCIOS);
   const [ingresos, setIngresos] = useState(() => SOCIOS.filter((s) => s.dias > 0).reduce((t, s) => t + planDe(s.plan).precio, 0));
   const [lecturas, setLecturas] = useState<Lectura[]>(LECTURAS);
-  /* cada reserva es "socio:clase" */
   const [reservas, setReservas] = useState<string[]>([]);
   const [recibos, setRecibos] = useState(10200);
 
@@ -435,7 +403,6 @@ export function useClub() {
       return id;
     },
 
-    /* suma los días del periodo desde hoy (o desde el vencimiento si aún no llega) y devuelve el recibo */
     cobrar(s: Socio, c: Cobro): Pago {
       const periodo = periodoDe(c.periodo);
       const dias = Math.max(s.dias, 0) + periodo.dias;
@@ -458,7 +425,6 @@ export function useClub() {
       return pago;
     },
 
-    /* "antes" es el socio tal como estaba antes del cobro */
     anularCobro(antes: Socio, pago: Pago) {
       cambiar(antes.id, () => conNota(antes, `Cobro ${pago.recibo} anulado.`));
       setIngresos((t) => t - pago.monto);
@@ -476,7 +442,6 @@ export function useClub() {
       cambiar(id, (x) => ({ ...x, avisos: { ...x.avisos, [canal]: true } }));
     },
 
-    /* lectura de QR o huella: abre si está al día o con tolerancia */
     leer(s: Socio, metodo: string) {
       const acceso = accesoDe(s);
       const lectura = anotar({ socio: s.id, nombre: s.nombre, metodo, sede: "z14", resultado: acceso === "activo" ? "paso" : acceso === "tolerancia" ? "tolerancia" : "rechazo" });
@@ -488,13 +453,11 @@ export function useClub() {
       anotar({ socio: null, nombre: motivo, metodo: "Apertura manual", sede: "z14", resultado: "manual" });
     },
 
-    /* cobra el pase del día y abre la talanquera */
     visita(nombre: string, metodo: Metodo) {
       anotar({ socio: null, nombre, metodo: `Visita del día, ${NOMBRE_METODO[metodo]}`, sede: "z14", resultado: "manual" });
       setIngresos((t) => t + PRECIO_VISITA);
     },
 
-    /* deja anotado el recordatorio de cobro en cada socio; no envía mensajes */
     recordarATodos(ids: number[]) {
       setSocios((l) => l.map((s) => (ids.includes(s.id) ? conNota({ ...s, avisos: { ...s.avisos, whatsapp: true } }, "Recordatorio de cobro registrado (envío masivo simulado).") : s)));
     },

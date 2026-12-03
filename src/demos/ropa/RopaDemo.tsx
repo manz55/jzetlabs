@@ -1,11 +1,6 @@
-/*
- * Demo: Vértice Studio (tienda de ropa urbana inventada). Tres vistas en la misma dirección
- * que comparten datos en vivo: Tienda, Arma tu Outfit (#outfit) y Panel Admin (#admin).
- * De lo compartido entre demos solo usa la banda superior.
- */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LayoutDashboard, Shirt, ShoppingBag, Store } from "lucide-react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { irA } from "../hotel/animar";
 import { Admin, type Seccion } from "./Admin";
 import { Bandeja } from "./Bandeja";
@@ -45,7 +40,6 @@ export default function RopaDemo() {
   const [eleccion, setEleccion] = useState<Eleccion>({});
   const [seccion, setSeccion] = useState<Seccion>("ordenes");
   const [aviso, setAviso] = useState("");
-  /* sección a la que hay que bajar cuando la vista nueva ya esté pintada */
   const destino = useRef("");
 
   useLayoutEffect(() => {
@@ -56,7 +50,6 @@ export default function RopaDemo() {
     document.head.appendChild(l);
   }, []);
 
-  /* cada vista empieza arriba, también al volver atrás */
   useLayoutEffect(() => {
     const antes = history.scrollRestoration;
     history.scrollRestoration = "manual";
@@ -68,7 +61,6 @@ export default function RopaDemo() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [vista]);
 
-  /* atrás y adelante del navegador */
   useEffect(() => {
     const cambio = () => {
       setBandeja(false);
@@ -127,6 +119,7 @@ export default function RopaDemo() {
   const unidades = unidadesEnOrden(v.estado);
   const { total } = totalesDe(v.estado);
   const conBarra = vista === "tienda" && unidades > 0;
+  const porConfirmar = v.estado.ordenes.filter((o) => o.estado === "nueva").length;
 
   return (
     <>
@@ -143,6 +136,7 @@ export default function RopaDemo() {
                 <button key={id} type="button" aria-current={vista === id ? "page" : undefined} onClick={() => ir(id)}>
                   <Icono size={17} aria-hidden />
                   {nombre}
+                  {id === "admin" && porConfirmar > 0 && <em>{porConfirmar}</em>}
                 </button>
               ))}
             </nav>
@@ -162,10 +156,10 @@ export default function RopaDemo() {
           {vista === "admin" && <Admin v={v} seccion={seccion} alSeccion={setSeccion} />}
         </main>
 
+        {vista !== "admin" && <CierreJzet demo="tienda de ropa" />}
         <Pie conBarra={conBarra || vista === "outfit"} />
 
         <p className="vx-oculto" role="status">{aviso}</p>
-        {/* en el celular, la orden queda a la mano mientras se ve el catálogo */}
         {conBarra && (
           <div className="vx-barra vx-oscuro">
             <div>

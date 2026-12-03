@@ -1,7 +1,3 @@
-/*
- * Barra fija. En pantallas anchas: logotipo, las tres vistas, accesos a la portada y "Agendar cita".
- * En celular, tableta y laptop angosta: logotipo, "Agendar cita" y un menú desplegable.
- */
 import { useEffect, useRef, useState } from "react";
 import { ClipboardList, LayoutDashboard, Menu, Scissors, X } from "lucide-react";
 import { Logo } from "./Piezas";
@@ -14,7 +10,6 @@ const VISTAS = [
   { id: "panel", nombre: "Panel Salón", icono: LayoutDashboard },
 ] as const;
 
-/* en el mismo orden en que aparecen en la portada, para navegar siempre hacia abajo */
 const ACCESOS = [
   { id: "al-garantias", nombre: "Garantías" },
   { id: "al-diagnostico", nombre: "Diagnóstico" },
@@ -40,7 +35,6 @@ export function Nav({ vista, pendientes, alVista, alSeccion, alAgendar }: { vist
     const fuera = (e: PointerEvent) => {
       if (!barra.current?.contains(e.target as Node)) setAbierto(false);
     };
-    /* al agrandar la ventana el menú deja de hacer falta */
     const ancha = matchMedia(ANCHA);
     const crecio = () => ancha.matches && setAbierto(false);
     addEventListener("keydown", tecla);

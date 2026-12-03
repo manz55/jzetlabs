@@ -1,4 +1,3 @@
-/* La carta: ocho platillos con filtro, esqueleto de carga, entrada escalonada y elección de término y guarnición. */
 import { useRef, useState } from "react";
 import { Clock, Plus } from "lucide-react";
 import { useCarga, useEscalonado } from "./animar";

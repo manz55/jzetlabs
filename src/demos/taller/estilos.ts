@@ -1,4 +1,3 @@
-/* Estilos de "Autotech": blanco, gris acero, azul pizarra, naranja técnico y rojo solo para auxilio. Todo va bajo .at. */
 export const LETRAS = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
 
 const BLANCO = "#FFFFFF";
@@ -7,7 +6,6 @@ const BORDE = "#E2E8F0";
 const PIZARRA = "#0F172A";
 const NARANJA = "#EA580C";
 const ROJO = "#DC2626";
-/* tonos de la misma paleta */
 const NARANJA_HONDO = "#C2410C";
 const NARANJA_CLARO = "#FFF3EA";
 const ROJO_HONDO = "#B91C1C";
@@ -18,7 +16,6 @@ const VERDE_CLARO = "#E9F7EE";
 const AMBAR = "#854D0E";
 const AMBAR_CLARO = "#FEF6D8";
 
-/* una sola familia: sus cifras tabulares no separan el guion de las placas */
 const TITULO = "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
 const TEXTO = TITULO;
 
@@ -27,7 +24,6 @@ export const ESTILOS = `
 .at *, .at *::before, .at *::after { box-sizing: border-box; }
 .at img, .at input, .at select, .at button, .at fieldset { max-width: 100%; }
 .at fieldset { min-width: 0; }
-/* las rejillas de una columna nunca crecen más que su caja (un select largo no las empuja) */
 .at-portada-fila, .at-nosotros, .at-reglas, .at-calidad, .at-triaje, .at-dictamen dl, .at-dictamen dl > div, .at-controles, .at-rejilla, .at-equipos, .at-resenas, .at-ubicacion, .at-sedes, .at-linea, .at-pasos, .at-aprobar, .at-ficha-columnas, .at-codigo, .at-mediciones, .at-panel-cuerpo, .at-panel-lado, .at-citas, .at-citas li, .at-panel-bahias, .at-anotar form, .at-ventana-cuerpo, .at-confirmada, .at-vacio, .at-pie-columnas, .at-pie dl, .at-marcas-grupos, .at-tarjetas { grid-template-columns: minmax(0, 1fr); }
 .at h1, .at h2, .at h3 { color: inherit; font-family: ${TITULO}; font-weight: 700; letter-spacing: -.018em; line-height: 1.18; }
 .at input, .at select, .at button { font-family: inherit; font-variant-numeric: tabular-nums lining-nums; }
@@ -41,17 +37,14 @@ export const ESTILOS = `
 @media (min-width: 720px) { .at-ancho { padding-inline: 1.75rem; } }
 .at-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* logo tipo placa de chasis: celda naranja con el icono y celda con el nombre */
 .at-logo { display: inline-flex; align-items: stretch; overflow: hidden; border: 1px solid ${PIZARRA}; border-radius: 6px; line-height: 1; text-align: left; white-space: nowrap; }
 .at-logo-icono { display: flex; flex: none; align-items: center; justify-content: center; padding-inline: .625rem; background: ${NARANJA}; color: #fff; }
 .at-logo-texto { display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: .25rem .75rem; background: ${BLANCO}; }
 .at .at-logo b { font-family: ${TITULO}; font-size: 1.05rem; font-weight: 800; letter-spacing: -.015em; line-height: 1.15; }
 .at .at-logo small { color: ${SUAVE}; font-size: 9px; font-weight: 600; letter-spacing: .14em; line-height: 1.3; }
-/* en el pie la celda es pizarra más clara y el borde sube de tono para que la placa se vea */
 .at .at-pie .at-logo { border-color: #475569; }
 .at-pie .at-logo-texto { background: #1E293B; }
 .at .at-pie .at-logo small { color: rgba(255,255,255,.76); }
-/* en celular la placa de la barra se compacta para que quepa junto a los botones */
 @media (max-width: 413px) {
   .at .at-nav .at-logo-icono { padding-inline: .4rem; }
   .at .at-nav .at-logo-texto { padding-inline: .4rem; }
@@ -65,7 +58,6 @@ export const ESTILOS = `
   .at .at-nav .at-logo small { font-size: 7.5px; letter-spacing: 0; }
 }
 
-/* botones */
 .at-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; max-width: 100%; min-height: 46px; padding: .6rem 1.1rem; border: 1px solid transparent; border-radius: 10px; font-size: .92rem; font-weight: 600; line-height: 1.25; text-align: center; transition: background-color .16s, border-color .16s, color .16s, transform .12s; }
 .at-btn svg { flex: none; }
 .at-btn:not(:disabled):active { transform: scale(.975); }
@@ -84,30 +76,24 @@ export const ESTILOS = `
 .at-botones { display: flex; flex-wrap: wrap; gap: .65rem; }
 .at-nota { margin-top: .8rem; color: ${SUAVE}; font-size: .82rem; }
 
-/*
- * Barra fija: es "sticky", ocupa su lugar y no tapa nada. Va en 39 para que el panel
- * "Ver otras demos" de la banda de arriba (40) se abra por encima.
- */
-.at-nav { position: sticky; top: 0; z-index: 39; background: rgba(255,255,255,.95); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid ${BORDE}; }
+.at-nav { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.95); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid ${BORDE}; }
 .at-nav-fila { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; max-width: 86rem; min-height: 64px; margin-inline: auto; padding: .5rem 1.1rem; }
 .at-nav-logo { flex: none; min-height: 42px; }
 .at-nav-centro { display: none; }
 .at-nav-derecha { display: flex; flex: none; align-items: center; gap: .5rem; }
 .at .at-nav-auxilio { min-height: 42px; gap: .4rem; padding: .4rem .75rem; font-size: .83rem; white-space: nowrap; }
 .at-nav-palabra { display: none; }
-/* en celular el botón dice "Auxilio 24/7"; el icono aparece cuando hay espacio */
 @media (min-width: 375px) { .at-nav-palabra { display: inline; } }
 @media (min-width: 375px) and (max-width: 479px) { .at .at-nav-auxilio { padding-inline: .6rem; } .at .at-nav-auxilio svg { display: none; } }
 .at-nav-menu { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid ${BORDE_CAMPO}; border-radius: 10px; background: ${BLANCO}; }
 .at-nav-menu[aria-expanded="true"] { background: ${PIZARRA}; border-color: ${PIZARRA}; color: #fff; }
 
-.at-vistas button, .at-menu-vistas button { display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; border-radius: 9px; color: ${SUAVE}; font-size: .84rem; font-weight: 600; white-space: nowrap; transition: background-color .15s, color .15s; }
+.at-vistas button, .at-menu-vistas button { display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; border-radius: 999px; color: ${SUAVE}; font-size: .84rem; font-weight: 600; white-space: nowrap; transition: background-color .15s, color .15s; }
 .at-vistas button:hover, .at-menu-vistas button:hover { color: ${PIZARRA}; }
 .at-vistas button[aria-current="page"], .at-menu-vistas button[aria-current="page"] { background: ${PIZARRA}; color: #fff; }
 .at-vistas i, .at-menu-vistas i { display: grid; place-items: center; min-width: 20px; height: 20px; padding-inline: 4px; border-radius: 999px; background: ${BORDE}; color: ${PIZARRA}; font-size: .7rem; font-style: normal; font-weight: 700; }
 .at-vistas i.at-badge-espera, .at-menu-vistas i.at-badge-espera { background: ${NARANJA}; color: #fff; }
 
-/* menú desplegable de celular y tableta */
 .at-menu { position: absolute; inset-inline: 0; top: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; max-height: calc(100dvh - 8rem); padding: .8rem 1.1rem 1.1rem; overflow-y: auto; background: ${BLANCO}; border-bottom: 1px solid ${BORDE}; box-shadow: 0 24px 40px -24px rgba(15,23,42,.45); animation: at-baja .22s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes at-baja { from { opacity: 0; transform: translateY(-8px); } }
 .at-menu-vistas { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; }
@@ -120,11 +106,10 @@ export const ESTILOS = `
   .at-menu { left: auto; right: 1.1rem; width: 24rem; border: 1px solid ${BORDE}; border-radius: 0 0 14px 14px; }
 }
 
-/* desde laptop chica las vistas van en la barra */
 @media (min-width: 960px) {
   .at-nav-fila { min-height: 72px; padding-inline: 1.75rem; }
   .at-nav-centro { display: flex; align-items: center; justify-content: center; gap: .75rem; min-width: 0; }
-  .at-vistas { display: flex; gap: 3px; padding: 3px; background: ${ACERO}; border: 1px solid ${BORDE}; border-radius: 12px; }
+  .at-vistas { display: flex; gap: 3px; padding: .375rem; background: ${ACERO}; border: 1px solid ${BORDE}; border-radius: 999px; }
   .at-vistas button { padding-inline: .75rem; }
   .at-vistas svg { display: none; }
 }
@@ -139,17 +124,14 @@ export const ESTILOS = `
 }
 @media (min-width: 1440px) { .at-vistas svg { display: block; } }
 
-/* celulares angostos: logo, botones y síntomas caben completos */
 @media (max-width: 359px) {
   .at-nav-fila { gap: .4rem; padding-inline: .8rem; }
   .at .at-nav-auxilio { gap: .3rem; padding-inline: .5rem; font-size: .76rem; }
   .at-nav-menu { width: 40px; }
   .at .at-sintomas button { gap: .4rem; padding-inline: .5rem; font-size: .82rem; }
 }
-/* al saltar a una sección, la barra fija no tapa su título (equivale a scroll-mt-24) */
 #at-marcas, #at-nosotros, #at-calidad, #at-proceso, #at-triaje, #at-servicios, #at-equipo, #at-resenas, #at-ubicacion { scroll-margin-top: 6rem; }
 
-/* portada */
 .at-portada { border-bottom: 1px solid ${BORDE}; }
 .at-portada-fila { display: grid; gap: 1.8rem; padding-block: 1.6rem 2.4rem; }
 .at-sobre { color: ${NARANJA_HONDO}; font-size: .78rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; line-height: 1.5; }
@@ -173,14 +155,12 @@ export const ESTILOS = `
   .at-portada-foto img { position: absolute; inset: 0; max-height: none; aspect-ratio: auto; }
 }
 
-/* laptop chica: la columna es angosta, el titular y las cifras bajan un poco */
 @media (min-width: 920px) and (max-width: 1179px) {
   .at .at-portada h1 { font-size: 2.15rem; }
   .at-portada-fila .at-metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .at-portada-fila .at-metricas li:last-child { grid-column: 1 / -1; }
 }
 
-/* marcas que atendemos */
 .at-marcas { padding-block: 1.6rem 1.8rem; background: ${ACERO}; border-bottom: 1px solid ${BORDE}; }
 .at .at-marcas h2 { margin-bottom: 1rem; font-size: 1.15rem; }
 .at-marcas-grupos { display: grid; gap: 1.1rem; }
@@ -189,7 +169,6 @@ export const ESTILOS = `
 .at-marcas-grupos li li, .at-marcas-grupos ul > li { padding: .35rem .7rem; background: ${BLANCO}; border: 1px solid ${BORDE_CAMPO}; border-radius: 8px; font-size: .86rem; font-weight: 600; }
 @media (min-width: 900px) { .at-marcas-grupos { grid-template-columns: minmax(0, 1.5fr) minmax(0, .8fr) minmax(0, 1fr); gap: 2rem; } }
 
-/* quiénes somos */
 .at-nosotros { display: grid; gap: 1.8rem; }
 .at-nosotros > img { width: 100%; height: 100%; max-height: 420px; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 16px; }
 .at .at-nosotros h2, .at .at-proceso h2 { font-size: clamp(1.55rem, 3.4vw, 2.15rem); }
@@ -210,17 +189,15 @@ export const ESTILOS = `
   .at-nosotros > img { max-height: none; min-height: 100%; aspect-ratio: auto; }
 }
 
-/* tipos de repuesto */
 .at-calidad { display: grid; gap: .9rem; }
 @media (min-width: 880px) { .at-calidad { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
-.at-calidad > li { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; padding: 1.3rem; background: ${BLANCO}; border: 1px solid ${BORDE}; border-top: 4px solid ${PIZARRA}; border-radius: 14px; }
+.at-calidad > li { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; padding: 1.3rem; background: ${BLANCO}; border: 1px solid ${BORDE}; border-radius: 14px; }
 .at-calidad > li > svg { color: ${NARANJA_HONDO}; }
 .at .at-calidad h3 { font-size: 1.1rem; }
 .at-calidad p { color: ${SUAVE}; font-size: .92rem; }
 .at-calidad ul { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: auto; padding-top: .4rem; }
 .at-calidad ul li { padding: .25rem .6rem; background: ${ACERO}; border: 1px solid ${BORDE_CAMPO}; border-radius: 6px; font-size: .8rem; font-weight: 600; }
 
-/* proceso en 4 pasos: --av va de 0 a 3 */
 .at-proceso { background: ${PIZARRA}; color: #fff; }
 .at-pasos { --av: 3; display: grid; margin-top: 1.8rem; }
 .at-pasos li { position: relative; display: flex; gap: 1rem; min-width: 0; padding-bottom: 1.5rem; }
@@ -238,7 +215,6 @@ export const ESTILOS = `
   .at-pasos i::after { transform-origin: left; transform: scaleX(clamp(0, calc(var(--av) - var(--i)), 1)); }
 }
 
-/* secciones */
 .at-seccion { padding-block: 3rem; }
 @media (min-width: 900px) { .at-seccion { padding-block: 4.2rem; } }
 .at-acero { background: ${ACERO}; border-bottom: 1px solid ${BORDE}; }
@@ -246,7 +222,6 @@ export const ESTILOS = `
 .at .at-titulo h2, .at .at-ubicacion h2 { font-size: clamp(1.55rem, 3.4vw, 2.15rem); }
 .at-titulo p { margin-top: .5rem; color: ${SUAVE}; }
 
-/* ¿puedo manejar así? */
 .at-triaje { display: grid; gap: 1rem; }
 .at-sintomas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
 .at-sintomas button { display: flex; align-items: center; gap: .65rem; min-height: 58px; padding: .6rem .8rem; background: ${BLANCO}; border: 1px solid ${BORDE}; border-radius: 12px; font-size: .88rem; font-weight: 600; line-height: 1.3; text-align: left; transition: border-color .15s, background-color .15s, color .15s; }
@@ -278,7 +253,6 @@ export const ESTILOS = `
   .at-dictamen { padding: 1.8rem; }
 }
 
-/* catálogo */
 .at-controles { display: grid; gap: .8rem; margin-bottom: 1.5rem; }
 .at-segmentos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; background: ${ACERO}; border: 1px solid ${BORDE}; border-radius: 12px; }
 .at-segmentos button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: .3rem .4rem; border-radius: 9px; color: ${SUAVE}; font-size: .82rem; font-weight: 600; line-height: 1.25; }
@@ -310,7 +284,6 @@ export const ESTILOS = `
 @keyframes at-brillo { to { background-position: -220% 0; } }
 .at-esqueleto > div { gap: .7rem; }
 
-/* equipamiento */
 .at-equipo { border-top: 1px solid ${BORDE}; border-bottom: 1px solid ${BORDE}; }
 .at-equipos { display: grid; gap: .8rem; }
 @media (min-width: 860px) { .at-equipos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; } }
@@ -322,7 +295,6 @@ export const ESTILOS = `
 .at-equipos ul { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .75rem; }
 .at-equipos ul li { padding: .25rem .6rem; background: ${BLANCO}; border: 1px solid ${BORDE_CAMPO}; border-radius: 6px; font-size: .78rem; font-weight: 600; }
 
-/* reseñas y ubicación */
 .at-resenas { display: grid; gap: .8rem; }
 @media (min-width: 880px) { .at-resenas { grid-template-columns: repeat(3, 1fr); gap: 1rem; } }
 .at-resenas li { display: flex; flex-direction: column; gap: .75rem; padding: 1.2rem; background: ${BLANCO}; border: 1px solid ${BORDE}; border-radius: 14px; }
@@ -342,7 +314,6 @@ export const ESTILOS = `
 .at-horarios dd { font-weight: 700; white-space: nowrap; }
 @media (min-width: 880px) { .at-ubicacion { grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center; } }
 
-/* placa (hecha solo con CSS) */
 .at-placa { display: inline-flex; flex: none; flex-direction: column; align-items: center; min-width: 6.6rem; padding: .2rem .6rem .3rem; background: #fff; color: ${PIZARRA}; border: 2px solid ${PIZARRA}; border-radius: 8px; line-height: 1.15; }
 .at-placa small { font-size: .5rem; font-weight: 700; letter-spacing: .2em; color: #1D4ED8; }
 .at-placa b { font-size: 1.02rem; letter-spacing: .04em; white-space: nowrap; }
@@ -350,7 +321,6 @@ export const ESTILOS = `
 .at-placa-grande small { font-size: .62rem; }
 .at-placa-grande b { font-size: 1.5rem; }
 
-/* seguimiento */
 .at-buscador { background: ${PIZARRA}; color: #fff; padding-block: 2.2rem 2rem; }
 .at .at-buscador h1 { font-size: clamp(1.65rem, 4.4vw, 2.5rem); }
 .at-buscador > div > p { margin-top: .45rem; color: rgba(255,255,255,.76); }
@@ -375,7 +345,6 @@ export const ESTILOS = `
 .at-franja svg { flex: none; }
 .at-franja-ok { background: ${VERDE_CLARO}; border-color: #BBE5CA; color: ${VERDE}; }
 
-/* línea de tiempo: --av va de 0 a 4 y cada tramo se llena con su parte */
 .at-linea { --av: 0; display: grid; padding: 1.4rem 1.2rem .4rem; }
 .at-linea li { position: relative; display: flex; gap: .9rem; min-width: 0; padding-bottom: 1.2rem; }
 .at-linea li > span { position: relative; z-index: 1; display: grid; flex: none; place-items: center; width: 34px; height: 34px; background: #fff; border: 2px solid ${BORDE_CAMPO}; border-radius: 999px; color: ${SUAVE}; font-size: .84rem; font-weight: 700; }
@@ -410,7 +379,6 @@ export const ESTILOS = `
   .at-ficha-columnas > section:last-child { border-right: 0; }
 }
 
-/* reporte de inspección multipunto */
 .at-reporte { margin-top: 1.2rem; padding: 1.2rem; border-top: 1px solid ${BORDE}; }
 @media (min-width: 820px) { .at-reporte { padding: 1.4rem; } }
 .at-reporte-alto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
@@ -434,9 +402,9 @@ export const ESTILOS = `
 .at-mediciones { display: grid; gap: .55rem; margin-top: .8rem; }
 @media (min-width: 640px) { .at-mediciones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1060px) { .at-mediciones { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.at-medicion { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; min-width: 0; padding: .85rem .95rem; background: ${BLANCO}; border: 1px solid ${BORDE}; border-left: 5px solid #16A34A; border-radius: 10px; overflow-wrap: anywhere; }
-.at-medicion.at-precaucion { border-left-color: #EAB308; }
-.at-medicion.at-critico { border-left-color: ${ROJO}; }
+.at-medicion { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; min-width: 0; padding: .85rem .95rem; background: ${BLANCO}; border: 1px solid ${BORDE}; border-radius: 10px; overflow-wrap: anywhere; }
+.at-medicion.at-precaucion { border-color: #EAB308; }
+.at-medicion.at-critico { border-color: ${ROJO}; }
 .at-medicion > span:first-child { color: ${SUAVE}; font-size: .82rem; font-weight: 600; }
 .at-medicion strong { font-size: 1.12rem; line-height: 1.3; }
 .at-medicion em { margin-top: auto; padding: .15rem .55rem; border-radius: 6px; font-size: .76rem; font-style: normal; font-weight: 700; }
@@ -463,23 +431,11 @@ export const ESTILOS = `
 .at-vacio p { color: ${SUAVE}; }
 .at .at-vacio h2 { font-size: 1.3rem; }
 
-/* panel del taller */
 .at-panel { background: ${ACERO}; border-bottom: 1px solid ${BORDE}; padding-block: 1.6rem 3rem; }
 .at-panel-alto { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; margin-bottom: 1.1rem; }
 .at .at-panel-alto h1 { font-size: 1.7rem; }
 .at-panel-alto p { color: ${SUAVE}; font-size: .9rem; }
 .at-panel-alto p::first-letter { text-transform: uppercase; }
-.at-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
-@media (min-width: 900px) { .at-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; } }
-.at-kpis li { display: flex; flex-direction: column; align-items: flex-start; padding: .95rem 1rem; background: ${PIZARRA}; color: #fff; border-radius: 14px; }
-.at-kpis svg { color: #FB923C; }
-.at-kpis strong { margin-block: .45rem .1rem; font-family: ${TITULO}; font-size: clamp(1.6rem, 4.4vw, 2.1rem); line-height: 1.15; }
-.at-kpis span { color: rgba(255,255,255,.76); font-size: .82rem; line-height: 1.35; }
-.at-panel-cuerpo { display: grid; gap: 1.4rem; margin-top: 1.4rem; align-items: start; }
-.at-panel-lado { display: grid; gap: 1rem; }
-/* tableta y laptop chica: formulario y citas lado a lado, arriba de las bahías */
-@media (min-width: 720px) and (max-width: 1279px) { .at-panel-lado { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
-@media (min-width: 1280px) { .at-panel-cuerpo { grid-template-columns: 22rem minmax(0, 1fr); } }
 .at-caja { padding: 1.1rem; background: ${BLANCO}; border: 1px solid ${BORDE}; border-radius: 14px; }
 .at .at-caja h2 { display: flex; align-items: center; gap: .5rem; margin-bottom: .9rem; font-size: 1.05rem; }
 .at-citas { display: grid; gap: .9rem; }
@@ -539,7 +495,6 @@ export const ESTILOS = `
 .at-entregados li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .75rem; padding-block: .35rem; border-top: 1px solid ${BORDE}; font-size: .88rem; }
 .at-entregados li span { color: ${SUAVE}; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
-/* formularios */
 .at-formulario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .at-campo-ancho { grid-column: 1 / -1; }
 .at-campo { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
@@ -548,7 +503,6 @@ export const ESTILOS = `
 .at-campo select:disabled { background: ${ACERO}; color: ${SUAVE}; }
 .at-campo em { color: #9A3412; font-size: .78rem; font-style: normal; font-weight: 600; }
 
-/* ventanas */
 .at-ventana { width: 100%; max-width: 100%; max-height: 92dvh; margin: auto 0 0; padding: 0; background: transparent; border: 0; color: ${PIZARRA}; }
 .at-ventana::backdrop { background: rgba(15,23,42,.62); }
 .at-ventana-caja { display: flex; flex-direction: column; max-height: 92dvh; overflow: hidden; background: ${BLANCO}; border-radius: 18px 18px 0 0; }
@@ -580,7 +534,6 @@ export const ESTILOS = `
 .at-confirmada dt { color: ${SUAVE}; }
 .at-confirmada dd { font-weight: 600; text-align: right; }
 
-/* pie */
 .at-pie { background: ${PIZARRA}; color: #fff; padding-block: 2.6rem 1.5rem; }
 .at-pie-emergencia { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-bottom: 1.8rem; border-bottom: 1px solid rgba(255,255,255,.14); }
 .at .at-pie-emergencia h2 { font-size: 1.4rem; }
@@ -595,7 +548,6 @@ export const ESTILOS = `
 .at-pie dl { display: grid; gap: .35rem; }
 .at-pie dl div { display: flex; justify-content: space-between; gap: 1rem; }
 .at-pie dd { font-size: .88rem; font-weight: 600; white-space: nowrap; }
-.at-pie-demo { padding-block: 1rem; border-top: 1px solid rgba(255,255,255,.14); color: rgba(255,255,255,.68); font-size: .82rem; }
 .at-pie-final { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; padding-top: 1.1rem; border-top: 1px solid rgba(255,255,255,.14); color: rgba(255,255,255,.68); font-size: .82rem; }
 .at-pie-final p:last-child { margin-left: auto; text-align: right; }
 .at-pie-final a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }

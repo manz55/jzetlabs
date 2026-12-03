@@ -1,4 +1,3 @@
-/* Reporte de inspección multipunto: recepción, código o falla, mediciones con semáforo y repuestos. */
 import { Fuel, Gauge, ShieldCheck, Wrench } from "lucide-react";
 import { SEMAFORO, miles, type Nota, type Orden, type Semaforo } from "./datos";
 
@@ -8,7 +7,6 @@ export function Reporte({ orden: o }: { orden: Orden }) {
   const r = o.recepcion;
   const mediciones = o.notas.filter((n): n is Nota & { tipo: Semaforo } => n.tipo !== "repuesto").sort((a, b) => ORDEN.indexOf(a.tipo) - ORDEN.indexOf(b.tipo));
   const repuestos = o.notas.filter((n) => n.tipo === "repuesto");
-  /* solo lo que ya se anotó al recibir el vehículo */
   const recibido = [
     r.km !== null && { icono: Gauge, texto: `${miles(r.km)} km` },
     r.combustible && { icono: Fuel, texto: `Combustible ${r.combustible}` },

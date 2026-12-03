@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Check, Plus, Trash2 } from "lucide-react";
+import { Check, Plus, Trash2 } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import {
   BANCOS_CUOTAS,
@@ -196,7 +196,7 @@ export default function AltaSocio({
 
             <Resumen nivel={nivel} titulo={resumen.titulo} detalle={resumen.detalle} />
             <button type="button" className="c-btn c-btn-turquesa !py-3" onClick={() => setPaso(2)}>
-              Continuar con mis datos <ArrowRight size={15} />
+              Continuar con mis datos
             </button>
           </>
         )}
@@ -425,7 +425,7 @@ function Confirmacion({ socio, alEntrar }: { socio: Socio; alEntrar: () => void 
         El enlace de cobro seguro se envía a {socio.correo}. Entrando a su portal en {segundos} s.
       </p>
       <button type="button" className="c-btn c-btn-turquesa w-full !py-3" onClick={alEntrar}>
-        Ir a mi portal ahora <ArrowRight size={15} />
+        Ir a mi portal ahora
       </button>
     </div>
   );

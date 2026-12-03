@@ -1,8 +1,3 @@
-/*
- * Autotech, Ingeniería Automotriz (taller inventado): servicios, síntomas y las órdenes
- * que comparten las tres vistas. Todo se guarda en este navegador, así el panel del taller
- * y el seguimiento por placa se ven al día, incluso en dos pestañas. Cada día empieza de nuevo.
- */
 import { useEffect, useState } from "react";
 
 export const foto = (id: string, ancho: number, alto: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${ancho}&h=${alto}&q=72`;
@@ -25,8 +20,6 @@ export const HORARIOS = [
   { dias: "Auxilio vial y grúa", horas: "24 / 7" },
 ];
 
-/* ───────── fechas y dinero ───────── */
-
 const dos = (n: number) => String(n).padStart(2, "0");
 export const aISO = (d: Date) => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
 export const hoyISO = () => aISO(new Date());
@@ -47,7 +40,6 @@ export const reloj = (ms: number) => {
 export const qz = (n: number) => `Q${Math.round(n).toLocaleString("en-US")}`;
 export const miles = (n: number) => n.toLocaleString("en-US");
 
-/* Citas cada hora: entre semana de 7:30 a 16:30, sábado de 8:00 a 12:00. Hoy solo lo que falta. */
 export function horasDe(fecha: string) {
   if (!fecha || fecha < hoyISO()) return [];
   const dia = new Date(`${fecha}T12:00`).getDay();
@@ -60,8 +52,6 @@ export function horasDe(fecha: string) {
   return horas;
 }
 export const primerDiaConCupo = () => [0, 1, 2, 3].map(masDias).find((f) => horasDe(f).length > 0) ?? masDias(1);
-
-/* ───────── vehículos y servicios ───────── */
 
 export type Tipo = "sedan" | "suv" | "pickup";
 export const TIPOS: { id: Tipo; nombre: string }[] = [
@@ -97,8 +87,6 @@ export const SERVICIOS: Servicio[] = [
   { id: "gas", nombre: "Revisión y carga de aire acondicionado", detalle: "Prueba de fugas, vacío del sistema y carga de gas.", categoria: "aire", tiempo: "1 hora", precios: precios(350, 425, 475), foto: "1790714103247-11610c21d248", alt: "Controles de aire acondicionado en el tablero" },
   { id: "evaporador", nombre: "Limpieza de evaporador y filtro", detalle: "Desinfección de ductos y filtro de cabina nuevo.", categoria: "aire", tiempo: "1 hora", precios: precios(295, 345, 375), foto: "1773962375418-9f13f00553e7", alt: "Panel digital de climatización encendido" },
 ];
-
-/* ───────── ¿Puedo manejar así? (guía de orientación, no reemplaza la revisión) ───────── */
 
 export type Riesgo = "seguro" | "precaucion" | "detener";
 export const RIESGOS: Record<Riesgo, string> = {
@@ -164,14 +152,11 @@ export const SINTOMAS: Sintoma[] = [
   },
 ];
 
-/* todo lo que se puede agendar: catálogo más las revisiones por síntoma */
 export const AGENDABLES = [
   ...SERVICIOS.map((s) => ({ id: s.id, nombre: s.nombre, precios: s.precios, grupo: "Servicios" })),
   ...SINTOMAS.map((s) => ({ id: `sintoma-${s.id}`, nombre: s.revision, precios: s.precios, grupo: "Revisiones por síntoma" })),
 ];
 export const agendableDe = (id: string) => AGENDABLES.find((a) => a.id === id) ?? AGENDABLES[0];
-
-/* ───────── auxilio vial ───────── */
 
 export type FallaId = "bateria" | "pinchazo" | "calentamiento" | "grua";
 export const FALLAS: { id: FallaId; nombre: string; detalle: string }[] = [
@@ -215,17 +200,12 @@ export function mensajeAuxilio(falla: FallaId | "", zona: string, referencia: st
     .join("\n");
 }
 
-/* ───────── órdenes de trabajo ───────── */
-
-/* 0 cita agendada, 1 a 5 las etapas del taller, 6 entregado */
 export const ETAPAS = ["Recepción e inventario físico", "Escáner y diagnóstico", "Esperando aprobación", "Reparación en bahía", "Prueba en ruta y entrega"];
 export const nombreEtapa = (etapa: number) => (etapa === 0 ? "Cita agendada" : etapa === 6 ? "Entregado" : ETAPAS[etapa - 1]);
 
 export const JEFES = ["Mario Cifuentes", "Rudy Alvarado", "Estuardo Paz", "Karla Monzón"];
 export const COMBUSTIBLE = ["Reserva", "1/4", "1/2", "3/4", "Lleno"];
 export const BAHIAS = ["Elevador 1, Mecánica", "Elevador 2, Mecánica", "Elevador 3, Suspensión", "Elevador 4, Frenos", "Elevador 5, Mecánica", "Elevador 6, Servicio rápido", "Bahía 1, Recepción", "Bahía 2, Electrónica", "Bancada 3D, Alineación", "Estación A/C y Frenos"];
-
-/* ───────── inspección técnica: falla, mediciones y repuestos ───────── */
 
 export type Semaforo = "optimo" | "precaucion" | "critico";
 export const SEMAFORO: Record<Semaforo, string> = { optimo: "Óptimo", precaucion: "Precaución", critico: "Crítico" };
@@ -240,7 +220,6 @@ export const TIPOS_NOTA: { id: TipoNota; nombre: string; guia: string }[] = [
 export type Nota = { id: string; tipo: Semaforo | "repuesto"; nombre: string; valor: string; delHallazgo?: boolean };
 export type Falla = { codigo: string; titulo: string; explicacion: string };
 
-/* códigos frecuentes, explicados para el dueño del vehículo */
 const CODIGOS: Record<string, Omit<Falla, "codigo">> = {
   P0128: { titulo: "Temperatura del refrigerante bajo lo esperado", explicacion: "El motor tarda en llegar a su temperatura de trabajo, casi siempre por un termostato que no cierra bien." },
   P0171: { titulo: "Sistema demasiado pobre (Banco 1)", explicacion: "El motor está recibiendo más aire o menos gasolina de lo debido. Puede dar tirones, marcha inestable y mayor consumo. Lo usual es una fuga de vacío, un sensor de flujo de aire sucio o baja presión de combustible." },
@@ -289,7 +268,6 @@ export function normalizarPlaca(texto: string) {
     .match(/^([PCMA])?(\d{3})([A-Z]{3})$/);
   return m ? `${m[1] ?? "P"}-${m[2]}${m[3]}` : "";
 }
-/* la orden abierta de esa placa; si ya se entregó, la más reciente */
 export const ordenDe = (ordenes: Orden[], placa: string) => ordenes.find((o) => o.placa === placa && o.etapa < 6) ?? ordenes.find((o) => o.placa === placa);
 
 export const enlaceWhatsApp = (texto: string, telefono = "") => {
@@ -316,14 +294,11 @@ export function mensajeEstado(o: Orden, enlace: string) {
     .join("\n");
 }
 
-/* ───────── estado compartido ───────── */
-
 export type Estado = { dia: string; ordenes: Orden[]; siguiente: number };
 export type NuevaOrden = { placa: string; cliente: string; telefono: string; vehiculo: string; servicio: string; costo: number; km?: number | null; cita?: Orden["cita"]; falla?: Falla | null };
 
 const SIN_RECIBIR: Recepcion = { sinGolpes: false, herramienta: false, combustible: "", km: null };
 
-/* inspección de las órdenes con las que abre el día */
 function inspecciones(): Record<string, { bahia: string; falla: Falla | null; notas: Nota[] }> {
   const nota = (id: string, tipo: Nota["tipo"], nombre: string, valor: string, delHallazgo?: boolean): Nota => ({ id, tipo, nombre, valor, delHallazgo });
   return {
@@ -355,7 +330,6 @@ function inspecciones(): Record<string, { bahia: string; falla: Falla | null; no
 function diaNuevo(): Estado {
   const ahora = Date.now();
   const tecnica = inspecciones();
-  /* marcas de hora repartidas hacia atrás, una por cada etapa ya alcanzada */
   const marcas = (etapa: number, hace: number) => Object.fromEntries(Array.from({ length: etapa }, (_, i) => [i + 1, ahora - Math.round((hace * (etapa - i)) / etapa) * 60_000]));
   const orden = (n: number, placa: string, cliente: string, vehiculo: string, servicio: string, costo: number, etapa: number, jefe: string, km: number, combustible: string, hace: number, hallazgo?: Hallazgo): Orden => ({
     codigo: `OT-${n}`,
@@ -433,7 +407,6 @@ export function useAutotech() {
     try {
       localStorage.setItem(CLAVE, JSON.stringify(estado));
     } catch {
-      /* sin almacenamiento la demo sigue funcionando en esta pestaña */
     }
   }, [estado]);
 
@@ -452,7 +425,6 @@ export function useAutotech() {
 
   return {
     estado,
-    /* crea la orden: con cita queda por recibir; sin cita entra de una vez a recepción */
     crear(d: NuevaOrden) {
       const codigo = `OT-${estado.siguiente}`;
       const etapa = d.cita ? 0 : 1;
@@ -476,13 +448,11 @@ export function useAutotech() {
       setEstado((e) => ({ ...e, siguiente: e.siguiente + 1, ordenes: [orden, ...e.ordenes] }));
       return orden;
     },
-    /* siguiente etapa; en "esperando aprobación" solo se pasa aprobando */
     avanzar: (codigo: string) => cambiar(codigo, (o) => (o.etapa === 3 || o.etapa >= 6 ? o : pasar(o, o.etapa + 1))),
     aprobar: (codigo: string) => cambiar(codigo, (o) => (o.etapa !== 3 ? o : pasar({ ...o, hallazgo: o.hallazgo && { ...o.hallazgo, aprobado: true } }, 4))),
     asignar: (codigo: string, jefe: string) => cambiar(codigo, (o) => ({ ...o, jefe })),
     recibir: (codigo: string, parte: Partial<Recepcion>) => cambiar(codigo, (o) => ({ ...o, recepcion: { ...o.recepcion, ...parte } })),
     ubicar: (codigo: string, bahia: string) => cambiar(codigo, (o) => ({ ...o, bahia })),
-    /* anotación del mecánico; "Pieza: valor". Volver a medir la misma pieza actualiza el dato */
     anotar(codigo: string, tipo: TipoNota, texto: string) {
       const limpio = texto.trim();
       if (!limpio) return;

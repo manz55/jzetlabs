@@ -1,35 +1,13 @@
-.of { display: grid; min-height: 85vh; background: #f4efec; }
-@media (min-width: 1024px) { .of { grid-template-columns: 16.5rem minmax(0, 1fr); } }
-
-.of-lateral { display: flex; min-width: 0; flex-direction: column; gap: 1.25rem; padding: 1.25rem; background: var(--vino); color: var(--rosa); }
-.of-persona { display: flex; align-items: center; gap: 0.8rem; }
-.of-persona img { width: 3rem; height: 3rem; border-radius: 999px; border: 1px solid var(--oro); object-fit: cover; object-position: 50% 0; }
-.of-persona p { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.35rem; font-weight: 600; line-height: 1.1; color: #fff; }
-.of-persona span, .of-pie { font-size: 0.8rem; }
-.of-lateral nav { display: flex; gap: 0.35rem; overflow-x: auto; }
-.of-lateral nav button { display: flex; flex: none; min-height: 2.8rem; align-items: center; gap: 0.7rem; padding: 0.5rem 0.85rem; border-radius: 10px; font-size: 0.88rem; font-weight: 600; text-align: left; white-space: nowrap; }
-.of-lateral nav button:hover { background: rgb(255 255 255 / 0.1); }
-.of-lateral nav button[aria-current] { background: var(--marfil); color: var(--vino); }
-.of-lateral nav span { flex: 1; }
-.of-lateral nav b { min-width: 1.5rem; padding: 0 0.35rem; border-radius: 999px; background: var(--oro); color: var(--tinta); font-size: 0.75rem; text-align: center; }
-.of-pie { display: none; }
-@media (min-width: 1024px) {
-  .of-lateral { padding: 1.75rem 1.1rem; }
-  .of-lateral nav { flex-direction: column; overflow: visible; }
-  .of-pie { display: block; margin-top: auto; padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / 0.2); }
-}
-
-.of-area { min-width: 0; padding: 1.5rem; }
-@media (min-width: 1024px) { .of-area { padding: 2rem; } }
-.of-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid #ddcfc8; }
-.cv .of-cabecera h1 { font-size: 2.3rem; line-height: 1.1; color: var(--vino); }
+.of { width: 100%; max-width: 90rem; min-height: 85vh; margin-inline: auto; padding: 1.5rem; }
+@media (min-width: 1024px) { .of { padding: 2rem; } }
+.of-cabecera { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.of-cabecera img { width: 3.25rem; height: 3.25rem; border-radius: 999px; border: 1px solid var(--oro); object-fit: cover; object-position: 50% 0; }
+.cv .of-cabecera h1 { font-size: 2rem; line-height: 1.1; color: var(--vino); }
 .of-cabecera p::first-letter { text-transform: uppercase; }
+.of-restablecer { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .4rem; margin-top: 1.5rem; font-size: .82rem; font-weight: 700; color: var(--vino); }
 
 .of-caja { min-width: 0; padding: 1.5rem; background: var(--blanco); border: 1px solid var(--linea); border-radius: 14px; }
 .cv .of-caja h2 { margin-bottom: 0.5rem; font-size: 1.6rem; }
-.of-kpi { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; gap: 0.6rem; padding: 1.35rem; background: var(--blanco); border: 1px solid var(--linea); border-radius: 14px; }
-.of-kpi dt { font-size: 0.85rem; font-weight: 600; line-height: 1.35; color: var(--tinta); }
-.of-kpi dd:not(.of-nota) { font-size: 2.1rem; font-weight: 800; line-height: 1.1; color: var(--vino); }
 .of-nota { font-size: 0.82rem; }
 .of-linea { padding-block: 0.9rem; font-size: 0.92rem; }
 .of-barra { height: 8px; margin-top: 0.5rem; overflow: hidden; border-radius: 99px; background: var(--rosa); }

@@ -1,9 +1,7 @@
-/* Comprobante de ingreso y póliza de garantía de una orden, con su código en cuadrícula. */
 import { Ventana } from "./Ventana";
 import { diasGarantia, falla, fechaLarga, garantiaDe, insignias, nombreCalidad, qz, totalTaller, COSTO_RECOLECCION, type Reparacion } from "./datos";
 
 const LADO = 21;
-/* patrón fijo para cada orden, con las tres esquinas de un código de este tipo */
 function modulos(texto: string) {
   let semilla = [...texto].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
   return Array.from({ length: LADO * LADO }, (_, i) => {

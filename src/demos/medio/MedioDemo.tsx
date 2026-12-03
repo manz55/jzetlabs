@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { sinMovimiento, useDemora, useEscalonado } from "./animar";
 import Anuncio from "./Anuncio";
 import Boletin from "./Boletin";
@@ -162,6 +162,7 @@ export default function MedioDemo() {
               <Boletin />
               {!cargando && lista === "portada" && <PortadaBaja alAbrir={abrir} alElegir={elegir} />}
             </main>
+            <CierreJzet demo="diario digital" />
             <Pie ahora={abierto} alElegir={elegir} alBoletin={irAlBoletin} />
           </>
         ) : (

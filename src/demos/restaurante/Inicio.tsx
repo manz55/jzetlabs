@@ -1,5 +1,4 @@
-/* Vista "Menú y Mesas": portada, la cocina, la carta y los tres ambientes. */
-import { ArrowRight, Bike, CalendarDays, Clock, Flame, MapPin, Wheat, Wine } from "lucide-react";
+import { Bike, CalendarDays, Clock, Flame, MapPin, Wheat, Wine } from "lucide-react";
 import { Carta } from "./Carta";
 import { DIRECCION, FOTOS, ZONAS, abiertoAhora, foto, horarioDe, type Brasa, type Filtro, type ZonaId } from "./datos";
 
@@ -95,7 +94,7 @@ export function Inicio({ b, filtro, alFiltrar, alReservar, alDomicilio, alAgrega
                   <h3>{z.nombre}</h3>
                   <p>{z.detalle}</p>
                   <button type="button" className="bm-btn bm-claro" onClick={() => alReservar(z.id)} aria-label={`Reservar en ${z.nombre}`}>
-                    Reservar aquí <ArrowRight size={17} aria-hidden />
+                    Reservar aquí
                   </button>
                 </div>
               </article>

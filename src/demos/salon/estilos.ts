@@ -1,4 +1,3 @@
-/* Estilos de Atelier L'Art. Todo va bajo .al para no tocar la banda de demos ni las otras páginas. */
 export const LETRAS = "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
 
 export const ESTILOS = `
@@ -32,7 +31,6 @@ export const ESTILOS = `
 .al-suave { color: var(--suave); }
 .al-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* botones */
 .al-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .6rem 1.15rem; border-radius: .6rem; border: 1px solid transparent; font-weight: 700; font-size: .93rem; line-height: 1.25; text-align: center; text-decoration: none; transition: background .15s, border-color .15s, color .15s, transform .12s; }
 .al .al-btn:active { transform: scale(.98); }
 .al .al-terra { background: var(--terra); color: #fff; }
@@ -49,18 +47,15 @@ export const ESTILOS = `
 .al-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .al-foto-sin { display: grid; place-items: center; height: 100%; min-height: 8rem; font-family: var(--titulo); color: var(--suave); }
 
-/* logotipo */
 .al-logo { display: flex; flex-direction: column; align-items: flex-start; width: fit-content; line-height: 1; white-space: nowrap; }
 .al-logo-nombre { font-family: var(--titulo); font-weight: 700; font-size: 1.22rem; letter-spacing: .06em; color: var(--espresso); }
 .al-logo-raya { align-self: stretch; height: 1px; margin: .32rem 0 .3rem; background: #9D5C4C; }
 .al-logo-linea { font-size: .52rem; font-weight: 600; letter-spacing: .22em; color: var(--terra); }
 @media (max-width: 380px) { .al-logo-nombre { font-size: 1.02rem; } .al-logo-linea { font-size: .45rem; } }
 
-/* celulares muy angostos: logotipo y botones completos */
 @media (max-width: 340px) { .al-nav .al-logo-nombre { font-size: .92rem; letter-spacing: .04em; } .al-nav .al-logo-linea { font-size: .41rem; } .al .al-nav-fila .al-nav-agendar { padding-inline: .55rem; font-size: .8rem; } }
 
-/* barra */
-.al-nav { position: sticky; top: 0; z-index: 40; background: var(--blanco); border-bottom: 1px solid var(--linea); }
+.al-nav { position: sticky; top: 0; z-index: 30; background: var(--blanco); border-bottom: 1px solid var(--linea); }
 .al-nav-fila { display: flex; align-items: center; justify-content: space-between; gap: .75rem; max-width: 86rem; min-height: 4.5rem; margin-inline: auto; padding: .6rem 1.1rem; }
 .al-nav-logo { background: none; border: 0; padding: .25rem 0; flex: 0 0 auto; }
 .al-nav-centro { display: none; }
@@ -68,8 +63,8 @@ export const ESTILOS = `
 .al-nav-agendar { white-space: nowrap; }
 .al-nav-menu { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .6rem; border: 1px solid var(--linea); background: none; }
 @media (max-width: 420px) { .al-nav-fila { padding-inline: .8rem; gap: .5rem; } .al .al-nav-agendar { padding-inline: .7rem; font-size: .84rem; } }
-.al-vistas { display: flex; gap: .2rem; padding: .22rem; background: var(--arena); border-radius: .75rem; }
-.al-vistas button, .al-menu-vistas button { display: inline-flex; align-items: center; gap: .4rem; border: 0; background: none; border-radius: .55rem; padding: .48rem .75rem; font-size: .85rem; font-weight: 700; color: var(--suave); white-space: nowrap; }
+.al-vistas { display: flex; gap: .25rem; padding: .375rem; background: var(--arena); border-radius: 999px; }
+.al-vistas button, .al-menu-vistas button { display: inline-flex; align-items: center; gap: .4rem; border: 0; background: none; border-radius: 999px; padding: .5rem .85rem; font-size: .85rem; font-weight: 700; color: var(--suave); white-space: nowrap; }
 .al-vistas button[aria-current], .al-menu-vistas button[aria-current] { background: var(--espresso); color: #fff; }
 .al-vistas i, .al-menu-vistas i { font-style: normal; font-size: .72rem; min-width: 1.3rem; padding: 0 .3rem; border-radius: 1rem; background: var(--terra); color: #fff; text-align: center; }
 .al-accesos { display: flex; gap: .1rem; }
@@ -86,13 +81,11 @@ export const ESTILOS = `
   .al-nav-menu { display: none; }
 }
 
-/* secciones */
 .al-seccion { padding-block: clamp(3rem, 7vw, 5.5rem); scroll-margin-top: 6rem; }
 .al-arena { background: var(--arena); }
 .al-titulo { max-width: 40rem; margin-bottom: 2rem; }
 .al-titulo p { margin-top: .6rem; font-size: 1.04rem; }
 
-/* portada */
 .al-portada { padding-block: 1.6rem 3rem; }
 .al-portada-rejilla { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 940px) { .al-portada { padding-block: 2.6rem 4rem; } .al-portada-rejilla { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 3.5rem; align-items: center; } }
@@ -115,7 +108,6 @@ export const ESTILOS = `
 .al-portada-foto figcaption .al-abierta, .al-portada-foto figcaption .al-cerrada { font-weight: 800; color: var(--verde); }
 .al-portada-foto figcaption .al-cerrada { color: var(--terra); }
 
-/* compromisos */
 .al-compromisos { list-style: none; padding: 0; display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 .al-compromisos li { display: flex; flex-direction: column; gap: .75rem; background: var(--blanco); border-radius: 1rem; padding: 1.5rem; border: 1px solid var(--linea); }
 .al-compromiso-cabeza { display: flex; align-items: center; justify-content: space-between; }
@@ -124,7 +116,6 @@ export const ESTILOS = `
 .al-sello { display: flex; align-items: center; gap: .45rem; margin-top: auto; padding-top: .8rem; border-top: 1px solid var(--linea); font-size: .84rem; font-weight: 700; color: var(--verde); }
 .al-sello svg { flex: 0 0 auto; }
 
-/* opciones en tarjeta (diagnóstico y reserva) */
 .al-opciones { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 520px) { .al-opciones.al-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 720px) { .al-diag .al-opciones.al-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -137,7 +128,6 @@ export const ESTILOS = `
 .al-opcion input:checked + span { border-color: var(--terra); box-shadow: inset 0 0 0 1px var(--terra); background: #FDF7F5; }
 .al-opcion input:focus-visible + span { outline: 3px solid var(--terra); outline-offset: 2px; }
 
-/* diagnóstico */
 .al-diag { display: grid; gap: 1.6rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 960px) { .al-diag { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.4rem; } }
 .al-diag-preguntas { display: grid; gap: 1.6rem; }
@@ -153,13 +143,11 @@ export const ESTILOS = `
 .al-resultado-servicios { font-size: .86rem; color: #C9BAB1; }
 .al-resultado-nota { font-size: .8rem; color: #C9BAB1; text-align: center; }
 
-/* píldoras */
 .al-pildoras { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.5rem; }
 .al-pildoras button { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid #CDBFB3; background: var(--blanco); border-radius: 2rem; padding: .5rem 1rem; font-weight: 700; font-size: .87rem; }
 .al-pildoras button[aria-pressed="true"] { background: var(--espresso); border-color: var(--espresso); color: #fff; }
 .al-pildoras i { font-style: normal; font-size: .75rem; opacity: .7; }
 
-/* catálogo */
 .al-catalogo { list-style: none; padding: 0; display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
 .al-ficha { display: flex; flex-direction: column; background: var(--blanco); border: 1px solid var(--linea); border-radius: 1rem; overflow: hidden; }
 .al-ficha.al-puesta { border-color: var(--terra); box-shadow: 0 0 0 1px var(--terra); }
@@ -177,7 +165,6 @@ export const ESTILOS = `
 .al-hueso-boton { height: 2.75rem; margin-top: .6rem; }
 @keyframes al-brillo { to { background-position: -200% 0; } }
 
-/* sucursales */
 .al-sucursales { display: grid; gap: 1.3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
 .al-sucursales article { display: flex; flex-direction: column; background: var(--blanco); border: 1px solid var(--linea); border-radius: 1rem; overflow: hidden; }
 .al-sucursales .al-foto { aspect-ratio: 16 / 9; }
@@ -190,7 +177,6 @@ export const ESTILOS = `
 .al-sucursal-botones { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: auto; padding-top: .8rem; }
 .al-sucursal-botones > * { flex: 1 1 11rem; }
 
-/* barra flotante de la cita */
 .al-con-dock { padding-bottom: 12rem; background: var(--espresso); }
 @media (min-width: 860px) { .al-con-dock { padding-bottom: 7rem; } }
 .al-dock { position: fixed; z-index: 35; left: .6rem; right: .6rem; bottom: calc(.6rem + env(safe-area-inset-bottom)); max-width: 62rem; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; background: var(--espresso); color: #E7DDD6; border: 1px solid rgba(255,255,255,.14); border-radius: 1rem; padding: .8rem .9rem; box-shadow: 0 24px 50px -18px rgba(0,0,0,.55); animation: al-sube .35s cubic-bezier(.2,.8,.2,1); }
@@ -208,7 +194,6 @@ export const ESTILOS = `
 .al .al-dock-suc button[aria-checked="true"] { background: var(--alabastro); color: var(--espresso); }
 @media (min-width: 860px) { .al-dock { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; padding-right: 3.2rem; } .al-dock-resumen { padding-right: 0; } .al-dock-vaciar { top: 50%; transform: translateY(-50%); } }
 
-/* hoja de reserva */
 .al-hoja { margin: 0 0 0 auto; padding: 0; border: 0; width: min(34rem, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; background: var(--alabastro); color: var(--texto); overflow-y: auto; overscroll-behavior: contain; }
 .al-hoja::backdrop { background: rgba(41,33,30,.55); }
 .al-hoja[open] { animation: al-entra .35s cubic-bezier(.2,.8,.2,1); }
@@ -255,7 +240,6 @@ export const ESTILOS = `
 .al-listo-botones { display: flex; flex-wrap: wrap; gap: .6rem; }
 .al-listo-botones > * { flex: 1 1 11rem; }
 
-/* encabezado de expediente y panel */
 .al-interior { padding-block: 1.8rem 4rem; }
 .al-cabeza { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
 .al .al-cabeza h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); }
@@ -263,7 +247,6 @@ export const ESTILOS = `
 .al-tarjeta { background: var(--blanco); border: 1px solid var(--linea); border-radius: 1rem; padding: 1.25rem; }
 .al .al-tarjeta h2 { font-size: 1.3rem; margin-bottom: .8rem; }
 
-/* expediente */
 .al-exp { display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 980px) { .al-exp { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } }
 .al-columna { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
@@ -301,7 +284,6 @@ export const ESTILOS = `
 .al-porosidad i span.al-on { background: var(--terra); }
 .al-reprogramar { display: grid; gap: .6rem; border-top: 1px solid var(--linea); padding-top: .7rem; }
 
-/* panel */
 .al-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1.5rem; }
 @media (min-width: 860px) { .al-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .al-cifras div { background: var(--blanco); border: 1px solid var(--linea); border-radius: .9rem; padding: .95rem 1.05rem; }
@@ -331,7 +313,6 @@ export const ESTILOS = `
 .al-enlace { border: 0; background: none; padding: 0; font-weight: 700; font-size: .84rem; text-decoration: underline; text-underline-offset: 4px; }
 .al .al-enlace { color: var(--terra); }
 
-/* pie */
 .al-pie { background: #29211E; color: #C9BAB1; font-size: .9rem; padding-block: 3rem 1.6rem; }
 .al-pie-rejilla { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); padding-bottom: 2rem; }
 .al-pie .al-logo-nombre { color: #fff; }
@@ -340,7 +321,6 @@ export const ESTILOS = `
 .al-pie dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; }
 .al-pie dd { color: #fff; font-weight: 600; }
 .al-pie ul { list-style: none; padding: 0; display: grid; gap: .55rem; }
-.al-pie-demo { border-top: 1px solid rgba(255,255,255,.14); padding-block: 1.1rem; font-size: .82rem; }
 .al-pie-final { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; border-top: 1px solid rgba(255,255,255,.14); padding-top: 1.2rem; font-size: .82rem; }
 .al-pie-final a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 

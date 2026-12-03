@@ -1,4 +1,3 @@
-/* Vista "Seguimiento por Placa": lo que ve el cliente de su orden, con aprobación en vivo. */
 import { useRef, useState, type FormEvent } from "react";
 import { CalendarClock, Check, CircleAlert, MessageCircle, Search, ThumbsUp, UserRound } from "lucide-react";
 import { useLinea } from "./animar";
@@ -135,7 +134,7 @@ function Ficha({ taller, orden: o }: { taller: Taller; orden: Orden }) {
           <div>
             <p className="at-aprobar-rotulo">{h ? "Hallazgo adicional" : "Presupuesto por aprobar"}</p>
             <h3>
-              {h ? h.nombre : o.servicio} — {qz(h ? h.precio : o.costo)}
+              {h ? h.nombre : o.servicio}, {qz(h ? h.precio : o.costo)}
             </h3>
             <p>{h ? h.detalle : "Revise el precio y autorice para que su vehículo pase a la bahía."}</p>
           </div>

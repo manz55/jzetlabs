@@ -1,7 +1,3 @@
-/*
- * Directorio de socios en filas compactas: un botón principal según el estado y botones de ícono
- * para lo demás. Se acomoda según el ancho de la propia lista, no el de la pantalla.
- */
 import { useState, type FocusEvent, type MouseEvent } from "react";
 import { Banknote, Check, Clock3, FileText, Mail, MessageCircle, Search, TimerOff } from "lucide-react";
 import { grupoDe, planDe, sedeDe, textoDias, type Club, type Grupo, type Socio } from "./datos";
@@ -26,7 +22,6 @@ const ETIQUETA: Record<Grupo, { texto: string; clase: string }> = {
   "al-dia": { texto: "Al día", clase: "bg-green-100 text-green-900" },
 };
 
-/* en celular cada ícono lleva su palabra debajo */
 const ICONO = "flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border border-slate-300 bg-white text-[#0F172A] transition hover:border-[#0F172A] active:scale-95 @xl:h-10 @xl:min-h-10 @xl:w-10";
 const PALABRA = "text-[0.68rem] font-bold leading-none @xl:sr-only";
 
@@ -40,7 +35,6 @@ export function Directorio({ club, filtro, alFiltrar, alCobrar, alFicha, alVer }
   const texto = plano(busqueda.trim());
   const lista = socios.filter((s) => (filtro === "todos" || grupoDe(s) === filtro) && plano(s.nombre).includes(texto));
 
-  /* el letrerito sale encima del botón, fuera de la lista para que no se corte */
   const conPista = (t: string) => {
     const mostrar = (e: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>) => {
       if (!matchMedia("(hover: hover)").matches) return;
@@ -115,7 +109,7 @@ export function Directorio({ club, filtro, alFiltrar, alCobrar, alFicha, alVer }
   }
 
   return (
-    <section aria-label="Directorio de socios" className="min-w-0 xl:col-span-8">
+    <section aria-label="Directorio de socios" className="min-w-0">
       <div className="flex flex-wrap items-center gap-2">
         <div role="group" aria-label="Filtrar socios" className="flex flex-wrap gap-1.5">
           {FILTROS.map((f) => (
@@ -154,7 +148,6 @@ export function Directorio({ club, filtro, alFiltrar, alCobrar, alFicha, alVer }
             </button>
           </div>
         ) : (
-          /* en pantalla grande la lista se desplaza por dentro y la página se queda quieta */
           <ul onScroll={() => setPista(null)} className="xl:max-h-[max(21.5rem,calc(100dvh-26.5rem))] xl:overflow-y-auto">
             {lista.map(fila)}
           </ul>

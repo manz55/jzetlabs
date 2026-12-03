@@ -1,4 +1,3 @@
-/* Datos personales: los llena el socio en su pase y recepción en la ficha. */
 import { formatoDpi, formatoTelefono, type Personales } from "./datos";
 import { CAMPO, ROTULO } from "./Piezas";
 
@@ -22,7 +21,6 @@ const digitos = (t: string, n: number) => t.replace(/\D/g, "").slice(0, n);
 export function CamposPersonales({ valor, alCambiar }: { valor: Personales; alCambiar: (v: Personales) => void }) {
   const errores = revisarPersonales(valor);
   const poner = (parte: Partial<Personales>) => alCambiar({ ...valor, ...parte });
-  /* el aviso sale cuando ya se escribió algo que no cuadra */
   const error = (k: keyof Personales) => errores[k] && <span className="text-[0.8rem] font-semibold text-red-700">{errores[k]}</span>;
   return (
     <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-x-4 gap-y-5">

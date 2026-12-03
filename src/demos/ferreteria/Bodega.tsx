@@ -1,5 +1,6 @@
-import { useRef, useState, type RefObject } from "react";
-import { Banknote, Minus, PackagePlus, Plus, Store, TriangleAlert, Truck, Wallet } from "lucide-react";
+import { useState } from "react";
+import { Minus, PackagePlus, Plus, Store, Truck } from "lucide-react";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "../panel";
 import Foto from "./Foto";
 import {
   CATEGORIAS, ESTADOS, creditoUsado, entero, esCritico, fechaHora, inventarioDe, porCobrar, qz, resumenDe, soloFecha,
@@ -14,12 +15,14 @@ const FILTROS_COLA = [
 ] as const;
 type FiltroCola = (typeof FILTROS_COLA)[number]["id"];
 
+const TEMA = { tinta: "#0f172a", linea: "#e2e8f0", radio: ".75rem" };
+type ModuloBodega = "inventario" | "cola" | "creditos";
+
 export default function Bodega({ controles, nuevoDeMostrador }: { controles: Controles; nuevoDeMostrador: () => void }) {
   const { pedidos, existencias } = controles.estado;
   const [stock, setStock] = useState<FiltroStock>("Todos");
   const [cola, setCola] = useState<FiltroCola>("pendientes");
-  const inventarioRef = useRef<HTMLDivElement>(null);
-  const colaRef = useRef<HTMLDivElement>(null);
+  const [modulo, setModulo] = useState<ModuloBodega>("inventario");
 
   const inventario = inventarioDe(existencias);
   const criticos = inventario.filter(esCritico);
@@ -31,42 +34,51 @@ export default function Bodega({ controles, nuevoDeMostrador }: { controles: Con
   const enCola = pedidos.filter((p) => (cola === "pendientes" ? p.estado !== "entregado" : p.estado === cola));
   const sumar = (lista: Pedido[]) => lista.reduce((s, p) => s + totalDePedido(p), 0);
 
-  const mostrar = (ref: RefObject<HTMLDivElement | null>) => ref.current?.scrollIntoView({ block: "start" });
-
-  const kpis = [
-    { Icono: Banknote, titulo: "Ventas del día", valor: qz(sumar(deHoy)), nota: `${deHoy.length} ${deHoy.length === 1 ? "orden" : "órdenes"}` },
-    { Icono: Truck, titulo: "Fletes pendientes", valor: entero(fletes.length), nota: `${fletes.filter((p) => p.estado === "ruta").length} en ruta` },
-    { Icono: TriangleAlert, titulo: "Productos en stock crítico", valor: entero(criticos.length), nota: `de ${inventario.length} referencias` },
-    { Icono: Wallet, titulo: "Saldo por cobrar en créditos", valor: qz(sumar(creditos)), nota: `${creditos.length} ${creditos.length === 1 ? "factura" : "facturas"}` },
-  ];
+  const abrir = (destino: ModuloBodega) => {
+    setModulo(destino);
+    mostrarModulos();
+  };
 
   return (
     <section className="ik-alterna !border-t-0">
       <div className="mx-auto w-full max-w-[90rem] px-4 py-8 sm:px-7">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="ik-sobre">Operación interna, <span className="ik-num">{hoy}</span></p>
-            <h1 className="mt-1 text-[1.7rem] sm:text-[2.2rem]">Mostrador, bodega y despacho</h1>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="ik-btn ik-rojo" onClick={nuevoDeMostrador}><Store size={18} aria-hidden /> Nuevo pedido de mostrador</button>
-            <button type="button" className="ik-btn ik-linea" onClick={() => { setStock("Stock crítico"); mostrar(inventarioRef); }}><PackagePlus size={18} aria-hidden /> Reabastecer críticos</button>
-            <button type="button" className="ik-btn ik-linea" onClick={() => { setCola("ruta"); mostrar(colaRef); }}><Truck size={18} aria-hidden /> Fletes en ruta</button>
-          </div>
+        <div>
+          <p className="ik-sobre">Operación interna, <span className="ik-num">{hoy}</span></p>
+          <h1 className="mt-1 text-[1.7rem] sm:text-[2.2rem]">Mostrador, bodega y despacho</h1>
         </div>
 
-        <dl className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {kpis.map(({ Icono, titulo, valor, nota }) => (
-            <div key={titulo} className="ik-tarjeta p-5">
-              <dt className="ik-gris flex items-center gap-2 text-[0.84rem] font-semibold"><Icono size={17} strokeWidth={1.75} aria-hidden /> {titulo}</dt>
-              <dd className="ik-num mt-2 text-[1.8rem] font-bold leading-tight">{valor}</dd>
-              <dd className="ik-gris ik-num text-[0.82rem]">{nota}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="mt-6">
+          <Kpis
+            tema={TEMA}
+            items={[
+              { etiqueta: "Ventas del día", valor: qz(sumar(deHoy)), nota: `${deHoy.length} ${deHoy.length === 1 ? "orden" : "órdenes"}` },
+              { etiqueta: "Fletes pendientes", valor: entero(fletes.length), nota: `${fletes.filter((p) => p.estado === "ruta").length} en ruta` },
+              { etiqueta: "Productos en stock crítico", valor: entero(criticos.length), nota: `de ${inventario.length} referencias` },
+              { etiqueta: "Saldo por cobrar en créditos", valor: qz(sumar(creditos)), nota: `${creditos.length} ${creditos.length === 1 ? "factura" : "facturas"}` },
+            ]}
+          />
+          <Atajos
+            tema={TEMA}
+            items={[
+              { texto: "Nuevo pedido de mostrador", Icono: Store, alTocar: nuevoDeMostrador },
+              { texto: "Reabastecer críticos", Icono: PackagePlus, alTocar: () => { setStock("Stock crítico"); abrir("inventario"); } },
+              { texto: "Ver fletes en ruta", Icono: Truck, alTocar: () => { setCola("ruta"); abrir("cola"); } },
+            ]}
+          />
+          <Modulos
+            tema={TEMA}
+            actual={modulo}
+            alCambiar={setModulo}
+            items={[
+              { id: "inventario", nombre: "Inventario en vivo", cuenta: criticos.length },
+              { id: "cola", nombre: "Despacho y fletes", cuenta: pedidos.filter((p) => p.estado !== "entregado").length },
+              { id: "creditos", nombre: "Créditos por cobrar", cuenta: creditos.length },
+            ]}
+          />
+        </div>
 
-        <div className="mt-6 grid gap-6 xl:grid-cols-12">
-          <div ref={inventarioRef} className="ik-tarjeta order-2 min-w-0 scroll-mt-20 self-start p-5 xl:order-1 xl:col-span-7">
+        {modulo === "inventario" && (
+          <div className="ik-tarjeta min-w-0 p-6">
             <h2 className="text-[1.25rem]">Inventario en vivo</h2>
             <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Filtrar inventario">
               {(["Todos", "Stock crítico", ...CATEGORIAS] as const).map((f) => (
@@ -102,15 +114,17 @@ export default function Bodega({ controles, nuevoDeMostrador }: { controles: Con
             </ul>
           </div>
 
-          <div className="order-1 grid min-w-0 content-start gap-6 xl:order-2 xl:col-span-5">
-            <div ref={colaRef} className="ik-tarjeta scroll-mt-20 p-5">
+        )}
+
+        {modulo === "cola" && (
+            <div className="ik-tarjeta p-6">
               <h2 className="text-[1.25rem]">Cola de despacho y fletes</h2>
               <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Filtrar órdenes">
                 {FILTROS_COLA.map((f) => (
                   <button key={f.id} type="button" className="ik-pildora" aria-pressed={cola === f.id} onClick={() => setCola(f.id)}>{f.nombre}</button>
                 ))}
               </div>
-              <ul className="mt-4 grid gap-3">
+              <ul className="mt-4 grid gap-3 lg:grid-cols-2">
                 {enCola.map((p) => {
                   const obra = p.datos.entrega === "obra";
                   return (
@@ -140,8 +154,11 @@ export default function Bodega({ controles, nuevoDeMostrador }: { controles: Con
               </ul>
             </div>
 
-            <div className="ik-tarjeta p-5">
-              <h2 className="text-[1.1rem]">Créditos por cobrar</h2>
+        )}
+
+        {modulo === "creditos" && (
+            <div className="ik-tarjeta p-6">
+              <h2 className="text-[1.25rem]">Créditos por cobrar</h2>
               <p className="ik-gris ik-num mt-1 text-[0.84rem]">Constructora Los Encinos: {qz(creditoUsado(pedidos))} utilizado</p>
               <ul className="mt-3 divide-y divide-slate-200">
                 {creditos.map((p) => (
@@ -156,8 +173,7 @@ export default function Bodega({ controles, nuevoDeMostrador }: { controles: Con
                 {creditos.length === 0 && <li className="py-4 text-[0.9rem] font-semibold">No hay facturas pendientes.</li>}
               </ul>
             </div>
-          </div>
-        </div>
+        )}
       </div>
     </section>
   );

@@ -1,4 +1,3 @@
-/* Citas del día: quién viene, en qué va cada uno y qué vacunas hay que preparar. */
 import { useState } from "react";
 import { ClipboardList } from "lucide-react";
 import {
@@ -14,18 +13,11 @@ export function Citas({ clinica, alAbrirCarne }: { clinica: Clinica; alAbrirCarn
   const [pediatra, setPediatra] = useState("todos");
   const delDia = clinica.citas.filter((c) => c.fecha === fecha && (pediatra === "todos" || c.pediatraId === pediatra)).sort((a, b) => a.hora.localeCompare(b.hora));
   const delSitio = clinica.citas.filter((c) => c.origen).sort((a, b) => b.id.localeCompare(a.id));
-  const indicadores = [
-    ["Citas del día", delDia.length],
-    ["En sala de espera", delDia.filter((c) => c.estado === "En sala").length],
-    ["Vacunas por aplicar", delDia.filter((c) => c.estado !== "Atendida").reduce((s, c) => s + c.vacunas.length, 0)],
-    ["Atendidas", delDia.filter((c) => c.estado === "Atendida").length],
-  ] as const;
-
   return (
     <>
       <div className="pa-panel-titulo">
         <div>
-          <h1>Agenda del día</h1>
+          <h2 className="text-xl">Agenda del día</h2>
           <p className="pa-suave">{mayus(fechaLarga(fecha))}</p>
         </div>
         <label className="pa-campo pa-filtro">
@@ -78,15 +70,6 @@ export function Citas({ clinica, alAbrirCarne }: { clinica: Clinica; alAbrirCarn
           );
         })}
       </div>
-      <dl className="pa-indicadores">
-        {indicadores.map(([t, n]) => (
-          <div key={t}>
-            <dt>{t}</dt>
-            <dd>{n}</dd>
-          </div>
-        ))}
-      </dl>
-
       <div className="pa-caja">
         {delDia.length === 0 ? (
           <p className="pa-vacio">No hay citas para este día.</p>

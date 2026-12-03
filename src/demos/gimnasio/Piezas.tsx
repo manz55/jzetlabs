@@ -1,9 +1,7 @@
-/* Piezas que usan las tres vistas: el logotipo, los botones, las ventanas, las fotos y el código del carné. */
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, Save, X } from "lucide-react";
 import { foto } from "./datos";
 
-/* clases de botón: todos grandes y fáciles de tocar */
 export const BTN = "inline-flex min-h-12 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-center text-[0.95rem] font-bold leading-tight transition active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100";
 export const VERDE = `${BTN} bg-[#15803D] text-white hover:bg-[#166534]`;
 export const CARBON = `${BTN} bg-[#0F172A] text-white hover:bg-[#1E293B]`;
@@ -16,7 +14,6 @@ export const CAMPO = "block min-h-12 w-full min-w-0 rounded-lg border border-sla
 export const ROTULO = "grid min-w-0 content-start gap-1.5 text-[0.88rem] font-bold text-[#0F172A]";
 export const TARJETA = "min-w-0 rounded-2xl border border-slate-200 bg-white p-6 sm:p-7";
 
-/* aviso verde de que algo quedó guardado */
 export function Guardado({ texto }: { texto: string }) {
   return (
     <p role="status" className={texto ? "flex items-center gap-2.5 rounded-xl border border-green-300 bg-green-50 px-4 py-3 text-[0.93rem] font-extrabold text-green-900" : "sr-only"}>
@@ -32,7 +29,6 @@ export function Guardado({ texto }: { texto: string }) {
   );
 }
 
-/* pie de un formulario: avisa si hay cambios sin guardar y confirma cuando se guardan */
 export function BarraGuardar({ sucio, guardado, error, alDescartar }: { sucio: boolean; guardado: string; error?: string; alDescartar: () => void }) {
   return (
     <div className="mt-6 grid gap-3 border-t border-slate-200 pt-5">
@@ -52,14 +48,12 @@ export function BarraGuardar({ sucio, guardado, error, alDescartar }: { sucio: b
   );
 }
 
-/* ventana encima de la página; se cierra con la equis, con Escape o tocando afuera */
 export function Ventana({ titulo, sub, alCerrar, children }: { titulo: string; sub?: string; alCerrar: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
     const d = ref.current;
     if (d && !d.open) d.showModal();
-    /* el campo marcado con data-foco recibe el cursor, para escribir de una vez */
     d?.querySelector<HTMLElement>("[data-foco]")?.focus();
   }, []);
   return (
@@ -88,7 +82,6 @@ export function Ventana({ titulo, sub, alCerrar, children }: { titulo: string; s
   );
 }
 
-/* la "H" de gimnasio: dos barras verticales unidas al centro, y el nombre al lado */
 export function Logo() {
   return (
     <span className="flex w-fit items-center gap-2 whitespace-nowrap sm:gap-2.5">
@@ -122,7 +115,6 @@ export function Foto({ id, alt, ancho, alto, pronto = false, className = "" }: {
 
 const LADO = 21;
 
-/* Código del carné dibujado con cuadritos: las tres esquinas de siempre y un patrón propio de cada socio */
 export function CodigoQR({ numero, activo }: { numero: number; activo: boolean }) {
   const celdas = useMemo(() => {
     let semilla = numero * 7919 + 17;

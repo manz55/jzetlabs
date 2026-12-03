@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { irA, useVista } from "./animar";
 import { Mobiliario, Paquetes } from "./Catalogo";
 import { PAQUETES, SECCIONES, diaLargo, finesDeSemana, porVerificar, renglones, saldo, sugerido, textoInvitados, useImperial, type ArtId, type Cesta } from "./datos";
@@ -71,7 +71,6 @@ export default function EventosDemo() {
     const id = destino.current;
     if (!id) return;
     let t = 0;
-    // el catálogo tarda en cambiar el esqueleto por las tarjetas y eso mueve la sección
     const bajar = () => {
       t = window.setTimeout(() => {
         destino.current = "";
@@ -142,7 +141,6 @@ export default function EventosDemo() {
       <div className="relative z-50">
         <BandaDemos />
       </div>
-      {/* overflow-x-hidden rompería los elementos sticky */}
       <div style={TEMA} className="min-h-screen w-full max-w-full overflow-x-clip bg-[#FAF8F5] text-base leading-relaxed text-[#44403C]">
         <Nav vista={vista} avisos={avisos} alVista={ir} alSeccion={irSeccion} alCotizar={() => irSeccion("cotizar")} />
 
@@ -169,6 +167,7 @@ export default function EventosDemo() {
         </main>
 
         <div className={conDock ? "bg-[#1C1917] pb-52 sm:pb-40 lg:pb-28" : undefined}>
+          {vista !== "panel" && <CierreJzet demo="mobiliario para eventos" />}
           <Pie />
         </div>
 

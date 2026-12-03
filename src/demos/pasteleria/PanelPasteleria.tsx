@@ -1,13 +1,10 @@
-/*
- * Cocina de Dulce Abril: los tickets de cocina.
- * Identidad propia: cacao oscuro, tickets de papel crema con borde de sierra, frambuesa y mantequilla; DM Serif Display y Nunito.
- * Lo que se ve primero: qué sale primero de la cocina (cada pedido es un ticket con su cuenta regresiva). Lo que se llena: el saldo al entregar y la vitrina del día.
- */
 import { useState, type ReactNode } from "react";
-import { Check, Truck } from "lucide-react";
+import { Banknote, CakeSlice, Check, ChefHat, Truck } from "lucide-react";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "../panel";
 import { Contador } from "../comun";
 import { CUPO_DIA, ENTREGAS, FRAMBUESA, MANTEQUILLA, PASTELES, POSTRES, SABORES, TAMANOS, fechaLarga, iso, masDias, ocupados, por, qz, type Pedido, type usePedidos, type useVitrina } from "./datos";
 
+const TEMA = { tinta: "#3a1f17", linea: "#ecd2c9", fondo: "#fff7f0" };
 const CACAO = "#f8ddd6";
 const CACAO2 = "#fff7f0";
 const CREMA = "#3a1f17";
@@ -37,6 +34,11 @@ export default function PanelPasteleria({ store, vit }: { store: ReturnType<type
   const proximos = porHacer.filter((x) => x.fecha <= iso(masDias(2)));
   const producir = SABORES.map((s) => ({ s, n: proximos.filter((x) => x.sabor === s.id).length, porciones: proximos.filter((x) => x.sabor === s.id).reduce((t, x) => t + por(TAMANOS, x.tamano).porciones, 0) })).filter((x) => x.n);
 
+  const abrir = (destino: "cocina" | "cobros" | "vitrina") => {
+    setVista(destino);
+    mostrarModulos();
+  };
+
   const ticket = (x: Pedido, acciones: ReactNode) => {
     const pa = por(PASTELES, x.pastel), t = por(TAMANOS, x.tamano), d = dias(x.fecha), saldo = x.total - x.pagado;
     return (
@@ -62,17 +64,39 @@ export default function PanelPasteleria({ store, vit }: { store: ReturnType<type
 
   return (
     <div className="panel-demo min-h-[calc(100vh-8rem)]" style={{ background: CACAO, color: CREMA, fontFamily: CUERPO }}>
-      <header className="border-b" style={{ borderColor: "rgba(58,31,23,.15)" }}>
-        <div className="mx-auto flex max-w-7xl flex-wrap items-end gap-x-8 gap-y-3 px-5 py-5">
-          <div><p className="text-[0.8rem] font-extrabold uppercase tracking-[0.2em] opacity-60">Panel de cocina, {fechaLarga(hoy)}</p><h1 className="text-[2.6rem] leading-none" style={{ fontFamily: TITULO }}>Dulce Abril</h1></div>
-          <div className="ml-auto flex gap-6 text-[0.9rem]">{[[String(porHacer.length), "por hornear"], [String(listos.length), "listos"], [qz(cobrado), "cobrado"], [qz(falta), "falta cobrar"]].map(([n, t]) => <p key={t}><b className="block text-[1.7rem] leading-none" style={{ fontFamily: TITULO, color: FRAMBUESA }}>{n}</b><span className="opacity-65">{t}</span></p>)}</div>
-        </div>
-        <nav aria-label="Cocina" className="mx-auto flex max-w-7xl gap-1 px-4">
-          {([["cocina", "Tickets de cocina"], ["cobros", "Cobros y entregas"], ["vitrina", "Vitrina de hoy"]] as const).map(([id, t]) => <button key={id} type="button" onClick={() => setVista(id)} aria-current={vista === id ? "page" : undefined} className="rounded-t-xl px-5 py-3 text-[1.02rem] font-extrabold" style={vista === id ? { background: CREMA, color: CACAO } : { color: "rgba(58,31,23,.7)" }}>{t}</button>)}
-        </nav>
-      </header>
+      <div className="mx-auto max-w-7xl px-5 pt-6">
+        <h1 className="text-[2.6rem] leading-none" style={{ fontFamily: TITULO }}>Panel de cocina</h1>
+        <p className="mt-1 opacity-70 first-letter:uppercase">{fechaLarga(hoy)}</p>
+        <Kpis
+          tema={TEMA}
+          items={[
+            { etiqueta: "Por hornear", valor: porHacer.length, nota: "pedidos pendientes" },
+            { etiqueta: "Listos para entregar", valor: listos.length, nota: "esperan a su clienta" },
+            { etiqueta: "Cobrado", valor: qz(cobrado), nota: "anticipos y saldos" },
+            { etiqueta: "Falta cobrar", valor: qz(falta), nota: "se cobra al entregar" },
+          ]}
+        />
+        <Atajos
+          tema={TEMA}
+          items={[
+            { texto: "Ver qué sale de cocina", Icono: ChefHat, alTocar: () => abrir("cocina") },
+            { texto: "Cobrar saldos", Icono: Banknote, alTocar: () => abrir("cobros") },
+            { texto: "Actualizar vitrina de hoy", Icono: CakeSlice, alTocar: () => abrir("vitrina") },
+          ]}
+        />
+        <Modulos
+          tema={TEMA}
+          actual={vista}
+          alCambiar={setVista}
+          items={[
+            { id: "cocina", nombre: "Tickets de cocina", cuenta: porHacer.length },
+            { id: "cobros", nombre: "Cobros y entregas", cuenta: listos.length },
+            { id: "vitrina", nombre: "Vitrina de hoy" },
+          ]}
+        />
+      </div>
 
-      <main className="mx-auto max-w-7xl px-5 py-6">
+      <main className="mx-auto max-w-7xl px-5 pb-8">
         {vista === "cocina" && (
           <>
             <section aria-label="Cupo de la semana" className="rounded-2xl p-4" style={{ background: CACAO2 }}>

@@ -1,4 +1,3 @@
-/* Piezas fijas de la marca: el logotipo (solo letras y un cuadro girado) y el pie de página. */
 import { Clock, MapPin } from "lucide-react";
 
 export function Logo() {

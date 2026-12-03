@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { LETRAS, SECCIONES, TEMA, type PlanId } from "./datos";
 import { usePlanilla } from "./estado";
 import { PanelPlanilla } from "./PanelPlanilla";
@@ -101,6 +101,7 @@ export default function PlanillaDemo() {
           {vista === "portal" && <PortalColaborador planilla={planilla} colaboradorId={colaboradorId} alCambiar={setColaboradorId} />}
           {vista === "panel" && <PanelPlanilla planilla={planilla} />}
         </main>
+        {vista !== "panel" && <CierreJzet demo="planilla y recursos humanos" />}
         <Pie />
       </div>
       {planCotizado && <SolicitarDemo planInicial={planCotizado} alCerrar={() => setPlanCotizado(null)} />}

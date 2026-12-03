@@ -1,9 +1,3 @@
-/*
- * Centro Pediátrico Los Álamos (negocio inventado). Aquí viven los precios, el esquema de
- * vacunas, las citas, el carné de cada paciente y los horarios que el panel abre o cierra.
- * Inicio, Portal Padres y Panel Pediatra leen y escriben lo mismo.
- * Fotos de Unsplash, servidas desde su servidor.
- */
 import { useEffect, useState } from "react";
 
 const foto = (id: string, w: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=72`;
@@ -15,8 +9,6 @@ export const FOTOS = {
   sala: foto("1759987383760-327efaf5522a", 1400),
   juegos: foto("1761208663763-c4d30657c910", 1000),
 };
-
-/* ---------------- formatos y fechas ---------------- */
 
 export const formatoQ = (n: number) => `Q${n.toLocaleString("en-US")}`;
 export const mayus = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -46,7 +38,6 @@ export const JORNADAS = [
   { nombre: "Mañana", horas: MANANA },
   { nombre: "Tarde", horas: TARDE },
 ];
-/* domingo cerrado, sábado solo en la mañana */
 export const horasDelDia = (iso: string) => {
   const d = aFecha(iso).getDay();
   return d === 0 ? [] : d === 6 ? MANANA : [...MANANA, ...TARDE];
@@ -56,7 +47,6 @@ export const yaPaso = (iso: string, hora: string) => {
   const a = new Date();
   return minutos(hora) <= a.getHours() * 60 + a.getMinutes() + 30;
 };
-/* los próximos días en que la clínica abre, empezando por hoy */
 export function proximosDias(n = 12) {
   const dias: string[] = [];
   const d = new Date();
@@ -66,8 +56,6 @@ export function proximosDias(n = 12) {
   }
   return dias;
 }
-
-/* ---------------- edades ---------------- */
 
 export function mesesDe(nacimiento: string) {
   const n = aFecha(nacimiento);
@@ -91,8 +79,6 @@ const nacidoHace = (meses: number, dias = 5) => {
   return isoDe(d);
 };
 
-/* ---------------- vacunas ---------------- */
-
 export type EtapaId = "rn" | "2-6" | "12-18" | "4-6";
 export const ETAPAS: { id: EtapaId; nombre: string; nota: string }[] = [
   { id: "rn", nombre: "Recién nacido", nota: "Las primeras vacunas se ponen en las primeras horas y días de vida." },
@@ -101,7 +87,6 @@ export const ETAPAS: { id: EtapaId; nombre: string; nota: string }[] = [
   { id: "4-6", nombre: "4-6 años", nota: "Refuerzos antes de entrar al colegio. Traiga el carné para revisar lo pendiente." },
 ];
 
-/* meses: a qué edad toca cada dosis. precio: por dosis */
 export type Vacuna = { id: string; etapa: EtapaId; nombre: string; protege: string; meses: number[]; cuando: string; precio: number };
 export const VACUNAS: Vacuna[] = [
   { id: "bcg", etapa: "rn", nombre: "BCG", protege: "Formas graves de tuberculosis", meses: [0], cuando: "Al nacer", precio: 175 },
@@ -125,12 +110,9 @@ export const VACUNAS: Vacuna[] = [
 ];
 export const vacunaPor = (id: string) => VACUNAS.find((v) => v.id === id)!;
 
-/* cada dosis por separado, para el carné */
 export type Dosis = { clave: string; vacuna: Vacuna; mes: number; numero: number; de: number };
 export const DOSIS: Dosis[] = VACUNAS.flatMap((v) => v.meses.map((mes, i) => ({ clave: `${v.id}-${i + 1}`, vacuna: v, mes, numero: i + 1, de: v.meses.length })));
 export const nombreDosis = (d: Dosis) => (d.de > 1 ? `${d.vacuna.nombre}, dosis ${d.numero} de ${d.de}` : d.vacuna.nombre);
-
-/* ---------------- pediatras y motivos ---------------- */
 
 export const PEDIATRAS = [
   { id: "morales", nombre: "Dra. Sofía Morales", area: "Pediatría general y recién nacidos", atiende: "Control del bebé, lactancia y primeros alimentos", foto: foto("1758691462651-611d730c5272", 900) },
@@ -149,9 +131,6 @@ export const MOTIVOS: { id: MotivoId; nombre: string; detalle: string; precio: n
 export const motivoPor = (id: MotivoId) => MOTIVOS.find((m) => m.id === id)!;
 export const totalCita = (motivo: MotivoId, vacunas: string[]) => motivoPor(motivo).precio + vacunas.reduce((s, id) => s + vacunaPor(id).precio, 0);
 
-/* ---------------- citas, carné y horarios ---------------- */
-
-/* desde dónde se apartó la cita en el sitio */
 export type Origen = "inicio" | "portal";
 export const ESTADOS = ["Confirmada", "En sala", "En consulta", "Atendida"] as const;
 export type EstadoCita = (typeof ESTADOS)[number];
@@ -160,14 +139,12 @@ export type Cita = {
   vacunas: string[]; nota: string; estado: EstadoCita; origen?: Origen;
 };
 export type Aplicada = { clave: string; fecha: string; lote: string; pediatraId: string };
-/* familia: los niños cuyo carné se ve en el Portal Padres de este teléfono */
 export type Paciente = { id: string; nombre: string; nacimiento: string; tutor: string; telefono: string; aplicadas: Aplicada[]; familia?: boolean };
 
 type Estado = { creado: string; citas: Cita[]; pacientes: Paciente[]; cerrados: Record<string, string[]> };
 
 export const claveDia = (pediatraId: string, fecha: string) => `${pediatraId}|${fecha}`;
 
-/* el carné de ejemplo: todas las dosis de su edad, menos las que se dejan pendientes */
 function carne(nacimiento: string, faltan: string[] = []): Aplicada[] {
   const meses = mesesDe(nacimiento);
   return DOSIS.filter((d) => d.mes <= meses && !faltan.includes(d.clave) && d.vacuna.id !== "menin" && d.vacuna.id !== "flu-a").map((d, i) => {
@@ -222,7 +199,6 @@ export type NuevaCita = {
   nino: string; meses: number; tutor: string; telefono: string; origen: Origen;
 };
 
-/* las citas son del día: si lo guardado es de otro día, se empieza de nuevo */
 function leerGuardado(texto: string | null) {
   try {
     const g = texto ? (JSON.parse(texto) as Estado) : null;
@@ -238,7 +214,6 @@ export function useClinicaPediatrica() {
       const g = leerGuardado(localStorage.getItem(CLAVE));
       if (g) return g;
     } catch {
-      /* sin almacenamiento, se trabaja en memoria */
     }
     return inicial();
   });
@@ -246,10 +221,8 @@ export function useClinicaPediatrica() {
     try {
       localStorage.setItem(CLAVE, JSON.stringify(e));
     } catch {
-      /* nada */
     }
   }, [e]);
-  /* si el sitio está abierto en otra pestaña, los cambios llegan solos */
   useEffect(() => {
     const llega = (ev: StorageEvent) => {
       if (ev.key !== CLAVE) return;
@@ -260,7 +233,6 @@ export function useClinicaPediatrica() {
     return () => removeEventListener("storage", llega);
   }, []);
 
-  /* crea la cita (y la ficha del niño si es nuevo) y devuelve su número */
   function agendar(n: NuevaCita) {
     const limpio = (t: string) => t.trim().toLocaleLowerCase("es");
     const digitos = (t: string) => t.replace(/\D/g, "");
@@ -295,7 +267,6 @@ export const citaEn = (clinica: Clinica, pediatraId: string, fecha: string, hora
 export const estaLibre = (clinica: Clinica, pediatraId: string, fecha: string, hora: string) =>
   !yaPaso(fecha, hora) && !citaEn(clinica, pediatraId, fecha, hora) && !clinica.cerrados[claveDia(pediatraId, fecha)]?.includes(hora);
 
-/* meningococo e influenza anual dependen de indicación: no cuentan como atraso */
 export const aCriterio = (d: Dosis) => d.vacuna.id === "menin" || d.vacuna.id === "flu-a";
 export function resumenCarne(p: Paciente) {
   const meses = mesesDe(p.nacimiento);
@@ -304,17 +275,13 @@ export function resumenCarne(p: Paciente) {
   return { meses, total: deSuEdad.length, puestas: deSuEdad.length - faltan.length, faltan, pendientes: faltan.length };
 }
 
-/* ---------------- formulario de cita ---------------- */
-
 export type CampoCita = "hora" | "nino" | "edad" | "tutor" | "telefono";
 export type Unidad = "meses" | "años";
-/* null si la edad no sirve (vacía, con decimales o de más de 18 años) */
 export function mesesDeEdad(edad: string, unidad: Unidad) {
   const n = Number(edad);
   const meses = unidad === "años" ? n * 12 : n;
   return edad.trim() !== "" && Number.isInteger(n) && n >= 0 && meses <= 216 ? meses : null;
 }
-/* lo primero que falta para confirmar */
 export function faltaEnCita(d: { fecha: string; hora: string; nino: string; edad: string; unidad: Unidad; tutor: string; telefono: string }): [CampoCita, string] | null {
   if (!d.fecha || !d.hora) return ["hora", "Elija una hora disponible."];
   if (d.nino.trim().length < 3) return ["nino", "Escriba el nombre del niño o la niña."];
@@ -341,5 +308,4 @@ export function mensajeDeCita(c: Cita, paciente: Paciente | undefined) {
 
 export const enlaceWhatsApp = (texto: string) => `https://wa.me/?text=${encodeURIComponent(texto)}`;
 
-/* número de la línea de emergencias de la clínica (inventado: se cambia por el real) */
 export const TEL_EMERGENCIAS = "2200 0000";

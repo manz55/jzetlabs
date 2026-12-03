@@ -66,7 +66,7 @@ export function Nav({ vista, avisos, alVista, alSeccion, alCotizar }: { vista: V
     });
 
   return (
-    <header ref={barra} className="sticky top-0 z-40 border-b border-[#E4DDD3] bg-[#FAF8F5]/95 backdrop-blur">
+    <header ref={barra} className="sticky top-0 z-30 border-b border-[#E4DDD3] bg-[#FAF8F5]/95 backdrop-blur">
       <div className={`${ancho} !max-w-[88rem] flex h-[4.5rem] items-center justify-between gap-3 ${portada ? "" : "lg:grid lg:grid-cols-[1fr_auto_1fr]"}`}>
         <button type="button" onClick={elegir(() => alVista("renta"))} aria-label="Casa Imperial, ir al inicio" className="shrink-0 justify-self-start text-left">
           <Logo />

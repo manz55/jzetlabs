@@ -1,7 +1,3 @@
-/*
- * Base de datos de la consultora: sus clientas (con todo lo que sabe de cada una) y, si es jefa de equipo,
- * las consultoras que vende con ella. Todo se puede agregar y cambiar a su gusto.
- */
 import { useState } from "react";
 import { Phone, Plus, Search, Trash2, UserPlus } from "lucide-react";
 import { HISTORIAL_EJ, LINEA, MESES, TINTA, VACIO, VINO, nuevoId, qz, telTexto, totalDe, useEquipo, type Perfil } from "./datos";

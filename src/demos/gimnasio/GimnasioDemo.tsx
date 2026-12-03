@@ -1,11 +1,5 @@
-/*
- * Demo: IronPeak Performance Club (gimnasio inventado, fotos de Unsplash). Tres vistas en la misma
- * dirección que comparten datos en vivo: Planes y Clases, Pase de Socio (#pase) y Panel Recepción
- * (#recepcion). El enlace de cobro (?socio=1002#pagar) abre la pasarela de ese socio.
- * De lo compartido entre demos solo usa la banda superior.
- */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { irA } from "./animar";
 import { accesoDe, useClub, type PlanId } from "./datos";
 import { Inicio } from "./Inicio";
@@ -17,7 +11,6 @@ import { Pie } from "./Pie";
 
 const LETRAS = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
 
-/* van en la capa base para que las clases de cada pieza puedan cambiarlas */
 const ESTILOS = `
 @layer base {
   .ip { font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; font-size: 1rem; line-height: 1.6; font-variant-numeric: lining-nums tabular-nums; }
@@ -26,7 +19,6 @@ const ESTILOS = `
 }
 `;
 
-/* "#socio" es el enlace de la versión anterior */
 const leer = (): Vista => (location.hash === "#recepcion" ? "recepcion" : ["#pase", "#pagar", "#socio"].includes(location.hash) ? "pase" : "planes");
 
 const TITULOS: Record<Vista, string> = {
@@ -42,9 +34,7 @@ export default function GimnasioDemo() {
   const [pagando, setPagando] = useState(() => location.hash === "#pagar" && club.socios.some((s) => s.id === socioId));
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [alta, setAlta] = useState<PlanId | null>(null);
-  /* sección de la portada a la que hay que bajar cuando ya esté pintada */
   const destino = useRef(SECCIONES.find((s) => `#${s.id}` === location.hash)?.id ?? "");
-  /* si el número del enlace no existe, se muestra el socio de siempre */
   const socio = club.socios.find((s) => s.id === socioId) ?? club.socios.find((s) => s.id === 1001)!;
 
   useLayoutEffect(() => {
@@ -55,7 +45,6 @@ export default function GimnasioDemo() {
     document.head.appendChild(l);
   }, []);
 
-  /* cada vista empieza arriba, también al volver atrás */
   useLayoutEffect(() => {
     const antes = history.scrollRestoration;
     history.scrollRestoration = "manual";
@@ -134,6 +123,7 @@ export default function GimnasioDemo() {
           {vista === "recepcion" && <Panel club={club} filtro={filtro} alFiltrar={setFiltro} alVer={verPase} />}
         </main>
 
+        {vista !== "recepcion" && <CierreJzet demo="gimnasio" />}
         <Pie />
 
         {alta && <Inscripcion club={club} planInicial={alta} alCerrar={() => setAlta(null)} alListo={setSocioId} alPase={() => ir("pase")} />}

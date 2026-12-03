@@ -1,8 +1,3 @@
-/*
- * Barra fija, según la vista. En la portada: logotipo, las tres vistas, las secciones (en el orden
- * en que aparecen) e "Inscribirme hoy". En el pase y en recepción: logotipo, las vistas al centro y
- * un aviso discreto de dónde se está. En pantallas angostas las vistas van en el menú.
- */
 import { useEffect, useRef, useState } from "react";
 import { CalendarCheck, CircleCheck, CircleX, ClipboardList, Clock3, MapPin, Menu, QrCode, X } from "lucide-react";
 import type { Acceso } from "./datos";
@@ -23,7 +18,6 @@ export const SECCIONES = [
   { id: "ubicacion", nombre: "Ubicación" },
 ];
 
-/* el aviso de la derecha; en celulares angostos se oculta la primera palabra ("corte") */
 const SOCIO: Record<Acceso, { antes: string; texto: string; corte: string; icono: typeof MapPin; clase: string }> = {
   activo: { antes: "Socio ", texto: "activo", corte: "max-[389px]:hidden", icono: CircleCheck, clase: "bg-green-50 text-green-900" },
   tolerancia: { antes: "Con ", texto: "tolerancia", corte: "max-[389px]:hidden", icono: Clock3, clase: "bg-amber-50 text-amber-900" },
@@ -34,7 +28,6 @@ const SEDE = { antes: "Sede ", texto: "Zona 14", corte: "max-[359px]:hidden", ic
 export function Nav({ vista, acceso, alVista, alSeccion, alInscribirme }: { vista: Vista; acceso: Acceso; alVista: (v: Vista) => void; alSeccion: (id: string) => void; alInscribirme: () => void }) {
   const [abierto, setAbierto] = useState(false);
   const portada = vista === "planes";
-  /* sin secciones ni botón, las vistas caben desde una pantalla más angosta */
   const ancha = portada ? "(min-width: 1180px)" : "(min-width: 860px)";
   const aviso = vista === "recepcion" ? SEDE : SOCIO[acceso];
   const Aviso = aviso.icono;
@@ -52,7 +45,6 @@ export function Nav({ vista, acceso, alVista, alSeccion, alInscribirme }: { vist
     const fuera = (e: PointerEvent) => {
       if (!barra.current?.contains(e.target as Node)) setAbierto(false);
     };
-    /* al agrandar la ventana el menú deja de hacer falta */
     const medida = matchMedia(ancha);
     const crecio = () => medida.matches && setAbierto(false);
     addEventListener("keydown", tecla);
@@ -71,16 +63,16 @@ export function Nav({ vista, acceso, alVista, alSeccion, alInscribirme }: { vist
   };
 
   const vistas = (iconos: string) => (
-    <nav aria-label="Vistas" className="flex gap-1 rounded-xl bg-slate-100 p-1">
+    <nav aria-label="Vistas" className="flex gap-1 rounded-full bg-slate-100 p-1.5">
       {VISTAS.map(({ id, nombre, icono: Icono }) => (
         <button
           key={id}
           type="button"
           aria-current={vista === id ? "page" : undefined}
           onClick={elegir(() => alVista(id))}
-          className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-[0.84rem] font-bold transition ${vista === id ? "bg-[#0F172A] text-white" : "text-slate-600 hover:bg-white hover:text-[#0F172A]"}`}
+          className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[0.84rem] font-bold transition ${vista === id ? "bg-[#0F172A] text-white" : "text-slate-600 hover:bg-white hover:text-[#0F172A]"}`}
         >
-          <Icono size={16} aria-hidden className={iconos} />
+          <Icono size={16} strokeWidth={1.5} aria-hidden className={iconos} />
           {nombre}
         </button>
       ))}
@@ -108,7 +100,7 @@ export function Nav({ vista, acceso, alVista, alSeccion, alInscribirme }: { vist
   );
 
   return (
-    <header ref={barra} className="sticky top-0 z-40 border-b border-slate-200 bg-white">
+    <header ref={barra} className="sticky top-0 z-30 border-b border-slate-200 bg-white">
       {portada ? (
         <div className="mx-auto flex h-[4.5rem] w-full max-w-[90rem] items-center justify-between gap-2 px-3 sm:px-6">
           {logo}

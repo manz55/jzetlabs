@@ -1,20 +1,5 @@
 import { useState } from "react";
-import {
-  ArrowRight,
-  Building2,
-  Check,
-  CheckCircle2,
-  CreditCard,
-  FileText,
-  Landmark,
-  MapPin,
-  Package,
-  Phone,
-  RefreshCw,
-  ShieldCheck,
-  Truck,
-  X,
-} from "lucide-react";
+import { Building2, Check, CheckCircle2, CreditCard, FileText, Landmark, MapPin, Package, Phone, RefreshCw, ShieldCheck, Truck, X } from "lucide-react";
 import { RUTAS, qz, type DistStore, type EstadoOrden, type Factura } from "./datos";
 
 const PASOS_RUTA: { id: EstadoOrden; paso: string }[] = [
@@ -166,7 +151,6 @@ export function PortalTiendas({
                   className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[#1E3A8A] px-4 text-sm font-bold text-white"
                 >
                   Ir al Catálogo Mayorista
-                  <ArrowRight size={15} aria-hidden />
                 </button>
               </div>
             ) : (

@@ -1,7 +1,3 @@
-/*
- * Pase de Socio: el carné siempre a la vista y, al lado, tres apartados para no amontonar:
- * rutina y clases, progreso, y datos y pagos. Los tres quedan montados para no perder lo escrito.
- */
 import { useState } from "react";
 import { Dumbbell, TrendingUp, UserRound } from "lucide-react";
 import { grupoDe, type Club, type Socio } from "./datos";

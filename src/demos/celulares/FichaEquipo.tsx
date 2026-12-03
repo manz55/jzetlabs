@@ -1,4 +1,3 @@
-/* Ficha técnica de un teléfono: color, capacidad, cuotas, especificaciones y contenido de la caja. */
 import { useState } from "react";
 import { ArrowLeftRight, Check, Package, Plus, ShieldCheck, ShoppingBag } from "lucide-react";
 import { Cifra } from "./Cifra";

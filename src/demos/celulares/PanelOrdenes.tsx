@@ -1,4 +1,3 @@
-/* Órdenes de venta: desglose completo, avance Pendiente → Confirmada → Entregada y WhatsApp. */
 import { useRef, useState } from "react";
 import { Check, MessageCircle } from "lucide-react";
 import { useEscalonado } from "./animar";

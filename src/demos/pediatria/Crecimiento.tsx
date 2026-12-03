@@ -1,6 +1,5 @@
-/* Calculadora de percentil: edad en meses, peso en libras y estatura en centímetros. */
 import { useState } from "react";
-import { ArrowRight, CircleCheck, Info } from "lucide-react";
+import { CircleCheck, Info } from "lucide-react";
 import { FOTOS, edadTexto } from "./datos";
 import { Foto } from "./Marca";
 import { KG_POR_LB, medirPeso, medirTalla, textoPercentil, type Medida, type Sexo } from "./percentil";
@@ -74,7 +73,7 @@ export function Crecimiento({ alAgendar }: { alAgendar: (meses: number) => void 
                 <Barra nombre="Peso" medida={peso} rango={`${(peso.desde / KG_POR_LB).toFixed(1)} a ${(peso.hasta / KG_POR_LB).toFixed(1)} lb`} />
                 <Barra nombre="Estatura" medida={talla} rango={`${talla.desde.toFixed(1)} a ${talla.hasta.toFixed(1)} cm`} />
                 <button type="button" className="pa-btn pa-cita pa-lleno" onClick={() => alAgendar(Math.floor(m))}>
-                  Agendar control de niño sano <ArrowRight size={18} aria-hidden />
+                  Agendar control de niño sano
                 </button>
                 <p className="pa-referencia">Referencia: patrones de crecimiento infantil de la OMS. Es una orientación y no sustituye la evaluación del pediatra.</p>
               </>

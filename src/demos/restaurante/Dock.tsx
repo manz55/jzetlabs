@@ -1,8 +1,3 @@
-/*
- * El dock del pedido: una barra abajo con los platillos y el total. Desde ahí sube la hoja
- * para revisar, dejar los datos y mandarlo por WhatsApp. La orden queda registrada al
- * instante en cocina y en "Mi Pedido".
- */
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { animate } from "animejs";
 import { Bike, Check, ChevronUp, MessageCircle, ShoppingBag, Trash2 } from "lucide-react";

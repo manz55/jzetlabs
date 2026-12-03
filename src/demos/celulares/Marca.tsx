@@ -1,4 +1,3 @@
-/* Piezas fijas de la marca: logotipo (solo letras y un cuadro en CSS), foto con respaldo y pie de página. */
 import { useState } from "react";
 import { Clock, CreditCard, MapPin, ShieldCheck } from "lucide-react";
 import { whatsappLink } from "@/data/site";
@@ -15,7 +14,6 @@ export function Logo() {
   );
 }
 
-/* si la foto no carga, queda el bloque gris y no un icono roto */
 export function Foto({ src, alt, className = "", prioridad = false }: { src: string; alt: string; className?: string; prioridad?: boolean }) {
   const [fallo, setFallo] = useState<string | null>(null);
   return (

@@ -1,8 +1,3 @@
-/*
- * Movimiento de la demo (anime.js): el cambio de vista, la entrada escalonada del catálogo,
- * las cifras que cuentan y el avance de la línea de tiempo.
- * Si la persona pidió menos movimiento, todo cambia al instante.
- */
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { animate, stagger } from "animejs";
 
@@ -12,13 +7,11 @@ export function irA(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: sinMovimiento() ? "instant" : "smooth", block: "start" });
 }
 
-/* la vista nueva entra subiendo y apareciendo */
 export function useVista(ref: RefObject<HTMLElement | null>, vista: string) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || sinMovimiento()) return;
     const a = animate(el, { opacity: [0, 1], translateY: [18, 0], duration: 460, ease: "outCubic" });
-    /* seguro: si el navegador frena los cuadros, nada se queda invisible */
     const seguro = window.setTimeout(() => a.complete(), 900);
     return () => {
       window.clearTimeout(seguro);
@@ -27,7 +20,6 @@ export function useVista(ref: RefObject<HTMLElement | null>, vista: string) {
   }, [ref, vista]);
 }
 
-/* true mientras la clave nueva todavía "se está cargando" (también la primera vez) */
 export function useCarga(clave: string, ms: number) {
   const [lista, setLista] = useState("");
   useEffect(() => {
@@ -37,7 +29,6 @@ export function useCarga(clave: string, ms: number) {
   return lista !== clave;
 }
 
-/* anima los hijos con data-entra cada vez que cambia "clave" y ya están pintados */
 export function useEscalonado(ref: RefObject<HTMLElement | null>, clave: string, listo: boolean) {
   useLayoutEffect(() => {
     if (!listo || sinMovimiento()) return;
@@ -52,10 +43,6 @@ export function useEscalonado(ref: RefObject<HTMLElement | null>, clave: string,
   }, [ref, clave, listo]);
 }
 
-/*
- * Cuenta desde la cifra que se ve hasta la nueva. El elemento debe tener como único hijo
- * el texto formato(valor), y "formato" debe ser una función fija.
- */
 export function useCifra(ref: RefObject<HTMLElement | null>, valor: number, formato: (n: number) => string, desde: number) {
   const actual = useRef(desde);
   useLayoutEffect(() => {
@@ -83,10 +70,6 @@ export function useCifra(ref: RefObject<HTMLElement | null>, valor: number, form
   }, [ref, valor, formato]);
 }
 
-/*
- * Línea de tiempo: la variable --av va de 0 a 4 (un tramo por unidad). Al cambiar de orden
- * se llena desde cero; al avanzar de etapa, desde donde estaba.
- */
 export function useLinea(ref: RefObject<HTMLElement | null>, orden: string, avance: number) {
   const antes = useRef({ orden: "", valor: 0 });
   useLayoutEffect(() => {
@@ -122,7 +105,6 @@ export function useLinea(ref: RefObject<HTMLElement | null>, orden: string, avan
   }, [ref, orden, avance]);
 }
 
-/* cada [data-ver] entra la primera vez que asoma en pantalla; los que llegan juntos, escalonados */
 export function useAlVer(ref: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const fichas = [...(ref.current?.querySelectorAll<HTMLElement>("[data-ver]") ?? [])];
@@ -152,7 +134,6 @@ export function useAlVer(ref: RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
-/* la línea del proceso se dibuja cuando la lista aparece en pantalla (--av de 0 a "tramos") */
 export function useTramos(ref: RefObject<HTMLElement | null>, tramos: number) {
   useLayoutEffect(() => {
     const el = ref.current;

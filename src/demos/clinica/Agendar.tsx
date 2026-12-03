@@ -1,7 +1,3 @@
-/*
- * Agenda en vista dividida: a la izquierda se elige; a la derecha, una tarjeta que acompaña
- * al bajar calcula el total, confirma la cita y prepara el mensaje de WhatsApp.
- */
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowDown, CalendarCheck, Check, CircleAlert, MessageCircle } from "lucide-react";
 import { irA, useCifra } from "../hotel/animar";
@@ -11,7 +7,6 @@ import {
   type Cita, type Clinica,
 } from "./datos";
 
-/* lo que otra sección pide agendar; "vez" cambia en cada pedido */
 export type Pedido = { tratamientoId: string; doctorId?: string; fecha?: string; hora?: string; planId?: string; nombre?: string; vez: number };
 
 export function Agendar({ clinica, pedido }: { clinica: Clinica; pedido: Pedido }) {
@@ -27,7 +22,6 @@ export function Agendar({ clinica, pedido }: { clinica: Clinica; pedido: Pedido 
   const [aviso, setAviso] = useState("");
   const [confirmadaId, setConfirmada] = useState<string | null>(null);
 
-  // llega un pedido desde el catálogo, un especialista o el plan de tratamiento
   const [vez, setVez] = useState(pedido.vez);
   if (vez !== pedido.vez) {
     setVez(pedido.vez);
@@ -46,7 +40,6 @@ export function Agendar({ clinica, pedido }: { clinica: Clinica; pedido: Pedido 
   const elegibles = ODONTOLOGOS.filter((o) => o.atiende.includes(tratamiento.especialidad));
   const dias = proximosDias();
   const libresDe = (doc: string, fecha: string) => bloques(clinica.citas, fecha, doc, minutos).filter((b) => b.libre);
-  // sin elección propia, se propone quien tenga espacio en la fecha pedida
   const doctor =
     elegibles.find((o) => o.id === doctorElegido) ??
     elegibles.find((o) => fechaElegida && libresDe(o.id, fechaElegida).some((b) => !horaElegida || b.hora === horaElegida)) ??
@@ -58,7 +51,6 @@ export function Agendar({ clinica, pedido }: { clinica: Clinica; pedido: Pedido 
   const total = totalDe(clinica.precios, tratamiento.id, complementos);
   const confirmada = clinica.citas.find((c) => c.id === confirmadaId) ?? null;
 
-  /* cualquier cambio vuelve de la confirmación al resumen */
   function elegir(cambio: () => void) {
     cambio();
     setConfirmada(null);
@@ -83,7 +75,6 @@ export function Agendar({ clinica, pedido }: { clinica: Clinica; pedido: Pedido 
     setConfirmada(cita.id);
     setHora("");
     setAviso("");
-    // en celular la tarjeta queda abajo: se lleva a la vista
     if (window.matchMedia("(max-width: 959px)").matches) setTimeout(() => irA("vv-tarjeta"), 50);
   }
 
@@ -94,7 +85,6 @@ export function Agendar({ clinica, pedido }: { clinica: Clinica; pedido: Pedido 
     irA("agendar");
   }
 
-  /* barra compacta en celular: visible mientras se agenda y la tarjeta aún no se ve */
   const seccion = useRef<HTMLElement>(null);
   const tarjeta = useRef<HTMLElement>(null);
   const [enSeccion, setEnSeccion] = useState(false);

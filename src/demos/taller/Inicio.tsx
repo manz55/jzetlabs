@@ -1,9 +1,5 @@
-/*
- * Vista "Taller y Auxilio". Primero lo que se entiende en 5 segundos (quiénes son, qué carros,
- * qué repuestos y por qué confiar) y debajo las herramientas, reseñas y ubicación.
- */
 import { useRef, useState, type CSSProperties } from "react";
-import { Activity, ArrowRight, BadgeCheck, Camera, CarFront, CircleCheck, Clock, Crosshair, Disc3, Gauge, KeyRound, MapPin, OctagonAlert, PackageCheck, Phone, ScanLine, ShieldCheck, Snowflake, Star, Thermometer, TriangleAlert, Truck, UserRound, Vibrate, Wrench } from "lucide-react";
+import { Activity, BadgeCheck, Camera, CarFront, CircleCheck, Clock, Crosshair, Disc3, Gauge, KeyRound, MapPin, OctagonAlert, PackageCheck, Phone, ScanLine, ShieldCheck, Snowflake, Star, Thermometer, TriangleAlert, Truck, UserRound, Vibrate, Wrench } from "lucide-react";
 import { useAlVer, useCarga, useEscalonado, useTramos } from "./animar";
 import { Cifra } from "./Piezas";
 import { FILTROS, FOTOS, HORARIOS, RIESGOS, SEDES, SERVICIOS, SINTOMAS, TIPOS, foto, qz, type FallaId, type Filtro, type SintomaId, type Tipo } from "./datos";
@@ -49,7 +45,6 @@ const RESENAS = [
   { nombre: "Lucía Monterroso", carro: "Honda Fit", texto: "Se me quedó sin batería en la Aguilar Batres. Mandé mi ubicación y llegaron a pasarme corriente." },
 ];
 
-/* formatos fijos para las cifras que cuentan */
 const conMas = (n: number) => `+${n}`;
 const entero = (n: number) => String(n);
 
@@ -86,7 +81,7 @@ export function Inicio({
             <h1 data-entra>Mecánica general, diagnóstico electrónico y frenos con precio aprobado antes de tocar su carro.</h1>
             <div className="at-botones" data-entra>
               <button type="button" className="at-btn at-naranja at-grande" onClick={() => alAgendar("km5")}>
-                Agendar servicio <ArrowRight size={19} aria-hidden />
+                Agendar servicio
               </button>
               <button type="button" className="at-btn at-rojo at-grande" onClick={() => alAuxilio("grua")}>
                 <Truck size={20} aria-hidden /> Pedir grúa 24/7
@@ -369,7 +364,7 @@ function Triaje({ tipo, alAgendar, alAuxilio }: { tipo: Tipo; alAgendar: (servic
             </dl>
             <div className="at-botones" data-entra>
               <button type="button" className="at-btn at-naranja" onClick={() => alAgendar(`sintoma-${s.id}`)}>
-                Agendar ingreso <ArrowRight size={18} aria-hidden />
+                Agendar ingreso
               </button>
               {s.riesgo === "detener" && (
                 <button type="button" className="at-btn at-rojo" onClick={() => alAuxilio(s.falla ?? "grua")}>

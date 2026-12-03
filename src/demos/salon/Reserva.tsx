@@ -1,9 +1,5 @@
-/*
- * La cita: la barra flotante que aparece al elegir servicios y la hoja donde se escoge
- * sucursal, especialista, día y hora. Al confirmar, la cita llega al Panel Salón.
- */
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, CalendarCheck, Check, MessageCircle, X } from "lucide-react";
+import { CalendarCheck, Check, MessageCircle, X } from "lucide-react";
 import {
   SERVICIOS, SUCURSALES, dia, diaCorto, duraDe, especialistas, estilista, fechaLarga, hora12, horasLibres, llevaPelo, mesCorto, nombresDe, numeroDia, qz, sucursal, tiempo, totalDe, whatsapp,
   type Atelier, type Cita, type ServicioId, type SucId,
@@ -33,7 +29,7 @@ export function Dock({ elegidos, suc, alSuc, alElegirHora, alVaciar }: { elegido
         ))}
       </div>
       <button type="button" className="al-btn al-terra al-dock-seguir" onClick={alElegirHora}>
-        Elegir especialista y hora <ArrowRight size={17} aria-hidden />
+        Elegir especialista y hora
       </button>
     </aside>
   );

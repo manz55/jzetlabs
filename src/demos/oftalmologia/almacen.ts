@@ -56,7 +56,6 @@ export function cambiar(fn: (c: Clinica) => Clinica) {
   try {
     localStorage.setItem(CLAVE, JSON.stringify(estado));
   } catch {
-    // sin almacenamiento (modo privado) la demo sigue en memoria
   }
   oyentes.forEach((f) => f());
 }

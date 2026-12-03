@@ -1,9 +1,5 @@
-/*
- * Vista "Arma tu Outfit": una prenda de arriba, un pantalón y un accesorio.
- * Con las tres elegidas (y su talla) el 15% se aplica solo y pasa a la orden como combo.
- */
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Ruler, ShoppingBag } from "lucide-react";
+import { Check, Ruler, ShoppingBag } from "lucide-react";
 import { Cifra, Foto, Tallas } from "./Piezas";
 import {
   PRODUCTOS, libres, nombreTalla, precioCombo, productoDe, qz, tallasDe,
@@ -30,7 +26,6 @@ type Props = {
 export function Outfit({ v, eleccion, alElegir, alPasar, alGuia }: Props) {
   const { estado } = v;
   const [aviso, setAviso] = useState("");
-  /* la barra del celular se quita cuando el resumen ya está a la vista */
   const resumen = useRef<HTMLElement>(null);
   const [enResumen, setEnResumen] = useState(false);
   useEffect(() => {
@@ -62,7 +57,6 @@ export function Outfit({ v, eleccion, alElegir, alPasar, alGuia }: Props) {
   function escoger(paso: Paso, p: Producto) {
     setAviso("");
     const antes = eleccion[paso];
-    /* conserva la talla al cambiar de prenda, si la nueva la tiene */
     const unica = tallasDe(p)[0] === "U";
     const talla: Talla | null = unica ? "U" : antes?.talla && libres(estado, p.id, antes.talla) > 0 ? antes.talla : null;
     alElegir({ ...eleccion, [paso]: { id: p.id, talla } });
@@ -166,7 +160,6 @@ export function Outfit({ v, eleccion, alElegir, alPasar, alGuia }: Props) {
         </aside>
       </div>
 
-      {/* en el celular, el total acompaña mientras se elige */}
       <div className="vx-barra vx-oscuro" hidden={enResumen}>
         <div>
           <small>{completo ? `Ahorras ${qz(combo.ahorro)}` : `${listas.length} de 3 piezas`}</small>
@@ -178,7 +171,7 @@ export function Outfit({ v, eleccion, alElegir, alPasar, alGuia }: Props) {
           </button>
         ) : (
           <button type="button" className="vx-btn vx-blanco" onClick={() => document.getElementById("vx-resumen")?.scrollIntoView({ block: "start" })}>
-            Ver resumen <ArrowRight size={16} aria-hidden />
+            Ver resumen
           </button>
         )}
       </div>

@@ -1,4 +1,3 @@
-/* Pie: horarios, sedes y crédito. */
 import { HORARIO, SEDES, mapa } from "./datos";
 import { ANCHO, Logo } from "./Piezas";
 

@@ -1,4 +1,3 @@
-/* Estándares del laboratorio técnico y tarifario con filtro por marca. */
 import { useRef, useState } from "react";
 import { BadgeCheck, Cpu, LockKeyhole, ShieldCheck } from "lucide-react";
 import { useEscalonado } from "./animar";
@@ -23,7 +22,6 @@ export function Laboratorio() {
   const [marca, setMarca] = useState<Marca | "Todas">("Todas");
   const tarjetas = useRef<HTMLUListElement>(null);
   const filas = useRef<HTMLTableSectionElement>(null);
-  /* entran en orden solo la primera vez que se ven */
   useEscalonado(tarjetas, "estandares", 40);
   useEscalonado(filas, "tarifas", 40);
   const marcas = marca === "Todas" ? MARCAS : [marca];

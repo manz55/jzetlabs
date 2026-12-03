@@ -84,7 +84,7 @@ function Fila({ clinica, cita, alEstado }: { clinica: ClinicaViva; cita: Cita; a
 
 function FilaBloqueada({ clinica, bloqueo }: { clinica: ClinicaViva; bloqueo: Horario }) {
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-l-4 border-l-[#C2410C] bg-[#FFF7ED] py-3 pl-4 pr-5 md:grid-cols-[5rem_minmax(0,1fr)_11.5rem]">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 bg-[#FFF7ED] px-5 py-3 md:grid-cols-[5rem_minmax(0,1fr)_11.5rem]">
       <Momento horario={bloqueo} />
       <p className="flex min-w-0 items-center gap-2 text-sm font-extrabold text-[#9A3412]">
         <Ban size={16} aria-hidden className="shrink-0" /> Bloqueado por cirugía / emergencia

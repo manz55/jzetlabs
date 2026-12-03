@@ -1,4 +1,3 @@
-/* Piezas que comparten las vistas: logo de letras, ventana, contador y cifra animada. */
 import { useEffect, useRef, type ReactNode } from "react";
 import { Minus, Plus, X } from "lucide-react";
 import { useCifra } from "./animar";
@@ -12,7 +11,6 @@ export function Logo() {
   );
 }
 
-/* Ventana con <dialog>: en el celular sube desde abajo; en compu aparece al centro. */
 export function Ventana({ abierta, alCerrar, titulo, nota, children, pie }: { abierta: boolean; alCerrar: () => void; titulo: string; nota?: string; children: ReactNode; pie?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const cuerpo = useRef<HTMLDivElement>(null);
@@ -70,11 +68,9 @@ export function Contador({ valor, alCambiar, que, min = 0, max = 20 }: { valor: 
   );
 }
 
-/* el total cuenta desde la cifra anterior hasta la nueva */
 export function Total({ valor, className }: { valor: number; className?: string }) {
   const ref = useRef<HTMLElement>(null);
   useCifra(ref, valor, qz);
-  /* el texto lo maneja la animación; React solo pone el primero */
   const primero = useRef(qz(valor));
   return (
     <strong ref={ref} className={className}>

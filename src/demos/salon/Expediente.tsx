@@ -1,7 +1,3 @@
-/*
- * Vista "Expediente Capilar": lo que ve la clienta. Su próximo retoque, sus citas y la ficha
- * técnica de colorimetría de cada visita. Lo que el salón guarda en el panel aparece aquí.
- */
 import { useRef, useState } from "react";
 import { CalendarClock, CalendarPlus, MessageCircle } from "lucide-react";
 import { useEscalonado } from "./animar";
@@ -16,7 +12,6 @@ export function Expediente({ atelier, clienta, alElegir, alAgendar }: { atelier:
   const suyas = atelier.citas.filter((c) => c.clienta === ficha.id && c.estado !== "cancelada");
   const proximas = suyas.filter((c) => c.estado !== "completada" && faltan(c.fecha) >= 0).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
   const formulas = suyas.filter((c) => c.formula).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
-  /* la vigente es la última ya aplicada; las de citas futuras solo están preparadas */
   const vigente = formulas.find((c) => faltan(c.fecha) <= 0)?.id;
   const retoque = retoqueDe(atelier.citas, ficha.id);
   const caja = useRef<HTMLDivElement>(null);

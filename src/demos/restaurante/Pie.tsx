@@ -1,4 +1,3 @@
-/* Pie en carbón: horarios, dirección, cobertura a domicilio y crédito. */
 import { Bike, Clock, MapPin } from "lucide-react";
 import { Logo } from "./Piezas";
 import { CIUDAD, DIRECCION, ENVIOS, HORARIOS, MAPA, qz } from "./datos";

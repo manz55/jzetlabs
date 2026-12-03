@@ -1,8 +1,3 @@
-/*
- * Cambiar de demo sin abrir otra página.
- * Cada demo sigue teniendo su propia dirección (/demos/clinica/, etc.) para compartir el link,
- * pero al tocar otra demo en la barra de arriba solo cambia lo de abajo, con una transición suave.
- */
 import type { ComponentType } from "react";
 
 type Demo = { titulo: string; carga: () => Promise<{ default: ComponentType }> };
@@ -46,7 +41,6 @@ export function registrar(ruta: string, C: ComponentType, fn: Mostrar) {
   mostrar = fn;
 }
 
-/* Trae el código de una demo antes de que la toquen, para que el cambio sea inmediato */
 export function precargar(href: string) {
   const ruta = normalizar(new URL(href, location.href).pathname);
   const d = RUTAS[ruta];
@@ -56,7 +50,6 @@ export function precargar(href: string) {
     .catch(() => {});
 }
 
-/* Cambia a otra demo. Devuelve false si no la conoce (entonces el link abre normal). */
 export function irADemo(href: string, empujar = true) {
   const url = new URL(href, location.href);
   const ruta = normalizar(url.pathname);

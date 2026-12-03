@@ -22,7 +22,6 @@ export function useEscalonado(ref: RefObject<HTMLElement | null>, clave: string,
     const piezas = ref.current?.querySelectorAll<HTMLElement>("[data-entra]");
     if (!piezas?.length) return;
     const entrada = animate(piezas, { opacity: [0, 1], translateY: [18, 0], delay: stagger(60), duration: 440, ease: "outCubic" });
-    // si el navegador frena los cuadros (pestaña en segundo plano), nada debe quedar invisible
     const seguro = window.setTimeout(() => entrada.complete(), 1600);
     return () => {
       window.clearTimeout(seguro);

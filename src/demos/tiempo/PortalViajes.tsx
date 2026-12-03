@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, CalendarDays, Clock, QrCode, Send, Ship, Users } from "lucide-react";
+import { CalendarDays, Clock, QrCode, Send, Ship, Users } from "lucide-react";
 import { type DatosSolicitud, type Estadia } from "./datos";
 import {
   composicion,
@@ -115,7 +115,7 @@ function Reservas({
           <CalendarDays size={28} className="c-suave" />
           <p className="c-suave text-[0.88rem]">Todavía no tiene viajes reservados.</p>
           <button type="button" className="c-btn c-btn-turquesa" onClick={onExplorar}>
-            Explorar fechas <ArrowRight size={15} />
+            Explorar fechas
           </button>
         </div>
       )}

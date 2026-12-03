@@ -1,10 +1,5 @@
-/*
- * Demo: Autotech, Ingeniería Automotriz (taller inventado). Tres vistas en la misma dirección
- * que comparten datos en vivo: Taller y Auxilio, Seguimiento por Placa (#seguimiento o
- * #seguimiento/P-482JKL) y Panel Taller (#panel). De lo compartido entre demos solo usa la banda superior.
- */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { Auxilio } from "./Auxilio";
 import { irA, useVista } from "./animar";
 import { Cita } from "./Cita";
@@ -39,7 +34,6 @@ export default function TallerDemo() {
   const [cita, setCita] = useState<string | null>(null);
   const [auxilio, setAuxilio] = useState<FallaId | "" | null>(null);
   const principal = useRef<HTMLElement>(null);
-  /* sección de la portada a la que hay que bajar cuando ya esté pintada */
   const destino = useRef("");
   useVista(principal, vista);
 
@@ -51,7 +45,6 @@ export default function TallerDemo() {
     document.head.appendChild(l);
   }, []);
 
-  /* cada vista empieza arriba, también al volver atrás */
   useLayoutEffect(() => {
     const antes = history.scrollRestoration;
     history.scrollRestoration = "manual";
@@ -128,6 +121,7 @@ export default function TallerDemo() {
           {vista === "panel" && <Panel taller={taller} filtro={filtroPanel} alFiltrar={setFiltroPanel} alVer={(p) => ir("seguimiento", p)} />}
         </main>
 
+        {vista !== "panel" && <CierreJzet demo="taller mecánico" />}
         <Pie alAuxilio={() => setAuxilio("")} />
 
         {cita !== null && <Cita taller={taller} servicioInicial={cita} tipo={tipo} alTipo={setTipo} alCerrar={() => setCita(null)} alVer={(p) => ir("seguimiento", p)} />}

@@ -1,11 +1,6 @@
-/*
- * Demo: Brasa & Maíz (restaurante inventado). Tres vistas en la misma dirección que
- * comparten datos en vivo: Menú y Mesas, Mi Pedido / Reserva (#pedido) y Panel Cocina
- * y Salón (#cocina). De lo compartido entre demos solo usa la banda superior.
- */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CalendarDays, ChefHat, ReceiptText, UtensilsCrossed } from "lucide-react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { irA } from "./animar";
 import { useBrasa, type Filtro, type ZonaId } from "./datos";
 import { Dock, Hoja } from "./Dock";
@@ -45,7 +40,6 @@ export default function RestauranteDemo() {
   const [reserva, setReserva] = useState<ZonaId | null>(null);
   const [seccion, setSeccion] = useState<Seccion>("cocina");
   const [aviso, setAviso] = useState("");
-  /* sección a la que hay que bajar cuando la vista nueva ya esté pintada */
   const destino = useRef("");
 
   useLayoutEffect(() => {
@@ -56,7 +50,6 @@ export default function RestauranteDemo() {
     document.head.appendChild(l);
   }, []);
 
-  /* cada vista empieza arriba, también al volver atrás */
   useLayoutEffect(() => {
     const antes = history.scrollRestoration;
     history.scrollRestoration = "manual";
@@ -162,6 +155,7 @@ export default function RestauranteDemo() {
           {vista === "cocina" && <Panel b={b} seccion={seccion} alSeccion={setSeccion} />}
         </main>
 
+        {vista !== "cocina" && <CierreJzet demo="restaurante" />}
         <Pie conDock={conDock} />
 
         <p className={`bm-aviso ${aviso ? "bm-se-ve" : ""} ${conDock ? "bm-sobre-dock" : ""}`} role="status">

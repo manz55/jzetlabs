@@ -1,10 +1,5 @@
-/*
- * Bandeja superior: baja desde arriba con la orden en curso, la entrega y el total.
- * "Enviar por WhatsApp" registra la orden (llega al panel y aparta existencias) y abre
- * el mensaje ya escrito. No lleva número fijo: no le escribe a nadie por su cuenta.
- */
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, CheckCircle2, MessageCircle, ShoppingBag, Trash2, X } from "lucide-react";
+import { CheckCircle2, MessageCircle, ShoppingBag, Trash2, X } from "lucide-react";
 import { Cantidad, Cifra, Foto } from "./Piezas";
 import {
   DEPARTAMENTOS, ENVIOS, PAGOS, libres, nombreTalla, precioCombo, productoDe, qz, sinCupo, textoDeOrden, totalesDe, unidadesEnOrden,
@@ -107,7 +102,7 @@ export function Bandeja({ abierta, v, alCerrar, alCatalogo }: { abierta: boolean
               <h3>Todavía no has agregado prendas</h3>
               <p>Elige tu talla en el catálogo o arma un outfit con 15% menos.</p>
               <button type="button" className="vx-btn vx-negro" onClick={() => { cerrar(); alCatalogo(); }}>
-                Ver la colección <ArrowRight size={18} aria-hidden />
+                Ver la colección
               </button>
             </div>
           ) : (

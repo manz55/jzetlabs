@@ -1,6 +1,5 @@
-/* Portal del paciente: menú fijo, portada, tratamientos, agenda, especialistas y estado de cuenta. */
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CalendarCheck, Clock, MapPin, Menu, Repeat, X } from "lucide-react";
+import { CalendarCheck, Clock, MapPin, Menu, Repeat, X } from "lucide-react";
 import { irA, useDemora, useEscalonado } from "../hotel/animar";
 import { Agendar, type Pedido } from "./Agendar";
 import { Cuenta } from "./Cuenta";
@@ -18,7 +17,6 @@ const MENU = [
   { id: "cuenta", nombre: "Mi cuenta" },
 ];
 
-/* el espacio libre más cercano para una evaluación */
 function primeraHora(clinica: Clinica) {
   for (const fecha of proximosDias()) {
     const horas = ODONTOLOGOS.filter((o) => o.atiende.includes("Preventiva"))
@@ -80,7 +78,7 @@ export function Portal({ clinica }: { clinica: Clinica }) {
           <nav id="vv-menu-movil" className="vv-menu-movil" aria-label="Secciones">
             {MENU.map((m) => (
               <button key={m.id} type="button" onClick={() => ir(m.id)}>
-                {m.nombre} <ArrowRight size={16} aria-hidden />
+                {m.nombre}
               </button>
             ))}
           </nav>
@@ -132,7 +130,6 @@ export function Portal({ clinica }: { clinica: Clinica }) {
                       {libre.fecha === hoy ? "Hoy" : fechaLarga(libre.fecha)}, {hora12(libre.hora)}
                     </span>
                   </span>
-                  <ArrowRight size={18} aria-hidden />
                 </button>
               )}
             </div>
@@ -162,7 +159,7 @@ export function Portal({ clinica }: { clinica: Clinica }) {
                       className="vv-enlace"
                       onClick={() => pedir({ tratamientoId: clinica.tratamientos.find((t) => t.especialidad === o.atiende[0])!.id, doctorId: o.id })}
                     >
-                      Ver sus horarios <ArrowRight size={15} aria-hidden />
+                      Ver sus horarios
                     </button>
                   </div>
                 </li>
@@ -247,7 +244,7 @@ function Catalogo({ clinica, alAgendar }: { clinica: Clinica; alAgendar: (id: st
                     {t.cuotas && <p className="vv-suave">o {t.cuotas.at(-1)} pagos de {formatoQ(t.precio / t.cuotas.at(-1)!)}</p>}
                   </div>
                   <button type="button" className="vv-btn vv-contorno" onClick={() => alAgendar(t.id)}>
-                    Agendar <ArrowRight size={16} aria-hidden />
+                    Agendar
                   </button>
                 </li>
               ))}

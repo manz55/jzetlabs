@@ -1,4 +1,3 @@
-/* Plan Retoma: el cliente cotiza su teléfono actual y el abono se descuenta en "Mi Orden". */
 import { useState } from "react";
 import { Check, RefreshCw, ShoppingBag } from "lucide-react";
 import { Cifra } from "./Cifra";
@@ -90,7 +89,6 @@ export function SeccionRetoma({ n, alVerOrden, alCatalogo }: { n: Nexus; alVerOr
   );
 }
 
-/* el mismo plan, compacto, dentro de "Mi Orden" */
 export function RetomaOrden({ n }: { n: Nexus }) {
   const [abierto, setAbierto] = useState(false);
   const [elegido, setElegido] = useState<Retoma>(INICIAL);

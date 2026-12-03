@@ -1,4 +1,4 @@
-import { ArrowRight, MapPin, Truck } from "lucide-react";
+import { MapPin, Truck } from "lucide-react";
 import { estaLibre, porConfirmar } from "./agenda";
 import { totalPedido } from "./cuentas";
 import { SERVICIOS, articulo, fechaRelativa, hora12, qz, type Cita, type Horario, type Pedido } from "./datos";
@@ -26,7 +26,7 @@ function SolicitudDeCita({ clinica, cita, alProponer, alAvisar }: { clinica: Cli
         {!nueva && (
           <>
             <span className="text-[#64748B]">{cuando(cita)}</span>
-            <ArrowRight size={14} aria-label="pide cambiar a" className="shrink-0" />
+            <span className="text-[#64748B]">cambia a</span>
           </>
         )}
         <span className="font-extrabold text-[#0F172A]">{cuando(solicitud)}</span>

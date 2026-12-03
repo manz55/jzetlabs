@@ -1,6 +1,5 @@
-/* Planes y Clases: la portada. Se lee de arriba abajo en el mismo orden que el menú. */
 import { useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Car, Check, Clock, Dumbbell, HeartPulse, Info, MapPin, Navigation, Ruler, User, Users } from "lucide-react";
+import { Car, Check, Clock, Dumbbell, HeartPulse, Info, MapPin, Navigation, Ruler, User, Users } from "lucide-react";
 import { irA, useCarga, useEscalonado } from "./animar";
 import { CLASES, DIAS, FOTOS, HORARIO, PLANES, SEDES, diaDeHoy, estadoDe, libresDe, mapa, planDe, qz, sedeDe, type Club, type PlanId, type Socio } from "./datos";
 import { ANCHO, BORDE, Foto, Titulo, VERDE } from "./Piezas";
@@ -40,7 +39,7 @@ export function Inicio({ club, socio, alElegirPlan, alPase }: { club: Club; soci
             </h1>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <button type="button" onClick={() => irA("planes")} className={`${VERDE} !min-h-14 !px-8 !text-[1.05rem]`}>
-                Elegir mi plan <ArrowRight size={20} aria-hidden />
+                Elegir mi plan
               </button>
               <button type="button" onClick={() => irA("horarios")} className={`${BORDE} !min-h-14 !px-7 !text-[1.05rem]`}>
                 Ver horarios de clases

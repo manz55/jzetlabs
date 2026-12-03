@@ -1,7 +1,3 @@
-/*
- * Perfil de belleza: las preguntas, el tipo de cada perfil y cómo se guardan.
- * Todo vive en el teléfono (localStorage). Los perfiles de ejemplo son inventados.
- */
 import { useEffect, useState, useSyncExternalStore } from "react";
 import fotoLimpiador from "@/assets/demo-cosmeticos/limpiador.jpg";
 import fotoAceite from "@/assets/demo-cosmeticos/aceite.jpg";
@@ -22,7 +18,6 @@ import fotoIlumina from "@/assets/demo-cosmeticos/rostro.jpg";
 export const VINO = "#7a2e5c";
 export const SUAVE = "#f7cfbd";
 export const TINTA = "#2a1633";
-/* el color nuevo de la paleta: rosa pétalo, para brillos y toques al pasar el mouse */
 export const ROSA = "#e58fa8";
 export const PAPEL = "#fde6da";
 export const LINEA = "rgba(42,22,51,.16)";
@@ -33,7 +28,6 @@ export type Fecha = { d: string; m: string; a: string };
 export type Contacto = { nombre: string; parentesco: string; tel: string };
 export type Amiga = { nombre: string; tel: string };
 
-/* El pedido de cada clienta: por entregar → entregado (se descuenta del inventario) → pagado */
 export type Estado = "por-entregar" | "entregado" | "pagado";
 export const ESTADOS: Record<Estado, string> = { "por-entregar": "Por entregar", entregado: "Entregado, falta cobrar", pagado: "Pagado" };
 
@@ -205,8 +199,6 @@ export const SABER_MAS: Opcion[] = [
   { valor: "Cómo ganar regalos por ser anfitriona" },
   { valor: "Cómo ganar dinero extra vendiendo" },
 ];
-/* Lo que la consultora lleva a la reunión (productos de ejemplo, sin marca) */
-/* precio: lo que paga la clienta, costo: lo que le cuesta a la consultora (de ejemplo) */
 export type Producto = { id: string; nombre: string; corto: string; precio: number; costo: number; marca: string; foto: string; piel?: boolean; uso: string[] };
 export const MARCAS = [
   { nombre: "Lumière", que: "Cuidado de la piel" },
@@ -234,7 +226,6 @@ export const producto = (id: string) => PRODUCTOS.find((p) => p.id === id);
 export const qz = (n: number) => `Q${n.toLocaleString("en-US")}`;
 export const totalDe = (ids: string[]) => ids.reduce((s, id) => s + (producto(id)?.precio ?? 0), 0);
 
-/* La rutina que le sale a cada clienta según lo que contestó */
 export type PasoRutina = { paso: string; cuando: string; producto: Producto; por: string };
 export function rutinaPara(p: Perfil) {
   const seca = p.piel === "Reseca" || p.preocupaciones.includes("Piel muy reseca");
@@ -277,7 +268,6 @@ export const telTexto = (t: string) => {
   return n.length === 8 ? `${n.slice(0, 4)} ${n.slice(4)}` : t;
 };
 
-/* Perfiles de ejemplo: personas inventadas */
 const hace = (dias: number) => new Date(Date.now() - dias * 864e5).toISOString();
 export const EJEMPLOS: Perfil[] = [
   {
@@ -383,7 +373,6 @@ export const EJEMPLOS: Perfil[] = [
   },
 ];
 
-/* Guardado en el teléfono */
 const CLAVE = "perfil-belleza:perfiles-v5";
 const leer = (): Perfil[] => {
   try {
@@ -400,7 +389,6 @@ export function usePerfiles() {
     try {
       localStorage.setItem(CLAVE, JSON.stringify(perfiles));
     } catch {
-      /* sin almacenamiento: queda en memoria */
     }
   }, [perfiles]);
   return {
@@ -411,7 +399,6 @@ export function usePerfiles() {
   };
 }
 
-/* El mensaje que le llega a la consultora */
 export function mensajePerfil(p: Perfil) {
   const l: string[] = [];
   const linea = (t: string, v: string | string[] | undefined) => {
@@ -447,7 +434,6 @@ export function mensajePerfil(p: Perfil) {
   return l.join("\n");
 }
 
-/* Inventario de la consultora: lo que tiene en mano (datos de ejemplo) */
 const STOCK_INICIAL: Record<string, number> = {
   limpiador: 8, serum: 3, "crema-dia": 6, "crema-noche": 2, base: 5, polvo: 2, rubor: 3, paleta: 2, "labial-nude": 8, "labial-rojo": 6, brochas: 2, delineador: 8, bronceador: 5, iluminador: 6, espejo: 2,
 };
@@ -465,7 +451,6 @@ export function useInventario() {
     try {
       localStorage.setItem(CLAVE_STOCK, JSON.stringify(stock));
     } catch {
-      /* nada */
     }
   }, [stock]);
   return {
@@ -480,11 +465,9 @@ export function useInventario() {
   };
 }
 
-/* Lo que falta por cobrar de un pedido, ya con los abonos */
 export const abonado = (p: Perfil) => (p.abonos ?? []).reduce((t, a) => t + a.monto, 0);
 export const saldo = (p: Perfil) => Math.max(0, totalDe(p.llevo) - abonado(p));
 
-/* Envío por zona, como lo cobran las consultoras */
 export const ENVIOS = [
   { id: "capital", nombre: "Ciudad de Guatemala", precio: 25, dias: "24 a 48 horas" },
   { id: "aledanos", nombre: "Mixco, Villa Nueva y alrededores", precio: 30, dias: "24 a 48 horas" },
@@ -492,7 +475,6 @@ export const ENVIOS = [
   { id: "recoger", nombre: "Paso a recogerlo", precio: 0, dias: "cuando quieras" },
 ];
 
-/* Promos de la campaña (cambian cada tres semanas) */
 export const CAMPANA = { nombre: "Campaña 17", fin: new Date(Date.now() + 9 * 864e5) };
 export type Promo = { t: string; d: string; antes: number; ahora: number; ids: string[]; limitada: boolean; gancho: string; incluye: string[]; para: string; quedan: number };
 export const PROMOS: Promo[] = [
@@ -510,7 +492,6 @@ export const OPINIONES = [
   { quien: "Rosa María, 41 años", d: "Encontré mi tono de base a la primera. Antes compraba en la farmacia y nunca me quedaba." },
 ];
 
-/* Listas que llena la gente desde la página: avisos de promos y las que quieren entrar al equipo */
 export type Aviso = { id: string; nombre: string; telefono: string; temas: string[]; fecha: string };
 export type Interesada = { id: string; nombre: string; telefono: string; por: string; fecha: string };
 export const TEMAS_AVISO = ["Cuidado de la piel", "Maquillaje", "Perfumes"];
@@ -534,7 +515,6 @@ function useLista<T>(clave: string, inicial: T[]) {
     try {
       localStorage.setItem(clave, JSON.stringify(lista));
     } catch {
-      /* nada */
     }
   }, [clave, lista]);
   return { lista, agregar: (x: T) => setLista((l) => [x, ...l]) };
@@ -543,8 +523,6 @@ export const useAvisos = () => useLista<Aviso>("perfil-belleza:avisos-v1", EJ_AV
 export const useInteresadas = () => useLista<Interesada>("perfil-belleza:interesadas-v1", EJ_INTERESADAS);
 export const nuevoId = () => crypto.randomUUID?.() ?? String(Date.now() + Math.random());
 
-/* Todo lo que llega desde la página de la clienta: mensajes del chat, pedidos, citas, avisos y gente que quiere vender.
- * Es una sola lista compartida: la página escribe y el panel de la consultora la lee. */
 export type TipoBandeja = "chat" | "pedido" | "facial" | "reunion" | "evento" | "aviso" | "equipo";
 export type Mensaje = { de: "ella" | "clienta"; t: string; fecha: string };
 export type Entrada = { id: string; tipo: TipoBandeja; nombre: string; texto: string; fecha: string; leido: boolean; hecho?: boolean; total?: number; costo?: number; cuando?: string; lugar?: string; confirmada?: boolean; telefono?: string; direccion?: string; hilo?: Mensaje[] };
@@ -579,7 +557,7 @@ const leerBandeja = () => {
 };
 const ponerBandeja = (f: (l: Entrada[]) => Entrada[]) => {
   estadoBandeja = f(leerBandeja());
-  try { localStorage.setItem(CLAVE_BANDEJA, JSON.stringify(estadoBandeja)); } catch { /* nada */ }
+  try { localStorage.setItem(CLAVE_BANDEJA, JSON.stringify(estadoBandeja)); } catch { }
   oyentes.forEach((o) => o());
 };
 const suscribir = (o: () => void) => { oyentes.add(o); return () => { oyentes.delete(o); }; };
@@ -592,8 +570,6 @@ export function useBandeja() {
   };
 }
 
-
-/* Lo que la consultora ajusta a su gusto, y otras listas del panel */
 function crearAlmacen<T>(clave: string, inicial: T) {
   let valor: T | null = null;
   const oy = new Set<() => void>();
@@ -601,7 +577,7 @@ function crearAlmacen<T>(clave: string, inicial: T) {
     if (valor === null) { try { const t = localStorage.getItem(clave); valor = t ? ({ ...(typeof inicial === "object" && !Array.isArray(inicial) ? inicial : {}), ...JSON.parse(t) } as T) : inicial; if (Array.isArray(inicial) && t) valor = JSON.parse(t) as T; } catch { valor = inicial; } }
     return valor as T;
   };
-  const poner = (f: (v: T) => T) => { valor = f(leer()); try { localStorage.setItem(clave, JSON.stringify(valor)); } catch { /* nada */ } oy.forEach((o) => o()); };
+  const poner = (f: (v: T) => T) => { valor = f(leer()); try { localStorage.setItem(clave, JSON.stringify(valor)); } catch { } oy.forEach((o) => o()); };
   const sus = (o: () => void) => { oy.add(o); return () => { oy.delete(o); }; };
   return function useAlmacen() { const v = useSyncExternalStore(sus, leer); return [v, poner] as const; };
 }
@@ -614,7 +590,6 @@ export const useEquipo = crearAlmacen<Consultora[]>("perfil-belleza:equipo-v1", 
   { id: "eq-1", nombre: "Brenda Alvarado", telefono: "52004411", ventas: 1450, meta: 2000, desde: hace(220) },
   { id: "eq-2", nombre: "Mayra Pineda", telefono: "47883021", ventas: 620, meta: 1500, desde: hace(80) },
 ]);
-/* Cuánto se vende de cada producto al mes (de ejemplo): con esto se calcula cuánto dura lo que tienes */
 export const RITMO: Record<string, number> = { limpiador: 8, serum: 9, "crema-dia": 6, "crema-noche": 5, base: 6, polvo: 5, rubor: 4, paleta: 7, "labial-nude": 7, "labial-rojo": 6, brochas: 3, delineador: 4, bronceador: 2, iluminador: 4, espejo: 3 };
 export const HISTORIA = [
   { mes: "jun", ingresos: 1900, gastos: 1250 }, { mes: "jul", ingresos: 2250, gastos: 1500 }, { mes: "ago", ingresos: 2100, gastos: 1100 },

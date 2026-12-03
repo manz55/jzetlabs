@@ -1,4 +1,3 @@
-/* Rastreador: aprobación del presupuesto, checklist de recepción y línea de tiempo que se llena. */
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { animate, stagger } from "animejs";
 import { Check, CircleCheck, FileText, MessageCircle, Package, Search, ShieldCheck, ThumbsUp, TriangleAlert } from "lucide-react";
@@ -11,10 +10,6 @@ import {
 
 const iniciales = (nombre: string) => nombre.split(" ").map((p) => p[0]).slice(0, 2).join("");
 
-/*
- * Llena la línea de avance de arriba hacia abajo y hace latir el paso en curso. Al abrir una
- * orden se llena completa; si solo avanza, se anima el tramo nuevo.
- */
 function useAvance(ref: React.RefObject<HTMLOListElement | null>, estado: number) {
   const antes = useRef<number | null>(null);
   useLayoutEffect(() => {
@@ -182,9 +177,7 @@ function Avance({ n, r }: { n: Nexus; r: Reparacion }) {
 
 export function Rastreador({ n, codigo, alCambiar }: { n: Nexus; codigo: string; alCambiar: (c: string) => void }) {
   const [texto, setTexto] = useState(codigo);
-  /* cada búsqueda vuelve a mostrar el avance, aunque sea la misma orden */
   const [vez, setVez] = useState(0);
-  /* si la orden llega desde otro lado (cotizador o panel), el campo se pone al día */
   const [visto, setVisto] = useState(codigo);
   if (visto !== codigo) {
     setVisto(codigo);
@@ -201,7 +194,6 @@ export function Rastreador({ n, codigo, alCambiar }: { n: Nexus; codigo: string;
   function buscar(e: FormEvent) {
     e.preventDefault();
     const limpio = texto.trim().toUpperCase();
-    /* acepta "408", "ord408" y "ORD-408" */
     const numero = limpio.match(/^(?:ORD)?[-\s]*(\d+)$/)?.[1];
     abrir(numero ? `ORD-${numero}` : limpio);
   }

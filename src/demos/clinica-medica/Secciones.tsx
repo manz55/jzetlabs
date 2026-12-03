@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, CalendarDays, Car, Check, Clock, CreditCard, MapPin, Utensils } from "lucide-react";
+import { CalendarDays, Car, Check, Clock, CreditCard, MapPin, Utensils } from "lucide-react";
 import {
   ASEGURADORAS,
   ESPECIALIDADES,
@@ -55,7 +55,7 @@ export function Especialidades({ alReservar }: { alReservar: (id: ServicioId) =>
                     ))}
                   </ul>
                   <button type="button" onClick={() => alReservar(id)} className="cm-boton cm-azul mt-auto w-full">
-                    Reservar horario <ArrowRight size={16} aria-hidden />
+                    Reservar horario
                     <span className="sr-only"> de {e.nombre}</span>
                   </button>
                 </div>

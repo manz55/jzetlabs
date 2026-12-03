@@ -1,11 +1,9 @@
-/* Estilos de "Vértice Studio": blanco, gris claro, negro y verde oliva. Todo va bajo .vx. */
 export const LETRAS = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
 
 const BLANCO = "#FFFFFF";
 const GRIS = "#F4F4F5";
 const NEGRO = "#111111";
 const OLIVA = "#3F4E3C";
-/* tonos de la misma paleta */
 const OLIVA_HONDO = "#2F3B2D";
 const OLIVA_CLARO = "#ECEEEB";
 const BORDE = "#E4E4E7";
@@ -26,21 +24,20 @@ export const ESTILOS = `
 @media (min-width: 720px) { .vx-ancho { padding-inline: 1.75rem; } }
 .vx-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* logo: solo letras y un corte oliva */
 .vx-logo { display: inline-flex; align-items: center; gap: .45rem; line-height: 1; white-space: nowrap; }
 .vx-logo-corte { width: 9px; height: 20px; background: ${OLIVA}; transform: skewX(-18deg); }
 .vx-oscuro .vx-logo-corte { background: #8A9A85; }
 .vx-logo-nombre { font-size: 1.12rem; font-weight: 800; letter-spacing: .03em; }
 .vx-logo-giro { font-size: .66rem; font-weight: 500; letter-spacing: .26em; }
 
-/* navegación fija con las tres vistas */
 .vx-nav { position: sticky; top: 0; z-index: 30; background: ${BLANCO}; border-bottom: 1px solid ${BORDE}; }
 .vx-nav-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "logo orden" "vistas vistas"; align-items: center; gap: .5rem .75rem; padding-block: .55rem; }
 .vx-nav-logo { grid-area: logo; justify-self: start; min-height: 42px; }
-.vx-vistas { grid-area: vistas; display: grid; grid-template-columns: .8fr 1.2fr 1.1fr; gap: 3px; padding: 3px; background: ${GRIS}; border-radius: 10px; }
-.vx-vistas button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 40px; padding-inline: .35rem; border-radius: 8px; color: ${SUAVE}; font-size: .83rem; font-weight: 700; white-space: nowrap; transition: background-color .15s, color .15s; }
+.vx-vistas { grid-area: vistas; display: grid; grid-template-columns: .8fr 1.2fr 1.1fr; gap: 4px; padding: 6px; background: ${GRIS}; border-radius: 999px; }
+.vx-vistas button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 40px; padding-inline: .35rem; border-radius: 999px; color: ${SUAVE}; font-size: .83rem; font-weight: 700; white-space: nowrap; transition: background-color .15s, color .15s; }
 .vx-vistas button:hover { color: ${NEGRO}; }
 .vx-vistas button[aria-current="page"] { background: ${NEGRO}; color: #fff; }
+.vx-vistas em { display: grid; min-width: 1.2rem; height: 1.2rem; place-items: center; padding-inline: .25rem; border-radius: 999px; background: #5c6b3c; color: #fff; font-size: .68rem; font-style: normal; font-variant-numeric: tabular-nums; }
 @media (max-width: 479px) { .vx-vistas svg { display: none; } }
 .vx-miorden { grid-area: orden; display: inline-flex; align-items: center; gap: .45rem; min-height: 42px; padding: 0 .45rem 0 .8rem; border: 1px solid ${NEGRO}; border-radius: 8px; font-size: .86rem; font-weight: 700; white-space: nowrap; transition: background-color .15s; }
 .vx-miorden:hover { background: ${GRIS}; }
@@ -53,7 +50,6 @@ export const ESTILOS = `
   .vx-miorden { justify-self: end; }
 }
 
-/* botones */
 .vx-btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 48px; padding: .6rem 1.2rem; border: 1px solid transparent; border-radius: 8px; font-size: .92rem; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; transition: background-color .15s, border-color .15s, color .15s, transform .1s; }
 .vx-btn:active:not(:disabled) { transform: translateY(1px); }
 .vx-btn svg { flex-shrink: 0; }
@@ -71,12 +67,10 @@ export const ESTILOS = `
 .vx-texto:hover { color: ${NEGRO}; }
 .vx-negro:disabled, .vx-oliva:disabled { background: ${BORDE}; color: ${SUAVE}; }
 
-/* fotos */
 .vx-foto { display: block; overflow: hidden; background: ${BORDE}; }
 .vx-foto img { width: 100%; height: 100%; object-fit: cover; }
 .vx-mini { width: 3.5rem; height: 4.25rem; flex-shrink: 0; border-radius: 6px; }
 
-/* tallas, cantidad y campos */
 .vx-tallas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; }
 .vx-tallas button { min-height: 40px; border: 1px solid ${BORDE_HONDO}; border-radius: 6px; background: #fff; font-size: .82rem; font-weight: 700; transition: border-color .12s, background-color .12s; }
 .vx-tallas button:only-child { grid-column: 1 / -1; }
@@ -93,12 +87,11 @@ export const ESTILOS = `
 .vx-campo::placeholder { color: #71717A; }
 .vx-campo[aria-invalid="true"] { border: 2px solid ${NEGRO}; background: ${GRIS}; }
 .vx-rotulo { display: block; margin: .85rem 0 .35rem; font-size: .82rem; font-weight: 700; }
-.vx-error { margin-top: .4rem; padding-left: .6rem; border-left: 3px solid ${NEGRO}; font-size: .84rem; font-weight: 700; }
+.vx-error { margin-top: .4rem; font-size: .84rem; font-weight: 700; }
 .vx-segmentos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 3px; background: ${GRIS}; border-radius: 10px; }
 .vx-segmentos button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 42px; padding-inline: .5rem; border-radius: 8px; color: ${SUAVE}; font-size: .86rem; font-weight: 700; }
 .vx-segmentos button[aria-pressed="true"] { background: ${NEGRO}; color: #fff; }
 
-/* portada editorial */
 .vx-portada { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); background: ${GRIS}; }
 .vx-portada-foto { order: -1; display: block; aspect-ratio: 4 / 3.3; overflow: hidden; background: ${NEGRO}; }
 .vx-portada-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 45% 18%; }
@@ -115,7 +108,6 @@ export const ESTILOS = `
   .vx-portada { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); height: clamp(32rem, calc(100svh - 8rem), 44rem); }
   .vx-portada-foto { order: 0; aspect-ratio: auto; position: relative; }
   .vx-portada-foto img { position: absolute; inset: 0; object-position: 45% 22%; }
-  /* el texto arranca en la misma línea que el logo y el catálogo, a cualquier ancho */
   .vx-portada-texto { align-self: center; padding: 2rem 1.75rem 2rem max(1.75rem, calc((100cqw - 78rem) / 2 + 1.75rem)); }
   .vx .vx-portada h1 { font-size: clamp(3.2rem, 7vw, 5.6rem); }
 }
@@ -128,7 +120,6 @@ export const ESTILOS = `
 .vx-pilares small { display: block; color: ${SUAVE}; }
 @media (min-width: 800px) { .vx-pilares { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block: 1rem; } .vx-pilares li { justify-content: center; } .vx-pilares li + li { border-top: 0; border-left: 1px solid ${BORDE}; } }
 
-/* catálogo */
 .vx section[id] { scroll-margin-top: 7.75rem; }
 @media (min-width: 860px) { .vx section[id] { scroll-margin-top: 5rem; } }
 .vx-seccion { padding-block: 2.25rem 1rem; }
@@ -172,7 +163,6 @@ export const ESTILOS = `
 .vx-promo p { margin-top: .35rem; color: #DDE2DA; }
 @media (min-width: 800px) { .vx-promo { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.75rem; padding: 2.25rem 2.5rem; } }
 
-/* ventana de la guía de tallas */
 .vx-modal { margin: auto; padding: 0; width: min(31rem, calc(100vw - 1.25rem)); max-width: none; max-height: calc(100dvh - 1.25rem); overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 14px; background: #fff; color: ${NEGRO}; box-shadow: 0 40px 80px -30px rgba(17,17,17,.6); }
 .vx-modal::backdrop, .vx-bandeja::backdrop { background: rgba(17,17,17,.6); }
 .vx-modal[open] { animation: vx-sube .26s cubic-bezier(.2,.8,.2,1); }
@@ -191,7 +181,6 @@ export const ESTILOS = `
 .vx-guia > p { color: ${SUAVE}; font-size: .88rem; }
 .vx-guia > p b { color: ${NEGRO}; }
 
-/* bandeja superior: la orden baja desde arriba */
 .vx-bandeja { position: fixed; inset: 0 0 auto 0; margin: 0 auto; padding: 0; width: min(60rem, 100vw); max-width: 100vw; max-height: 94dvh; overflow: hidden; border: 0; border-radius: 0 0 16px 16px; background: #fff; color: ${NEGRO}; box-shadow: 0 40px 80px -30px rgba(17,17,17,.65); }
 .vx-bandeja[open] { animation: vx-baja .34s cubic-bezier(.2,.8,.2,1); }
 @keyframes vx-baja { from { transform: translateY(-100%); } }
@@ -249,7 +238,7 @@ export const ESTILOS = `
   .vx-bandeja-cuerpo { display: contents; }
   .vx-lineas, .vx-entrega { min-height: 0; max-height: calc(94dvh - 4.5rem); overflow-y: auto; overscroll-behavior: contain; }
   .vx-lineas { grid-column: 1; grid-row: 1; }
-  .vx-entrega { grid-column: 2; grid-row: 1 / 3; border-top: 0; border-left: 8px solid ${GRIS}; }
+  .vx-entrega { grid-column: 2; grid-row: 1 / 3; border-top: 0; border-left: 1px solid ${GRIS}; }
   .vx-bandeja-pie { grid-column: 1; grid-row: 2; }
 }
 .vx-listo { display: grid; justify-items: center; gap: .7rem; min-height: 0; overflow-y: auto; padding: 2rem 1.15rem 1.5rem; text-align: center; }
@@ -259,7 +248,6 @@ export const ESTILOS = `
 .vx-listo pre { width: 100%; max-width: 32rem; padding: .85rem 1rem; border: 1px dashed ${BORDE_HONDO}; border-radius: 8px; background: ${GRIS}; font-size: .82rem; text-align: left; white-space: pre-wrap; }
 .vx-listo-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 
-/* barra de abajo en el celular */
 .vx-barra { position: fixed; z-index: 25; left: .65rem; right: .65rem; bottom: calc(.65rem + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: .75rem; max-width: 34rem; margin-inline: auto; padding: .55rem .55rem .55rem 1rem; border-radius: 12px; background: ${NEGRO}; color: #fff; box-shadow: 0 18px 36px -16px rgba(17,17,17,.65); }
 .vx-barra > div { min-width: 0; }
 .vx-barra small { display: block; overflow: hidden; color: #D4D4D8; text-overflow: ellipsis; white-space: nowrap; }
@@ -268,7 +256,6 @@ export const ESTILOS = `
 .vx-barra[hidden] { display: none; }
 @media (min-width: 960px) { .vx-barra { display: none; } }
 
-/* arma tu outfit */
 .vx-vista-titulo { padding-block: 1.5rem 1.15rem; }
 .vx .vx-vista-titulo h1 { font-size: clamp(1.8rem, 4.5vw, 2.8rem); letter-spacing: -.04em; }
 .vx-vista-titulo p { margin-top: .3rem; color: ${SUAVE}; }
@@ -309,17 +296,7 @@ export const ESTILOS = `
 .vx-resumen .vx-btn { margin-top: .85rem; }
 .vx-resumen-nota { min-height: 1.3rem; margin-top: .55rem; color: ${SUAVE}; font-size: .82rem; font-weight: 600; text-align: center; }
 
-/* panel admin */
 .vx-admin { padding-bottom: 3rem; }
-.vx-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
-@media (min-width: 860px) { .vx-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.vx-cifras li { display: flex; flex-direction: column; gap: .15rem; min-width: 0; padding: .9rem; border: 1px solid ${BORDE}; border-radius: 10px; }
-.vx-cifras span { color: ${SUAVE}; font-size: .8rem; font-weight: 700; }
-.vx-cifras b { font-size: clamp(1.3rem, 5.5vw, 1.9rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
-.vx-cifras small { margin-top: auto; color: ${SUAVE}; font-size: .74rem; }
-.vx-cifras li[data-fuerte="true"] { border-color: ${OLIVA}; background: ${OLIVA}; color: #fff; }
-.vx-cifras li[data-fuerte="true"] :is(span, small) { color: #DDE2DA; }
-.vx-admin-secciones { max-width: 28rem; margin-block: 1.25rem .85rem; }
 .vx-admin .vx-filtros { margin-bottom: .85rem; }
 .vx-vacio { padding: 2rem 1rem; border: 1px dashed ${BORDE_HONDO}; border-radius: 10px; color: ${SUAVE}; text-align: center; }
 .vx-ordenes { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; align-items: start; }
@@ -368,7 +345,6 @@ export const ESTILOS = `
 .vx-existencias small { color: ${SUAVE}; font-size: .7rem; font-weight: 700; }
 .vx-reinicio { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem; margin-top: 2rem; font-size: .9rem; }
 
-/* pie */
 .vx-pie { background: ${NEGRO}; color: #fff; padding-block: 2.75rem 1.5rem; }
 .vx-pie-marca p { max-width: 24rem; margin-top: .75rem; color: #B4B4BB; font-size: .92rem; }
 .vx-pie-columnas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #2E2E2E; }

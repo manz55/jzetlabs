@@ -1,11 +1,9 @@
-/* Estilos de "Brasa & Maíz": crema, arena, carbón y terracota. Todo va bajo .bm. */
 export const LETRAS = "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
 
 const CREMA = "#FAF8F5";
 const ARENA = "#F2EDE4";
 const CARBON = "#18181B";
 const TERRA = "#C2410C";
-/* tonos de la misma paleta */
 const TERRA_HONDO = "#9A3412";
 const TERRA_CLARO = "#FBEBE2";
 const BORDE = "#E3DBCD";
@@ -19,7 +17,6 @@ export const ESTILOS = `
 .bm { background: ${CREMA}; color: ${CARBON}; font-family: ${SANS}; font-size: 16px; line-height: 1.55; font-variant-numeric: lining-nums; min-height: 100vh; }
 .bm h1, .bm h2, .bm h3 { color: inherit; font-family: ${SERIF}; font-weight: 600; letter-spacing: -.012em; line-height: 1.12; font-variant-numeric: lining-nums; }
 .bm input, .bm select, .bm textarea, .bm button { font-family: inherit; font-variant-numeric: lining-nums; }
-/* precios en quetzales y tiempos: cifras del mismo ancho, para que no bailen */
 .bm .bm-plato-pie > strong, .bm .bm-tiempo, .bm .bm-dock-resumen strong, .bm .bm-cuentas dd, .bm .bm-lineas strong, .bm .bm-detalle strong, .bm .bm-llega b, .bm .bm-pasos small, .bm .bm-horas button, .bm .bm-reserva li, .bm .bm-pie dd, .bm .bm-libro-hora b, .bm .bm-comanda header span, .bm .bm-comanda-total, .bm .bm-entregados strong { font-variant-numeric: tabular-nums lining-nums; }
 .bm b, .bm strong { font-weight: 700; }
 .bm small { font-size: .8rem; line-height: 1.45; }
@@ -31,12 +28,10 @@ export const ESTILOS = `
 @media (min-width: 720px) { .bm-ancho { padding-inline: 1.75rem; } }
 #bm-carta, #bm-mesas { scroll-margin-top: 112px; }
 
-/* logo de letras */
 .bm-logo { font-family: ${SERIF}; font-size: 1.22rem; font-weight: 700; letter-spacing: .045em; white-space: nowrap; line-height: 1; }
 .bm-logo i { color: ${TERRA}; font-weight: 500; font-size: 1.15em; padding-inline: .04em; }
 .bm-oscuro .bm-logo i { color: #F08A52; }
 
-/* botones */
 .bm-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .6rem 1.15rem; border: 1px solid transparent; border-radius: 999px; font-size: .92rem; font-weight: 700; line-height: 1.2; text-align: center; transition: background-color .18s, color .18s, border-color .18s, transform .12s; }
 .bm-btn:not(:disabled):active { transform: scale(.97); }
 .bm-btn:disabled { opacity: .45; }
@@ -53,7 +48,6 @@ export const ESTILOS = `
 .bm-enlace { display: inline-flex; align-items: center; gap: .35rem; min-height: 40px; font-size: .88rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .bm-botones { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
 
-/* barra fija con las tres vistas */
 .bm-nav { position: sticky; top: 0; z-index: 30; background: ${CREMA}; border-bottom: 1px solid ${BORDE}; }
 .bm-nav-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "logo reservar" "vistas vistas"; align-items: center; gap: .45rem .75rem; padding-block: .55rem; }
 .bm-nav-logo { grid-area: logo; justify-self: start; min-height: 42px; }
@@ -77,7 +71,6 @@ export const ESTILOS = `
   #bm-carta, #bm-mesas { scroll-margin-top: 74px; }
 }
 
-/* portada */
 .bm-portada { position: relative; display: flex; align-items: flex-end; min-height: min(640px, calc(100svh - 150px)); overflow: hidden; background: ${CARBON}; color: #fff; isolation: isolate; }
 .bm-portada > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 66% 50%; }
 .bm-portada::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(24,24,27,.95) 14%, rgba(24,24,27,.72) 46%, rgba(24,24,27,0) 82%); }
@@ -89,7 +82,6 @@ export const ESTILOS = `
 .bm-portada-datos { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-top: 2rem; padding-top: 1.1rem; border-top: 1px solid rgba(255,255,255,.22); font-size: .87rem; color: rgba(255,255,255,.85); }
 .bm-portada-datos li { display: flex; align-items: center; gap: .5rem; }
 .bm-portada-datos svg { flex: none; color: #FDBA92; }
-/* en el celular la foto va completa arriba y el texto debajo, para que el corte se vea */
 @media (max-width: 899px) {
   .bm-portada { flex-direction: column; align-items: stretch; min-height: 0; }
   .bm-portada > img { position: static; height: auto; aspect-ratio: 4 / 3; max-height: 50svh; }
@@ -107,7 +99,6 @@ export const ESTILOS = `
   .bm-portada-texto { padding-block: 4.5rem 2.4rem; }
 }
 
-/* la cocina */
 .bm-cocina { background: ${ARENA}; border-bottom: 1px solid ${BORDE}; }
 .bm-cocina-fila { display: grid; gap: 1.6rem; padding-block: 2.6rem; }
 .bm-cocina h2 { max-width: 16ch; font-size: clamp(1.6rem, 3.4vw, 2.2rem); }
@@ -118,7 +109,6 @@ export const ESTILOS = `
 @media (min-width: 700px) { .bm-cocina ul { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1040px) { .bm-cocina-fila { grid-template-columns: .8fr 2.2fr; align-items: center; gap: 3rem; } }
 
-/* títulos y filtros */
 .bm-titulo-seccion h1, .bm-titulo-seccion h2 { font-size: clamp(1.9rem, 4.6vw, 2.9rem); }
 .bm-titulo-seccion p { margin-top: .35rem; color: ${SUAVE}; font-size: .93rem; }
 .bm-filtros { display: flex; gap: .45rem; margin-block: 1.3rem; padding: 3px; overflow-x: auto; scrollbar-width: none; }
@@ -126,7 +116,6 @@ export const ESTILOS = `
 .bm-filtros button:hover { border-color: ${CARBON}; }
 .bm-filtros button[aria-pressed="true"] { border-color: ${CARBON}; background: ${CARBON}; color: #fff; }
 
-/* carta */
 .bm-carta { padding-block: 3.5rem; }
 .bm-platos { display: grid; gap: 1.15rem; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
 @media (min-width: 620px) { .bm-platos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -156,7 +145,6 @@ export const ESTILOS = `
 .bm-esqueleto .bm-plato-cuerpo { min-height: 190px; }
 @keyframes bm-brillo { from { background-position: 120% 0; } to { background-position: -100% 0; } }
 
-/* ambientes */
 .bm-mesas { padding-block: 3.5rem 4rem; border-top: 1px solid ${BORDE}; background: ${ARENA}; }
 .bm-zonas { display: grid; gap: 1.15rem; margin-top: 1.6rem; }
 @media (min-width: 760px) { .bm-zonas { grid-template-columns: repeat(3, 1fr); } }
@@ -169,7 +157,6 @@ export const ESTILOS = `
 .bm-zona .bm-btn { margin-top: .35rem; }
 @media (min-width: 760px) { .bm-zona { min-height: 430px; } }
 
-/* dock del pedido */
 .bm-dock { position: fixed; inset-inline: 0; bottom: 0; z-index: 35; padding: .65rem .65rem calc(.65rem + env(safe-area-inset-bottom)); pointer-events: none; }
 .bm-dock-caja { pointer-events: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; width: 100%; max-width: 54rem; margin-inline: auto; padding: .65rem; border: 1px solid rgba(255,255,255,.14); border-radius: 22px; background: ${CARBON}; color: #fff; box-shadow: 0 18px 45px -14px rgba(24,24,27,.65); }
 .bm-dock-resumen { display: flex; align-items: center; gap: .75rem; min-height: 44px; padding-inline: .25rem; text-align: left; }
@@ -191,13 +178,11 @@ export const ESTILOS = `
   .bm-dock .bm-solo-ancho { display: inline; }
 }
 
-/* aviso corto al agregar */
 .bm-aviso { position: fixed; left: 50%; bottom: 1.25rem; z-index: 36; max-width: calc(100vw - 2rem); padding: .55rem 1rem; border: 1px solid ${BORDE}; border-radius: 999px; background: ${BLANCO}; font-size: .85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 10px 28px -14px rgba(24,24,27,.5); opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .22s, transform .22s; }
 .bm-aviso.bm-se-ve { opacity: 1; transform: translate(-50%, 0); }
 .bm-aviso.bm-sobre-dock { bottom: calc(12.4rem + env(safe-area-inset-bottom)); }
 @media (min-width: 860px) { .bm-aviso.bm-sobre-dock { bottom: 6.4rem; } }
 
-/* ventanas */
 .bm-ventana { width: 100%; max-width: 100vw; max-height: 100dvh; margin: auto auto 0; padding: 0; border: 0; background: transparent; color: ${CARBON}; overflow: visible; }
 .bm-ventana::backdrop { background: rgba(24,24,27,.6); }
 .bm-ventana-caja { display: flex; flex-direction: column; max-height: 92dvh; overflow: hidden; border-radius: 24px 24px 0 0; background: ${CREMA}; }
@@ -213,7 +198,6 @@ export const ESTILOS = `
 .bm-ventana-pie { padding: .85rem 1.2rem calc(.85rem + env(safe-area-inset-bottom)); border-top: 1px solid ${BORDE}; background: ${BLANCO}; }
 .bm-ventana-pie .bm-cuentas { margin-bottom: .7rem; }
 
-/* formularios */
 .bm-form { display: grid; gap: 1.15rem; }
 .bm-form fieldset { min-width: 0; border: 0; padding: 0; }
 .bm-form legend { margin-bottom: .45rem; font-size: .82rem; font-weight: 700; }
@@ -246,7 +230,6 @@ export const ESTILOS = `
 .bm-contador button:disabled { opacity: .3; }
 .bm-contador b { min-width: 1.9rem; text-align: center; }
 
-/* líneas, cuentas y confirmación */
 .bm-lineas, .bm-detalle { display: grid; }
 .bm-lineas li, .bm-detalle li { display: flex; align-items: center; gap: .75rem; padding-block: .65rem; border-bottom: 1px solid ${BORDE}; }
 .bm-lineas img, .bm-detalle img { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
@@ -264,7 +247,6 @@ export const ESTILOS = `
 .bm-listo-codigo { font-family: ${SERIF}; font-size: 2.1rem; font-weight: 700; font-variant-numeric: lining-nums; }
 .bm-listo > p { margin-bottom: .25rem; }
 
-/* portal del cliente */
 .bm-vista { min-height: 70vh; padding-block: 2.2rem 4rem; }
 .bm-portal { display: grid; gap: 1.25rem; margin-top: 1.4rem; align-items: start; }
 .bm-portal > div { min-width: 0; }
@@ -293,7 +275,6 @@ export const ESTILOS = `
 .bm-pasos li[data-estado="hecho"] i { border-color: ${CARBON}; background: ${CARBON}; color: #fff; }
 .bm-pasos li[data-estado="ahora"] i { border-color: ${TERRA}; background: ${TERRA}; color: #fff; }
 .bm-pasos li[data-estado="falta"] b { color: ${SUAVE}; }
-/* la línea: vertical en el celular, horizontal desde 640px */
 .bm-barra-avance { position: absolute; left: 21px; top: 22px; bottom: 22px; width: 3px; background: ${BORDE}; }
 .bm-barra-avance::after { content: ""; position: absolute; inset: 0; background: ${CARBON}; transform-origin: top; transform: scaleY(var(--avance, 0)); }
 @media (min-width: 640px) {
@@ -319,7 +300,6 @@ export const ESTILOS = `
 .bm-es-cancelada .bm-etiqueta { background: ${ARENA}; color: ${SUAVE}; }
 .bm-cambio { display: grid; gap: .85rem; padding-top: .85rem; border-top: 1px solid ${BORDE}; }
 
-/* panel de cocina y salón */
 .bm-panel { background: ${ARENA}; }
 .bm-panel .bm-ancho { max-width: 86rem; }
 .bm-panel-alto { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
@@ -400,7 +380,6 @@ export const ESTILOS = `
 .bm-interruptor[aria-checked="true"] i { background: ${TERRA}; }
 .bm-interruptor[aria-checked="true"] i::after { transform: translateX(20px); }
 
-/* pie */
 .bm-pie { background: ${CARBON}; color: #fff; padding-block: 3.2rem 1.6rem; }
 .bm-pie-marca p { margin-top: .6rem; color: rgba(255,255,255,.68); font-size: .92rem; }
 .bm-pie-columnas { display: grid; gap: 1.8rem; margin-top: 2rem; padding-top: 1.8rem; border-top: 1px solid rgba(255,255,255,.14); }

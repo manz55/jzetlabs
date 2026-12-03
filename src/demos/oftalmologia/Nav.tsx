@@ -42,7 +42,7 @@ export function Nav({ vista, alVista, alSeccion, alAgendar }: { vista: Vista; al
   };
 
   return (
-    <header ref={barra} className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-[#FAFAFA]/95 backdrop-blur">
+    <header ref={barra} className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-[#FAFAFA]/95 backdrop-blur">
       <div className="cv-ancho !max-w-[90rem] grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-2.5 lg:grid-cols-[auto_1fr_auto]">
         <button type="button" onClick={elegir(() => alVista("inicio"))} aria-label="CLARAVISTA, ir a la portada" className="min-h-11 justify-self-start">
           <Logo />

@@ -1,11 +1,6 @@
-/*
- * Demo: Clínica Dental Valleverde (negocio inventado). Dos vistas que comparten datos:
- * el portal del paciente (tratamientos, agenda y estado de cuenta) y el panel de la
- * clínica (citas del día, precios y saldos). El enlace #panel abre directo el panel.
- */
 import { useEffect, useLayoutEffect, useState } from "react";
 import { LayoutDashboard, UserRound } from "lucide-react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { useClinica } from "./datos";
 import { ESTILOS, LETRAS } from "./estilos";
 import { Portal } from "./Portal";
@@ -66,6 +61,7 @@ export default function ClinicaDemo() {
         </div>
       </div>
       {vista === "portal" ? <Portal clinica={clinica} /> : <Panel clinica={clinica} />}
+      {vista !== "panel" && <CierreJzet demo="clínica dental" />}
       <Pie />
     </div>
   );

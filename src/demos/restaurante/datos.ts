@@ -1,8 +1,3 @@
-/*
- * Brasa & Maíz (restaurante inventado): carta, mesas, envíos y el estado que comparten
- * las tres vistas. Todo se guarda en este navegador, así el panel de cocina y el portal
- * del cliente se ven al día, incluso en dos pestañas. Cada día empieza un turno nuevo.
- */
 import { useEffect, useState } from "react";
 
 export const DIRECCION = "2a avenida y 13 calle, Zona 10";
@@ -15,8 +10,6 @@ export const FOTOS = {
   portada: "1558030089-02acba3c214e",
   brasa: "1627947063935-55577ec3c2e1",
 };
-
-/* ───────── horarios ───────── */
 
 export const HORARIOS = [
   { dias: [1, 2, 3, 4], nombre: "Lunes a jueves", abre: 12, cierra: 22 },
@@ -31,8 +24,6 @@ export function abiertoAhora(d = new Date()) {
   const ahora = d.getHours() + d.getMinutes() / 60;
   return ahora >= h.abre && ahora < h.cierra;
 }
-
-/* ───────── fechas y dinero ───────── */
 
 const dos = (n: number) => String(n).padStart(2, "0");
 export const aISO = (d: Date) => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
@@ -57,8 +48,6 @@ export const reloj = (ms: number) => {
   return `${dos(d.getHours())}:${dos(d.getMinutes())}`;
 };
 export const qz = (n: number) => `Q${Math.round(n).toLocaleString("en-US")}`;
-
-/* ───────── la carta ───────── */
 
 export type Categoria = "entradas" | "fuertes" | "bebidas" | "postres";
 export type Filtro = Categoria | "todos";
@@ -186,12 +175,9 @@ export const CARTA: Plato[] = [
 
 export const platoDe = (id: string) => CARTA.find((p) => p.id === id)!;
 
-/* ───────── ambientes, mesas y envíos ───────── */
-
 export type ZonaId = "salon" | "terraza" | "privado";
 export type Zona = { id: ZonaId; nombre: string; detalle: string; min: number; max: number; cupo: number; foto: string; alt: string };
 
-/* cupo: reservas que caben en el mismo bloque de hora y media */
 export const ZONAS: Zona[] = [
   { id: "salon", nombre: "Salón", detalle: "Mesas amplias cerca del bar. De 1 a 8 personas.", min: 1, max: 8, cupo: 4, foto: "1744776411221-702f2848b0b2", alt: "Salón con mesas puestas y copas para la cena" },
   { id: "terraza", nombre: "Terraza", detalle: "Al aire libre, entre plantas. De 1 a 6 personas.", min: 1, max: 6, cupo: 3, foto: "1665758564802-f611df512d8d", alt: "Terraza con mesas entre plantas y sombra" },
@@ -207,8 +193,6 @@ export const ENVIOS: { id: EnvioId; nombre: string; precio: number; minutos: num
   { id: "cayala", nombre: "Cayalá y Zona 16", precio: 35, minutos: 50 },
 ];
 export const envioDe = (id: EnvioId) => ENVIOS.find((e) => e.id === id)!;
-
-/* ───────── pedidos y reservas ───────── */
 
 export type Modo = "domicilio" | "recoger";
 export type Etapa = "recibido" | "parrilla" | "empacado" | "camino" | "entregado";
@@ -243,7 +227,6 @@ export type Reserva = { codigo: string; fecha: string; hora: string; personas: n
 export type Mesa = { id: string; zona: ZonaId; lugares: number; ocupada: boolean };
 
 export const totalPedido = (p: Pedido) => p.subtotal + p.costoEnvio;
-/* hora estimada: el platillo más tardado, más el camino si va a domicilio */
 export function estimado(p: Pedido) {
   const cocina = Math.max(...p.lineas.map((l) => platoDe(l.id).minutos));
   const minutos = p.modo === "domicilio" ? Math.max(envioDe(p.envio).minutos, cocina + 15) : cocina + 5;
@@ -275,11 +258,8 @@ export const mensajeReserva = (r: Reserva) =>
 
 export const enlaceWhatsApp = (texto: string) => `https://wa.me/?text=${encodeURIComponent(texto)}`;
 
-/* ───────── horas disponibles ───────── */
-
 const aMinutos = (hora: string) => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3));
 
-/* Cada media hora, desde que abre hasta una hora antes de cerrar. Hoy solo lo que falta (con 30 min de margen). */
 export function horasDe(fecha: string) {
   if (!fecha || fecha < hoyISO()) return [];
   const h = horarioDe(new Date(`${fecha}T12:00`));
@@ -300,8 +280,6 @@ export function horasConCupo(fecha: string, zona: ZonaId, reservas: Reserva[], m
   });
 }
 
-/* ───────── estado compartido ───────── */
-
 export type Estado = {
   dia: string;
   lineas: Linea[];
@@ -318,7 +296,6 @@ export type Estado = {
   nReserva: number;
 };
 
-/* lo que suma el pedido que se está armando */
 export function resumenPedido({ lineas, modo, envio }: Estado) {
   const cantidad = lineas.reduce((s, l) => s + l.cantidad, 0);
   const subtotal = lineas.reduce((s, l) => s + platoDe(l.id).precio * l.cantidad, 0);
@@ -345,7 +322,6 @@ function turnoNuevo(): Estado {
     costoEnvio: modo === "domicilio" ? envioDe(envio).precio : 0,
   });
 
-  /* el primer día desde hoy en el que todavía caben cenas */
   const dia = [0, 1, 2, 3].map((n) => masDias(n)).find((f) => horasDe(f).length >= 5) ?? masDias(1);
   const horas = horasDe(dia);
   const cerca = (deseada: string) => (horas.includes(deseada) ? deseada : horas[Math.max(0, horas.length - 3)]);
@@ -430,7 +406,6 @@ export function useBrasa() {
     try {
       localStorage.setItem(CLAVE, JSON.stringify(estado));
     } catch {
-      /* en modo privado sigue funcionando, sin guardar */
     }
   }, [estado]);
 
@@ -460,7 +435,6 @@ export function useBrasa() {
   const ponerEnvio = (envio: EnvioId) => setEstado((e) => ({ ...e, envio }));
   const ponerCliente = (cambio: Partial<Cliente>) => setEstado((e) => ({ ...e, cliente: { ...e.cliente, ...cambio } }));
 
-  /* registra la orden: aparece en cocina y en "Mi Pedido", y deja el pedido en blanco */
   const enviarPedido = (): Pedido | null => {
     if (!estado.lineas.length || estado.lineas.some((l) => estado.agotados.includes(l.id))) return null;
     const creado = Date.now();
@@ -481,7 +455,6 @@ export function useBrasa() {
     return nuevo;
   };
 
-  /* paso: 1 avanza, -1 regresa */
   const mover = (codigo: string, paso: 1 | -1) =>
     setEstado((e) => ({
       ...e,
@@ -506,7 +479,6 @@ export function useBrasa() {
 
   const cancelarReserva = (codigo: string) => setEstado((e) => ({ ...e, reservas: e.reservas.map((r) => (r.codigo === codigo ? { ...r, estado: "cancelada" } : r)) }));
 
-  /* mesa libre más ajustada de la zona para ese grupo */
   const mesaPara = (r: Reserva) => estado.mesas.filter((m) => m.zona === r.zona && !m.ocupada && m.lugares >= r.personas).sort((a, b) => a.lugares - b.lugares)[0];
 
   const sentar = (codigo: string) => {

@@ -86,7 +86,7 @@ function Credencial({ mascota }: { mascota: Mascota }) {
             {aplicaciones.map((v) => {
               const estado = vigencia(v.proxima);
               return (
-                <li key={v.id} className={`break-inside-avoid rounded-xl border border-l-4 border-[#E2E8F0] p-3.5 ${estado.borde}`}>
+                <li key={v.id} className={`break-inside-avoid rounded-xl border border-[#E2E8F0] p-3.5`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-extrabold text-[#0F172A]">{v.nombre}</p>
                     <span className={`hv-chip ${estado.clase}`}>{estado.texto}</span>

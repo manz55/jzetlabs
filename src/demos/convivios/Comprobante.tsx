@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck, CircleX, Clock } from "lucide-react";
+import { CircleCheck, CircleX, Clock } from "lucide-react";
 import { STANDS, codigo, hora, qz, quien, renglones, standsDe, totalDe, type Rol, type Ticket } from "./datos";
 import { BadgeEntrega } from "./Piezas";
 
@@ -84,7 +84,7 @@ export function Comprobante({ ticket, rol, alSiguiente, alDespacho }: { ticket: 
         </button>
         {rol === "caja" && (
           <button type="button" onClick={alDespacho} className="tf-boton tf-linea mt-2 w-full">
-            Verla en los stands <ArrowRight size={16} aria-hidden />
+            Verla en los stands
           </button>
         )}
       </div>

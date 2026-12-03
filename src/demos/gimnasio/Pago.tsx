@@ -1,6 +1,3 @@
-/*
- * Piezas del cobro que usan el socio y recepción: escoger periodo, la pasarela del socio y el recibo.
- */
 import { useState, type FormEvent } from "react";
 import { CircleCheck, CreditCard, Landmark, Lock, QrCode } from "lucide-react";
 import { CUENTAS, NOMBRE_METODO, PERIODOS, montoDe, planDe, qz, type Club, type Pago, type PeriodoId, type PlanId, type Socio, type Tarjeta } from "./datos";
@@ -82,8 +79,6 @@ export function Recibo({ socio, pago }: { socio: Pick<Socio, "nombre" | "plan" |
   );
 }
 
-/* ---------- tarjeta ---------- */
-
 export type DatosTarjeta = { numero: string; nombre: string; vence: string; cvv: string };
 export const TARJETA_VACIA: DatosTarjeta = { numero: "", nombre: "", vence: "", cvv: "" };
 
@@ -99,7 +94,6 @@ export function revisarTarjeta(t: DatosTarjeta) {
   };
 }
 
-/* solo se conservan la marca, los últimos cuatro y el vencimiento */
 export const guardable = (t: DatosTarjeta): Tarjeta => ({
   marca: t.numero.startsWith("4") ? "Visa" : t.numero.startsWith("3") ? "American Express" : "Mastercard",
   ultimos: t.numero.slice(-4),
@@ -173,8 +167,6 @@ export function Interruptor({ marcado, alCambiar, titulo, detalle, apagado = fal
   );
 }
 
-/* ---------- pasarela del socio ---------- */
-
 export function Pasarela({ club, socio, alCerrar }: { club: Club; socio: Socio; alCerrar: () => void }) {
   const [periodo, setPeriodo] = useState<PeriodoId>("mes");
   const [metodo, setMetodo] = useState<"tarjeta" | "transferencia">("tarjeta");
@@ -206,7 +198,6 @@ export function Pasarela({ club, socio, alCerrar }: { club: Club; socio: Socio; 
         periodo,
         metodo,
         detalle: `${usada.marca} •••• ${usada.ultimos}${debito ? " (débito automático)" : ""}`,
-        /* la tarjeta nueva solo se guarda si queda para el débito */
         tarjeta: nueva && debito ? usada : undefined,
         debito,
       }),

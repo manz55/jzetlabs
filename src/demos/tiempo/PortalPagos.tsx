@@ -1,4 +1,4 @@
-import { ArrowRight, Plus, Receipt, Wallet } from "lucide-react";
+import { Plus, Receipt, Wallet } from "lucide-react";
 import {
   describirInscripcion,
   describirSolicitud,
@@ -77,7 +77,7 @@ export function Billetera({ club, socio, onTrasladar, onRecargar }: PropsPortal 
           onClick={onTrasladar}
           disabled={puntos.disponibles === 0}
         >
-          {puntos.disponibles === 0 ? "Sin puntos por transferir" : "Transferir puntos a 2027"} <ArrowRight size={15} />
+          {puntos.disponibles === 0 ? "Sin puntos por transferir" : "Transferir puntos a 2027"}
         </button>
       )}
     </section>

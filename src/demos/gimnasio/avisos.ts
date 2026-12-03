@@ -1,7 +1,5 @@
-/* Mensajes de cobro que recepción manda por WhatsApp o correo, ya escritos. */
 import { fechaEn, planDe, qz, type Socio } from "./datos";
 
-/* abre la pasarela de ese socio */
 const enlacePago = (s: Socio) => `${location.origin}/demos/gimnasio/?socio=${s.id}#pagar`;
 
 export function mensajeDe(s: Socio) {
@@ -12,7 +10,6 @@ export function mensajeDe(s: Socio) {
   return `Hola ${nombre}, le saluda IronPeak. Su ${plan.nombre} ${cuando}. Monto a pagar: ${qz(plan.precio)}. Puede pagar en línea aquí: ${enlacePago(s)}`;
 }
 
-/* WhatsApp pide escoger el chat antes de enviar */
 export const enlaceWhatsApp = (s: Socio) => `https://wa.me/?text=${encodeURIComponent(mensajeDe(s))}`;
 
 export function enlaceCorreo(s: Socio) {

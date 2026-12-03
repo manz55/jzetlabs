@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Building2, Check, MapPin, Star, Users } from "lucide-react";
+import { Building2, Check, MapPin, Star, Users } from "lucide-react";
 import {
   HOY,
   MEMBRESIAS,
@@ -135,7 +135,7 @@ function Hero({ busqueda, onExplorar }: Pick<Props, "busqueda" | "onExplorar">) 
             </select>
           </label>
           <button type="submit" className="c-btn c-btn-turquesa !rounded-xl px-6 !text-[0.95rem] sm:col-span-2 xl:col-span-1">
-            Ver disponibilidad <ArrowRight size={16} />
+            Ver disponibilidad
           </button>
         </form>
       </div>
@@ -187,7 +187,7 @@ function Oferta({ onAfiliar }: { onAfiliar: () => void }) {
         <div className="flex flex-wrap items-center justify-center gap-4">
           <CuentaRegresiva />
           <button type="button" className="c-btn c-btn-dorado" onClick={onAfiliar}>
-            Activar membresía en línea <ArrowRight size={15} />
+            Activar membresía en línea
           </button>
         </div>
       </div>

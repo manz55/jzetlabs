@@ -1,6 +1,6 @@
-/* Panel de la clínica: citas del día y sus estados, precios de tratamientos y saldos de pacientes. */
 import { useState, type FormEvent } from "react";
-import { CalendarDays, Check, MessageCircle, RotateCcw, Search, Tags, Wallet } from "lucide-react";
+import { BellRing, CalendarDays, Check, MessageCircle, RotateCcw, Search, Tags, Wallet } from "lucide-react";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "../panel";
 import { Logo } from "./Pie";
 import {
   CLASE_ESTADO, COMPLEMENTOS, ESPECIALIDADES, ESTADOS, ESTADOS_PLAN, MEDIOS, ODONTOLOGOS, cuentaDe, diaCorto, enlaceWhatsApp, fechaCorta, fechaLarga,
@@ -8,13 +8,8 @@ import {
   type Cita, type Clinica, type Medio, type Paciente, type Tratamiento,
 } from "./datos";
 
-type Pestana = "citas" | "precios" | "pacientes";
-const PESTANAS = [
-  { id: "citas", nombre: "Citas", icono: CalendarDays },
-  { id: "precios", nombre: "Precios", icono: Tags },
-  { id: "pacientes", nombre: "Pacientes", icono: Wallet },
-] as const;
-
+type Pestana = "citas" | "portal" | "precios" | "pacientes";
+const TEMA = { tinta: "#12403f", linea: "#dbe6e4", radio: ".8rem" };
 const porHora = (a: Cita, b: Cita) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora);
 
 export function Panel({ clinica }: { clinica: Clinica }) {
@@ -27,6 +22,11 @@ export function Panel({ clinica }: { clinica: Clinica }) {
   const delDia = clinica.citas.filter((c) => c.fecha === dia).sort(porHora);
   const porCobrar = clinica.pacientes.reduce((s, p) => s + Math.max(0, cuentaDe(clinica.citas, p).saldo), 0);
   const tituloDia = dia === hoy ? "Hoy" : mayus(fechaLarga(dia));
+  const delPortal = clinica.citas.filter((c) => c.origen === "portal").sort(porHora);
+  const abrir = (destino: Pestana) => {
+    setPestana(destino);
+    mostrarModulos();
+  };
 
   return (
     <>
@@ -35,13 +35,6 @@ export function Panel({ clinica }: { clinica: Clinica }) {
           <div className="vv-logo-boton">
             <Logo />
           </div>
-          <nav className="vv-pestanas" aria-label="Secciones del panel">
-            {PESTANAS.map((p) => (
-              <button key={p.id} type="button" aria-pressed={pestana === p.id} onClick={() => setPestana(p.id)}>
-                <p.icono size={17} aria-hidden /> {p.nombre}
-              </button>
-            ))}
-          </nav>
         </div>
       </header>
 
@@ -49,7 +42,7 @@ export function Panel({ clinica }: { clinica: Clinica }) {
         <div className="vv-ancho">
           <div className="vv-panel-titulo">
             <div>
-              <h1>{pestana === "citas" ? "Agenda de la clínica" : pestana === "precios" ? "Tratamientos y precios" : "Pacientes y saldos"}</h1>
+              <h1>Panel de la clínica</h1>
               <p className="vv-suave">Recepción y doctores, {mayus(fechaLarga(hoy))}</p>
             </div>
             <button type="button" className="vv-btn vv-contorno vv-chico" onClick={() => window.confirm("¿Volver a la agenda, precios y saldos iniciales?") && clinica.restaurar()}>
@@ -57,27 +50,59 @@ export function Panel({ clinica }: { clinica: Clinica }) {
             </button>
           </div>
 
-          <dl className="vv-indicadores">
-            <div>
-              <dt>Citas, {dia === hoy ? "hoy" : fechaCorta(dia)}</dt>
-              <dd>{delDia.length}</dd>
-            </div>
-            <div>
-              <dt>En sala</dt>
-              <dd>{delDia.filter((c) => c.estado === "En sala").length}</dd>
-            </div>
-            <div>
-              <dt>Completadas</dt>
-              <dd>{delDia.filter((c) => c.estado === "Completada").length}</dd>
-            </div>
-            <div>
-              <dt>Saldo por cobrar</dt>
-              <dd>{formatoQ(porCobrar)}</dd>
-            </div>
-          </dl>
+          <Kpis
+            tema={TEMA}
+            items={[
+              { etiqueta: dia === hoy ? "Citas de hoy" : `Citas del ${fechaCorta(dia)}`, valor: delDia.length, nota: "en la agenda elegida" },
+              { etiqueta: "En sala", valor: delDia.filter((c) => c.estado === "En sala").length, nota: "esperando sillón" },
+              { etiqueta: "Completadas", valor: delDia.filter((c) => c.estado === "Completada").length, nota: "ya atendidas" },
+              { etiqueta: "Saldo por cobrar", valor: formatoQ(porCobrar), nota: "de todos los pacientes" },
+            ]}
+          />
+          <Atajos
+            tema={TEMA}
+            items={[
+              { texto: "Ver y recordar citas de hoy", Icono: BellRing, alTocar: () => { setDia(hoy); abrir("citas"); } },
+              { texto: "Registrar abono o cargo", Icono: Wallet, alTocar: () => abrir("pacientes") },
+              { texto: "Actualizar precios", Icono: Tags, alTocar: () => abrir("precios") },
+              { texto: `Reservas del portal (${delPortal.length})`, Icono: CalendarDays, alTocar: () => abrir("portal") },
+            ]}
+          />
+          <Modulos
+            tema={TEMA}
+            actual={pestana}
+            alCambiar={setPestana}
+            items={[
+              { id: "citas", nombre: "Agenda" },
+              { id: "portal", nombre: "Reservas del portal", cuenta: delPortal.length },
+              { id: "pacientes", nombre: "Pacientes y saldos" },
+              { id: "precios", nombre: "Tratamientos y precios" },
+            ]}
+          />
 
           {pestana === "citas" && (
             <Citas clinica={clinica} dias={dias} dia={dia} setDia={setDia} delDia={delDia} titulo={tituloDia} verPaciente={(id) => { setPaciente(id); setPestana("pacientes"); }} />
+          )}
+          {pestana === "portal" && (
+            <section className="vv-panel">
+              <h2>Reservadas desde el portal</h2>
+              {delPortal.length ? (
+                <ul className="vv-portal-lista">
+                  {delPortal.map((c) => (
+                    <li key={c.id}>
+                      <span>
+                        <strong>{nombreDe(clinica, c.pacienteId)}</strong>
+                        <small>{fechaCorta(c.fecha)}, {hora12(c.hora)}, {tratamientoPor(c.tratamientoId).nombre}</small>
+                        <small>Folio {c.id}</small>
+                      </span>
+                      <button type="button" className="vv-btn vv-contorno vv-chico" onClick={() => { setDia(c.fecha); setPestana("citas"); }}>Ver día</button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="vv-suave">Las citas que los pacientes agenden en el portal aparecen aquí al instante.</p>
+              )}
+            </section>
           )}
           {pestana === "precios" && <Precios clinica={clinica} />}
           {pestana === "pacientes" && <Pacientes clinica={clinica} elegido={pacienteId} elegir={setPaciente} />}
@@ -93,7 +118,6 @@ function Citas({ clinica, dias, dia, setDia, delDia, titulo, verPaciente }: {
   const [doctor, setDoctor] = useState("todos");
   const hoy = iso(new Date());
   const lista = delDia.filter((c) => doctor === "todos" || c.doctorId === doctor);
-  const delPortal = clinica.citas.filter((c) => c.origen === "portal").sort(porHora);
 
   return (
     <>
@@ -107,7 +131,7 @@ function Citas({ clinica, dias, dia, setDia, delDia, titulo, verPaciente }: {
         ))}
       </div>
 
-      <div className="vv-agenda">
+      <div>
         <section className="vv-panel" aria-label="Citas del día">
           <div className="vv-panel-encabezado">
             <h2>{titulo}</h2>
@@ -176,29 +200,6 @@ function Citas({ clinica, dias, dia, setDia, delDia, titulo, verPaciente }: {
           </ul>
         </section>
 
-        <aside className="vv-panel">
-          <h2>Reservadas desde el portal</h2>
-          {delPortal.length ? (
-            <ul className="vv-portal-lista">
-              {delPortal.map((c) => (
-                <li key={c.id}>
-                  <span>
-                    <strong>{nombreDe(clinica, c.pacienteId)}</strong>
-                    <small>
-                      {fechaCorta(c.fecha)}, {hora12(c.hora)}, {tratamientoPor(c.tratamientoId).nombre}
-                    </small>
-                    <small>Folio {c.id}</small>
-                  </span>
-                  <button type="button" className="vv-btn vv-contorno vv-chico" onClick={() => { setDia(c.fecha); setDoctor("todos"); }}>
-                    Ver día
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="vv-suave">Las citas que los pacientes agenden en el portal aparecen aquí al instante.</p>
-          )}
-        </aside>
       </div>
     </>
   );

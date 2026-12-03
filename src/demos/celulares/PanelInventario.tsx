@@ -1,10 +1,8 @@
-/* Inventario y precios: edición en vivo, colores disponibles y publicación de productos nuevos. */
 import { useRef, useState, type FormEvent } from "react";
 import { CircleCheck, ImagePlus, Minus, PackagePlus, Plus, Search, X } from "lucide-react";
 import { Foto } from "./Marca";
 import { CAPACIDADES, MARCAS, achicarFoto, buscar, claveDe, clavesDe, coloresDe, disponibilidad, foto, nombreDe, type Capacidad, type Marca, type Nexus, type Producto } from "./datos";
 
-/* se escribe con libertad y se guarda al salir del campo o con Enter; si queda vacío o en cero, vuelve el valor anterior */
 function Numero({ valor, minimo, etiqueta, alGuardar }: { valor: number; minimo: number; etiqueta: string; alGuardar: (v: number) => void }) {
   const [borrador, setBorrador] = useState<string | null>(null);
   function guardar() {
@@ -29,7 +27,6 @@ function Numero({ valor, minimo, etiqueta, alGuardar }: { valor: number; minimo:
   );
 }
 
-/* si no se sube foto, se usa una genérica del tipo de producto */
 const FOTO_TELEFONO = "1695973056909-67189edc1c9e";
 const FOTO_ACCESORIO = "1595756630452-736bc8ef3693";
 

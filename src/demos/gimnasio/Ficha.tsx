@@ -1,4 +1,3 @@
-/* Ficha del socio para recepción: datos, débito y notas. */
 import { useState, type FormEvent } from "react";
 import { QrCode, Save } from "lucide-react";
 import { metodoDebito, planDe, qz, sedeDe, textoDias, type Club, type Socio } from "./datos";

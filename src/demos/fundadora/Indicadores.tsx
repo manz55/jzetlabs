@@ -1,5 +1,5 @@
-import { cuposVendidos, hoyIso, horaFecha, kitsDisponibles, MINIMO, quetzales, total, type Oficina } from "./agenda";
-import { CUPOS_TALLER, OFERTAS, oferta } from "./datos";
+import { hoyIso, horaFecha, quetzales, total, type Oficina } from "./agenda";
+import { OFERTAS, oferta } from "./datos";
 import type { Modulo } from "./Oficina";
 
 export default function Indicadores({ oficina, alAbrir }: { oficina: Oficina; alAbrir: (m: Modulo) => void }) {
@@ -8,30 +8,11 @@ export default function Indicadores({ oficina, alAbrir }: { oficina: Oficina; al
   const suma = (lista: typeof cobradas) => lista.reduce((n, o) => n + total(o), 0);
   const ingresos = suma(cobradas);
   const sesiones = oficina.ordenes.filter((o) => oferta(o.ofertaId).tipo === "sesion" && !o.cerrada);
-  const kits = kitsDisponibles(oficina);
-  const porCobrar = oficina.ordenes.filter((o) => !o.pagadaEl);
   const proximas = [...sesiones].sort((a, b) => `${a.fecha}${a.hora}`.localeCompare(`${b.fecha}${b.hora}`)).slice(0, 4);
   const pendientes = oficina.pendientes.filter((p) => !p.hecho).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)).slice(0, 3);
 
-  const kpis = [
-    ["Ingresos confirmados este mes", quetzales(ingresos), `${quetzales(suma(porCobrar))} por validar`],
-    ["Sesiones 1 a 1 agendadas", String(sesiones.length), "Diagnósticos y advisory"],
-    ["Cupos vendidos, taller zona 10", `${cuposVendidos(oficina)} de ${CUPOS_TALLER}`, "Westin Camino Real"],
-    ["Kits Ejecutivos disponibles", String(kits), kits < MINIMO ? "Conviene reimprimir" : "Libro y planner completos"],
-  ];
-
   return (
-    <>
-      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kpis.map(([t, v, n]) => (
-          <div key={t} className="of-kpi">
-            <dt>{t}</dt>
-            <dd className="tabular-nums">{v}</dd>
-            <dd className="of-nota">{n}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-6 grid gap-6 xl:grid-cols-12">
+    <div className="grid gap-6 xl:grid-cols-12">
         <section className="of-caja xl:col-span-7">
           <h2>Ingresos por oferta</h2>
           {OFERTAS.map((o) => {
@@ -75,6 +56,5 @@ export default function Indicadores({ oficina, alAbrir }: { oficina: Oficina; al
           </section>
         </div>
       </div>
-    </>
   );
 }

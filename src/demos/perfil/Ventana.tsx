@@ -1,9 +1,3 @@
-/*
- * Piezas de movimiento de la página de la clienta:
- * - Ventana: abre encima de la página, difumina el fondo y entra con un movimiento suave.
- * - Rev: hace aparecer lo que lleva dentro, de abajo hacia arriba, cuando llega a la pantalla.
- * Si la persona pidió menos movimiento en su teléfono, no se anima nada.
- */
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { animate } from "animejs";
 import { X } from "lucide-react";

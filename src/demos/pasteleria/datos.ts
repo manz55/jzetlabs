@@ -1,9 +1,3 @@
-/*
- * Demo de pastelería por encargo: "Dulce Abril" (negocio inventado, datos de ejemplo).
- * La vitrina de pasteles con foto, tamaños y sabores con su precio, cupos por día
- * y los pedidos guardados en el teléfono.
- * Fotos de Unsplash (licencia libre de Unsplash).
- */
 import { useEffect, useState } from "react";
 import chocoRosetas from "@/assets/demo-pasteleria/choco-rosetas.jpg";
 import fresasCrema from "@/assets/demo-pasteleria/fresas-crema.jpg";
@@ -32,7 +26,6 @@ import tNino from "@/assets/demo-pasteleria/t-nino.jpg";
 import tCortando from "@/assets/demo-pasteleria/t-cortando.jpg";
 import tBoda from "@/assets/demo-pasteleria/t-boda.jpg";
 
-/* colores de la casa: chocolate, leche de fresa, frambuesa y mantequilla */
 export const CHOCO = "#3a1f17";
 export const LECHE = "#f8ddd6";
 export const NATA = "#fff7f0";
@@ -44,7 +37,6 @@ export const SERIF = '"Fraunces", Georgia, serif';
 export const por = <T extends { id: string }>(lista: T[], id: string) => lista.find((x) => x.id === id)!;
 export const qz = (n: number) => `Q${n.toLocaleString("en-US")}`;
 
-/* tamaños: el precio de cada pastel se multiplica según el tamaño */
 export const TAMANOS = [
   { id: "mini", nombre: "Mini", porciones: 5, nota: "4 a 6 porciones", factor: 0.5, pisos: 1 },
   { id: "p12", nombre: "Chico", porciones: 12, nota: "12 porciones", factor: 1, pisos: 1 },
@@ -76,10 +68,10 @@ export type Pastel = {
   id: string;
   nombre: string;
   foto: string;
-  base: number; // precio del tamaño chico
+  base: number;
   ocasiones: string[];
   tamanos: string[];
-  sabor: string; // el que lleva en la foto
+  sabor: string;
   d: string;
   marca?: string;
 };
@@ -105,7 +97,6 @@ export const PASTELES: Pastel[] = [
   { id: "mini-blanco", nombre: "Mini con frambuesa", foto: miniBlanco, base: 220, ocasiones: ["cumple", "compartir"], tamanos: ["mini", "p12"], sabor: "tresleches", d: "Pequeño, con frambuesas y una vela. Para soplar en casa." },
 ];
 
-/* lo que se cobra por el pastel, ya con el tamaño y el sabor */
 export function precio(p: Pastel, tamano: string, sabor: string, velas = false) {
   const t = por(TAMANOS, tamano);
   const s = por(SABORES, sabor);
@@ -120,7 +111,6 @@ export const ENTREGAS = [
 ];
 export const HORARIOS = ["9:00 a 11:00", "11:00 a 13:00", "14:00 a 16:00", "16:00 a 18:00"];
 
-/* fechas y cupos */
 export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const masDias = (n: number) => {
   const d = new Date();
@@ -136,7 +126,6 @@ export const fechaLarga = (f: string) => {
   return `${["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"][dt.getDay()]} ${d} de ${MESES[m - 1]}`;
 };
 export const CUPO_DIA = 6;
-/* días de anticipación según el tamaño */
 export const anticipacion = (tamano: string) => (por(TAMANOS, tamano).pisos >= 2 ? 5 : tamano === "mini" ? 2 : 3);
 
 export type Estado = "por-hacer" | "listo" | "entregado";
@@ -192,7 +181,6 @@ export function usePedidos() {
     try {
       localStorage.setItem(CLAVE, JSON.stringify(pedidos));
     } catch {
-      /* nada */
     }
   }, [pedidos]);
   return {
@@ -202,14 +190,12 @@ export function usePedidos() {
   };
 }
 
-/* cuántos pasteles hay ese día, más algunos pedidos por teléfono para que el calendario se vea real */
 export function ocupados(pedidos: Pedido[], fecha: string) {
   const [, , d] = fecha.split("-").map(Number);
   const extra = [2, 0, 3, 1, 6, 2, 4][d % 7];
   return pedidos.filter((p) => p.fecha === fecha).length + extra;
 }
 
-/* vitrina del día: lo que hay listo sin encargar */
 export const POSTRES = [
   { id: "cheesecake", nombre: "Cheesecake de frutos rojos", nota: "Porción", precio: 38, quedan: 7, foto: cheesecake },
   { id: "cupcakes", nombre: "Caja de 6 cupcakes", nota: "Surtidos", precio: 120, quedan: 3, foto: cupcakes },
@@ -223,7 +209,6 @@ export function useVitrina() {
       const t = localStorage.getItem(CLAVE_VITRINA);
       if (t) return JSON.parse(t);
     } catch {
-      /* nada */
     }
     return Object.fromEntries(POSTRES.map((p) => [p.id, p.quedan]));
   });
@@ -231,13 +216,11 @@ export function useVitrina() {
     try {
       localStorage.setItem(CLAVE_VITRINA, JSON.stringify(quedan));
     } catch {
-      /* nada */
     }
   }, [quedan]);
   return { quedan, poner: (id: string, n: number) => setQuedan((q) => ({ ...q, [id]: Math.max(0, n) })) };
 }
 
-/* lo que dicen las clientas, con la foto que mandaron de su fiesta */
 export const OPINIONES = [
   { foto: tQuince, quien: "Familia Rodas", que: "Rosa con hoja de oro, 80 porciones", d: "Lo pedimos con un mes de anticipación y el día de los quince llegó a la hora. Todos preguntaron de dónde era." },
   { foto: tNino, quien: "Karla M.", que: "Mini con frambuesa", d: "Vi el precio antes de pedir y no me cobraron nada extra. Mi hijo sopló las velas feliz." },

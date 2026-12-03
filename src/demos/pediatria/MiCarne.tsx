@@ -1,4 +1,3 @@
-/* El carné de los hijos, como lo dejó la clínica: lo pendiente primero y lo aplicado con su fecha. */
 import { useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { DOSIS, edadTexto, fechaCorta, mesesDe, nombreDosis, pediatraPor, resumenCarne, type Clinica } from "./datos";

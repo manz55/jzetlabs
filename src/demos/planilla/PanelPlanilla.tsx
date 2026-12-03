@@ -1,5 +1,6 @@
+import { Atajos, Kpis, Modulos } from "../panel";
 import { useState } from "react";
-import { Banknote, CalendarClock, CheckCircle2, FileDown, Inbox, Play, RotateCcw, ShieldCheck, UserPlus, Users, X } from "lucide-react";
+import { CheckCircle2, FileDown, Inbox, Play, RotateCcw, UserPlus, X } from "lucide-react";
 import {
   AREAS,
   MAXIMO_HORAS_QUINCENA,
@@ -18,6 +19,7 @@ import { DialogoDispersion, DialogoNuevoColaborador, DialogoQuincena } from "./D
 import type { Planilla } from "./estado";
 
 type Filtro = "Todos" | Area;
+const TEMA = { tinta: "#0F172A", linea: "#e2e8f0", radio: "1rem" };
 type Accion = "procesar" | "archivo" | "registrar" | null;
 
 function EstadoPago({ colaborador }: { colaborador: Colaborador }) {
@@ -192,7 +194,7 @@ function Bandeja({ planilla }: { planilla: Planilla }) {
       : `Dirigida a: ${s.dirigida}`;
 
   return (
-    <section aria-labelledby="titulo-bandeja" className="cn-tarjeta flex flex-col overflow-hidden xl:max-h-[calc(100dvh-6.5rem)]">
+    <section aria-labelledby="titulo-bandeja" className="cn-tarjeta flex flex-col overflow-hidden">
       <div className="border-b border-slate-200 p-5">
         <h2 id="titulo-bandeja" className="flex items-center gap-2 text-lg font-extrabold">
           <Inbox size={18} aria-hidden className="text-[#1E3A8A]" />
@@ -288,61 +290,43 @@ export function PanelPlanilla({ planilla }: { planilla: Planilla }) {
   const vacaciones = pendientes.filter((s) => s.tipo === "vacaciones").length;
   const constancias = pendientes.length - vacaciones;
 
-  const indicadores = [
-    { titulo: "Total planilla quincenal", valor: qz(total), nota: porPagar > 0 ? `Por dispersar: ${qz(porPagar)}` : "Dispersada por completo", icono: Banknote },
-    { titulo: "Colaboradores activos", valor: String(colaboradores.length), nota: AREAS.map((a) => `${colaboradores.filter((c) => c.area === a).length} en ${a === "Administración" ? "admón." : a.toLowerCase()}`).join(", "), icono: Users },
-    { titulo: "Aporte IGSS del mes", valor: qz(sumar([laboral, patronal])), nota: `Laboral ${qz(laboral)}, Patronal ${qz(patronal)}`, icono: ShieldCheck },
-    {
-      titulo: "Solicitudes de vacaciones pendientes",
-      valor: String(vacaciones),
-      nota: constancias === 0 ? "Sin constancias en espera" : `Además, ${constancias} ${constancias === 1 ? "constancia" : "constancias"} en espera`,
-      icono: CalendarClock,
-    },
-  ];
+  const [modulo, setModulo] = useState<"nomina" | "solicitudes">("nomina");
 
   return (
     <div className="cn-entra mx-auto grid max-w-[90rem] gap-6 px-4 py-6 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold">Cierre de quincena</h1>
-          <p className="mt-1 text-sm text-slate-600">{PERIODO.nombre}</p>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          <button type="button" onClick={() => setAccion("procesar")} className="cn-boton cn-primario">
-            <Play size={16} aria-hidden />
-            Procesar quincena actual
-          </button>
-          <button type="button" onClick={() => setAccion("archivo")} className="cn-boton cn-marino">
-            <FileDown size={16} aria-hidden />
-            Generar archivo ACH (BI / BAC)
-          </button>
-          <button type="button" onClick={() => setAccion("registrar")} className="cn-boton cn-borde">
-            <UserPlus size={16} aria-hidden />
-            Registrar nuevo colaborador
-          </button>
-        </div>
+      <div>
+        <h1 className="text-2xl font-extrabold">Cierre de quincena</h1>
+        <p className="mt-1 text-sm text-slate-600">{PERIODO.nombre}</p>
       </div>
 
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {indicadores.map(({ titulo, valor, nota, icono: Icono }) => (
-          <li key={titulo} className="cn-tarjeta min-w-0 p-5">
-            <p className="flex items-start justify-between gap-2 text-[0.8rem] font-bold text-slate-500">
-              {titulo}
-              <Icono size={17} aria-hidden className="shrink-0 text-[#0F766E]" />
-            </p>
-            <p className="mt-2 break-words text-[1.65rem] font-extrabold leading-tight tabular-nums">{valor}</p>
-            <p className="mt-1 text-xs text-slate-500 tabular-nums">{nota}</p>
-          </li>
-        ))}
-      </ul>
-
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-        <div className="min-w-0 xl:col-span-8">
-          <Nomina planilla={planilla} alDispersar={() => setAccion("procesar")} />
-        </div>
-        <div className="min-w-0 xl:sticky xl:top-20 xl:col-span-4">
-          <Bandeja planilla={planilla} />
-        </div>
+      <div className="min-w-0">
+        <Kpis
+          tema={TEMA}
+          items={[
+            { etiqueta: "Total planilla quincenal", valor: qz(total), nota: porPagar > 0 ? `Por dispersar: ${qz(porPagar)}` : "Dispersada por completo" },
+            { etiqueta: "Colaboradores activos", valor: colaboradores.length, nota: AREAS.map((a) => `${colaboradores.filter((c) => c.area === a).length} en ${a === "Administración" ? "admón." : a.toLowerCase()}`).join(", ") },
+            { etiqueta: "Aporte IGSS del mes", valor: qz(sumar([laboral, patronal])), nota: `Laboral ${qz(laboral)}, Patronal ${qz(patronal)}` },
+            { etiqueta: "Vacaciones por aprobar", valor: vacaciones, nota: constancias === 0 ? "Sin constancias en espera" : `Además, ${constancias} ${constancias === 1 ? "constancia" : "constancias"} en espera` },
+          ]}
+        />
+        <Atajos
+          tema={TEMA}
+          items={[
+            { texto: "Procesar quincena actual", Icono: Play, alTocar: () => setAccion("procesar") },
+            { texto: "Generar archivo ACH (BI / BAC)", Icono: FileDown, alTocar: () => setAccion("archivo") },
+            { texto: "Registrar nuevo colaborador", Icono: UserPlus, alTocar: () => setAccion("registrar") },
+          ]}
+        />
+        <Modulos
+          tema={TEMA}
+          actual={modulo}
+          alCambiar={setModulo}
+          items={[
+            { id: "nomina", nombre: "Nómina del período" },
+            { id: "solicitudes", nombre: "Solicitudes de RR.HH.", cuenta: pendientes.length },
+          ]}
+        />
+        {modulo === "nomina" ? <Nomina planilla={planilla} alDispersar={() => setAccion("procesar")} /> : <Bandeja planilla={planilla} />}
       </div>
 
       <div className="flex justify-end">

@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, CalendarRange, ClipboardList, Gauge, HandCoins, Landmark, MessageCircle, PackageCheck, PackageSearch, PhoneCall, Search, Truck, Undo2 } from "lucide-react";
-import { irA } from "./animar";
+import { AlertTriangle, ClipboardList, MessageCircle, PackageCheck, PackageSearch, PhoneCall, Search, Truck, Undo2 } from "lucide-react";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "../panel";
 import { ARTICULOS, ESTADOS, ESTADOS_CAMION, IDS, ZONAS, cuentas, dia, diaCorto, diaLargo, diaMes, finDeSemana, pagado, porVerificar, qz, sabado, saldo, num, type EstadoCamion, type EstadoOrden, type Imperial, type Orden } from "./datos";
 import { Checklist, Despacho, Liquidar, NuevaOrden, Revision, avisoWhatsApp, pagoDe } from "./Logistica";
 
 type V = { tipo: "nueva" } | { tipo: "despacho" } | { tipo: "liquidar" } | { tipo: "carga"; folio: string } | { tipo: "retorno"; folio: string } | null;
 type Filtro = "todas" | Exclude<EstadoOrden, "liquidada">;
+type ModuloLogistica = "ordenes" | "flota" | "stock";
+const TEMA = { tinta: "#1C1917", linea: "#E4DDD3", radio: ".75rem" };
 
 const COLOR: Record<EstadoOrden, string> = {
   reservada: "bg-[#F3EFEA] text-[#1C1917]",
@@ -23,18 +25,20 @@ export function Panel({ imp }: { imp: Imperial }) {
   const [filtro, setFiltro] = useState<Filtro>("todas");
   const [buscar, setBuscar] = useState("");
   const [brillo, setBrillo] = useState(0);
+  const [modulo, setModulo] = useState<ModuloLogistica>("ordenes");
   const cerrar = () => setVentana(null);
 
   function critica() {
-    irA("alertas");
+    setModulo("stock");
     setBrillo((n) => n + 1);
+    mostrarModulos();
   }
 
   const atajos = [
-    { nombre: "Nueva orden manual", icono: PhoneCall, clase: "border-[#1C1917] bg-[#1C1917] text-white hover:bg-[#38332F]", accion: () => setVentana({ tipo: "nueva" }) },
-    { nombre: "Despachar camión en ruta", icono: Truck, clase: "border-[#A16207] bg-[#A16207] text-white hover:bg-[#854D0E]", accion: () => setVentana({ tipo: "despacho" }) },
-    { nombre: "Liquidar retorno y depósito", icono: Undo2, clase: "border-[#CFC6BA] bg-white text-[#1C1917] hover:border-[#1C1917]", accion: () => setVentana({ tipo: "liquidar" }) },
-    { nombre: "Ver disponibilidad crítica", icono: PackageSearch, clase: "border-[#CFC6BA] bg-white text-[#1C1917] hover:border-[#1C1917]", accion: critica },
+    { texto: "Nueva orden manual", Icono: PhoneCall, alTocar: () => setVentana({ tipo: "nueva" }) },
+    { texto: "Despachar camión en ruta", Icono: Truck, alTocar: () => setVentana({ tipo: "despacho" }) },
+    { texto: "Liquidar retorno y depósito", Icono: Undo2, alTocar: () => setVentana({ tipo: "liquidar" }) },
+    { texto: "Ver disponibilidad crítica", Icono: PackageSearch, alTocar: critica },
   ];
 
   // e.code y no e.key: en Mac, Opción+número escribe otro símbolo
@@ -44,7 +48,7 @@ export function Panel({ imp }: { imp: Imperial }) {
       const cual = ["Digit1", "Digit2", "Digit3", "Digit4"].indexOf(e.code);
       if (cual < 0 || document.querySelector("dialog[open]")) return;
       e.preventDefault();
-      atajos[cual].accion();
+      atajos[cual].alTocar();
     };
     addEventListener("keydown", tecla);
     return () => removeEventListener("keydown", tecla);
@@ -58,13 +62,6 @@ export function Panel({ imp }: { imp: Imperial }) {
   const porCargar = imp.ordenes.filter((o) => o.estado === "reservada");
   const conSaldo = porCargar.filter((o) => saldo(o) > 0);
   const revisar = imp.ordenes.reduce((s, o) => s + porVerificar(o), 0);
-
-  const cifras = [
-    { icono: CalendarRange, nombre: "Eventos este fin de semana", valor: String(delFinde.length), nota: `${diaCorto(finde[0])} al ${diaCorto(finde[finde.length - 1])}` },
-    { icono: Gauge, nombre: "Ocupación de bodega", valor: `${imp.ocupacion(sab)}%`, nota: `comprometido para el sábado ${diaMes(sab)}` },
-    { icono: Landmark, nombre: "Depósitos en custodia", valor: qz(custodia.reduce((s, o) => s + cuentas(o.cesta, o.zona).deposito, 0)), nota: `de ${custodia.length} órdenes, se devuelven al revisar` },
-    { icono: HandCoins, nombre: "Saldo por cobrar antes de montaje", valor: qz(conSaldo.reduce((s, o) => s + saldo(o), 0)), nota: `${conSaldo.length} órdenes${revisar ? `, ${qz(revisar)} por verificar` : ""}` },
-  ];
 
   const texto = buscar.trim().toLowerCase();
   const lista = imp.ordenes
@@ -82,33 +79,33 @@ export function Panel({ imp }: { imp: Imperial }) {
           <p className="text-[0.88rem] text-[#6B625B] first-letter:uppercase">Bodega y flota, {diaLargo(dia(0))}</p>
         </div>
 
-        <div role="group" aria-label="Atajos rápidos" className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
-          {atajos.map(({ nombre, icono: Icono, clase, accion }, i) => (
-            <button key={nombre} type="button" onClick={accion} aria-keyshortcuts={`Alt+${i + 1}`} title={`${nombre} (Alt+${i + 1}; en Mac, Opción+${i + 1})`} className={`flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-xl border px-2.5 py-2 text-[0.82rem] font-bold leading-tight transition active:scale-[0.98] sm:justify-start sm:px-3 ${clase}`}>
-              <Icono size={18} aria-hidden className="shrink-0" />
-              <span className="min-w-0 sm:flex-1 sm:text-left">{nombre}</span>
-              <kbd aria-hidden className="hidden shrink-0 rounded border border-current/30 px-1.5 py-0.5 font-sans text-[0.68rem] font-bold opacity-80 sm:inline-block">
-                Alt+{i + 1}
-              </kbd>
-            </button>
-          ))}
+        <div className="mt-3">
+          <Kpis
+            tema={TEMA}
+            items={[
+              { etiqueta: "Eventos este fin de semana", valor: delFinde.length, nota: `${diaCorto(finde[0])} al ${diaCorto(finde[finde.length - 1])}` },
+              { etiqueta: "Ocupación de bodega", valor: `${imp.ocupacion(sab)}%`, nota: `comprometido para el sábado ${diaMes(sab)}` },
+              { etiqueta: "Depósitos en custodia", valor: qz(custodia.reduce((s, o) => s + cuentas(o.cesta, o.zona).deposito, 0)), nota: `de ${custodia.length} órdenes, se devuelven al revisar` },
+              { etiqueta: "Saldo antes de montaje", valor: qz(conSaldo.reduce((s, o) => s + saldo(o), 0)), nota: `${conSaldo.length} órdenes${revisar ? `, ${qz(revisar)} por verificar` : ""}` },
+            ]}
+          />
+          <Atajos tema={TEMA} items={atajos} />
+          <Modulos
+            tema={TEMA}
+            actual={modulo}
+            alCambiar={setModulo}
+            items={[
+              { id: "ordenes", nombre: "Órdenes y despachos", cuenta: abiertas.length },
+              { id: "flota", nombre: "Flota en vivo", cuenta: imp.camiones.filter((c) => c.estado === "ruta" || c.estado === "montaje").length },
+              { id: "stock", nombre: "Stock crítico" },
+            ]}
+          />
         </div>
 
-        <dl className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
-          {cifras.map(({ icono: Icono, nombre, valor, nota }) => (
-            <div key={nombre} className="min-w-0 rounded-xl border border-[#E4DDD3] bg-white p-4">
-              <dt className="flex items-center gap-1.5 text-[0.76rem] font-bold leading-tight text-[#57534E]">
-                <Icono size={15} aria-hidden className="shrink-0 text-[#A16207]" />
-                {nombre}
-              </dt>
-              <dd className="mt-1 break-words text-[1.55rem] font-extrabold leading-none text-[#1C1917]">{valor}</dd>
-              <dd className="mt-1 text-[0.72rem] leading-tight text-[#6B625B]">{nota}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="mt-4 grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-          <section aria-labelledby="ordenes" className="min-w-0 rounded-2xl border border-[#E4DDD3] bg-white xl:col-span-8">
+        {modulo === "flota" && <Flota imp={imp} />}
+        {modulo === "stock" && <Alertas imp={imp} brillo={brillo} />}
+        {modulo === "ordenes" && (
+          <section aria-labelledby="ordenes" className="min-w-0 rounded-2xl border border-[#E4DDD3] bg-white">
             <div className="flex flex-wrap items-center gap-2 border-b border-[#E4DDD3] p-3">
               <h2 id="ordenes" className="sr-only">
                 Control de órdenes y despachos
@@ -146,12 +143,7 @@ export function Panel({ imp }: { imp: Imperial }) {
               ))}
             </ul>
           </section>
-
-          <aside className="grid min-w-0 gap-4 xl:sticky xl:top-20 xl:col-span-4">
-            <Flota imp={imp} />
-            <Alertas imp={imp} brillo={brillo} />
-          </aside>
-        </div>
+        )}
       </div>
 
       {ventana?.tipo === "nueva" && <NuevaOrden imp={imp} alCerrar={cerrar} alCreada={(folio) => setVentana({ tipo: "carga", folio })} />}
@@ -241,7 +233,7 @@ function Flota({ imp }: { imp: Imperial }) {
       <h2 id="flota" className="flex items-center gap-2 text-lg">
         <Truck size={18} aria-hidden className="text-[#A16207]" /> Flota en vivo
       </h2>
-      <ul className="mt-3 grid gap-2">
+      <ul className="mt-3 grid gap-2 md:grid-cols-2">
         {imp.camiones.map((c) => {
           const o = imp.ordenes.find((x) => x.folio === c.orden);
           const donde = o && (c.estado === "ruta" || c.estado === "montaje") ? ` ${c.estado === "ruta" ? "a" : "en"} ${ZONAS[o.zona].corto}, ${o.folio}` : "";
@@ -293,7 +285,6 @@ function Alertas({ imp, brillo }: { imp: Imperial; brillo: number }) {
     return () => window.clearTimeout(t);
   }, [brillo]);
 
-  // cuentan las piezas de eventos anteriores que aún no regresan o no se revisan
   const fuera = (id: keyof typeof ARTICULOS) => imp.ordenes.filter((o) => (o.estado === "evento" || o.estado === "retorno") && o.fecha < sab).reduce((s, o) => s + (o.cesta[id] ?? 0), 0);
   const criticas = IDS.map((id) => {
     const a = ARTICULOS[id];
@@ -310,7 +301,7 @@ function Alertas({ imp, brillo }: { imp: Imperial; brillo: number }) {
       </h2>
       <p className="mt-1 text-[0.78rem] text-[#6B625B]">Piezas con más del 80% comprometido.</p>
       {criticas.length === 0 && <p className="mt-3 text-sm">Nada pasa del 80% para ese sábado.</p>}
-      <ul className="mt-3 grid gap-3">
+      <ul className="mt-3 grid gap-4 md:grid-cols-2">
         {criticas.map(({ id, a, usadas, pct, fuera }) => {
           const falta = usadas + fuera - a.total;
           return (

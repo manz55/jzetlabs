@@ -1,4 +1,3 @@
-/* Progreso físico, meta del mes y mejores pesos: todo se escribe y se guarda. */
 import { useState, type FormEvent } from "react";
 import { Minus, Plus, TrendingDown, TrendingUp } from "lucide-react";
 import { EJERCICIOS, PASO_PESO, type Club, type Cuerpo, type Ejercicio, type Medida, type Socio } from "./datos";
@@ -6,7 +5,6 @@ import { BarraGuardar, CAMPO, TARJETA } from "./Piezas";
 
 const uno = (n: number) => Number(n.toFixed(1));
 const texto = (n: number | undefined) => (n === undefined ? "" : String(uno(n)));
-/* solo números y un punto decimal */
 const limpiar = (t: string) => t.replace(",", ".").replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1").slice(0, 6);
 const entre = (t: string, min: number, max: number) => t !== "" && Number(t) >= min && Number(t) <= max;
 
@@ -16,7 +14,6 @@ const CUERPO: { clave: Cuerpo; nombre: string; unidad: string; mejor: "baja" | "
   { clave: "musculo", nombre: "Masa muscular", unidad: "lb", mejor: "sube", min: 20, max: 300 },
 ];
 
-/* cambio contra el mes pasado; "mejor" dice hacia dónde es buena noticia */
 function Cambio({ medida, unidad, mejor }: { medida: Medida | null; unidad: string; mejor: "baja" | "sube" }) {
   if (!medida) return <p className="text-[0.82rem] text-slate-500">Pendiente de anotar</p>;
   const d = uno(medida.ahora - medida.antes);

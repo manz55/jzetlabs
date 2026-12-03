@@ -1,6 +1,5 @@
-/* Reserva de cita: crea una orden real que aparece en el seguimiento y en el panel. */
 import { useState, type FormEvent } from "react";
-import { ArrowRight, CalendarCheck } from "lucide-react";
+import { CalendarCheck } from "lucide-react";
 import { Campo, Placa, Ventana } from "./Piezas";
 import { AGENDABLES, SINTOMAS, TIPOS, agendableDe, enTaller, fechaCorta, horasDe, hoyISO, masDias, normalizarPlaca, ordenDe, primerDiaConCupo, qz, type Orden, type Taller, type Tipo } from "./datos";
 
@@ -61,7 +60,7 @@ export function Cita({ taller, servicioInicial, tipo, alTipo, alCerrar, alVer }:
             </div>
           </dl>
           <button type="button" className="at-btn at-naranja at-lleno" onClick={() => alVer(lista.placa)}>
-            Ver el seguimiento <ArrowRight size={18} aria-hidden />
+            Ver el seguimiento
           </button>
         </div>
       </Ventana>

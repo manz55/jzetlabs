@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState } from "react";
 import { CheckCircle } from "lucide-react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import { CLUB_INICIAL, nuevoSocio, reducirClub, socioDe, type DatosAlta } from "./club";
 import {
   BUSQUEDA_INICIAL,
@@ -183,6 +183,7 @@ export default function TiempoDemo() {
         )}
       </div>
 
+      {vista !== "panel" && <CierreJzet demo="tiempo compartido" />}
       <footer className="bg-[var(--carbon)] px-5 py-10 text-center text-sm text-white/55">
         <span className="text-white/80">Coralis Vacation Club</span>. Sitio desarrollado por{" "}
         <span style={{ color: DORADO_COLOR }}>Jzet Labs</span>
@@ -204,7 +205,7 @@ function Navbar({
 }) {
   const esPortada = vista === "portada";
   return (
-    <nav className="sticky top-0 z-40 border-b border-[var(--linea)] bg-[rgba(250,250,249,0.96)] backdrop-blur-md">
+    <nav className="sticky top-0 z-30 border-b border-[var(--linea)] bg-[rgba(250,250,249,0.96)] backdrop-blur-md">
       <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6 xl:grid-cols-[1fr_auto_1fr]">
         <LogoCoralis size="sm" />
 

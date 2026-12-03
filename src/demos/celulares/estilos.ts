@@ -11,7 +11,6 @@ const COBALTO_HONDO = "#1D4ED8";
 const COBALTO_CLARO = "#EFF4FE";
 const ROJO = "#B91C1C";
 
-/* Todo va bajo .nx o con el prefijo nx- para no chocar con las demás demos. */
 export const ESTILOS = `
 .nx { background: ${BLANCO}; color: ${CARBON}; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-weight: 400; font-size: 16px; line-height: 1.55; font-variant-numeric: tabular-nums lining-nums; min-height: 100vh; }
 .nx h1, .nx h2, .nx h3 { color: inherit; font-family: inherit; font-weight: 700; letter-spacing: -.022em; line-height: 1.18; }
@@ -30,26 +29,23 @@ export const ESTILOS = `
 .nx section[id] { scroll-margin-top: 7.75rem; }
 @media (min-width: 800px) { .nx section[id] { scroll-margin-top: 5rem; } }
 
-/* logo: solo letras y un cuadro con la esquina cortada */
 .nx-logo { display: inline-flex; align-items: center; gap: .55rem; line-height: 1; white-space: nowrap; }
 .nx-logo-cuadro { width: 15px; height: 15px; flex-shrink: 0; background: ${COBALTO}; clip-path: polygon(0 0, 62% 0, 100% 38%, 100% 100%, 0 100%); }
 .nx-logo-nombre { font-size: 1.04rem; font-weight: 700; letter-spacing: -.01em; }
 .nx-logo-nombre b { font-weight: 500; }
 .nx-logo-pais { padding: .16rem .3rem; border: 1px solid currentColor; border-radius: 4px; font-size: .62rem; font-weight: 700; opacity: .65; }
 
-/* navegación fija con las tres vistas */
 .nx-nav { position: sticky; top: 0; z-index: 30; background: ${BLANCO}; border-bottom: 1px solid ${BORDE}; }
 .nx-nav-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "logo orden" "vistas vistas"; align-items: center; gap: .5rem .75rem; padding-block: .55rem; }
 .nx-nav-logo { grid-area: logo; justify-self: start; min-height: 40px; }
-.nx-vistas { grid-area: vistas; display: grid; grid-template-columns: .85fr 1.2fr 1.15fr; gap: 3px; padding: 3px; background: ${TITANIO}; border: 1px solid ${BORDE}; border-radius: 12px; }
-.nx-vistas button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 40px; padding-inline: .4rem; border-radius: 9px; font-size: .84rem; font-weight: 600; color: ${SUAVE}; white-space: nowrap; transition: background-color .15s, color .15s; }
+.nx-vistas { grid-area: vistas; display: grid; grid-template-columns: .85fr 1.2fr 1.15fr; gap: 4px; padding: 6px; background: ${TITANIO}; border: 1px solid ${BORDE}; border-radius: 999px; }
+.nx-vistas button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 40px; padding-inline: .4rem; border-radius: 999px; font-size: .84rem; font-weight: 600; color: ${SUAVE}; white-space: nowrap; transition: background-color .15s, color .15s; }
 .nx-vistas button:hover { color: ${CARBON}; }
 .nx-vistas button[aria-current="page"] { background: ${CARBON}; color: #fff; }
 @media (max-width: 419px) { .nx-vistas svg { display: none; } }
 .nx-miorden { grid-area: orden; display: inline-flex; align-items: center; gap: .45rem; min-height: 42px; padding: 0 .5rem 0 .85rem; border: 1px solid ${CARBON}; border-radius: 10px; font-size: .88rem; font-weight: 700; white-space: nowrap; transition: background-color .15s; }
 .nx-miorden:hover { background: ${TITANIO}; }
 .nx-miorden i { display: grid; place-items: center; min-width: 24px; height: 24px; padding-inline: .3rem; border-radius: 6px; background: ${COBALTO}; color: #fff; font-size: .78rem; font-style: normal; }
-/* teléfonos muy angostos */
 @media (max-width: 359px) {
   .nx-logo-pais, .nx-miorden svg { display: none; }
   .nx-logo-nombre { font-size: .95rem; }
@@ -63,7 +59,6 @@ export const ESTILOS = `
   .nx-miorden { justify-self: end; }
 }
 
-/* botones */
 .nx-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: .6rem 1.15rem; border: 1px solid transparent; border-radius: 10px; font-weight: 700; font-size: .93rem; line-height: 1.25; text-align: center; text-decoration: none; transition: background-color .15s, border-color .15s, color .15s, transform .1s; }
 .nx-btn:active:not(:disabled) { transform: translateY(1px); }
 .nx-btn svg { flex-shrink: 0; }
@@ -82,11 +77,9 @@ export const ESTILOS = `
 .nx-azul:disabled, .nx-contorno:disabled, .nx-negro:disabled { background: #E4E4E7; border-color: #E4E4E7; color: #52525B; }
 .nx-claro:disabled { color: #A1A1AA; border-color: #3F3F46; }
 
-/* fotos */
 .nx-foto { display: block; overflow: hidden; background: #E4E4E7; }
 .nx-foto img { width: 100%; height: 100%; object-fit: cover; }
 
-/* campos */
 .nx-campo { display: block; width: 100%; min-width: 0; min-height: 50px; padding: .6rem .8rem; background: #fff; color: ${CARBON}; border: 1px solid ${BORDE_HONDO}; border-radius: 10px; font-size: 1rem; font-weight: 500; }
 .nx-campo:hover { border-color: #A1A1AA; }
 .nx-campo::placeholder { color: #71717A; font-weight: 400; }
@@ -94,7 +87,6 @@ export const ESTILOS = `
 .nx-rotulo { display: block; margin: 1.1rem 0 .45rem; font-size: .85rem; font-weight: 700; }
 .nx-error { margin-top: .45rem; color: ${ROJO}; font-size: .86rem; font-weight: 600; }
 
-/* grupos de opciones (capacidad, marca) */
 .nx-segmentos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
 .nx-cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 440px) { .nx-cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -103,14 +95,12 @@ export const ESTILOS = `
 .nx-segmentos button[aria-pressed="true"], .nx-horas button[aria-pressed="true"] { background: ${CARBON}; border-color: ${CARBON}; color: #fff; }
 .nx-segmentos button:disabled { background: transparent; border-style: dashed; color: #71717A; font-weight: 400; }
 
-/* etiquetas de estado */
 .nx-estado { display: inline-flex; align-items: center; width: fit-content; padding: .2rem .55rem; border: 1px solid transparent; border-radius: 6px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
 .nx-estado[data-tono="azul"] { background: ${COBALTO_CLARO}; color: ${COBALTO_HONDO}; border-color: #C7D7FB; }
 .nx-estado[data-tono="lleno"] { background: ${COBALTO}; color: #fff; }
 .nx-estado[data-tono="borde"] { background: #fff; color: ${CARBON}; border-color: ${CARBON}; }
 .nx-estado[data-tono="gris"] { background: #E4E4E7; color: #3F3F46; }
 
-/* equipo destacado */
 .nx-portada { padding-top: 1rem; }
 .nx-destacado { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; background: ${CARBON}; color: #fff; border-radius: 18px; }
 .nx-destacado-foto { order: -1; display: block; width: 100%; aspect-ratio: 16 / 11; background: #18181B; }
@@ -139,7 +129,6 @@ export const ESTILOS = `
 .nx-pilares small { display: block; color: ${SUAVE}; }
 @media (min-width: 860px) { .nx-pilares { grid-template-columns: repeat(3, minmax(0, 1fr)); } .nx-pilares li { padding: 1.1rem 1.35rem; } .nx-pilares li + li { border-top: 0; border-left: 1px solid ${BORDE}; } }
 
-/* secciones y catálogo */
 .nx-seccion { padding-block: 2.5rem 1rem; }
 @media (min-width: 860px) { .nx-seccion { padding-block: 4rem 1.5rem; } }
 .nx .nx-titulo h2 { font-size: clamp(1.5rem, 3.4vw, 2.15rem); }
@@ -176,7 +165,6 @@ export const ESTILOS = `
 .nx-esqueleto .nx-producto-nombre { display: grid; gap: .55rem; }
 @keyframes nx-late { to { opacity: .45; } }
 
-/* aviso del taller */
 .nx-aviso-taller { padding-block: 2rem 3rem; }
 @media (min-width: 860px) { .nx-aviso-taller { padding-block: 3rem 5rem; } }
 .nx-aviso-caja { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; background: ${TITANIO}; border: 1px solid ${BORDE}; border-radius: 18px; }
@@ -189,7 +177,6 @@ export const ESTILOS = `
 .nx-aviso-caja li svg { flex-shrink: 0; color: ${COBALTO}; }
 @media (min-width: 860px) { .nx-aviso-caja { grid-template-columns: 1fr 1fr; } .nx-aviso-caja .nx-foto { aspect-ratio: auto; position: relative; min-height: 22rem; } .nx-aviso-caja .nx-foto img { position: absolute; inset: 0; } .nx-aviso-caja > div { align-self: center; padding: 2.5rem 3rem; } }
 
-/* abajo, a la mano: bandeja de comparación y, en celular, la orden */
 .nx-flotante { position: fixed; z-index: 25; left: .65rem; right: .65rem; bottom: calc(.65rem + env(safe-area-inset-bottom)); display: grid; gap: .5rem; width: auto; max-width: 36rem; margin-inline: auto; }
 .nx-barra { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem .6rem .6rem 1rem; background: ${CARBON}; color: #fff; border: 1px solid #27272A; border-radius: 14px; box-shadow: 0 18px 36px -16px rgba(9,9,11,.6); }
 .nx-barra > div { min-width: 0; }
@@ -206,7 +193,6 @@ export const ESTILOS = `
 .nx-bandeja-falta { padding-left: .35rem; color: ${SUAVE}; font-weight: 500 !important; }
 .nx-bandeja .nx-btn { flex-shrink: 0; min-height: 44px; }
 
-/* Mi Orden: ventana centrada con forma de ticket */
 .nx-modal { margin: auto; padding: 0; width: min(31rem, calc(100vw - 1.25rem)); max-width: none; max-height: calc(100dvh - 1.25rem); overflow: hidden; border: 0; border-radius: 16px; background: #fff; color: ${CARBON}; box-shadow: 0 40px 80px -30px rgba(9,9,11,.65); }
 .nx-modal::backdrop { background: rgba(9,9,11,.62); }
 .nx-modal[open] { animation: nx-sube .28s cubic-bezier(.2,.8,.2,1); }
@@ -263,7 +249,6 @@ export const ESTILOS = `
 .nx-ticket-listo p { color: ${SUAVE}; font-size: .93rem; }
 .nx-ticket-listo pre { width: 100%; margin-block: .35rem; padding: .85rem 1rem; background: ${TITANIO}; border: 1px dashed ${BORDE_HONDO}; border-radius: 10px; font-size: .84rem; line-height: 1.55; text-align: left; white-space: pre-wrap; }
 
-/* taller */
 .nx-taller { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; padding-block: 1.25rem 3rem; }
 @media (min-width: 960px) { .nx-taller { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; padding-block: 2.25rem 5rem; } }
 .nx-caja { container-type: inline-size; min-width: 0; padding: 1.15rem; background: ${TITANIO}; border: 1px solid ${BORDE}; border-radius: 16px; }
@@ -292,7 +277,6 @@ export const ESTILOS = `
 .nx-dos-botones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .nx-dos-botones .nx-btn { flex: 1 1 10rem; }
 
-/* rastreador */
 .nx-buscar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; margin-top: 1.1rem; }
 .nx-buscar .nx-campo { text-transform: uppercase; }
 .nx-recientes { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .7rem; color: ${SUAVE}; font-size: .84rem; }
@@ -319,7 +303,6 @@ export const ESTILOS = `
 .nx-avance-datos dt { color: ${SUAVE}; }
 .nx-avance-datos dd { font-weight: 600; text-align: right; }
 
-/* panel del dueño */
 .nx-panel { background: ${TITANIO}; padding-block: 1.5rem 3.5rem; }
 .nx-panel-cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .85rem; }
 .nx .nx-panel-cabeza h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); }
@@ -365,7 +348,6 @@ export const ESTILOS = `
 .nx-stock button { flex-shrink: 0; width: 36px; }
 .nx-stock input { border: 0; }
 
-/* pie */
 .nx-pie { background: ${CARBON}; color: #D4D4D8; padding-block: 2.75rem 1.5rem; font-size: .92rem; }
 .nx-pie .nx-logo { color: #fff; }
 .nx-pie-columnas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
@@ -391,7 +373,6 @@ export const ESTILOS = `
 .nx-pie[data-bandeja="true"] { padding-bottom: 7rem; }
 @media (max-width: 799px) { .nx-pie[data-barra="true"] { padding-bottom: 6.5rem; } .nx-pie[data-barra="true"][data-bandeja="true"] { padding-bottom: 12rem; } }
 
-/* equipos que se pueden abrir */
 .nx-producto-ver { display: block; width: 100%; border-radius: 10px; }
 .nx-producto-ver .nx-foto { width: 100%; }
 .nx-producto-ver img, .nx-destacado-foto img { transition: transform .35s ease; }
@@ -407,7 +388,6 @@ export const ESTILOS = `
 .nx-original { display: grid; place-items: center; min-height: 42px; color: ${SUAVE}; font-size: .8rem; }
 @media (min-width: 1180px) { .nx-herramientas svg { display: none; } }
 
-/* ventana ancha: ficha técnica y comparador */
 .nx-modal.nx-ancha { width: min(60rem, calc(100vw - 1.25rem)); }
 .nx-ficha-equipo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding: 1.15rem; }
 @media (min-width: 760px) { .nx-ficha-equipo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem; padding: 1.5rem; } }
@@ -468,7 +448,6 @@ export const ESTILOS = `
   .nx-comparar-agregar th { position: static; }
 }
 
-/* plan retoma */
 .nx-retoma { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; background: ${TITANIO}; border: 1px solid ${BORDE}; border-radius: 18px; }
 .nx-retoma-texto { padding: 1.35rem 1.25rem 0; }
 .nx .nx-retoma-texto h2 { font-size: clamp(1.45rem, 3.2vw, 2.1rem); }
@@ -508,7 +487,6 @@ export const ESTILOS = `
 .nx-lineas select { display: block; max-width: 100%; min-height: 36px; margin-top: .35rem; padding: .25rem .5rem; background: #fff; color: ${CARBON}; border: 1px solid ${BORDE_HONDO}; border-radius: 8px; font-size: .84rem; font-weight: 600; }
 @media (max-height: 760px) { .nx-ticket-pie { position: static; } }
 
-/* detalle del rastreo */
 .nx-tecnico { display: flex; align-items: center; gap: .7rem; margin-top: .9rem; padding: .65rem .75rem; background: ${TITANIO}; border-radius: 10px; }
 .nx-tecnico i { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; background: ${CARBON}; color: #fff; border-radius: 99px; font-size: .78rem; font-style: normal; font-weight: 700; }
 .nx-tecnico small { display: block; color: ${SUAVE}; }
@@ -519,7 +497,6 @@ export const ESTILOS = `
 .nx-notas span { display: block; color: ${SUAVE}; font-size: .74rem; font-weight: 700; }
 .nx-pendiente { margin-top: .65rem; padding: .6rem .75rem; border: 1px dashed ${COBALTO}; border-radius: 9px; font-size: .86rem; font-weight: 600; }
 
-/* laboratorio */
 .nx-lab { padding-block: 2.75rem 3rem; border-top: 1px solid ${BORDE}; }
 @media (min-width: 960px) { .nx-lab { padding-block: 4.5rem 5rem; } }
 .nx-estandares { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-top: 1.25rem; }
@@ -555,7 +532,6 @@ export const ESTILOS = `
   .nx-tarifas td small { display: inline; color: ${SUAVE}; font-weight: 500; }
 }
 
-/* registro de ingreso en el panel */
 .nx-ingreso { margin-bottom: 1rem; padding: 1rem; background: #fff; border: 1px solid ${CARBON}; border-radius: 14px; }
 .nx .nx-ingreso h2 { display: flex; align-items: center; gap: .5rem; font-size: 1.1rem; }
 .nx-ingreso h2 svg { color: ${COBALTO}; }
@@ -575,7 +551,6 @@ export const ESTILOS = `
 .nx-ficha-retoma { display: flex; justify-content: space-between; gap: .75rem; padding-block: .15rem; color: ${COBALTO_HONDO}; font-size: .88rem; font-weight: 600; }
 .nx-ficha-retoma b { white-space: nowrap; }
 
-/* hero: la cuota manda, el contado al lado */
 .nx-destacado-precios { display: grid; grid-template-columns: 1.25fr 1fr; gap: .6rem; margin-top: 1.15rem; }
 .nx-destacado-precios p { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: .75rem .85rem; border: 1px solid #27272A; border-radius: 12px; }
 .nx-destacado-precios .nx-destacado-cuota { border-color: ${COBALTO}; background: rgba(37,99,235,.14); }
@@ -584,7 +559,6 @@ export const ESTILOS = `
 .nx-destacado-precios b { font-size: 1.35rem; letter-spacing: -.02em; line-height: 1.4; }
 .nx-destacado-precios small { color: #A1A1AA; font-size: .76rem; }
 
-/* buscador y orden del catálogo */
 .nx-buscador { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; margin-top: 1.15rem; }
 @media (min-width: 620px) { .nx-buscador { grid-template-columns: minmax(0, 1fr) 17rem; } }
 .nx-busca { display: flex; align-items: center; gap: .55rem; min-width: 0; min-height: 50px; padding: 0 .4rem 0 .8rem; background: #fff; border: 1px solid ${BORDE_HONDO}; border-radius: 10px; }
@@ -601,7 +575,6 @@ export const ESTILOS = `
 .nx-etiquetas { display: flex; flex-wrap: wrap; gap: .3rem; }
 .nx-producto-nombre .nx-etiquetas { margin-top: 0; }
 
-/* puntos de color */
 .nx-puntos { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .15rem .5rem; min-height: 36px; }
 .nx-puntos > div { display: flex; gap: .1rem; margin-left: -.3rem; }
 .nx-puntos button { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid transparent; border-radius: 99px; }
@@ -613,7 +586,6 @@ export const ESTILOS = `
 .nx-puntos button[data-agotado="true"], .nx-colores button[data-agotado="true"] { position: relative; }
 .nx-puntos button[data-agotado="true"]::after, .nx-colores button[data-agotado="true"]::after { content: ""; position: absolute; left: 18%; right: 18%; top: 50%; height: 2px; background: ${CARBON}; box-shadow: 0 0 0 1px #fff; transform: rotate(-45deg); }
 
-/* taller: cabecera compacta con los dos accesos */
 .nx-taller-cabeza { position: relative; isolation: isolate; background: ${CARBON}; color: #fff; padding-block: 2.5rem 1.75rem; }
 .nx-taller-cabeza > .nx-foto { position: absolute; inset: 0; z-index: -2; background: ${CARBON}; }
 .nx-taller-cabeza::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(9,9,11,.82); }
@@ -628,7 +600,6 @@ export const ESTILOS = `
   .nx-taller-accesos { margin-top: 0; flex-shrink: 0; }
 }
 
-/* cotizador */
 .nx-opciones { display: grid; gap: .45rem; }
 .nx-opciones button { display: flex; align-items: center; gap: .75rem; min-height: 56px; padding: .55rem .85rem; background: #fff; border: 1px solid ${BORDE_HONDO}; border-radius: 10px; text-align: left; }
 .nx-opciones button:hover { border-color: ${CARBON}; }
@@ -645,7 +616,6 @@ export const ESTILOS = `
 .nx-cotizacion-tiempo { align-self: stretch; padding-left: .85rem; border-left: 1px solid #27272A; }
 .nx-cotizacion-tiempo strong { margin-top: .35rem; font-size: clamp(1.15rem, 5vw, 1.5rem); }
 
-/* agenda en ventana */
 .nx-agenda { padding: 1rem 1.15rem 1.15rem; }
 .nx-agenda-resumen { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem .85rem; background: ${TITANIO}; border: 1px solid ${BORDE}; border-radius: 12px; }
 .nx-agenda-resumen b { display: block; font-size: .9rem; line-height: 1.35; }
@@ -654,7 +624,6 @@ export const ESTILOS = `
 .nx-horas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
 .nx-agenda-enviar { margin-top: 1.15rem; }
 
-/* rastreo: aprobación, recepción y línea que se llena */
 .nx-aprobar { display: grid; gap: .6rem; margin-top: .9rem; padding: 1rem; background: ${CARBON}; color: #fff; border-radius: 14px; }
 .nx-aprobar > p { display: flex; align-items: center; gap: .45rem; font-weight: 700; }
 .nx-aprobar > small { color: #D4D4D8; }
@@ -685,7 +654,6 @@ export const ESTILOS = `
 .nx-avance-pie p span { color: ${SUAVE}; font-size: .9rem; }
 .nx-avance-pie p strong { font-size: 1.35rem; }
 
-/* comprobante y póliza */
 .nx-recibo { padding: 1.15rem; font-size: .9rem; }
 .nx-recibo-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-bottom: .9rem; border-bottom: 1px dashed ${BORDE_HONDO}; }
 .nx-recibo-cabeza b { display: block; font-size: 1.05rem; }
@@ -708,7 +676,6 @@ export const ESTILOS = `
 
 .nx-lab .nx-filtros { margin-block: 0 .65rem; }
 
-/* panel: resumen ejecutivo */
 .nx-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-top: 1.15rem; }
 @media (min-width: 860px) { .nx-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .nx-cifras button { display: flex; flex-direction: column; justify-content: space-between; gap: .3rem; min-width: 0; padding: .85rem; background: #fff; border: 1px solid ${BORDE}; border-radius: 12px; text-align: left; transition: border-color .15s; }
@@ -721,7 +688,6 @@ export const ESTILOS = `
 .nx-cifras button[data-fuerte="true"] :is(.nx-cifra-nombre, small) { color: #D4D4D8; }
 .nx-panel .nx-filtros { margin-block: 0 .75rem; }
 
-/* órdenes de venta */
 .nx-ruta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: .65rem; }
 .nx-ruta li { position: relative; display: grid; justify-items: center; gap: .25rem; color: #71717A; font-size: .74rem; font-weight: 700; }
 .nx-ruta li + li::before { content: ""; position: absolute; top: 10px; right: calc(50% + 15px); width: calc(100% - 30px); height: 2px; background: ${BORDE}; }
@@ -734,7 +700,6 @@ export const ESTILOS = `
 .nx-ficha-datos .nx-descuento :is(dt, dd) { color: ${COBALTO_HONDO}; font-weight: 700; }
 .nx-ficha-pago { margin-top: .55rem; padding: .45rem .7rem; background: ${TITANIO}; border-radius: 8px; font-size: .86rem; font-weight: 700; text-align: center; }
 
-/* inventario */
 .nx-inventario-barra { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; margin-bottom: .75rem; }
 @media (min-width: 620px) { .nx-inventario-barra { grid-template-columns: minmax(0, 1fr) auto; } }
 .nx-variante em { display: block; width: fit-content; color: ${COBALTO_HONDO}; font-size: .72rem; font-style: normal; font-weight: 700; line-height: 1.35; }
@@ -763,7 +728,6 @@ export const ESTILOS = `
 .nx-publicar-enviar { margin-top: 1rem; }
 .nx-inventario-barra + .nx-ingreso-listo, .nx-publicar + .nx-ingreso-listo { margin-block: 0 .75rem; }
 
-/* taller en el panel */
 .nx-casillas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
 .nx-casillas label { display: flex; align-items: center; gap: .5rem; min-height: 44px; padding: .3rem .6rem; background: #fff; border: 1px solid ${BORDE_HONDO}; border-radius: 9px; font-size: .82rem; font-weight: 600; line-height: 1.25; cursor: pointer; }
 .nx-casillas label:has(input:checked) { border-color: ${COBALTO}; background: ${COBALTO_CLARO}; }

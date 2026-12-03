@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CircleAlert, CircleCheck } from "lucide-react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import type { Dia } from "./AgendaDelDia";
 import { Agendador } from "./Agendador";
 import { solicitudVacia } from "./agenda";
@@ -160,6 +160,7 @@ export default function VeterinariaDemo() {
           {vista === "mascotas" && <MisMascotas clinica={clinica} activa={mascotaActiva} alElegir={setMascotaActiva} alAvisar={avisar} />}
           {vista === "panel" && <Panel clinica={clinica} dia={dia} alDia={setDia} alAvisar={avisar} />}
         </main>
+        {vista !== "panel" && <CierreJzet demo="veterinaria" />}
         <Pie />
         <div role="status" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
           {aviso.texto && (

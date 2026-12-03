@@ -125,7 +125,7 @@ export function Nav({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 border-b border-slate-200 bg-[#FAFAFA]/95 backdrop-blur print:hidden"
+      className="sticky top-0 z-30 border-b border-slate-200 bg-[#FAFAFA]/95 backdrop-blur print:hidden"
     >
       <div className="mx-auto flex h-[4.5rem] max-w-[90rem] items-center justify-between gap-3 px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <button

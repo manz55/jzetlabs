@@ -1,4 +1,3 @@
-/* Portal Padres: las herramientas de la familia. Carné, vacunas por edad, crecimiento y agenda. */
 import { CalendarCheck, ClipboardList, Ruler, Syringe } from "lucide-react";
 import { irA } from "../hotel/animar";
 import { Agendar, type Borrador } from "./Agendar";
@@ -16,7 +15,6 @@ const ATAJOS = [
 
 type Props = {
   clinica: Clinica;
-  /* lo que se va armando vive arriba, para no perderlo al cambiar de vista */
   borrador: Borrador;
   setBorrador: (cambio: (b: Borrador) => Borrador) => void;
   vacunas: string[];
@@ -32,11 +30,9 @@ export function Portal({ clinica, borrador, setBorrador, vacunas, setVacunas }: 
   function alternar(id: string) {
     const esta = vacunas.includes(id);
     setVacunas((v) => (esta ? v.filter((x) => x !== id) : [...v, id]));
-    // al agregar la primera vacuna, la cita pasa a ser de vacunación
     if (!esta && !vacunas.length) cambiar({ motivo: "vacunacion" });
   }
 
-  /* al agregar desde el carné, la cita queda a nombre de ese hijo */
   function agregarDelCarne(vacunaId: string, pacienteId: string) {
     const agrega = !vacunas.includes(vacunaId);
     alternar(vacunaId);

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Clock, ShoppingCart, Truck } from "lucide-react";
-import { BandaDemos } from "../comun";
+import { BandaDemos, CierreJzet } from "../comun";
 import Bodega from "./Bodega";
 import Calculadora from "./Calculadora";
 import Catalogo, { type Filtro } from "./Catalogo";
@@ -119,6 +119,7 @@ export default function FerreteriaDemo() {
           <Bodega controles={controles} nuevoDeMostrador={() => { controles.cambiarDatos({ entrega: "tienda", nombre: "", nit: "", correo: "", pago: "Efectivo contra entrega" }); ir("catalogo", "catalogo"); }} />
         )}
       </main>
+      {enCatalogo && <CierreJzet demo="ferretería" />}
       {enCatalogo && <Pie />}
 
       {enCatalogo && lineas.length > 0 && (

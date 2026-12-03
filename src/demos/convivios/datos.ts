@@ -152,7 +152,6 @@ function cambiar(fn: (e: Estado) => Estado) {
   try {
     localStorage.setItem(CLAVE, JSON.stringify(estado));
   } catch {
-    // sin almacenamiento (modo privado) la demo sigue en memoria
   }
   avisar();
 }

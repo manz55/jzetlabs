@@ -1,22 +1,11 @@
-/*
- * Demo: "Consultorio Dr. Samayoa", medicina general e interna (negocio inventado, datos de ejemplo, fotos de Unsplash).
- *
- * Problema de un consultorio de adultos -> cómo lo resuelve la demo
- * - Los pacientes con presión alta o diabetes apuntan sus lecturas en un cuaderno que nunca traen -> las anotan en su teléfono y el doctor las ve.
- * - "Doctor, ya se me acabó la medicina" y hay que sacar cita solo por la receta -> la receta está en el teléfono y se pide la renovación.
- * - "¿Cuánto cuesta un chequeo y qué incluye?" -> chequeos con sus exámenes de laboratorio y su precio a la vista.
- * - Hay que ir a recoger los resultados -> los resultados llegan a la app, con lo que está fuera de rango marcado.
- * - El doctor no sabe qué paciente crónico se está descompensando -> el consultorio ve primero las lecturas altas.
- */
 import { useEffect, useState } from "react";
-import { Activity, ArrowRight, CalendarCheck, Check, FileText, FlaskConical, Pill } from "lucide-react";
+import { Activity, CalendarCheck, Check, FileText, FlaskConical, Pill, Globe, Smartphone, Stethoscope } from "lucide-react";
 import presion from "@/assets/demo-medicina/presion.jpg";
 import tension from "@/assets/demo-medicina/tension.jpg";
 import lab from "@/assets/demo-medicina/lab.jpg";
 import PanelConsultorio from "./PanelConsultorio";
 import { BandaDemos, PartesDemo, CierreJzet, MensajeWhatsApp } from "../comun";
 
-/* piedra fría de consultorio, verde pino y el ocre de los sobres de laboratorio */
 const PIEDRA = "#e4eae7";
 const PINO = "#1d4a42";
 const PINO2 = "#2c6458";
@@ -36,12 +25,10 @@ const ESTILOS = `
 @media (min-width: 960px) { .medi-dos { grid-template-columns: 1fr 1fr; } }
 .medi-consul { display: grid; gap: 1.5rem; }
 @media (min-width: 1024px) { .medi-consul { grid-template-columns: 1.35fr 1fr; } }
-/* hoja de receta: renglones finos y el margen rojo */
 .receta { background-color: #fff; background-image: linear-gradient(90deg, transparent 2.6rem, rgba(194,65,45,.35) 2.6rem, rgba(194,65,45,.35) calc(2.6rem + 1px), transparent calc(2.6rem + 1px)),
   repeating-linear-gradient(180deg, transparent 0 1.85rem, rgba(29,74,66,.12) 1.85rem calc(1.85rem + 1px)); }
 `;
 
-/* logo: corazón dibujado con el trazo del pulso */
 function Logo({ tam = 42 }: { tam?: number }) {
   return (
     <svg viewBox="0 0 48 48" width={tam} height={tam} aria-hidden className="shrink-0">
@@ -109,7 +96,6 @@ function useMedicina() {
       const t = localStorage.getItem(CLAVE);
       if (t) return JSON.parse(t) as Estado;
     } catch {
-      /* nada */
     }
     return { lecturas: LECTURAS, agenda: AGENDA, renovar: false, renovada: false };
   });
@@ -117,7 +103,6 @@ function useMedicina() {
     try {
       localStorage.setItem(CLAVE, JSON.stringify(e));
     } catch {
-      /* nada */
     }
   }, [e]);
   return {
@@ -155,7 +140,7 @@ export default function MedicinaDemo() {
     <div className="medi min-h-screen" style={{ background: PIEDRA, color: TINTA, fontFamily: LETRA }}>
       <style>{ESTILOS}</style>
       <BandaDemos />
-      <PartesDemo fondo={PINO} actual={vista} alCambiar={setVista} partes={[{ id: "pagina", nombre: "Página", quien: "El paciente ve chequeos y hace su cita" }, { id: "control", nombre: "App del paciente", quien: "Anota su presión y ve su receta" }, { id: "consultorio", nombre: "Consultorio", quien: "El doctor ve la agenda y a sus pacientes" }] as const} />
+      <PartesDemo fondo={PINO} actual={vista} alCambiar={setVista} partes={[{ id: "pagina", nombre: "Página", Icono: Globe }, { id: "control", nombre: "App del paciente", Icono: Smartphone }, { id: "consultorio", nombre: "Consultorio", Icono: Stethoscope, cuenta: m.agenda.filter((c) => !c.listo).length }] as const} />
       {vista === "pagina" && <Pagina m={m} alAgendar={() => setVista("consultorio")} />}
       {vista === "control" && <MiControl m={m} />}
       {vista === "consultorio" && <PanelConsultorio m={m} />}
@@ -163,8 +148,6 @@ export default function MedicinaDemo() {
     </div>
   );
 }
-
-/* ---------------- la página ---------------- */
 
 function Pagina({ m, alAgendar }: { m: Med; alAgendar: () => void }) {
   const [motivo, setMotivo] = useState<Cita["tipo"]>("consulta");
@@ -211,7 +194,7 @@ function Pagina({ m, alAgendar }: { m: Med; alAgendar: () => void }) {
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a href="#cita" className={`${btn} text-white`} style={{ background: PINO }}>
-                Hacer una cita <ArrowRight size={18} />
+                Hacer una cita
               </a>
               <a href="#chequeos" className={`${btn} border-2`} style={{ borderColor: PINO }}>
                 Ver chequeos y precios
@@ -225,7 +208,6 @@ function Pagina({ m, alAgendar }: { m: Med; alAgendar: () => void }) {
         </div>
       </section>
 
-      {/* chequeos */}
       <section id="chequeos" className="scroll-mt-20 bg-white">
         <div className="mx-auto max-w-6xl px-5 py-14 md:py-16">
           <h2 className="medi-titulo text-[2.3rem] sm:text-[3rem]">Chequeos con precio a la vista</h2>
@@ -255,7 +237,6 @@ function Pagina({ m, alAgendar }: { m: Med; alAgendar: () => void }) {
         </div>
       </section>
 
-      {/* crónicos */}
       <section id="cronicos" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-14 md:py-16">
         <div className="medi-dos items-center">
           <img src={tension} alt="Persona tomándose la presión con un tensiómetro digital" loading="lazy" className="h-80 w-full rounded-2xl object-cover" />
@@ -283,7 +264,6 @@ function Pagina({ m, alAgendar }: { m: Med; alAgendar: () => void }) {
         </div>
       </section>
 
-      {/* cita */}
       <section id="cita" className="scroll-mt-20" style={{ background: PINO, color: "#fff" }}>
         <div className="mx-auto max-w-6xl px-5 py-14 md:py-16">
           <div className="medi-dos">
@@ -325,8 +305,6 @@ function Pagina({ m, alAgendar }: { m: Med; alAgendar: () => void }) {
     </>
   );
 }
-
-/* ---------------- mi control (paciente) ---------------- */
 
 function MiControl({ m }: { m: Med }) {
   const [sis, setSis] = useState("130");
@@ -423,4 +401,3 @@ function MiControl({ m }: { m: Med }) {
   );
 }
 
-/* ---------------- consultorio ---------------- */

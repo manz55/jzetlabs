@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { HOY, METODOS_PAGO, PAQUETES_PUNTOS, type DatosSolicitud, type Moneda, type Socio } from "./datos";
 import { dolares, fechaCorta, montosDe, numero, planDe, puntosDe, quetzales, type Club } from "./club";
@@ -114,7 +114,7 @@ export function ModalTraslado({
             Cancelar
           </button>
           <button type="button" className="c-btn c-btn-turquesa" onClick={alConfirmar}>
-            Confirmar <ArrowRight size={15} />
+            Confirmar
           </button>
         </div>
       </div>

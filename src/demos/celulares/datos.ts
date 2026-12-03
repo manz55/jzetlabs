@@ -1,15 +1,7 @@
-/*
- * Datos de la tienda (Nexus Mobile GT, negocio inventado) y el estado que comparten
- * las tres vistas: Tienda, Reparaciones y Panel Admin. Se guarda en este navegador,
- * así que lo que se hace en una vista aparece en las otras, aun en otra pestaña.
- */
 import { useEffect, useState } from "react";
 import { FICHAS, type Ficha } from "./fichas";
 
-/* ---------- formatos ---------- */
-
 export const qz = (n: number) => `Q${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
-/* cuotas: sin centavos cuando son exactas, con dos cuando no */
 export const qc = (n: number) => {
   const exacta = Math.abs(n - Math.round(n)) < 0.005;
   return `Q${n.toLocaleString("en-US", { minimumFractionDigits: exacta ? 0 : 2, maximumFractionDigits: exacta ? 0 : 2 })}`;
@@ -32,12 +24,9 @@ export const fechaCorta = (t: number) => {
 
 export const enlaceWhatsApp = (texto: string) => `https://wa.me/?text=${encodeURIComponent(texto)}`;
 
-/* ---------- fotos (Unsplash) ---------- */
-
 export const foto = (id: string, ancho: number, alto?: number) =>
   id.startsWith("data:") ? id : `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${ancho}${alto ? `&h=${alto}` : ""}&q=72`;
 
-/* la foto que sube el dueño se achica antes de guardarla */
 export function achicarFoto(archivo: Blob): Promise<string> {
   return new Promise((ok, mal) => {
     const url = URL.createObjectURL(archivo);
@@ -66,8 +55,6 @@ export const FOTOS = {
   mostrador: "1697545806245-9795b6056141",
 };
 
-/* ---------- catálogo ---------- */
-
 export type Marca = "Apple" | "Samsung" | "Honor" | "Xiaomi";
 export type Capacidad = "128 GB" | "256 GB" | "512 GB";
 export const CAPACIDADES: Capacidad[] = ["128 GB", "256 GB", "512 GB"];
@@ -79,9 +66,7 @@ export type Producto = {
   accesorio: boolean;
   detalle: string;
   foto: string;
-  /* vacío en accesorios: se venden en una sola presentación */
   capacidades: Capacidad[];
-  /* publicado desde el panel */
   nuevo?: boolean;
 };
 
@@ -98,7 +83,6 @@ const BASE: Producto[] = [
   { id: "cable", nombre: "Cable USB-C trenzado 60W", marca: null, accesorio: true, detalle: "1 metro, Carga rápida y datos", foto: "1595756630452-736bc8ef3693", capacidades: [] },
 ];
 
-/* lo que el dueño publica desde el panel se suma al catálogo de la casa */
 export type Publicado = { producto: Producto; ficha: Ficha | null };
 let publicados: Publicado[] = [];
 const registrar = (lista: Publicado[]) => {
@@ -118,7 +102,6 @@ export function filtrar(f: Filtro, lista: Producto[]) {
   return lista.filter((p) => p.marca === f);
 }
 const sinTildes = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-/* todas las palabras buscadas deben aparecer en el nombre, la marca o la descripción */
 export function buscar(texto: string, lista: Producto[]) {
   const palabras = sinTildes(texto).split(/\s+/).filter(Boolean);
   return lista.filter((p) => {
@@ -130,10 +113,6 @@ export const POCAS = 2;
 export const disponibilidad = (stock: number) =>
   stock === 0 ? { texto: "Agotado", tono: "gris" } : stock <= POCAS ? { texto: "Pocas unidades", tono: "borde" } : { texto: "Disponible", tono: "azul" };
 
-/*
- * Cada presentación (equipo + capacidad) tiene su precio y sus existencias.
- * En la orden cada artículo lleva además el color: "equipo|capacidad|color".
- */
 export const claveDe = (id: string, cap: Capacidad | null) => `${id}|${cap ?? ""}`;
 export const articuloDe = (id: string, cap: Capacidad | null, color = coloresDe(id)[0]?.nombre ?? "") => `${id}|${cap ?? ""}|${color}`;
 export const partesDe = (clave: string) => {
@@ -149,7 +128,6 @@ export const nombreDe = (clave: string) => {
   return `${producto(id).nombre}${cap ? ` ${cap}` : ""}${color ? `, ${color}` : ""}`;
 };
 export const clavesDe = (p: Producto) => (p.capacidades.length ? p.capacidades.map((c) => claveDe(p.id, c)) : [claveDe(p.id, null)]);
-/* unidades de una presentación que ya están en la orden, sumando todos los colores */
 export const enCarrito = (carrito: Record<string, number>, variante: string, excepto = "") =>
   Object.entries(carrito).reduce((s, [k, n]) => (k !== excepto && varianteDe(k) === variante ? s + n : s), 0);
 
@@ -177,8 +155,6 @@ const INVENTARIO_INICIAL: Record<string, [number, number]> = {
   "cable|": [99, 40],
 };
 
-/* ---------- plan retoma ---------- */
-
 export type Condicion = "impecable" | "normal" | "pantalla";
 export const CONDICIONES: { id: Condicion; nombre: string; detalle: string; factor: number }[] = [
   { id: "impecable", nombre: "Impecable", detalle: "Sin rayones, todo funciona y batería en buen estado.", factor: 1 },
@@ -187,7 +163,6 @@ export const CONDICIONES: { id: Condicion; nombre: string; detalle: string; fact
 ];
 export const condicion = (id: Condicion) => CONDICIONES.find((c) => c.id === id)!;
 
-/* abono por un equipo impecable, según el modelo */
 export const RETOMAS: Record<string, Record<string, number>> = {
   Apple: { "iPhone 11": 1300, "iPhone 12": 1800, "iPhone 13": 2500, "iPhone 13 Pro": 3200, "iPhone 14": 3200, "iPhone 14 Pro": 4400, "iPhone 15": 4000 },
   Samsung: { "Galaxy S21": 1300, "Galaxy S22": 1800, "Galaxy S23": 2600, "Galaxy S23 Ultra": 3800, "Galaxy A54": 1100 },
@@ -199,8 +174,6 @@ export const valorRetoma = (r: Retoma) => {
   return Math.round((base * condicion(r.estado).factor) / 25) * 25;
 };
 
-/* ---------- órdenes de la tienda ---------- */
-
 export const PLAZOS = [1, 3, 6, 12, 18] as const;
 export type Plazo = (typeof PLAZOS)[number];
 export type Entrega = "tienda" | "envio";
@@ -211,7 +184,6 @@ export type EstadoOrden = "nueva" | "confirmada" | "entregada" | "anulada";
 export type Orden = { id: string; fecha: number; cliente: string; lineas: Linea[]; plazo: Plazo; entrega: Entrega; estado: EstadoOrden; retoma?: Retoma & { abono: number } };
 
 export const subtotalDe = (lineas: Linea[]) => lineas.reduce((s, l) => s + l.precio * l.cantidad, 0);
-/* el abono solo se descuenta del valor de los teléfonos: no se entrega diferencia en efectivo */
 export const abonoDe = (lineas: Linea[], r: Retoma | null) =>
   r ? Math.min(valorRetoma(r), subtotalDe(lineas.filter((l) => !producto(partesDe(l.clave).id).accesorio))) : 0;
 export const totalDe = (o: { lineas: Linea[]; entrega: Entrega; retoma?: { abono: number } }) =>
@@ -248,8 +220,6 @@ export function mensajeConfirmacion(o: Orden) {
   ].join("\n");
 }
 
-/* ---------- taller ---------- */
-
 export type Falla = "pantalla" | "bateria" | "carga" | "humedad";
 export const FALLAS: { id: Falla; nombre: string; garantia: string; pieza: string }[] = [
   { id: "pantalla", nombre: "Cambio de pantalla", garantia: "6 meses en el repuesto", pieza: "Pantalla original o grado OEM certificado." },
@@ -260,7 +230,6 @@ export const FALLAS: { id: Falla; nombre: string; garantia: string; pieza: strin
 export const falla = (id: Falla) => FALLAS.find((f) => f.id === id)!;
 
 type Tarifa = Record<Falla, [precio: number, minutos: number]>;
-/* la limpieza por humedad toma de uno a dos días */
 const DOS_DIAS = 2880;
 const tarifa = (p: [number, number], b: [number, number], c: [number, number], h: number): Tarifa => ({ pantalla: p, bateria: b, carga: c, humedad: [h, DOS_DIAS] });
 export const textoTiempo = (min: number) => {
@@ -294,7 +263,6 @@ export const MODELOS: Record<Marca, { nombre: string; tarifa: Tarifa }[]> = {
 };
 export const MARCAS = Object.keys(MODELOS) as Marca[];
 
-/* 0 = agendado (todavía no entra al taller), 1 a 4 son los pasos que ve el cliente y 5 ya se entregó */
 export const PASOS = [
   { corto: "Recepción", nombre: "Recepción y checklist físico" },
   { corto: "Diagnóstico", nombre: "Diagnóstico técnico" },
@@ -308,7 +276,6 @@ export const etiquetaPaso = (p: Paso) => (p === 0 ? "Agendado" : p === 5 ? "Entr
 export const TECNICOS = ["Marvin Ajú", "Kevin Monzón", "Lucía Barrios"];
 export const SIN_NOTAS = "El técnico agregará sus notas al terminar la revisión.";
 
-/* calidad del repuesto: cambia el precio y la garantía */
 export type Calidad = "original" | "oem";
 export const nombreCalidad = (c: Calidad, f: Falla) => (c === "original" ? "Original Certificado" : f === "pantalla" ? "OLED / Calidad OEM" : "Calidad OEM");
 export const precioCon = (base: number, c: Calidad, f: Falla) => (c === "oem" && f !== "humedad" ? Math.round((base * 0.7) / 25) * 25 : base);
@@ -316,7 +283,6 @@ export const garantiaDe = (f: Falla, c: Calidad) => (f === "humedad" ? "30 días
 export const diasGarantia = (f: Falla, c: Calidad) => (f === "humedad" ? 30 : c === "original" ? 182 : 91);
 export const COSTO_RECOLECCION = 35;
 
-/* revisión física al recibir el equipo: protege al cliente y al taller */
 export type Punto = "enciende" | "biometria" | "camaras" | "sinHumedad";
 export type Recepcion = Record<Punto, boolean> & { chasis?: string };
 export const PUNTOS: { id: Punto; casilla: string }[] = [
@@ -353,20 +319,16 @@ export type Reparacion = {
   modelo: string;
   falla: Falla;
   calidad: Calidad;
-  /* la pasa a traer un mensajero */
   recoleccion: boolean;
   precio: number;
   tiempo: string;
   estado: Paso;
-  /* cuándo llegó a cada paso */
   historial: Partial<Record<Paso, number>>;
   tecnico: string;
   notas: string;
   recepcion: Recepcion | null;
   repuesto: Repuesto;
-  /* últimos cuatro dígitos */
   imei?: string;
-  /* cuándo aprobó el presupuesto el cliente */
   aprobado?: number;
   cita?: { dia: number; hora: string };
   nueva?: boolean;
@@ -395,7 +357,6 @@ export const mensajeCita = (r: Reparacion) =>
       : "",
   ].join("\n");
 
-/* dirección que abre el rastreador con la orden ya puesta */
 export const enlaceRastreo = (id: string) => `${location.origin}${location.pathname}#reparaciones/${id}`;
 
 export function mensajeEstado(r: Reparacion) {
@@ -420,17 +381,13 @@ export function mensajeEstado(r: Reparacion) {
 export const mensajeAprobacion = (r: Reparacion) =>
   `Hola, Nexus Mobile. Aprobé el presupuesto de la orden ${r.id} (${r.modelo}): ${falla(r.falla).nombre} por ${qz(totalTaller(r))}. Pueden continuar con la reparación.`;
 
-/* ---------- estado ---------- */
-
 export type Estado = {
   inventario: Record<string, Variante>;
   carrito: Record<string, number>;
   ordenes: Orden[];
   reparaciones: Reparacion[];
-  /* teléfono que el cliente va a entregar como parte de pago */
   retoma: Retoma | null;
   nuevos: Publicado[];
-  /* colores marcados como agotados: "equipo|color" */
   sinColor: string[];
 };
 
@@ -439,7 +396,6 @@ const HORA = 3_600_000;
 function inicial(): Estado {
   const ahora = Date.now();
   const hace = (h: number) => ahora - h * HORA;
-  /* una venta siempre queda fechada hoy, aunque se abra de madrugada */
   const deHoy = Math.max(new Date().setHours(0, 1, 0, 0), hace(3));
   const todo: Recepcion = { enciende: true, biometria: true, camaras: true, sinHumedad: true };
   const base = { calidad: "original" as const, recoleccion: false, repuesto: "bodega" as const };
@@ -477,7 +433,6 @@ function inicial(): Estado {
 
 const CLAVE = "demo-nexus-v3";
 
-/* lo guardado solo se usa si tiene la forma esperada; si no, se vuelve a los datos de inicio */
 function leerGuardado(texto: string | null): Estado | null {
   if (!texto) return null;
   try {
@@ -515,7 +470,6 @@ export function useNexus() {
   const [estado, setEstado] = useState<Estado>(leer);
   registrar(estado.nuevos);
 
-  /* nuevo ingreso al taller, asignado al técnico con menos equipos en curso */
   function nuevaReparacion(datos: Omit<Reparacion, "id" | "fecha" | "historial" | "tecnico" | "notas">): Reparacion {
     const ahora = Date.now();
     const carga = (t: string) => estado.reparaciones.filter((r) => r.tecnico === t && r.estado < 5).length;
@@ -537,7 +491,6 @@ export function useNexus() {
     try {
       localStorage.setItem(CLAVE, JSON.stringify(estado));
     } catch {
-      /* sin espacio o en modo privado: sigue funcionando sin guardar */
     }
   }, [estado]);
 
@@ -551,7 +504,6 @@ export function useNexus() {
     return () => removeEventListener("storage", llega);
   }, []);
 
-  /* la orden en curso nunca pide más de lo que hay, sumando todos los colores */
   const apartadas: Record<string, number> = {};
   const lineas: Linea[] = Object.entries(estado.carrito).flatMap(([clave, n]) => {
     const v = varianteDe(clave);
@@ -570,12 +522,10 @@ export function useNexus() {
     siguienteOrden: `NXS-${siguiente(estado.ordenes.map((o) => o.id), 1000)}`,
     productos: catalogo(),
     hayColor,
-    /* primer color con existencias; null si todos están agotados */
     colorLibre: (id: string) => {
       const colores = coloresDe(id);
       return colores.length ? (colores.find((c) => hayColor(id, c.nombre))?.nombre ?? null) : "";
     },
-    /* unidades de una presentación que ya están en la orden */
     unidadesEn: (variante: string) => lineas.reduce((s, l) => (varianteDe(l.clave) === variante ? s + l.cantidad : s), 0),
 
     ponerCantidad(clave: string, cantidad: number) {
@@ -591,7 +541,6 @@ export function useNexus() {
       });
     },
 
-    /* cambia el color de un artículo sin moverlo de lugar; si ya estaba ese color, se suman */
     cambiarColor(clave: string, color: string) {
       setEstado((e) => {
         const { id, cap } = partesDe(clave);
@@ -610,7 +559,6 @@ export function useNexus() {
       setEstado((e) => ({ ...e, retoma }));
     },
 
-    /* registra la orden, aparta las existencias y vacía la orden en curso */
     crearOrden(datos: { cliente: string; plazo: Plazo; entrega: Entrega }): Orden {
       const abono = abonoDe(lineas, estado.retoma);
       const orden: Orden = {
@@ -637,7 +585,6 @@ export function useNexus() {
         const o = e.ordenes.find((x) => x.id === id);
         if (!o || o.estado === "anulada") return e;
         const inventario = { ...e.inventario };
-        /* anular devuelve las existencias */
         if (nuevo === "anulada")
           o.lineas.forEach((l) => {
             const v = varianteDe(l.clave);
@@ -666,12 +613,10 @@ export function useNexus() {
       return nuevo;
     },
 
-    /* cita pedida desde la página: queda agendada hasta que el equipo llegue */
     agendar(datos: Pick<Reparacion, "cliente" | "telefono" | "modelo" | "falla" | "calidad" | "recoleccion" | "precio" | "tiempo" | "cita">): Reparacion {
       return nuevaReparacion({ ...datos, estado: 0, nueva: true, recepcion: null, repuesto: "bodega" });
     },
 
-    /* equipo recibido en el mostrador, registrado desde el panel */
     registrarIngreso(datos: Pick<Reparacion, "cliente" | "modelo" | "falla" | "precio" | "tiempo" | "recepcion" | "imei">): Reparacion {
       return nuevaReparacion({ ...datos, estado: 1, calidad: "original", recoleccion: false, repuesto: "bodega" });
     },
@@ -682,19 +627,16 @@ export function useNexus() {
         reparaciones: e.reparaciones.map((r) => {
           if (r.id !== id) return r;
           const historial: Reparacion["historial"] = {};
-          /* al retroceder se borran las horas de los pasos que quedan adelante */
           for (let p = 0; p <= paso; p++) {
             const antes = r.historial[p as Paso];
             if (antes) historial[p as Paso] = antes;
           }
           historial[paso] = historial[paso] ?? Date.now();
-          /* si vuelve a antes del cambio de pieza, el presupuesto queda por aprobar */
           return { ...r, estado: paso, historial, nueva: false, aprobado: paso < 3 ? undefined : r.aprobado };
         }),
       }));
     },
 
-    /* el cliente aprueba: queda registrado y pasa al cambio de pieza */
     aprobar(id: string) {
       const ahora = Date.now();
       setEstado((e) => ({

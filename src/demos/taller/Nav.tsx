@@ -1,7 +1,3 @@
-/*
- * Barra de navegación fija. En compu: logo, las tres vistas, accesos a la portada y auxilio.
- * En celular y tableta: logo, auxilio y un menú desplegable con todo.
- */
 import { useEffect, useRef, useState } from "react";
 import { LayoutDashboard, Menu, Search, Truck, Wrench, X } from "lucide-react";
 import { Logo } from "./Piezas";
@@ -51,7 +47,6 @@ export function Nav({
     const fuera = (e: PointerEvent) => {
       if (!barra.current?.contains(e.target as Node)) setAbierto(false);
     };
-    /* al agrandar la ventana el menú deja de hacer falta */
     const ancha = matchMedia("(min-width: 1280px)");
     const crecio = () => ancha.matches && setAbierto(false);
     addEventListener("keydown", tecla);
@@ -74,7 +69,7 @@ export function Nav({
     const que = id === "seguimiento" ? "placas activas" : "pendientes de aprobación";
     return (
       <button key={id} type="button" aria-current={vista === id ? "page" : undefined} onClick={elegir(() => alVista(id))}>
-        <Icono size={17} aria-hidden />
+        <Icono size={17} strokeWidth={1.5} aria-hidden />
         <span>{nombre}</span>
         {cuenta > 0 && (
           <i className={id === "panel" ? "at-badge-espera" : undefined} title={`${cuenta} ${que}`}>

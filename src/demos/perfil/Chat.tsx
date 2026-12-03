@@ -1,7 +1,3 @@
-/*
- * El chat de ejemplo de la consultora: aparece en una esquina, saluda y contesta lo de siempre.
- * En la página real se conecta a un chat de verdad (Tawk.to, por ejemplo) o directo a su WhatsApp.
- */
 import { useEffect, useRef, useState } from "react";
 import { Send, X } from "lucide-react";
 import { TINTA, VINO, useBandeja } from "./datos";
@@ -30,7 +26,6 @@ export function ChatSofia({ alCerrar }: { alCerrar: () => void }) {
     if (!limpio || escribe) return;
     setMsj((m) => [...m, { de: "tu", t: limpio }]);
     hilo.current = [...hilo.current, { de: "clienta", t: limpio, fecha: new Date().toISOString() }];
-    // la conversación le llega a la consultora, en su panel
     if (!entrada.current) entrada.current = bandeja.agregar({ tipo: "chat", nombre: "Visitante del chat", texto: limpio, hilo: hilo.current });
     else bandeja.cambiar(entrada.current, { texto: limpio, hilo: hilo.current, leido: false, fecha: new Date().toISOString() });
     setTexto("");
@@ -67,7 +62,6 @@ export function ChatSofia({ alCerrar }: { alCerrar: () => void }) {
         <input aria-label="Escribe tu mensaje" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escribe aquí" className="min-h-[3rem] min-w-0 flex-1 rounded-full border-2 border-black/15 px-4 text-[1.05rem] outline-none focus:border-black/60" />
         <button type="submit" aria-label="Enviar" disabled={!texto.trim()} className="pf-btn grid h-12 w-12 shrink-0 place-items-center rounded-full text-white disabled:opacity-40" style={{ background: VINO }}><Send size={19} /></button>
       </form>
-      <p className="px-4 pb-3 text-center text-[0.85rem] opacity-55">Chat de ejemplo, en su página real se conecta a Tawk.to o a su WhatsApp</p>
     </div>
   );
 }

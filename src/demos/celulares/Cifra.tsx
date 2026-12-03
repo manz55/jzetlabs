@@ -1,7 +1,3 @@
-/*
- * Una cifra que cuenta desde lo que se veía hasta su nuevo valor. Va en <data> para heredar
- * la letra de donde se ponga: un <span> tomaría los estilos de las etiquetas de al lado.
- */
 import { useLayoutEffect, useRef } from "react";
 import { animate } from "animejs";
 import { sinMovimiento } from "./animar";
@@ -9,7 +5,6 @@ import { sinMovimiento } from "./animar";
 type Props = {
   valor: number;
   formato: (n: number) => string;
-  /* con "desde", la primera vez cuenta a partir de ese número */
   desde?: number;
 };
 
