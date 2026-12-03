@@ -1,28 +1,28 @@
-/*
- * Pedido en panel lateral sobre <dialog> (Esc, foco atrapado): materiales, entrega con flete
- * por zona, datos para FEL y la orden formal lista para enviar por WhatsApp. No envía nada sola.
- */
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, MessageCircle, Store, Trash2, Truck, X } from "lucide-react";
+import { Check, Copy, MessageCircle, Send, Store, Trash2, Truck, Warehouse, X } from "lucide-react";
 import Cantidad from "./Cantidad";
 import Foto from "./Foto";
 import {
-  ACCESOS, FUERA, HORARIOS, PAGOS, TIENDA, ZONAS,
-  fleteDe, lineasDe, nuevaOrden, qz, subtotalDe, textoDeOrden, unidades, zonaDe,
-  type Carro, type DatosPedido, type Orden, type ProductoId,
+  ACCESOS, CONSTRUCTORA, CREDITO, FUERA, HORARIOS, PAGOS, TIENDA, ZONAS,
+  creditoUsado, fechaHora, fleteDe, lineasDe, materialesDe, producto, qz, subtotalDe, textoDeOrden, totalDePedido, unidades, zonaDe,
+  type Carro, type DatosPedido, type Existencias, type Pedido as Orden, type ProductoId,
 } from "./datos";
 
 type Props = {
   abierto: boolean;
   alCerrar: () => void;
   carro: Carro;
+  existencias: Existencias;
+  pedidos: Orden[];
+  enviar: (d: DatosPedido) => Orden;
+  verBodega: () => void;
   poner: (id: ProductoId, n: number) => void;
   datos: DatosPedido;
   cambiar: (d: Partial<DatosPedido>) => void;
   vaciar: () => void;
 };
 
-const REVISADOS = ["zona", "direccion", "nombre", "nit", "correo"] as const;
+const REVISADOS = ["zona", "direccion", "nombre", "nit", "correo", "pago"] as const;
 type Errores = Partial<Record<(typeof REVISADOS)[number], string>>;
 
 function Campo({ id, titulo, error, children }: { id: string; titulo: string; error?: string; children: ReactNode }) {
@@ -48,20 +48,22 @@ function Bloque({ paso, titulo, children }: { paso: number; titulo: string; chil
   );
 }
 
-export default function Pedido({ abierto, alCerrar, carro, poner, datos: d, cambiar, vaciar }: Props) {
+export default function Pedido({ abierto, alCerrar, carro, existencias, pedidos, enviar, verBodega, poner, datos: d, cambiar, vaciar }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const cuerpo = useRef<HTMLDivElement>(null);
   const [errores, setErrores] = useState<Errores>({});
   const [orden, setOrden] = useState<Orden | null>(null);
   const [copiado, setCopiado] = useState<"si" | "no" | null>(null);
-  const lineas = lineasDe(carro);
-  const sub = subtotalDe(carro);
+  const lineas = lineasDe(carro, existencias);
+  const sub = subtotalDe(carro, existencias);
   const flete = fleteDe(d);
   const total = sub + (flete ?? 0);
   const fuera = d.entrega === "obra" && d.zona === FUERA;
   const zona = zonaDe(d.zona);
-  const vista = orden && lineas.length > 0 ? orden : null;
-  const texto = vista ? textoDeOrden(vista, carro, d) : "";
+  const aCredito = d.pago === CREDITO;
+  const disponible = CONSTRUCTORA.limite - creditoUsado(pedidos);
+  const vista = orden;
+  const texto = vista ? textoDeOrden(vista) : "";
 
   useEffect(() => {
     const dlg = ref.current;
@@ -88,20 +90,30 @@ export default function Pedido({ abierto, alCerrar, carro, poner, datos: d, camb
     const nuevos: Errores = {};
     if (d.entrega === "obra") {
       if (!d.zona) nuevos.zona = "Seleccione la zona para calcular el flete.";
-      else if (d.zona === FUERA) nuevos.zona = "Esa zona requiere cotización. Elija retiro o consúltenos.";
+      else if (d.zona === FUERA) nuevos.zona = "Esa zona requiere cotización. Elija recoger en mostrador o consúltenos.";
       if (d.direccion.trim().length < 8) nuevos.direccion = "Indique la dirección de la obra (calle, lote o kilómetro).";
     }
-    if (d.nombre.trim().length < 3) nuevos.nombre = "Ingrese nombre o razón social.";
+    if (!aCredito && d.nombre.trim().length < 3) nuevos.nombre = "Ingrese nombre o razón social.";
     const nit = d.nit.trim().toUpperCase();
-    if (nit && nit !== "CF" && !/^\d{4,12}-?[\dK]$/.test(nit)) nuevos.nit = "Revise el NIT (formato 1234567-8) o déjelo vacío para CF.";
+    if (!aCredito && nit && nit !== "CF" && !/^\d{4,12}-?[\dK]$/.test(nit)) nuevos.nit = "Revise el NIT (formato 1234567-8) o déjelo vacío para CF.";
     if (d.correo.trim() && !/^\S+@\S+\.\S{2,}$/.test(d.correo.trim())) nuevos.correo = "Revise el correo electrónico.";
+    if (aCredito && total > disponible) nuevos.pago = `Esta orden supera su crédito disponible de ${qz(disponible)}.`;
     setErrores(nuevos);
     const primero = REVISADOS.find((k) => nuevos[k]);
     if (primero) {
       ref.current?.querySelector<HTMLElement>(`#ik-${primero}`)?.focus();
       return;
     }
-    setOrden(nuevaOrden());
+    setOrden(
+      enviar({
+        ...d,
+        direccion: d.direccion.trim(),
+        referencia: d.referencia.trim() || (aCredito && d.entrega === "obra" ? d.direccion.trim() : ""),
+        nombre: aCredito ? CONSTRUCTORA.nombre : d.nombre.trim(),
+        nit: aCredito ? CONSTRUCTORA.nit : nit || "CF",
+        correo: d.correo.trim(),
+      }),
+    );
   }
 
   async function copiar() {
@@ -132,8 +144,8 @@ export default function Pedido({ abierto, alCerrar, carro, poner, datos: d, camb
       <div className="flex h-full flex-col">
         <div className="ik-oscuro flex items-center justify-between gap-3 bg-[#0F172A] px-4 py-3 text-white">
           <div>
-            <h2 id="ik-pedido-titulo" className="text-[1.25rem]">{vista ? "Orden lista para enviar" : "Su pedido"}</h2>
-            <p className="ik-num text-[0.75rem] text-slate-300">{lineas.length} {lineas.length === 1 ? "referencia" : "referencias"}, {qz(sub)}</p>
+            <h2 id="ik-pedido-titulo" className="text-[1.25rem]">{vista ? "Orden enviada a bodega" : "Su pedido"}</h2>
+            <p className="ik-num text-[0.75rem] text-slate-300">{vista ? `${vista.numero}, ${qz(totalDePedido(vista))}` : `${lineas.length} ${lineas.length === 1 ? "referencia" : "referencias"}, ${qz(sub)}`}</p>
           </div>
           <button type="button" onClick={cerrar} aria-label="Cerrar el pedido" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-white/15">
             <X size={22} />
@@ -147,47 +159,52 @@ export default function Pedido({ abierto, alCerrar, carro, poner, datos: d, camb
                 <div className="h-1.5 bg-[#C81E1E]" />
                 <div className="p-4">
                   <p className="font-bold">{TIENDA.nombre}</p>
-                  <p className="ik-num mt-1 text-[0.76rem]">Orden {vista.numero}<br />{vista.fecha}</p>
+                  <p className="ik-num mt-1 text-[0.76rem]">Orden {vista.numero}<br />{fechaHora(vista.momento)}</p>
                   <ul className="mt-3 divide-y divide-slate-200 border-y border-slate-200">
-                    {lineas.map(({ p, n, subtotal }) => (
-                      <li key={p.id} className="flex justify-between gap-3 py-2">
-                        <span className="min-w-0">
-                          <b className="block leading-snug">{p.nombre}</b>
-                          <span className="ik-num ik-gris text-[0.74rem]">{p.sku}, {n} {unidades(p, n)} × {qz(p.precio)}</span>
-                        </span>
-                        <span className="ik-num shrink-0 font-bold">{qz(subtotal)}</span>
-                      </li>
-                    ))}
+                    {vista.lineas.map((l) => {
+                      const p = producto(l.id);
+                      return (
+                        <li key={l.id} className="flex justify-between gap-3 py-2">
+                          <span className="min-w-0">
+                            <b className="block leading-snug">{p.nombre}</b>
+                            <span className="ik-num ik-gris text-[0.74rem]">{p.sku}, {l.n} {unidades(p, l.n)} × {qz(l.precio)}</span>
+                          </span>
+                          <span className="ik-num shrink-0 font-bold">{qz(l.n * l.precio)}</span>
+                        </li>
+                      );
+                    })}
                   </ul>
                   <dl className="ik-num mt-3 space-y-1">
-                    <div className="flex justify-between"><dt>Materiales</dt><dd>{qz(sub)}</dd></div>
-                    <div className="flex justify-between"><dt>{d.entrega === "obra" ? "Flete a obra" : "Retiro"}</dt><dd>{qz(flete ?? 0)}</dd></div>
-                    <div className="flex justify-between border-t border-[#0F172A] pt-1.5 text-[1.05rem] font-bold"><dt>Total</dt><dd>{qz(total)}</dd></div>
+                    <div className="flex justify-between"><dt>Materiales</dt><dd>{qz(materialesDe(vista))}</dd></div>
+                    <div className="flex justify-between"><dt>{vista.datos.entrega === "obra" ? "Flete a obra" : "Recoger en mostrador"}</dt><dd>{qz(vista.flete)}</dd></div>
+                    <div className="flex justify-between border-t border-[#0F172A] pt-1.5 text-[1.05rem] font-bold"><dt>Total</dt><dd>{qz(totalDePedido(vista))}</dd></div>
                   </dl>
                   <div className="mt-4 grid gap-3 border-t border-slate-200 pt-3 sm:grid-cols-2">
                     <div>
                       <p className="font-bold">Entrega</p>
-                      {d.entrega === "obra" && zona ? (
-                        <p className="ik-gris">{zona.nombre} ({zona.plazo.toLowerCase()})<br />{d.direccion}{d.referencia && <><br />{d.referencia}</>}<br />{d.horario}<br />{ACCESOS.find((a) => a.id === d.acceso)!.texto}</p>
+                      {vista.datos.entrega === "obra" ? (
+                        <p className="ik-gris">{zonaDe(vista.datos.zona)?.nombre}<br />{vista.datos.direccion}<br />{vista.datos.horario}<br />{ACCESOS.find((a) => a.id === vista.datos.acceso)!.texto}</p>
                       ) : (
-                        <p className="ik-gris">Retiro en sala de ventas<br />{TIENDA.direccion}</p>
+                        <p className="ik-gris">Recoger en mostrador<br />{TIENDA.direccion}</p>
                       )}
                     </div>
                     <div>
                       <p className="font-bold">Facturación FEL</p>
-                      <p className="ik-gris break-words">{d.nombre}<br />NIT: {d.nit.trim().toUpperCase() || "CF"}{d.correo && <><br />{d.correo}</>}<br />{d.pago}</p>
+                      <p className="ik-gris break-words">{vista.datos.nombre}<br />NIT: {vista.datos.nit}{vista.datos.correo && <><br />{vista.datos.correo}</>}<br />{vista.datos.pago}</p>
                     </div>
                   </div>
                 </div>
               </article>
-              <p className="ik-gris mt-3 text-[0.82rem]">Un asesor confirma existencia y hora de despacho al recibir su orden.</p>
+              <p className="ik-gris mt-3 text-[0.82rem]">Bodega ya la tiene en preparación y las existencias quedaron apartadas.</p>
             </div>
             <div className="grid gap-2 border-t border-slate-200 bg-white p-4">
-              <a className="ik-btn ik-rojo" href={`https://wa.me/?text=${encodeURIComponent(texto)}`} target="_blank" rel="noopener noreferrer">
-                <MessageCircle size={18} aria-hidden /> Enviar orden por WhatsApp
-              </a>
+              <button type="button" className="ik-btn ik-rojo" onClick={() => { cerrar(); verBodega(); }}>
+                <Warehouse size={18} aria-hidden /> Ver en la cola de bodega
+              </button>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" className="ik-btn ik-linea" onClick={volver}><ArrowLeft size={17} aria-hidden /> Editar</button>
+                <a className="ik-btn ik-linea" href={`https://wa.me/?text=${encodeURIComponent(texto)}`} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle size={17} aria-hidden /> WhatsApp
+                </a>
                 <button type="button" className="ik-btn ik-linea" onClick={copiar}>
                   {copiado === "si" ? <Check size={17} aria-hidden /> : <Copy size={17} aria-hidden />} {copiado === "si" ? "Copiada" : "Copiar orden"}
                 </button>
@@ -232,7 +249,7 @@ export default function Pedido({ abierto, alCerrar, carro, poner, datos: d, camb
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   {(
                     [
-                      { id: "tienda", icono: <Store size={20} aria-hidden />, t: "Retiro en sala de ventas", c: "Sin costo" },
+                      { id: "tienda", icono: <Store size={20} aria-hidden />, t: "Recoger en mostrador", c: "Sin costo" },
                       { id: "obra", icono: <Truck size={20} aria-hidden />, t: "Flete a obra", c: "Según zona" },
                     ] as const
                   ).map((o) => (
@@ -245,7 +262,7 @@ export default function Pedido({ abierto, alCerrar, carro, poner, datos: d, camb
                   ))}
                 </div>
                 {d.entrega === "tienda" ? (
-                  <p className="mt-3 text-[0.9rem]"><b>Retire en:</b> {TIENDA.direccion}.</p>
+                  <p className="mt-3 text-[0.9rem]"><b>Recoja en:</b> {TIENDA.direccion}.</p>
                 ) : (
                   <>
                     <Campo id="ik-zona" titulo="Zona de la obra" error={errores.zona}>
@@ -266,7 +283,7 @@ export default function Pedido({ abierto, alCerrar, carro, poner, datos: d, camb
                         <p className="text-[0.9rem]">Su ubicación requiere cotización de flete.</p>
                         <div className="mt-2 grid gap-2">
                           <a className="ik-btn ik-linea" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent("Hola, Industek. Necesito cotizar flete a una zona fuera de su cobertura.")}`}>Cotizar flete por WhatsApp</a>
-                          <button type="button" className="ik-btn ik-navy" onClick={() => { cambiar({ entrega: "tienda" }); setErrores({}); }}>Cambiar a retiro sin costo</button>
+                          <button type="button" className="ik-btn ik-navy" onClick={() => { cambiar({ entrega: "tienda" }); setErrores({}); }}>Recoger en mostrador sin costo</button>
                         </div>
                       </div>
                     ) : (
@@ -294,19 +311,28 @@ export default function Pedido({ abierto, alCerrar, carro, poner, datos: d, camb
               </Bloque>
 
               <Bloque paso={3} titulo="Facturación FEL">
-                <Campo id="ik-nombre" titulo="Nombre o razón social" error={errores.nombre}>
-                  <input id="ik-nombre" className="ik-campo" autoComplete="organization" value={d.nombre} onChange={(e) => editar("nombre", e.target.value)} {...aria("nombre")} />
-                </Campo>
-                <Campo id="ik-nit" titulo="NIT (vacío es CF)" error={errores.nit}>
-                  <input id="ik-nit" className="ik-campo ik-num" placeholder="CF" value={d.nit} onChange={(e) => editar("nit", e.target.value)} {...aria("nit")} />
-                </Campo>
-                <Campo id="ik-correo" titulo="Correo para su factura (opcional)" error={errores.correo}>
-                  <input id="ik-correo" type="email" className="ik-campo" autoComplete="email" value={d.correo} onChange={(e) => editar("correo", e.target.value)} {...aria("correo")} />
-                </Campo>
-                <Campo id="ik-pago" titulo="Forma de pago">
-                  <select id="ik-pago" className="ik-campo" value={d.pago} onChange={(e) => cambiar({ pago: e.target.value })}>
+                <Campo id="ik-pago" titulo="Forma de pago" error={errores.pago}>
+                  <select id="ik-pago" className="ik-campo" value={d.pago} onChange={(e) => editar("pago", e.target.value)} {...aria("pago")}>
                     {PAGOS.map((p) => <option key={p}>{p}</option>)}
                   </select>
+                </Campo>
+                {aCredito ? (
+                  <p className="ik-num mt-3 rounded-lg bg-slate-100 px-3 py-2 text-[0.86rem]">
+                    <b className="block">{CONSTRUCTORA.nombre}</b>
+                    NIT {CONSTRUCTORA.nit}, crédito disponible {qz(disponible)}
+                  </p>
+                ) : (
+                  <>
+                    <Campo id="ik-nombre" titulo="Nombre o razón social" error={errores.nombre}>
+                      <input id="ik-nombre" className="ik-campo" autoComplete="organization" value={d.nombre} onChange={(e) => editar("nombre", e.target.value)} {...aria("nombre")} />
+                    </Campo>
+                    <Campo id="ik-nit" titulo="NIT (vacío es CF)" error={errores.nit}>
+                      <input id="ik-nit" className="ik-campo ik-num" placeholder="CF" value={d.nit} onChange={(e) => editar("nit", e.target.value)} {...aria("nit")} />
+                    </Campo>
+                  </>
+                )}
+                <Campo id="ik-correo" titulo="Correo para su factura (opcional)" error={errores.correo}>
+                  <input id="ik-correo" type="email" className="ik-campo" autoComplete="email" value={d.correo} onChange={(e) => editar("correo", e.target.value)} {...aria("correo")} />
                 </Campo>
               </Bloque>
             </div>
@@ -314,10 +340,10 @@ export default function Pedido({ abierto, alCerrar, carro, poner, datos: d, camb
             <div className="border-t border-slate-200 bg-white px-4 py-3">
               <dl className="ik-num space-y-0.5 text-[0.86rem]">
                 <div className="flex justify-between"><dt className="ik-gris">Materiales (IVA incl.)</dt><dd>{qz(sub)}</dd></div>
-                <div className="flex justify-between"><dt className="ik-gris">{d.entrega === "obra" ? "Flete a obra" : "Retiro"}</dt><dd>{flete === null ? "Elija zona" : qz(flete)}</dd></div>
+                <div className="flex justify-between"><dt className="ik-gris">{d.entrega === "obra" ? "Flete a obra" : "Recoger en mostrador"}</dt><dd>{flete === null ? "Elija zona" : qz(flete)}</dd></div>
                 <div className="flex items-baseline justify-between"><dt className="font-bold">{flete === null ? "Total sin flete" : "Total"}</dt><dd className="text-[1.4rem] font-bold">{qz(total)}</dd></div>
               </dl>
-              <button type="submit" className="ik-btn ik-rojo mt-2 w-full">Generar orden <ArrowRight size={18} aria-hidden /></button>
+              <button type="submit" className="ik-btn ik-rojo mt-2 w-full"><Send size={17} aria-hidden /> Enviar orden a bodega</button>
             </div>
           </form>
         )}

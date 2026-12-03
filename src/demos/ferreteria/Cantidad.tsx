@@ -1,10 +1,8 @@
-/* Selector de cantidad: se puede tocar o escribir (nadie quiere dar 315 toques para pedir block). */
 import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import type { Producto } from "./datos";
 
 export default function Cantidad({ p, valor, alCambiar, min = 1 }: { p: Producto; valor: number; alCambiar: (n: number) => void; min?: number }) {
-  /* mientras escribe se permite dejar el campo vacío */
   const [borrador, setBorrador] = useState<string | null>(null);
   const paso = "grid h-12 w-11 shrink-0 place-items-center text-[#0F172A] hover:bg-slate-100 disabled:opacity-30";
   const poner = (n: number) => alCambiar(Math.max(min, Math.min(n, p.hay)));

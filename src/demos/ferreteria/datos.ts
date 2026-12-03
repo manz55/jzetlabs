@@ -1,8 +1,3 @@
-/*
- * Datos de la demo "Grupo Ferretero Industek" (negocio inventado; la banda de arriba lo dice).
- * Dentro de la página todo se escribe como una tienda en operación. Antes de usarla con un
- * cliente real hay que cambiar precios, existencias, zonas, plazos y condiciones por los suyos.
- */
 import cemento from "@/assets/demo-ferreteria/cemento.jpg";
 import varilla from "@/assets/demo-ferreteria/varilla.jpg";
 import block from "@/assets/demo-ferreteria/block.jpg";
@@ -38,16 +33,25 @@ export const qz = (n: number) => `Q${n.toLocaleString("en-US", { minimumFraction
 export const entero = (n: number) => Math.round(n).toLocaleString("en-US");
 export const m2 = (n: number) => `${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m²`;
 
-/* ---------------- catálogo ---------------- */
-
-export const CATEGORIAS = ["Obra gris", "Techos", "Herramienta eléctrica", "Herramienta manual", "Plomería"] as const;
+export const CATEGORIAS = ["Obra Gris y Cemento", "Plomería y PVC", "Electricidad", "Herramienta Eléctrica", "Pinturas", "Techos", "Herramienta Manual"] as const;
 export type Categoria = (typeof CATEGORIAS)[number];
 
 export type ProductoId =
   | "cemento" | "varilla" | "block" | "lamina" | "costanera" | "tornillo"
-  | "taladro" | "pulidora" | "carretilla" | "pala" | "cinta" | "tubo" | "llave";
+  | "taladro" | "pulidora" | "carretilla" | "pala" | "cinta" | "tubo" | "llave"
+  | "arena" | "piedrin" | "cable" | "flipon" | "pintura" | "rodillo";
 
-export const FOTOS: Record<ProductoId, string> = { cemento, varilla, block, lamina, costanera, tornillo, taladro, pulidora, carretilla, pala, cinta, tubo, llave };
+const deUnsplash = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&h=600&q=75`;
+
+export const FOTOS: Record<ProductoId, string> = {
+  cemento, varilla, block, lamina, costanera, tornillo, taladro, pulidora, carretilla, pala, cinta, tubo, llave,
+  arena: deUnsplash("1785791516517-aae4ca2fcfcb"),
+  piedrin: deUnsplash("1791230253826-fc488184fe93"),
+  cable: deUnsplash("1518181835702-6eef8b4b2113"),
+  flipon: deUnsplash("1576446470246-499c738d1c8e"),
+  pintura: deUnsplash("1585676737728-432f58d5fdba"),
+  rodillo: deUnsplash("1516962080544-eac695c93791"),
+};
 
 export type Producto = {
   id: ProductoId;
@@ -59,30 +63,36 @@ export type Producto = {
   unidad: [string, string];
   precio: number;
   hay: number;
+  minimo: number;
+  lote: number;
 };
 
 const U: [string, string] = ["unidad", "unidades"];
 
 export const PRODUCTOS: Producto[] = [
-  { id: "cemento", sku: "IT-OG-001", cat: "Obra gris", nombre: "Cemento Progreso UGC", medida: "42.5 kg, 4060 PSI", uso: "Fundición, levantado y repello", unidad: ["saco", "sacos"], precio: 82, hay: 320 },
-  { id: "varilla", sku: "IT-OG-014", cat: "Obra gris", nombre: "Varilla corrugada 3/8\" grado 40", medida: "9.5 mm, 6 m, legítima", uso: "Losas, columnas y soleras", unidad: ["varilla", "varillas"], precio: 31, hay: 600 },
-  { id: "block", sku: "IT-OG-030", cat: "Obra gris", nombre: "Block 14 × 19 × 39 cm", medida: "12.5 unidades por m²", uso: "Muros y paredes perimetrales", unidad: ["block", "blocks"], precio: 6.5, hay: 2400 },
-  { id: "lamina", sku: "IT-TE-401", cat: "Techos", nombre: "Lámina troquelada aluzinc cal. 26", medida: "12 pies (3.66 m), ancho útil 1 m", uso: "Cubiertas de casas y bodegas", unidad: ["lámina", "láminas"], precio: 199, hay: 240 },
-  { id: "costanera", sku: "IT-TE-415", cat: "Techos", nombre: "Costanera galvanizada 4 × 2\"", medida: "1.0 mm, 6 m", uso: "Estructura para techo de lámina", unidad: ["costanera", "costaneras"], precio: 130, hay: 180 },
-  { id: "tornillo", sku: "IT-TE-430", cat: "Techos", nombre: "Tornillo punta broca para lámina", medida: "2\", arandela de hule", uso: "Fijación de lámina a costanera", unidad: ["tornillo", "tornillos"], precio: 0.85, hay: 5000 },
-  { id: "taladro", sku: "IT-HE-102", cat: "Herramienta eléctrica", nombre: "Taladro percutor DeWalt", medida: "Inalámbrico, 18 V, 1/2\"", uso: "Concreto, block, madera y metal", unidad: U, precio: 899, hay: 14 },
-  { id: "pulidora", sku: "IT-HE-118", cat: "Herramienta eléctrica", nombre: "Pulidora angular DeWalt 4½\"", medida: "Disco de 115 mm", uso: "Corte y desbaste de metal", unidad: U, precio: 549, hay: 4 },
-  { id: "carretilla", sku: "IT-HM-205", cat: "Herramienta manual", nombre: "Carretilla de obra Truper", medida: "Llanta neumática", uso: "Acarreo de mezcla y ripio", unidad: U, precio: 425, hay: 11 },
-  { id: "pala", sku: "IT-HM-211", cat: "Herramienta manual", nombre: "Pala redonda Truper", medida: "Mango de madera con puño", uso: "Excavación y mezcla", unidad: U, precio: 79, hay: 35 },
-  { id: "cinta", sku: "IT-HM-240", cat: "Herramienta manual", nombre: "Cinta métrica Truper", medida: "8 m", uso: "Trazo y medición en obra", unidad: U, precio: 48, hay: 52 },
-  { id: "tubo", sku: "IT-PL-301", cat: "Plomería", nombre: "Tubería PVC Tigre 1/2\"", medida: "Presión, tramo de 6 m", uso: "Instalación de agua fría", unidad: ["tubo", "tubos"], precio: 32, hay: 180 },
-  { id: "llave", sku: "IT-PL-322", cat: "Plomería", nombre: "Llave de chorro de bronce", medida: "Rosca de 1/2\"", uso: "Tomas de agua en patio y pila", unidad: U, precio: 38, hay: 27 },
+  { id: "cemento", sku: "IT-OG-001", cat: "Obra Gris y Cemento", nombre: "Cemento Progreso UGC", medida: "42.5 kg, 4060 PSI", uso: "Fundición, levantado y repello", unidad: ["saco", "sacos"], precio: 82, hay: 320, minimo: 80, lote: 50 },
+  { id: "varilla", sku: "IT-OG-014", cat: "Obra Gris y Cemento", nombre: "Varilla corrugada 3/8\" grado 40", medida: "9.5 mm, 6 m, legítima", uso: "Losas, columnas y soleras", unidad: ["varilla", "varillas"], precio: 31, hay: 600, minimo: 150, lote: 100 },
+  { id: "block", sku: "IT-OG-030", cat: "Obra Gris y Cemento", nombre: "Block 14 × 19 × 39 cm", medida: "12.5 unidades por m²", uso: "Muros y paredes perimetrales", unidad: ["block", "blocks"], precio: 6.5, hay: 2400, minimo: 500, lote: 500 },
+  { id: "lamina", sku: "IT-TE-401", cat: "Techos", nombre: "Lámina troquelada aluzinc cal. 26", medida: "12 pies (3.66 m), ancho útil 1 m", uso: "Cubiertas de casas y bodegas", unidad: ["lámina", "láminas"], precio: 199, hay: 240, minimo: 60, lote: 20 },
+  { id: "costanera", sku: "IT-TE-415", cat: "Techos", nombre: "Costanera galvanizada 4 × 2\"", medida: "1.0 mm, 6 m", uso: "Estructura para techo de lámina", unidad: ["costanera", "costaneras"], precio: 130, hay: 180, minimo: 40, lote: 20 },
+  { id: "tornillo", sku: "IT-TE-430", cat: "Techos", nombre: "Tornillo punta broca para lámina", medida: "2\", arandela de hule", uso: "Fijación de lámina a costanera", unidad: ["tornillo", "tornillos"], precio: 0.85, hay: 5000, minimo: 1000, lote: 500 },
+  { id: "taladro", sku: "IT-HE-102", cat: "Herramienta Eléctrica", nombre: "Taladro percutor DeWalt", medida: "Inalámbrico, 18 V, 1/2\"", uso: "Concreto, block, madera y metal", unidad: U, precio: 899, hay: 14, minimo: 5, lote: 1 },
+  { id: "pulidora", sku: "IT-HE-118", cat: "Herramienta Eléctrica", nombre: "Pulidora angular DeWalt 4½\"", medida: "Disco de 115 mm", uso: "Corte y desbaste de metal", unidad: U, precio: 549, hay: 4, minimo: 6, lote: 1 },
+  { id: "carretilla", sku: "IT-HM-205", cat: "Herramienta Manual", nombre: "Carretilla de obra Truper", medida: "Llanta neumática", uso: "Acarreo de mezcla y ripio", unidad: U, precio: 425, hay: 11, minimo: 12, lote: 5 },
+  { id: "pala", sku: "IT-HM-211", cat: "Herramienta Manual", nombre: "Pala redonda Truper", medida: "Mango de madera con puño", uso: "Excavación y mezcla", unidad: U, precio: 79, hay: 35, minimo: 10, lote: 5 },
+  { id: "cinta", sku: "IT-HM-240", cat: "Herramienta Manual", nombre: "Cinta métrica Truper", medida: "8 m", uso: "Trazo y medición en obra", unidad: U, precio: 48, hay: 52, minimo: 12, lote: 5 },
+  { id: "tubo", sku: "IT-PL-301", cat: "Plomería y PVC", nombre: "Tubería PVC Tigre 1/2\"", medida: "Presión, tramo de 6 m", uso: "Instalación de agua fría", unidad: ["tubo", "tubos"], precio: 32, hay: 180, minimo: 40, lote: 20 },
+  { id: "llave", sku: "IT-PL-322", cat: "Plomería y PVC", nombre: "Llave de chorro de bronce", medida: "Rosca de 1/2\"", uso: "Tomas de agua en patio y pila", unidad: U, precio: 38, hay: 27, minimo: 10, lote: 5 },
+  { id: "arena", sku: "IT-OG-040", cat: "Obra Gris y Cemento", nombre: "Arena de río cernida", medida: "Venta por metro cúbico", uso: "Fundición, levantado y repello", unidad: ["m³", "m³"], precio: 225, hay: 38, minimo: 10, lote: 5 },
+  { id: "piedrin", sku: "IT-OG-041", cat: "Obra Gris y Cemento", nombre: "Piedrín triturado 1/2\"", medida: "Venta por metro cúbico", uso: "Concreto para losas, columnas y cimientos", unidad: ["m³", "m³"], precio: 295, hay: 9, minimo: 10, lote: 5 },
+  { id: "cable", sku: "IT-EL-501", cat: "Electricidad", nombre: "Cable THHN calibre 12", medida: "Rollo de 100 m", uso: "Circuitos de fuerza e iluminación", unidad: ["rollo", "rollos"], precio: 425, hay: 46, minimo: 12, lote: 5 },
+  { id: "flipon", sku: "IT-EL-512", cat: "Electricidad", nombre: "Flipón ABB para riel", medida: "1 polo, 20 A", uso: "Protección de circuitos en tablero", unidad: U, precio: 68, hay: 8, minimo: 15, lote: 10 },
+  { id: "pintura", sku: "IT-PI-601", cat: "Pinturas", nombre: "Pintura látex para interiores", medida: "Cubeta de 5 galones", uso: "Muros repellados y tablayeso", unidad: ["cubeta", "cubetas"], precio: 545, hay: 32, minimo: 8, lote: 5 },
+  { id: "rodillo", sku: "IT-PI-615", cat: "Pinturas", nombre: "Rodillo de felpa con maneral", medida: "9\"", uso: "Aplicación de látex en muros y cielos", unidad: U, precio: 38, hay: 64, minimo: 15, lote: 10 },
 ];
 
 export const producto = (id: ProductoId) => PRODUCTOS.find((p) => p.id === id)!;
 export const unidades = (p: Producto, n: number) => p.unidad[n === 1 ? 0 : 1];
-
-/* ---------------- entrega ---------------- */
 
 export type Zona = { id: string; nombre: string; plazo: string; flete: number };
 
@@ -107,9 +117,17 @@ export const ACCESOS = [
   { id: "picop", texto: "Solo ingresa picop" },
   { id: "mano", texto: "Requiere acarreo desde la calle" },
 ];
-export const PAGOS = ["Transferencia bancaria", "Efectivo contra entrega", "Tarjeta en sala de ventas", "Crédito empresarial"];
+export const CREDITO = "Línea de crédito autorizada";
+export const PAGOS = ["Transferencia a Banco Industrial", "Transferencia a BAC", "Efectivo contra entrega", "Tarjeta Visanet en mostrador", "Tarjeta NeoNet en mostrador", CREDITO];
 
-/* ---------------- pedido ---------------- */
+export const CONSTRUCTORA = {
+  nombre: "Constructora Los Encinos, S.A.",
+  nit: "8241567-3",
+  encargado: "Edwin Barrios",
+  cargo: "Maestro de obra",
+  limite: 75000,
+  plazo: 30,
+};
 
 export type Carro = Partial<Record<ProductoId, number>>;
 export type DatosPedido = {
@@ -138,43 +156,79 @@ export const DATOS_VACIOS: DatosPedido = {
   pago: PAGOS[0],
 };
 
-export const lineasDe = (carro: Carro) =>
-  PRODUCTOS.filter((p) => (carro[p.id] ?? 0) > 0).map((p) => ({ p, n: carro[p.id]!, subtotal: p.precio * carro[p.id]! }));
+export type Existencias = Record<ProductoId, number>;
+export const EXISTENCIAS_INICIALES = Object.fromEntries(PRODUCTOS.map((p) => [p.id, p.hay])) as Existencias;
+export const inventarioDe = (existencias: Existencias) => PRODUCTOS.map((p) => ({ ...p, hay: existencias[p.id] }));
+export const esCritico = (p: Producto) => p.hay <= p.minimo;
 
-export const subtotalDe = (carro: Carro) => lineasDe(carro).reduce((s, l) => s + l.subtotal, 0);
+export const lineasDe = (carro: Carro, existencias: Existencias) =>
+  inventarioDe(existencias).flatMap((p) => {
+    const n = Math.min(carro[p.id] ?? 0, p.hay);
+    return n > 0 ? [{ p, n, subtotal: p.precio * n }] : [];
+  });
 
-/* el flete solo se conoce cuando ya se eligió la zona */
+export const subtotalDe = (carro: Carro, existencias: Existencias) => lineasDe(carro, existencias).reduce((s, l) => s + l.subtotal, 0);
+
 export const fleteDe = (d: DatosPedido) => (d.entrega === "obra" ? (zonaDe(d.zona)?.flete ?? null) : 0);
 
-export type Orden = { numero: string; fecha: string };
+export const ESTADOS = [
+  { id: "preparacion", nombre: "En preparación" },
+  { id: "ruta", nombre: "En ruta con flete" },
+  { id: "entregado", nombre: "Entregado y cobrado" },
+] as const;
+export type EstadoPedido = (typeof ESTADOS)[number]["id"];
+export const nombreEstado = (id: EstadoPedido) => ESTADOS.find((e) => e.id === id)!.nombre;
 
-export function nuevaOrden(): Orden {
-  const ahora = new Date();
-  const dos = (n: number) => String(n).padStart(2, "0");
-  const dia = `${ahora.getFullYear()}${dos(ahora.getMonth() + 1)}${dos(ahora.getDate())}`;
-  return {
-    numero: `IT-${dia}-${String(ahora.getTime()).slice(-4)}`,
-    fecha: `${dos(ahora.getDate())}/${dos(ahora.getMonth() + 1)}/${ahora.getFullYear()} ${dos(ahora.getHours())}:${dos(ahora.getMinutes())}`,
-  };
-}
+export type Linea = { id: ProductoId; n: number; precio: number };
+export type Pedido = {
+  numero: string;
+  momento: number;
+  lineas: Linea[];
+  datos: DatosPedido;
+  flete: number;
+  estado: EstadoPedido;
+  pagado: boolean;
+};
 
-export function textoDeOrden(o: Orden, carro: Carro, d: DatosPedido) {
-  const sub = subtotalDe(carro);
-  const flete = fleteDe(d) ?? 0;
+export const materialesDe = (p: Pedido) => p.lineas.reduce((s, l) => s + l.n * l.precio, 0);
+export const totalDePedido = (p: Pedido) => materialesDe(p) + p.flete;
+export const porCobrar = (p: Pedido) => p.datos.pago === CREDITO && !p.pagado;
+export const esDeConstructora = (p: Pedido) => p.datos.nit === CONSTRUCTORA.nit;
+export const creditoUsado = (pedidos: Pedido[]) =>
+  pedidos.filter((p) => esDeConstructora(p) && porCobrar(p)).reduce((s, p) => s + totalDePedido(p), 0);
+export const resumenDe = (p: Pedido) => p.lineas.map((l) => `${entero(l.n)} ${unidades(producto(l.id), l.n)} de ${producto(l.id).nombre}`).join(", ");
+
+const dos = (n: number) => String(n).padStart(2, "0");
+export const soloFecha = (ms: number) => {
+  const f = new Date(ms);
+  return `${dos(f.getDate())}/${dos(f.getMonth() + 1)}/${f.getFullYear()}`;
+};
+export const fechaHora = (ms: number) => {
+  const f = new Date(ms);
+  return `${dos(f.getHours())}:${dos(f.getMinutes())}, ${soloFecha(ms)}`;
+};
+export const numeroDeOrden = (ms: number, correlativo: number) => {
+  const f = new Date(ms);
+  return `IT-${f.getFullYear()}${dos(f.getMonth() + 1)}${dos(f.getDate())}-${correlativo}`;
+};
+
+export function textoDeOrden(o: Pedido) {
+  const d = o.datos;
   const zona = zonaDe(d.zona);
   const partes = [
     `*ORDEN DE PEDIDO ${o.numero}*`,
     TIENDA.nombre,
-    `Fecha: ${o.fecha}`,
+    `Fecha: ${fechaHora(o.momento)}`,
     "",
     "*Detalle*",
-    ...lineasDe(carro).map((l) => `${l.n} ${unidades(l.p, l.n)}, ${l.p.nombre} [${l.p.sku}] a ${qz(l.p.precio)} = ${qz(l.subtotal)}`),
+    ...o.lineas.map((l) => `${l.n} ${unidades(producto(l.id), l.n)}, ${producto(l.id).nombre} [${producto(l.id).sku}] a ${qz(l.precio)} = ${qz(l.n * l.precio)}`),
     "",
-    `Materiales (IVA incluido): ${qz(sub)}`,
-    d.entrega === "obra" ? `Flete a obra: ${qz(flete)}` : "Retiro en sala de ventas: sin costo",
-    `*TOTAL: ${qz(sub + flete)}*`,
+    `Materiales (IVA incluido): ${qz(materialesDe(o))}`,
+    d.entrega === "obra" ? `Flete a obra: ${qz(o.flete)}` : "Recoger en mostrador: sin costo",
+    `*TOTAL: ${qz(totalDePedido(o))}*`,
+    "",
+    "*Entrega*",
   ];
-  partes.push("", "*Entrega*");
   if (d.entrega === "obra" && zona) {
     partes.push(
       `Zona: ${zona.nombre} (${zona.plazo.toLowerCase()})`,
@@ -184,23 +238,19 @@ export function textoDeOrden(o: Orden, carro: Carro, d: DatosPedido) {
       `Acceso: ${ACCESOS.find((a) => a.id === d.acceso)!.texto}`,
     );
   } else {
-    partes.push(`Retiro en sala de ventas: ${TIENDA.direccion}`);
+    partes.push(`Recoger en mostrador: ${TIENDA.direccion}`);
   }
   partes.push(
     "",
     "*Facturación FEL*",
-    `Nombre o razón social: ${d.nombre.trim()}`,
-    `NIT: ${d.nit.trim().toUpperCase() || "CF"}`,
-    ...(d.correo.trim() ? [`Correo: ${d.correo.trim()}`] : []),
+    `Nombre o razón social: ${d.nombre}`,
+    `NIT: ${d.nit || "CF"}`,
+    ...(d.correo ? [`Correo: ${d.correo}`] : []),
     `Forma de pago: ${d.pago}`,
   );
   return partes.join("\n");
 }
 
-/* ---------------- calculadora de obra ----------------
- * Solo suma productos del catálogo. Rendimientos típicos para estimar;
- * conviene que los confirme el equipo técnico del cliente real.
- */
 export type Caso = "losa" | "pared" | "techo";
 export const CASOS: { id: Caso; nombre: string }[] = [
   { id: "losa", nombre: "Losa o Piso" },
@@ -227,15 +277,13 @@ export const CAMPOS: Record<Caso, { k: keyof Medidas; titulo: string; min: numbe
 };
 
 export const BASE: Record<Caso, string> = {
-  losa: "Calculado para 10 cm de espesor y varilla a cada 20 cm, con reserva para desperdicio y traslapes.",
-  pared: "12.5 blocks por m² más 5 % de reserva, y el cemento para pegarlos.",
+  losa: "Calculado para 10 cm de espesor y varilla a cada 20 cm, con cemento, arena y piedrín, más reserva para desperdicio y traslapes.",
+  pared: "12.5 blocks por m² más 5 % de reserva, con el cemento y la arena para pegarlos.",
   techo: "Lámina de 12 pies, costanera a cada metro y 4 tornillos por lámina en cada costanera.",
 };
 
 export type Item = { id: ProductoId; n: number };
 export type Resultado = { area: number; items: Item[] };
-
-/* acepta coma o punto; null si está fuera de rango */
 export const leer = (t: string, min: number, max: number) => {
   const n = Number(t.replace(",", "."));
   return t.trim() !== "" && Number.isFinite(n) && n >= min && n <= max ? n : null;
@@ -243,7 +291,6 @@ export const leer = (t: string, min: number, max: number) => {
 
 const arriba = (n: number) => Math.ceil(n - 1e-9);
 
-/* varillas de 6 m para una parrilla en las dos direcciones, con 10 % de traslape */
 function parrilla(largo: number, ancho: number, separacionCm: number) {
   const s = separacionCm / 100;
   const metros = ((Math.floor(ancho / s + 1e-9) + 1) * largo + (Math.floor(largo / s + 1e-9) + 1) * ancho) * 1.1;
@@ -260,6 +307,8 @@ export function calcular(caso: Caso, m: Medidas): Resultado | null {
       area,
       items: [
         { id: "cemento", n: arriba(area * 0.1 * 1.05 * 8.5) },
+        { id: "arena", n: arriba(area * 0.1 * 1.05 * 0.55) },
+        { id: "piedrin", n: arriba(area * 0.1 * 1.05 * 0.75) },
         { id: "varilla", n: parrilla(largo, ancho, 20) },
       ],
     };
@@ -270,6 +319,7 @@ export function calcular(caso: Caso, m: Medidas): Resultado | null {
       items: [
         { id: "block", n: arriba(area * 12.5 * 1.05) },
         { id: "cemento", n: arriba(area / 7) },
+        { id: "arena", n: arriba(area * 0.02) },
       ],
     };
   }

@@ -1,18 +1,17 @@
-/* Catálogo técnico: filtros en vivo, esqueletos de carga y entrada escalonada de las fichas. */
 import { useEffect, useRef, useState } from "react";
 import { Check, CircleCheck, Search, ShoppingCart, TriangleAlert } from "lucide-react";
 import { useDemora, useEscalonado } from "./animar";
 import Cantidad from "./Cantidad";
 import Foto from "./Foto";
-import { CATEGORIAS, PRODUCTOS, entero, qz, unidades, type Carro, type Categoria, type Producto, type ProductoId } from "./datos";
+import { CATEGORIAS, PRODUCTOS, entero, esCritico, inventarioDe, qz, unidades, type Carro, type Categoria, type Existencias, type Producto, type ProductoId } from "./datos";
 
 export type Filtro = { cat: Categoria | "Todo"; busca: string };
 
 const sinTildes = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-function filtrar({ cat, busca }: Filtro) {
+function filtrar(lista: Producto[], { cat, busca }: Filtro) {
   const palabras = sinTildes(busca).split(/\s+/).filter(Boolean);
-  return PRODUCTOS.filter((p) => {
+  return lista.filter((p) => {
     if (cat !== "Todo" && p.cat !== cat) return false;
     const texto = sinTildes(`${p.nombre} ${p.sku} ${p.medida} ${p.uso} ${p.cat}`);
     return palabras.every((x) => texto.includes(x));
@@ -22,8 +21,8 @@ function filtrar({ cat, busca }: Filtro) {
 function Ficha({ p, enPedido, agregar }: { p: Producto; enPedido: number; agregar: (id: ProductoId, n: number) => void }) {
   const [n, setN] = useState(1);
   const [listo, setListo] = useState(false);
-  const libre = p.hay - enPedido;
-  const pocas = p.hay < 6;
+  const libre = Math.max(p.hay - enPedido, 0);
+  const pocas = esCritico(p);
 
   useEffect(() => {
     if (!listo) return;
@@ -43,7 +42,7 @@ function Ficha({ p, enPedido, agregar }: { p: Producto; enPedido: number; agrega
       <div className="ik-compra">
         <p className={`mt-3 flex items-center gap-1.5 text-[0.82rem] font-bold ${pocas ? "text-[#a41818]" : "text-[#15803d]"}`}>
           {pocas ? <TriangleAlert size={15} aria-hidden /> : <CircleCheck size={15} aria-hidden />}
-          {pocas ? `Últimas ${p.hay} en bodega` : `En bodega: ${entero(p.hay)} ${unidades(p, p.hay)}`}
+          {p.hay === 0 ? "Agotado en bodega" : pocas ? `Quedan ${entero(p.hay)} en bodega` : `En bodega: ${entero(p.hay)} ${unidades(p, p.hay)}`}
         </p>
         <p className="mt-2 flex flex-wrap items-baseline gap-x-2 border-t border-slate-200 pt-2">
           <span className="ik-num text-[1.5rem] font-bold">{qz(p.precio)}</span>
@@ -94,9 +93,10 @@ function Esqueleto() {
   );
 }
 
-export default function Catalogo({ filtro, setFiltro, carro, agregar }: { filtro: Filtro; setFiltro: (f: Filtro) => void; carro: Carro; agregar: (id: ProductoId, n: number) => void }) {
+export default function Catalogo({ filtro, setFiltro, carro, existencias, agregar }: { filtro: Filtro; setFiltro: (f: Filtro) => void; carro: Carro; existencias: Existencias; agregar: (id: ProductoId, n: number) => void }) {
+  const inventario = inventarioDe(existencias);
   const [aplicada, cargando] = useDemora(JSON.stringify({ cat: filtro.cat, busca: filtro.busca.trim() }), 350);
-  const lista = filtrar(JSON.parse(aplicada) as Filtro);
+  const lista = filtrar(inventario, JSON.parse(aplicada) as Filtro);
   const rejilla = useRef<HTMLDivElement>(null);
   useEscalonado(rejilla, aplicada, !cargando);
 
@@ -128,7 +128,7 @@ export default function Catalogo({ filtro, setFiltro, carro, agregar }: { filtro
 
         <div ref={rejilla} className="ik-grid mt-3" aria-busy={cargando}>
           {cargando
-            ? Array.from({ length: Math.max(1, Math.min(filtrar(filtro).length, 8)) }, (_, i) => <Esqueleto key={i} />)
+            ? Array.from({ length: Math.max(1, Math.min(filtrar(inventario, filtro).length, 8)) }, (_, i) => <Esqueleto key={i} />)
             : lista.map((p) => (
                 <div key={p.id} data-entra>
                   <Ficha p={p} enPedido={carro[p.id] ?? 0} agregar={agregar} />

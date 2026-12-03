@@ -1,16 +1,11 @@
-/*
- * Calculadora de obra: losa o piso, pared de block y techo. Solo suma productos del catálogo.
- * Al cambiar un dato muestra el esqueleto 350 ms y las cifras cuentan hasta el nuevo valor.
- */
 import { useRef, useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { Check, ShoppingCart } from "lucide-react";
 import { useCifra, useDemora } from "./animar";
 import {
   BASE, CAMPOS, CASOS, MEDIDAS_INICIALES, calcular, entero, leer, m2, producto, qz, totalDe, unidades,
-  type Carro, type Caso, type Item, type Medidas,
+  type Carro, type Caso, type Existencias, type Item, type Medidas,
 } from "./datos";
 
-/* cifra animada, con su esqueleto encima mientras se recalcula */
 function Cifra({ valor, formato, cargando }: { valor: number; formato: (n: number) => string; cargando: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   useCifra(ref, valor, formato);
@@ -24,14 +19,14 @@ function Cifra({ valor, formato, cargando }: { valor: number; formato: (n: numbe
 
 type Props = {
   carro: Carro;
+  existencias: Existencias;
   agregar: (items: Item[]) => string;
   verPedido: () => void;
 };
 
-export default function Calculadora({ carro, agregar, verPedido }: Props) {
+export default function Calculadora({ carro, existencias, agregar, verPedido }: Props) {
   const [caso, setCaso] = useState<Caso>("losa");
   const [medidas, setMedidas] = useState<Medidas>(MEDIDAS_INICIALES);
-  /* cálculos ya pasados al pedido, cada uno con su aviso */
   const [hechos, setHechos] = useState<Record<string, string>>({});
 
   const [aplicada, cargando] = useDemora(JSON.stringify([caso, medidas]), 350);
@@ -39,20 +34,19 @@ export default function Calculadora({ carro, agregar, verPedido }: Props) {
   const res = calcular(c, m);
   const items = res?.items ?? [];
   const total = totalDe(items);
-  /* evita sumar dos veces el mismo cálculo; si quitó algo del pedido, el botón dice que vuelve a sumar */
   const clave = JSON.stringify([c, CAMPOS[c].map((x) => m[x.k])]);
   const aviso = cargando ? undefined : hechos[clave];
-  const completo = aviso !== undefined && items.every((i) => (carro[i.id] ?? 0) >= Math.min(i.n, producto(i.id).hay));
+  const completo = aviso !== undefined && items.every((i) => (carro[i.id] ?? 0) >= Math.min(i.n, existencias[i.id]));
 
   return (
     <section id="calculadora" className="ik-oscuro scroll-mt-16 bg-[#0F172A] text-white">
       <div className="ik-ancho py-12 md:py-16">
         <p className="text-[0.84rem] font-bold text-slate-300">Calculadora de obra</p>
         <h2 className="mt-1 text-[1.9rem] sm:text-[2.4rem]">Cuantifique y pida en el mismo paso</h2>
-        <p className="mt-2 max-w-2xl text-[0.95rem] text-slate-300">Ponga dos medidas y vea qué comprar, cuánto cuesta cada material y el total.</p>
+        <p className="mt-2 max-w-2xl text-[0.95rem] text-slate-300">Ponga las medidas de su muro, losa o techo y vea qué comprar, cuánto cuesta cada material y el total.</p>
 
         <div className="mt-7 grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          {/* datos de entrada */}
+          
           <div className="self-start rounded-xl border border-slate-700 bg-[#111c33] p-4 sm:p-5">
             <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#0b1222] p-1" role="group" aria-label="Qué va a construir">
               {CASOS.map((x) => (
@@ -94,7 +88,6 @@ export default function Calculadora({ carro, agregar, verPedido }: Props) {
             <p className="mt-4 text-[0.82rem] leading-relaxed text-slate-400">{BASE[caso]}</p>
           </div>
 
-          {/* resultado */}
           <div className="rounded-xl border border-slate-700 bg-[#111c33] p-4 sm:p-6" aria-busy={cargando}>
             <p className="flex items-baseline justify-between gap-3 border-b border-slate-700 pb-4">
               <span className="font-bold">Área total</span>
@@ -108,7 +101,6 @@ export default function Calculadora({ carro, agregar, verPedido }: Props) {
                 {items.map((i, n) => {
                   const p = producto(i.id);
                   return (
-                    /* la posición como llave: así las cifras cuentan también al cambiar de pestaña */
                     <li key={n} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-4 sm:grid-cols-[minmax(0,1fr)_9.5rem_8rem]" data-fila={p.id}>
                       <p className="col-span-2 min-w-0 sm:col-span-1">
                         <span className="block font-bold leading-snug">{p.nombre}</span>
@@ -141,7 +133,8 @@ export default function Calculadora({ carro, agregar, verPedido }: Props) {
                 setHechos((h) => ({ ...h, [clave]: texto }));
               }}
             >
-              {completo ? <><Check size={18} aria-hidden /> Ya está en su pedido</> : <>{aviso === undefined ? "Pasar todo el cálculo al pedido" : "Volver a sumar todo el cálculo"} <ArrowRight size={18} aria-hidden /></>}
+              {completo ? <Check size={18} aria-hidden /> : <ShoppingCart size={18} aria-hidden />}
+              {completo ? "Ya está en su pedido" : "Agregar cálculo al pedido"}
             </button>
             {completo && (
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white p-3 text-[#0F172A]" role="status">

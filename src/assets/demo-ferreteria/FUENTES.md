@@ -20,3 +20,12 @@ Origen de cada una: https://images.unsplash.com/ + el identificador.
 - lamina: photo-1602064828974-fcac67d33f4e
 - costanera: photo-1651890318280-c5e35ef92f85
 - tornillo: photo-1614424428282-b2b1e72c6a4e
+
+Enlazadas desde Unsplash, agregadas el 3 dic 2026:
+
+- arena: photo-1785791516517-aae4ca2fcfcb
+- piedrín: photo-1791230253826-fc488184fe93
+- cable: photo-1518181835702-6eef8b4b2113
+- flipón: photo-1576446470246-499c738d1c8e
+- pintura: photo-1585676737728-432f58d5fdba
+- rodillo: photo-1516962080544-eac695c93791
