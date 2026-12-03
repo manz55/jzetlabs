@@ -7,6 +7,7 @@ export type Hotel = {
   reservas: Reserva[];
   solicitudes: Solicitud[];
   miReserva: string;
+  misReservas: string[];
 };
 
 const CON_ESTADO: Record<string, EstadoCuarto> = {
@@ -83,5 +84,6 @@ export function hotelInicial(hoy: string): Hotel {
       solicitud("s3", "CA-4817", "limpieza", "Mientras estamos en el desayuno", "atendido", "07:30"),
     ],
     miReserva: "CA-4817",
+    misReservas: ["CA-4817"],
   };
 }

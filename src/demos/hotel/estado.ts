@@ -9,14 +9,14 @@ function leer(): Hotel {
   const hoy = hoyIso();
   try {
     const guardado = JSON.parse(localStorage.getItem(LLAVE) ?? "null") as Hotel | null;
-    if (guardado?.sembrado === hoy) return guardado;
+    if (guardado?.sembrado === hoy && guardado.misReservas) return guardado;
   } catch {
     return hotelInicial(hoy);
   }
   return hotelInicial(hoy);
 }
 
-const ocupaFechas = (r: Reserva) => r.estado === "nueva" || r.estado === "confirmada" || r.estado === "hospedada";
+export const estaActiva = (r: Reserva) => r.estado === "nueva" || r.estado === "confirmada" || r.estado === "hospedada";
 
 export function cuartosLibres(hotel: Hotel, tipo: TipoId, entrada: string, salida: string) {
   const hoy = hoyIso();
@@ -25,7 +25,7 @@ export function cuartosLibres(hotel: Hotel, tipo: TipoId, entrada: string, salid
     const estado = hotel.cuartos[c.numero];
     if (estado === "mantenimiento") return false;
     if (estado === "ocupada" && entrada <= hoy && salida > hoy) return false;
-    return !hotel.reservas.some((r) => r.cuarto === c.numero && ocupaFechas(r) && r.entrada < salida && r.salida > entrada);
+    return !hotel.reservas.some((r) => r.cuarto === c.numero && estaActiva(r) && r.entrada < salida && r.salida > entrada);
   }).map((c) => c.numero);
 }
 
@@ -80,10 +80,10 @@ export function useHotel() {
       const cuarto = cuartosLibres(hotel, tipo, datos.entrada, datos.salida)[0];
       if (!cuarto) return null;
       const reserva: Reserva = { ...datos, codigo: codigoNuevo(hotel.reservas), cuarto, estado: "nueva", creada: ahora(), cobrada: null, preCheckin: null };
-      setHotel((h) => ({ ...h, reservas: [reserva, ...h.reservas], miReserva: reserva.codigo }));
+      setHotel((h) => ({ ...h, reservas: [reserva, ...h.reservas], miReserva: reserva.codigo, misReservas: [reserva.codigo, ...h.misReservas] }));
       return reserva;
     },
-    verReserva: (codigo: string) => setHotel((h) => ({ ...h, miReserva: codigo })),
+    verReserva: (codigo: string) => setHotel((h) => ({ ...h, miReserva: codigo, misReservas: h.misReservas.includes(codigo) ? h.misReservas : [codigo, ...h.misReservas] })),
     enviarPreCheckin: (codigo: string, datos: Omit<PreCheckin, "enviado">) => cambiarReserva(codigo, { preCheckin: { ...datos, enviado: ahora() } }),
     confirmar: (codigo: string) => cambiarReserva(codigo, { estado: "confirmada" }),
     cancelar: (codigo: string) => cambiarReserva(codigo, { estado: "cancelada" }),
