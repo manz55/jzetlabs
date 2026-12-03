@@ -55,7 +55,7 @@ export default defineConfig({
         demoOftalmologia: resolve(__dirname, 'demos/oftalmologia/index.html'),
         demoTaller: resolve(__dirname, 'demos/taller-mecanico/index.html'),
         demoFerreteria: resolve(__dirname, 'demos/ferreteria/index.html'),
-        demoHotel: resolve(__dirname, 'demos/hotel/index.html'),
+        demoHotel: resolve(__dirname, 'demos/hotel-boutique/index.html'),
         demoMedio: resolve(__dirname, 'demos/medio-comunicacion/index.html'),
       },
     },

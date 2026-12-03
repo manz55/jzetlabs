@@ -30,7 +30,7 @@ export const RUTAS: Record<string, Demo> = {
   "/demos/medicina/": { titulo: "Consultorio Dr. Samayoa | Demo de Jzet Labs", carga: () => import("./medicina/MedicinaDemo") },
   "/demos/oftalmologia/": { titulo: "CLARAVISTA | Demo de Jzet Labs", carga: () => import("./oftalmologia/OftalmologiaDemo") },
   "/demos/taller-mecanico/": { titulo: "Autotech | Demo de Jzet Labs", carga: () => import("./taller/TallerDemo") },
-  "/demos/hotel/": { titulo: "Posada Casa del Volcán | Demo de Jzet Labs", carga: () => import("./hotel/HotelDemo") },
+  "/demos/hotel-boutique/": { titulo: "Casa Añil Boutique Hotel | Demo de Jzet Labs", carga: () => import("./hotel/HotelDemo") },
   "/demos/medio-comunicacion/": { titulo: "Crónica Central | Demo de Jzet Labs", carga: () => import("./medio/MedioDemo") },
   "/demos/ferreteria/": { titulo: "Grupo Ferretero Industek | Demo de Jzet Labs", carga: () => import("./ferreteria/FerreteriaDemo") },
 };

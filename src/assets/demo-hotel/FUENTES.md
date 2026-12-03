@@ -10,7 +10,6 @@ Origen de cada una: https://images.unsplash.com/ + el identificador.
 - doble: photo-1790321034818-b2d73ac1529f
 - jardin-king: photo-1774280954999-9758f11f3d41
 - junior: photo-1780662805447-36c9c1a6641e
-- familiar: photo-1648293639607-8183379d7841
 - master: photo-1761039265583-9489b4246454
 - jardin: photo-1788775050935-ac39f500fe46
 - desayuno: photo-1776286952319-53e7320e0cd0

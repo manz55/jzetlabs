@@ -225,12 +225,12 @@
       "destination": "/demos/ferreteria/index.html"
     },
     {
-      "source": "/demos/hotel",
-      "destination": "/demos/hotel/index.html"
+      "source": "/demos/hotel-boutique",
+      "destination": "/demos/hotel-boutique/index.html"
     },
     {
-      "source": "/demos/hotel/",
-      "destination": "/demos/hotel/index.html"
+      "source": "/demos/hotel-boutique/",
+      "destination": "/demos/hotel-boutique/index.html"
     },
     {
       "source": "/demos/medio-comunicacion",
@@ -242,6 +242,16 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/demos/hotel",
+      "destination": "/demos/hotel-boutique/",
+      "permanent": true
+    },
+    {
+      "source": "/demos/hotel/",
+      "destination": "/demos/hotel-boutique/",
+      "permanent": true
+    },
     {
       "source": "/demos/taller",
       "destination": "/demos/taller-mecanico/",
