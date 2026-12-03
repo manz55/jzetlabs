@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
-import { Crown, Flower2, LayoutDashboard } from "lucide-react";
+import { Flower2, LayoutDashboard, UserRound } from "lucide-react";
 import { BandaDemos, CierreJzet } from "../comun";
 import { useAmbar } from "./estado";
-import Estudio from "./Estudio";
+import Admin from "./Admin";
 import Marca from "./Marca";
-import Perfil from "./Perfil";
+import Perfil, { type Pestana } from "./Perfil";
 import Solicitar, { type Interes } from "./Solicitar";
 import "./cosmeticos.css";
 
 const VISTAS = [
-  { id: "marca", nombre: "La Marca y Catálogo", hash: "", titulo: "Ámbar Cosmetics & Studio", Icono: Flower2 },
-  { id: "perfil", nombre: "Mi Perfil VIP", hash: "#perfil", titulo: "Mi Perfil VIP en Ámbar", Icono: Crown },
-  { id: "estudio", nombre: "Control de Estudio", hash: "#panel", titulo: "Control de Estudio de Ámbar", Icono: LayoutDashboard },
+  { id: "marca", nombre: "Tienda y Salón", hash: "", titulo: "Ámbar Cosmetics & Salón", Icono: Flower2 },
+  { id: "perfil", nombre: "Mi Perfil", hash: "#perfil", titulo: "Mi perfil en Ámbar", Icono: UserRound },
+  { id: "admin", nombre: "Administración", hash: "#panel", titulo: "Administración de Ámbar", Icono: LayoutDashboard },
 ] as const;
 
 export type Vista = (typeof VISTAS)[number]["id"];
@@ -21,8 +21,9 @@ const vistaDelHash = (): Vista => VISTAS.find((v) => v.hash && v.hash === locati
 export default function CosmeticosDemo() {
   const ambar = useAmbar();
   const [vista, setVista] = useState(vistaDelHash);
+  const [pestana, setPestana] = useState<Pestana>("info");
   const [interes, setInteres] = useState<Interes | null>(null);
-  const contadores: Record<Vista, number> = { marca: 0, perfil: ambar.resumen.vigentes, estudio: ambar.resumen.porAtender };
+  const contadores: Record<Vista, number> = { marca: 0, perfil: ambar.vigentes.length, admin: ambar.resumen.porAtender };
 
   useEffect(() => {
     const cambio = () => setVista(vistaDelHash());
@@ -68,20 +69,21 @@ export default function CosmeticosDemo() {
         </div>
       </nav>
       {vista === "marca" && <Marca ambar={ambar} alIr={ir} alSolicitar={setInteres} />}
-      {vista === "perfil" && <Perfil ambar={ambar} alIr={ir} alSolicitar={setInteres} />}
-      {vista === "estudio" && <Estudio ambar={ambar} alIr={ir} />}
+      {vista === "perfil" && <Perfil ambar={ambar} pestana={pestana} alCambiar={setPestana} alVerTienda={() => ir("marca")} alSolicitar={setInteres} />}
+      {vista === "admin" && <Admin ambar={ambar} />}
       <Solicitar
         interes={interes}
         ambar={ambar}
         alCerrar={() => setInteres(null)}
         alVerPerfil={() => {
+          setPestana(interes?.tipo === "cita" ? "citas" : "compras");
           setInteres(null);
           ir("perfil");
         }}
       />
-      {vista !== "estudio" && (
+      {vista !== "admin" && (
         <div className="print:hidden">
-          <CierreJzet demo="marca de cosméticos y estudio" />
+          <CierreJzet demo="cosméticos y salón" />
         </div>
       )}
     </div>

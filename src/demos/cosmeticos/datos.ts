@@ -193,6 +193,17 @@ export const FRANJAS = ["Por la mañana", "Al mediodía", "Por la tarde"] as con
 export type Franja = (typeof FRANJAS)[number];
 export const HORAS = ["09:00", "10:30", "12:00", "14:00", "16:00", "17:30"];
 
+export const ESPECIALISTAS = ["Gaby Monzón", "Fer Castillo", "Majo Lemus"];
+export const CABINAS = ["Cabina 1", "Cabina 2", "Cabina 3"];
+
+export const CANJES = [
+  { id: "balsamo", tipo: "Producto", nombre: "Bálsamo Labial", detalle: "El tono lo eliges en el salón.", puntos: 500 },
+  { id: "colorimetria", tipo: "Servicio", nombre: "Diagnóstico de Colorimetría y Tono", detalle: "Sesión de 45 minutos.", puntos: 900 },
+  { id: "serum", tipo: "Producto", nombre: "Sérum Hidratante", detalle: "Presentación completa de 30 ml.", puntos: 1100 },
+  { id: "ritual", tipo: "Servicio", nombre: "Ritual de Preparación de Piel", detalle: "Una hora en cabina.", puntos: 1600 },
+] as const;
+export type CanjeId = (typeof CANJES)[number]["id"];
+
 export const quetzales = (n: number) => `Q${n.toLocaleString("en-US")}`;
 export const cifra = (n: number) => n.toLocaleString("en-US");
 

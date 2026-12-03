@@ -25,13 +25,13 @@ export default function Marca({ ambar, alIr, alSolicitar }: { ambar: Controles; 
       <header className="sticky top-0 z-20 border-b border-[#EDE7DF] bg-[#FAF8F5]/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5">
           <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="am-marca">
-            Ámbar <span>Cosmetics & Studio</span>
+            Ámbar <span>Cosmetics & Salón</span>
           </button>
           <nav className="hidden gap-7 text-[0.88rem] font-semibold md:flex" aria-label="Secciones">
             {[
               ["sobre", "Sobre Ámbar"],
               ["catalogo", "Catálogo"],
-              ["estudio", "El estudio"],
+              ["salon", "El salón"],
               ["visita", "Visítanos"],
             ].map(([id, texto]) => (
               <button key={id} type="button" onClick={() => bajar(id)} className="am-enlace">
@@ -40,21 +40,21 @@ export default function Marca({ ambar, alIr, alSolicitar }: { ambar: Controles; 
             ))}
           </nav>
           <button type="button" onClick={() => alIr("perfil")} className="am-boton am-boton-chico">
-            Mi Perfil VIP
+            Mi Perfil
           </button>
         </div>
       </header>
 
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-10 lg:grid-cols-2 lg:gap-16 lg:py-16">
         <div className="min-w-0">
-          <p className="am-sobre">Maquillaje, skincare y estudio en Zona 10</p>
+          <p className="am-sobre">Maquillaje, skincare y salón en Zona 10</p>
           <h1 className="am-h1 mt-4">Belleza con tiempo para escucharte</h1>
           <p className="mt-6 max-w-lg text-[1.08rem]">Antes de venderte un tono queremos verlo en tu piel. Mira la línea con calma, pide asesoría y nosotras te confirmamos.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button type="button" onClick={() => bajar("catalogo")} className="am-boton am-boton-grande">
               Conocer el catálogo
             </button>
-            <button type="button" onClick={() => bajar("estudio")} className="am-boton am-boton-grande am-boton-linea">
+            <button type="button" onClick={() => bajar("salon")} className="am-boton am-boton-grande am-boton-linea">
               Ver experiencias
             </button>
           </div>
@@ -65,11 +65,11 @@ export default function Marca({ ambar, alIr, alSolicitar }: { ambar: Controles; 
       <section id="sobre" className="am-seccion bg-white">
         <div className="mx-auto max-w-7xl px-5">
           <div className="grid items-center gap-10 lg:grid-cols-2">
-            <img src={estudio} alt="Interior del estudio Ámbar con una clienta en la silla" className="aspect-[4/3] w-full rounded-3xl object-cover" loading="lazy" />
+            <img src={estudio} alt="Interior del salón Ámbar con una clienta en la silla" className="aspect-[4/3] w-full rounded-3xl object-cover" loading="lazy" />
             <div className="min-w-0">
               <h2 className="am-h2">Sobre Ámbar</h2>
               <p className="mt-5">Somos una marca guatemalteca que nació en la silla de maquillaje. Veíamos clientas con bases dos tonos arriba, compradas por foto, que a las tres horas ya brillaban o se habían oxidado.</p>
-              <p className="mt-4">Armamos una línea corta en cuatro subtonos y un estudio donde probarla. Preferimos que apartes menos y te quede bien.</p>
+              <p className="mt-4">Armamos una línea corta en cuatro subtonos y un salón donde probarla. Preferimos que apartes menos y te quede bien.</p>
             </div>
           </div>
           <ul className="mt-12 grid gap-6 md:grid-cols-3">
@@ -86,7 +86,7 @@ export default function Marca({ ambar, alIr, alSolicitar }: { ambar: Controles; 
 
       <section id="catalogo" className="am-seccion mx-auto max-w-7xl px-5">
         <h2 className="am-h2">El catálogo, con todo a la vista</h2>
-        <p className="mt-3 max-w-xl">Elige el tono que te llama y solicítalo. El estudio revisa existencia, te asesora y te lo aparta.</p>
+        <p className="mt-3 max-w-xl">Elige el tono que te llama y solicítalo. El salón revisa existencia, te asesora y te lo aparta.</p>
         <div className="am-pildoras mt-6" role="group" aria-label="Categoría">
           {CATEGORIAS.map((c) => (
             <button key={c} type="button" aria-pressed={categoria === c} onClick={() => setCategoria(c)}>
@@ -101,9 +101,9 @@ export default function Marca({ ambar, alIr, alSolicitar }: { ambar: Controles; 
         </div>
       </section>
 
-      <section id="estudio" className="am-seccion bg-[#EDE7DF]">
+      <section id="salon" className="am-seccion bg-[#EDE7DF]">
         <div className="mx-auto max-w-6xl px-5">
-          <h2 className="am-h2">Experiencias en el estudio</h2>
+          <h2 className="am-h2">Experiencias en el salón</h2>
           <p className="mt-3 max-w-xl">Atendemos con cita en Zona 10, una clienta por cabina. Pide tu fecha y te confirmamos la hora.</p>
           <div className="mt-10 grid gap-6">
             {EXPERIENCIAS.map((e, i) => (
@@ -122,7 +122,7 @@ export default function Marca({ ambar, alIr, alSolicitar }: { ambar: Controles; 
                     ))}
                   </ul>
                   <button type="button" onClick={() => alSolicitar({ tipo: "cita", experienciaId: e.id })} className="am-boton mt-6">
-                    Solicitar fecha en estudio
+                    Solicitar fecha en el salón
                   </button>
                 </div>
               </article>
@@ -143,7 +143,7 @@ export default function Marca({ ambar, alIr, alSolicitar }: { ambar: Controles; 
         </div>
         <div>
           <h2 className="am-h3">Pagos y entregas</h2>
-          <p className="mt-3">Pagas al confirmar, por transferencia a BI o BAC, o con tarjeta por Visanet. Retiras en el estudio o coordinamos el envío contigo.</p>
+          <p className="mt-3">Pagas al confirmar, por transferencia a BI o BAC, o con tarjeta por Visanet. Retiras en el salón o coordinamos el envío contigo.</p>
         </div>
         <div>
           <h2 className="am-h3">Cambios y citas</h2>
@@ -153,7 +153,7 @@ export default function Marca({ ambar, alIr, alSolicitar }: { ambar: Controles; 
 
       <footer className="border-t border-[#EDE7DF] bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-3 px-5 py-6 text-[0.85rem]">
-          <p>© {new Date().getFullYear()} Ámbar Cosmetics & Studio</p>
+          <p>© {new Date().getFullYear()} Ámbar Cosmetics & Salón</p>
           <p>Precios en quetzales con IVA incluido</p>
         </div>
       </footer>
@@ -209,7 +209,7 @@ function Detalle({ p, ambar, alSolicitar }: { p: Producto; ambar: Controles; alS
         )}
         <p className="mt-3 text-[0.86rem] font-bold text-[#1C1917]">{tono.nombre}</p>
         <p className={`am-stock ${hay <= STOCK_BAJO ? "am-stock-bajo" : ""}`}>
-          {hay === 0 ? "Sin existencia hoy, pide que te avisemos" : hay <= STOCK_BAJO ? "Últimas unidades en el estudio" : "Disponible en el estudio"}
+          {hay === 0 ? "Sin existencia hoy, pide que te avisemos" : hay <= STOCK_BAJO ? "Últimas unidades en el salón" : "Disponible en el salón"}
         </p>
         <button type="button" onClick={() => alSolicitar({ tipo: "apartado", productoId: p.id, tonoId })} className="am-boton mt-4">
           Solicitar asesoría y apartar tono

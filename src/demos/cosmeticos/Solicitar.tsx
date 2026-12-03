@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { CircleCheck } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { FRANJAS, diaCorto, experiencia, producto, proximasFechas, quetzales, tonoDe, type ExperienciaId, type Franja } from "./datos";
-import { SOFIA, type Controles } from "./estado";
+import type { Controles } from "./estado";
 
 export type Interes = { tipo: "apartado"; productoId: string; tonoId: string } | { tipo: "cita"; experienciaId: ExperienciaId };
 
@@ -10,15 +10,15 @@ type Props = { interes: Interes | null; ambar: Controles; alCerrar: () => void; 
 
 export default function Solicitar({ interes, ...resto }: Props) {
   return (
-    <Modal abierto={interes !== null} alCerrar={resto.alCerrar} titulo={interes?.tipo === "cita" ? "Solicitar fecha en estudio" : "Solicitar asesoría y apartar tono"}>
+    <Modal abierto={interes !== null} alCerrar={resto.alCerrar} titulo={interes?.tipo === "cita" ? "Solicitar fecha en el salón" : "Solicitar asesoría y apartar tono"}>
       {interes && <Formulario interes={interes} {...resto} />}
     </Modal>
   );
 }
 
 function Formulario({ interes, ambar, alCerrar, alVerPerfil }: Props & { interes: Interes }) {
-  const [nombre, setNombre] = useState(SOFIA.nombre);
-  const [whatsapp, setWhatsapp] = useState(SOFIA.whatsapp);
+  const [nombre, setNombre] = useState(ambar.datos.nombre);
+  const [whatsapp, setWhatsapp] = useState(ambar.datos.whatsapp);
   const [nota, setNota] = useState("");
   const [cupon, setCupon] = useState(() => ambar.vigentes.find((p) => ambar.activados.includes(p.codigo))?.codigo ?? "");
   const fechas = proximasFechas();
@@ -50,11 +50,11 @@ function Formulario({ interes, ambar, alCerrar, alVerPerfil }: Props & { interes
       <div className="px-6 py-10 text-center sm:px-10">
         <CircleCheck size={40} strokeWidth={1.25} className="mx-auto text-[#C26D53]" aria-hidden />
         <h2 className="am-h2 mt-4">Solicitud enviada</h2>
-        <p className="mt-3">El estudio la revisa y te confirma por WhatsApp al {whatsapp}.</p>
+        <p className="mt-3">El salón la revisa y te confirma por WhatsApp al {whatsapp}.</p>
         <p className="am-codigo mt-6">{codigo}</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <button type="button" onClick={alVerPerfil} className="am-boton">
-            Ver en Mi Perfil VIP
+            Ver en Mi Perfil
           </button>
           <button type="button" onClick={alCerrar} className="am-boton am-boton-linea">
             Seguir mirando
@@ -66,7 +66,7 @@ function Formulario({ interes, ambar, alCerrar, alVerPerfil }: Props & { interes
   return (
     <form onSubmit={enviar} noValidate className="grid gap-4 px-6 py-8 sm:px-9">
       <div className="pr-10">
-        <p className="am-sobre">{interes.tipo === "cita" ? "Solicitar fecha en estudio" : "Solicitar asesoría y apartar tono"}</p>
+        <p className="am-sobre">{interes.tipo === "cita" ? "Solicitar fecha en el salón" : "Solicitar asesoría y apartar tono"}</p>
         <h2 className="am-h3 mt-1">{titulo}</h2>
         <p className="mt-1 flex flex-wrap items-center gap-2 text-[0.92rem]">
           {interes.tipo === "apartado" && (
@@ -136,7 +136,7 @@ function Formulario({ interes, ambar, alCerrar, alVerPerfil }: Props & { interes
       <button type="submit" className="am-boton am-boton-grande">
         Enviar solicitud
       </button>
-      <p className="text-center text-[0.82rem]">No se cobra nada todavía. Pagas cuando el estudio confirma.</p>
+      <p className="text-center text-[0.82rem]">No se cobra nada todavía. Pagas cuando el salón confirma.</p>
     </form>
   );
 }

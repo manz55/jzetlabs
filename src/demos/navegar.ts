@@ -10,7 +10,7 @@ type Demo = { titulo: string; carga: () => Promise<{ default: ComponentType }> }
 export const RUTAS: Record<string, Demo> = {
   "/demos/perfil-belleza/": { titulo: "Tu perfil de belleza | Demo de Jzet Labs", carga: () => import("./perfil/PerfilDemo") },
   "/demos/salon/": { titulo: "Atelier L’Art | Demo de Jzet Labs", carga: () => import("./salon/SalonDemo") },
-  "/demos/cosmeticos/": { titulo: "Ámbar Cosmetics & Studio | Demo de Jzet Labs", carga: () => import("./cosmeticos/CosmeticosDemo") },
+  "/demos/cosmeticos/": { titulo: "Ámbar Cosmetics & Salón | Demo de Jzet Labs", carga: () => import("./cosmeticos/CosmeticosDemo") },
   "/demos/ropa/": { titulo: "Vértice Studio | Demo de Jzet Labs", carga: () => import("./ropa/RopaDemo") },
   "/demos/boutique/": { titulo: "Maison Solène | Demo de Jzet Labs", carga: () => import("./lujo/LujoDemo") },
   "/demos/fundadora/": { titulo: "Camila Villagrán, dirección y gobierno para fundadoras | Demo de Jzet Labs", carga: () => import("./fundadora/FundadoraDemo") },
