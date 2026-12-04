@@ -33,7 +33,7 @@ export function Panel({ b, seccion, alSeccion }: { b: Brasa; seccion: Seccion; a
   const { pedidos, mesas, reservas, agotados } = b.estado;
   const activos = pedidos.filter((p) => p.etapa !== "entregado");
   const ocupadas = mesas.filter((m) => m.ocupada).length;
-  const porLlegar = reservas.filter((r) => r.estado === "confirmada" && r.fecha === hoyISO()).length;
+  const porLlegar = reservas.filter((r) => r.estado === "confirmada" && r.fecha >= hoyISO()).length;
 
   const abrir = (destino: Seccion) => {
     alSeccion(destino);
@@ -59,7 +59,7 @@ export function Panel({ b, seccion, alSeccion }: { b: Brasa; seccion: Seccion; a
             { etiqueta: "Pedidos activos", valor: activos.length, nota: "sin entregar" },
             { etiqueta: "En parrilla", valor: activos.filter((p) => p.etapa === "parrilla").length, nota: "cocinándose ahora" },
             { etiqueta: "Mesas ocupadas", valor: `${ocupadas} de ${mesas.length}`, nota: "en el salón" },
-            { etiqueta: "Reservas por llegar hoy", valor: porLlegar, nota: "confirmadas" },
+            { etiqueta: "Reservas por llegar", valor: porLlegar, nota: "confirmadas" },
           ]}
         />
         <Atajos

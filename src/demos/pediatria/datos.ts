@@ -177,10 +177,10 @@ function inicial(): Estado {
     c("A-1041", d0, "08:00", "morales", "control", "p6", [], "Primer control, dudas de lactancia", "Atendida"),
     c("A-1042", d0, "08:30", "paiz", "sintomas", "p7", [], "Tos de 4 días, peor de noche", "En consulta"),
     c("A-1043", d0, "09:30", "morales", "vacunacion", "p1", ["hexa", "neumo", "rota"], "", "En sala"),
-    c("A-1044", d0, "10:30", "barrios", "vacunacion", "p2", ["spr", "neumo-r"]),
+    { ...c("A-1044", d0, "10:30", "barrios", "vacunacion", "p2", ["spr", "neumo-r"]), origen: "inicio" as const },
     c("A-1045", d0, "14:30", "barrios", "control", "p5"),
-    c("A-1046", d0, "16:00", "paiz", "vacunacion", "p4", ["flu"]),
-    c("A-1047", d1, "09:00", "barrios", "vacunacion", "p3", ["tetra", "vari-r"]),
+    { ...c("A-1046", d0, "16:00", "paiz", "vacunacion", "p4", ["flu"]), origen: "inicio" as const },
+    { ...c("A-1047", d1, "09:00", "barrios", "vacunacion", "p3", ["tetra", "vari-r"]), origen: "portal" as const },
     c("A-1048", d1, "11:00", "morales", "control", "p1"),
     c("A-1049", d2, "08:30", "paiz", "sintomas", "p4", [], "Revisión de oído"),
   ];
@@ -192,7 +192,7 @@ function inicial(): Estado {
   return { creado: hoyIso(), citas, pacientes, cerrados };
 }
 
-const CLAVE = "jz-alamos-v2";
+const CLAVE = "jz-alamos-v3";
 
 export type NuevaCita = {
   fecha: string; hora: string; pediatraId: string; motivo: MotivoId; vacunas: string[]; nota: string;

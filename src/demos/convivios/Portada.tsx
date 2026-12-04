@@ -13,8 +13,8 @@ export function Hero({ feria, alCaja, alStands }: { feria: Feria; alCaja: () => 
         <div className="min-w-0">
           <h1 className="!text-white">
             <span className="tf-editorial block text-[2.75rem] leading-[1.05] sm:text-6xl xl:text-[4.5rem]">{CONVIVIO.nombre}</span>{" "}
-            <span className="mt-2 block text-2xl font-extrabold leading-tight text-white/90 sm:text-4xl">
-              <span className="tf-editorial font-medium italic text-white/60">&amp;</span> Bazar de Vecinos
+            <span className="mt-2 block text-2xl font-extrabold leading-tight text-white sm:text-4xl">
+              <span className="tf-editorial font-medium italic">&amp;</span> Bazar de Vecinos
             </span>
           </h1>
           <p className="mt-6 max-w-xl text-[1.05rem] text-white/75">Consulta platillos disponibles en tiempo real, pide en Caja Central y recoge en tu stand con tu número de orden.</p>

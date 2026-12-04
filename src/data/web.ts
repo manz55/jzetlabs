@@ -1,9 +1,5 @@
 import { whatsappLink } from "./site";
 
-/*
- * Datos de la página /web (para mandar por DM a clínicas y negocios sin página).
- * Los precios son los mismos de La tienda: si cambian allá, cámbielos aquí también.
- */
 
 export const WA_COTIZAR_WEB = whatsappLink("Hola, Joshua. Vi su página y quiero cotizar una web para mi negocio.");
 
@@ -53,10 +49,6 @@ export const PAQUETES = [
   },
 ] as const;
 
-/*
- * Portafolio: ponga aquí la URL de cada demo (por ejemplo "https://clinica-demo.vercel.app").
- * Mientras quede vacía, el botón dice "Demo muy pronto" y no lleva a ningún lado.
- */
 export const DEMOS = [
   { categoria: "Clínica Dental / Estética", titulo: "Citas y servicios claros", url: "/demos/clinica/", estilo: "clinica" },
   { categoria: "Tienda en Línea", titulo: "Catálogo con pedidos por WhatsApp", url: "/demos/ropa/", estilo: "tienda" },

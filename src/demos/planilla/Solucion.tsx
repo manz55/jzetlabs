@@ -55,7 +55,7 @@ export function Solucion({ alSeccion, alSolicitar }: { alSeccion: (id: string) =
         <div className="min-w-0">
           <h1 className="text-[2rem] font-extrabold leading-[1.12] sm:text-[2.6rem] xl:text-[3rem]">
             Calcula quincenas, IGSS, Bonificación Incentivo y dispersiones bancarias en minutos,{" "}
-            <span className="text-[#0F766E]">sin errores de Excel</span>
+            sin errores de Excel
           </h1>
           <ul className="mt-6 grid gap-3">
             {METRICAS.map((m) => (

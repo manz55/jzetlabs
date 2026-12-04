@@ -47,7 +47,7 @@ export function Nav({
     const fuera = (e: PointerEvent) => {
       if (!barra.current?.contains(e.target as Node)) setAbierto(false);
     };
-    const ancha = matchMedia("(min-width: 1280px)");
+    const ancha = matchMedia("(min-width: 1024px)");
     const crecio = () => ancha.matches && setAbierto(false);
     addEventListener("keydown", tecla);
     addEventListener("pointerdown", fuera);
@@ -98,11 +98,6 @@ export function Nav({
           <nav className="at-vistas" aria-label="Vistas">
             {vistas}
           </nav>
-          {vista === "taller" && (
-            <nav className="at-accesos-nav" aria-label="Secciones de la portada">
-              {accesos}
-            </nav>
-          )}
         </div>
 
         <div className="at-nav-derecha">
@@ -117,6 +112,12 @@ export function Nav({
           </button>
         </div>
       </div>
+
+      {vista === "taller" && (
+        <nav className="at-accesos-nav" aria-label="Secciones de la portada">
+          {accesos}
+        </nav>
+      )}
 
       {abierto && (
         <div id="at-menu" className="at-menu">

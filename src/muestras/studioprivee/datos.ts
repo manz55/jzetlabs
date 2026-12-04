@@ -1,11 +1,5 @@
-/*
- * Piezas reales de Studio Privée tomadas de sus publicaciones de Instagram
- * (noviembre 2026): marca, talla, estado y precios tal como los publicaron.
- * Lo que dice "ejemplo" es para enseñar cómo funcionaría.
- */
 const ARCHIVOS = import.meta.glob("../../assets/muestra-studioprivee/*.jpg", { eager: true, import: "default" }) as Record<string, string>;
 const foto = (n: string) => ARCHIVOS[`../../assets/muestra-studioprivee/${n}.jpg`];
-/** La foto principal y las otras vistas que haya de la misma pieza. */
 const fotos = (n: string) => [n, `${n}-2`, `${n}-3`].map(foto).filter(Boolean);
 
 export const portada = foto("portada");
@@ -274,7 +268,6 @@ export const PIEZAS: Pieza[] = [
 
 export const CATEGORIAS: ("Todo" | Categoria)[] = ["Todo", "Vestidos", "Looks", "Bolsos", "Zapatos", "Interiores"];
 
-/** Texto en quetzales o dólares a número (para sumar). */
 export function numero(p: string) {
   return Number(p.replace(/[^\d.]/g, ""));
 }
@@ -298,7 +291,6 @@ export const PREGUNTAS = [
   ["¿Puedo dejar mis piezas en consignación?", "Sí. Las recibimos, las fotografiamos y te avisamos cuando se venden."],
 ];
 
-/** Pedido de ejemplo para enseñar el rastreo. */
 export const PEDIDO_EJEMPLO = {
   codigo: "SP-2041",
   nombre: "Andrea",
@@ -314,7 +306,6 @@ export const PEDIDO_EJEMPLO = {
   actual: 3,
 };
 
-/** Respuestas listas del chat. La primera palabra clave que coincida gana. */
 export const CHAT: { pregunta: string; claves: string[]; respuesta: string }[] = [
   { pregunta: "¿Cómo aparto una pieza?", claves: ["apart", "reserv", "como compro", "comprar"], respuesta: "Abres la pieza, escribes tu nombre y tocas Apartar. Con el 20% queda a tu nombre por 48 horas y pagas el resto al recibir." },
   { pregunta: "¿Las piezas son originales?", claves: ["original", "autentic", "falso", "replica"], respuesta: "Sí. Cada pieza se revisa antes de publicarse y en la ficha te decimos su estado tal cual, con fotos reales." },

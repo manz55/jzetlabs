@@ -1,9 +1,3 @@
-/*
- * Datos de la muestra para Tu Store (Xela). Equipos y precios tomados de su
- * Instagram (Black Week, nov 2026). Las fotos son las de sus propias publicaciones.
- * El S23 queda sin foto: en su publicación subieron la imagen del iPhone 16.
- * Accesorios, reparaciones y testimonios son de ejemplo para enseñar la idea.
- */
 import airpods from "@/assets/demo-celulares/airpods.jpg";
 import audifonos from "@/assets/demo-celulares/audifonos.jpg";
 import cargador from "@/assets/demo-celulares/cargador.jpg";
@@ -112,7 +106,6 @@ export const TESTIMONIOS = [
   { nombre: "Andrea M.", lugar: "San Marcos", texto: "Me daba miedo comprar seminuevo, pero me lo enviaron y pagué al recibir. Llegó como en las fotos." },
 ];
 
-/* el chat: preguntas listas y sus respuestas */
 export const PREGUNTAS: { p: string; r: string; claves: string[] }[] = [
   { p: "¿Hacen envíos?", r: "Sí, enviamos a toda Guatemala por Guatex. Usted paga al recibir y puede revisar el equipo antes de pagar.", claves: ["envio", "envían", "envian", "guatex", "mandan", "llega"] },
   { p: "¿Cómo puedo pagar?", r: "En efectivo al recibir (precio de oferta), o con tarjeta Visa, Mastercard, BAC o Cuik. Con Visacuotas aplica el precio normal.", claves: ["pago", "pagar", "tarjeta", "cuotas", "visacuotas", "efectivo", "cuik", "bac"] },

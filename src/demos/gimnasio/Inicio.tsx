@@ -35,7 +35,7 @@ export function Inicio({ club, socio, alElegirPlan, alPase }: { club: Club; soci
               <MapPin size={18} aria-hidden className="mt-0.5 shrink-0" /> Zona 14 y Carretera a El Salvador
             </p>
             <h1 className="mt-4 text-[clamp(1.85rem,1.2rem+2.6vw,3.35rem)] font-extrabold leading-[1.12] tracking-tight">
-              Entrenamiento de fuerza, clases grupales y seguimiento físico <span className="text-[#15803D]">sin contratos forzosos ni penalizaciones</span>
+              Entrenamiento de fuerza, clases grupales y seguimiento físico sin contratos forzosos ni penalizaciones
             </h1>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <button type="button" onClick={() => irA("planes")} className={`${VERDE} !min-h-14 !px-8 !text-[1.05rem]`}>

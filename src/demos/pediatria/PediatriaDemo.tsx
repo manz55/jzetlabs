@@ -96,15 +96,6 @@ export default function PediatriaDemo() {
           <button type="button" aria-label="Centro Pediátrico Los Álamos, ir al inicio" onClick={() => ir("inicio")}>
             <Logo />
           </button>
-          {vista === "inicio" && (
-            <nav className="pa-nav-enlaces" aria-label="Secciones">
-              {ENLACES.map((e) => (
-                <button key={e.id} type="button" onClick={() => irA(e.id)}>
-                  {e.nombre}
-                </button>
-              ))}
-            </nav>
-          )}
           <nav className="pa-vistas" aria-label="Vistas">
             {VISTAS.map((v) => (
               <button key={v.id} type="button" data-vista={v.id} aria-current={vista === v.id ? "page" : undefined} onClick={() => ir(v.id)}>
@@ -114,6 +105,15 @@ export default function PediatriaDemo() {
             ))}
           </nav>
         </div>
+        {vista === "inicio" && (
+          <nav className="pa-nav-enlaces" aria-label="Secciones">
+            {ENLACES.map((e) => (
+              <button key={e.id} type="button" onClick={() => irA(e.id)}>
+                {e.nombre}
+              </button>
+            ))}
+          </nav>
+        )}
       </header>
 
       {vista === "inicio" && (

@@ -67,7 +67,7 @@ export const ESTILOS = `
 .al-vistas button, .al-menu-vistas button { display: inline-flex; align-items: center; gap: .4rem; border: 0; background: none; border-radius: 999px; padding: .5rem .85rem; font-size: .85rem; font-weight: 700; color: var(--suave); white-space: nowrap; }
 .al-vistas button[aria-current], .al-menu-vistas button[aria-current] { background: var(--espresso); color: #fff; }
 .al-vistas i, .al-menu-vistas i { font-style: normal; font-size: .72rem; min-width: 1.3rem; padding: 0 .3rem; border-radius: 1rem; background: var(--terra); color: #fff; text-align: center; }
-.al-accesos { display: flex; gap: .1rem; }
+.al-accesos { display: none; justify-content: center; gap: 1rem; border-top: 1px solid var(--linea); }
 .al-accesos button { border: 0; background: none; padding: .45rem .5rem; font-size: .84rem; font-weight: 600; color: var(--texto); white-space: nowrap; }
 .al-accesos button:hover { color: var(--terra); }
 .al-menu { position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100dvh - 5rem); overflow-y: auto; background: var(--blanco); border-bottom: 1px solid var(--linea); box-shadow: 0 24px 40px -24px rgba(41,33,30,.45); padding: .8rem 1.1rem 1.2rem; }
@@ -76,12 +76,17 @@ export const ESTILOS = `
 .al-menu p { margin: 1rem 0 .35rem; font-size: .78rem; font-weight: 700; color: var(--suave); }
 .al-menu-accesos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
 .al-menu-accesos button { border: 1px solid var(--linea); background: none; border-radius: .6rem; padding: .7rem; font-weight: 600; font-size: .9rem; }
-@media (min-width: 1240px) {
-  .al-nav-centro { display: flex; align-items: center; justify-content: center; gap: 1rem; flex: 1 1 auto; }
-  .al-nav-menu { display: none; }
+@media (min-width: 1024px) {
+  .al-nav-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .al-nav-logo { justify-self: start; }
+  .al-nav-centro { display: flex; justify-content: center; }
+  .al-nav-derecha { justify-self: end; }
+  .al-accesos { display: flex; }
+  .al-nav-menu, .al-menu { display: none; }
 }
+@media (min-width: 1024px) and (max-width: 1199px) { .al-vistas svg { display: none; } }
 
-.al-seccion { padding-block: clamp(3rem, 7vw, 5.5rem); scroll-margin-top: 6rem; }
+.al-seccion { padding-block: clamp(3rem, 7vw, 5.5rem); scroll-margin-top: 7rem; }
 .al-arena { background: var(--arena); }
 .al-titulo { max-width: 40rem; margin-bottom: 2rem; }
 .al-titulo p { margin-top: .6rem; font-size: 1.04rem; }
@@ -93,7 +98,7 @@ export const ESTILOS = `
 .al-sucursal-selector button { display: inline-flex; align-items: center; gap: .35rem; border: 0; background: none; border-radius: .55rem; padding: .5rem .95rem; font-weight: 700; font-size: .9rem; }
 .al-sucursal-selector button[aria-checked="true"] { background: var(--espresso); color: #fff; }
 .al .al-portada h1 { margin-top: 1.3rem; font-size: clamp(2rem, 4.4vw, 3.35rem); }
-.al-portada h1 em { display: block; margin-top: .8rem; font-size: .56em; font-weight: 500; line-height: 1.35; color: var(--terra); }
+.al-portada h1 em { display: block; margin-top: .8rem; font-size: .56em; font-weight: 500; line-height: 1.35; }
 .al-portada-botones { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.7rem; }
 @media (max-width: 520px) { .al-portada-botones .al-btn { width: 100%; } }
 .al-metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: 1rem; margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid var(--linea); }

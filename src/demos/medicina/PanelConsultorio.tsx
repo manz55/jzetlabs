@@ -214,7 +214,7 @@ function LecturaHoy({ alCerrar }: { alCerrar: () => void }) {
   const [ok, setOk] = useState(false);
   const c = "mt-1 w-full rounded-lg border-2 bg-white px-3 py-2.5 font-normal";
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center bg-black/50 p-4" onClick={alCerrar}>
+    <div className="fixed inset-0 z-[60] grid place-items-center bg-black/50 p-4" onClick={alCerrar}>
       <div role="dialog" aria-label="Lectura de hoy" onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-2xl bg-white p-5">
         <div className="flex items-center justify-between"><h2 className="text-[1.4rem] font-semibold" style={{ fontFamily: TITULO }}>Lectura de hoy</h2><button type="button" aria-label="Cerrar" onClick={alCerrar} className="rounded-lg border-2 p-2" style={{ borderColor: PINO }}><X size={18} /></button></div>
         <p className="text-[0.88rem] opacity-70">En consulta, el doctor la anota aquí. En su casa, el paciente la anota desde «Mi control».</p>

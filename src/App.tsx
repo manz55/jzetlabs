@@ -5,6 +5,7 @@ import { Calculadora } from "@/components/inicio/Calculadora";
 import { Cierre } from "@/components/inicio/Cierre";
 import { Pie } from "@/components/inicio/Pie";
 import { Portada } from "@/components/inicio/Portada";
+import { Proceso } from "@/components/inicio/Proceso";
 import { Proyectos } from "@/components/inicio/Proyectos";
 import { Pruebas } from "@/components/inicio/Pruebas";
 import { Tecnologia } from "@/components/inicio/Tecnologia";
@@ -25,10 +26,11 @@ export default function App() {
         <Barra />
         <main>
           <Portada />
-          <Proyectos />
           <Pruebas />
-          <Tecnologia />
+          <Proceso />
+          <Proyectos />
           <Ventajas />
+          <Tecnologia />
           <Calculadora />
           <Cierre />
         </main>

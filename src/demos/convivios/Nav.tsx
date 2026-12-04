@@ -57,7 +57,7 @@ export function Nav({ vista, pendientes, alVista, alSeccion, alCaja }: { vista: 
 
   return (
     <header ref={barra} className="sticky top-0 z-30 border-b border-[#EAE2D8] bg-[#FFFDFB]/95 backdrop-blur">
-      <div className="tf-ancho !max-w-[90rem] grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-2.5 lg:grid-cols-[auto_1fr_auto] min-[1280px]:gap-x-5">
+      <div className="tf-ancho !max-w-[90rem] grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-2.5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <button type="button" onClick={elegir(() => alVista("menu"))} aria-label="TICKETFEST, ir a la portada" className="min-h-11 justify-self-start text-left">
           <Logo />
         </button>
@@ -86,13 +86,6 @@ export function Nav({ vista, pendientes, alVista, alSeccion, alCaja }: { vista: 
         <div className="flex min-w-0 items-center justify-end gap-2">
           {portada ? (
             <>
-              <nav aria-label="Secciones de la portada" className="hidden items-center min-[1200px]:flex">
-                {SECCIONES.map((s) => (
-                  <button key={s.id} type="button" onClick={() => alSeccion(s.id)} className="min-h-11 whitespace-nowrap px-1.5 text-[0.76rem] font-semibold text-[#52525B] transition hover:text-[#B91C1C] min-[1360px]:px-2 min-[1360px]:text-[0.8rem]">
-                    {s.nombre}
-                  </button>
-                ))}
-              </nav>
               <button type="button" onClick={elegir(alCaja)} className="tf-boton tf-rojo whitespace-nowrap !px-4 max-sm:hidden">
                 Ir a Caja
               </button>
@@ -103,7 +96,7 @@ export function Nav({ vista, pendientes, alVista, alSeccion, alCaja }: { vista: 
                 aria-controls="tf-menu"
                 aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
                 onClick={() => setAbierto((v) => !v)}
-                className="tf-boton tf-linea size-11 !px-0 min-[1200px]:!hidden"
+                className="tf-boton tf-linea size-11 !px-0 lg:!hidden"
               >
                 {abierto ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
               </button>
@@ -117,8 +110,18 @@ export function Nav({ vista, pendientes, alVista, alSeccion, alCaja }: { vista: 
         </div>
       </div>
 
+      {portada && (
+        <nav aria-label="Secciones de la portada" className="hidden justify-center gap-4 border-t border-[#EAE2D8] py-0.5 lg:flex">
+          {SECCIONES.map((s) => (
+            <button key={s.id} type="button" onClick={() => alSeccion(s.id)} className="min-h-9 whitespace-nowrap px-3 text-[0.82rem] font-semibold text-[#52525B] transition hover:text-[#B91C1C]">
+              {s.nombre}
+            </button>
+          ))}
+        </nav>
+      )}
+
       {portada && abierto && (
-        <div id="tf-menu" className="absolute inset-x-0 top-full border-b border-[#EAE2D8] bg-[#FFFDFB] shadow-xl min-[1200px]:hidden">
+        <div id="tf-menu" className="absolute inset-x-0 top-full border-b border-[#EAE2D8] bg-[#FFFDFB] shadow-xl lg:hidden">
           <div className="tf-ancho grid gap-3 py-4 sm:!mr-0 sm:max-w-sm">
             <nav aria-label="Secciones de la portada" className="grid">
               {SECCIONES.map((s) => (
