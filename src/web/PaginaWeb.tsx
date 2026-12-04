@@ -1,11 +1,5 @@
-/*
- * /web — página para mandar por DM de Instagram a clínicas y negocios de
- * Guatemala que todavía no tienen página web.
- * Navbar → Portada con maqueta → Comparativa → Portafolio → Paquetes →
- * Por qué conmigo → Cierre. Mismo estilo que la Home (marino + verde, usted).
- */
 import { useEffect } from "react";
-import { Check, X, ArrowRight, MapPin, Clock, Star } from "lucide-react";
+import { Check, X, MapPin, Clock, Star } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { IconoWhatsApp, Pie } from "@/components/Secciones";
 import { activarAparecer } from "@/lib/aparecer";
@@ -56,7 +50,7 @@ function Portada() {
             Para clínicas y negocios que venden en redes sociales
           </p>
           <h1 className="mt-5 text-[2.3rem] sm:text-[3rem] lg:text-[3.2rem] leading-[1.06]">
-            Sus redes sociales atraen clientes. <span className="text-acento">Su página web los cierra.</span>
+            Sus redes sociales atraen clientes. Su página web los cierra.
           </h1>
           <p className="mt-6 text-[1.08rem] sm:text-[1.15rem] text-texto max-w-xl">
             Deje de perder ventas respondiendo precios por DM o usando enlaces genéricos. Diseño su página web profesional, rápida y conectada directo a su WhatsApp para que agende más citas y proyecte la autoridad que su marca merece.
@@ -76,11 +70,9 @@ function Portada() {
   );
 }
 
-/* Maqueta de una clínica de ejemplo: navegador atrás, celular adelante. */
 function Maqueta() {
   return (
     <figure className="relative mx-auto w-full max-w-[560px] pb-10 sm:pb-6" aria-label="Ejemplo de página web para una clínica dental, en computadora y en celular">
-      {/* navegador */}
       <div className="w-[80%] sm:w-full rounded-xl border border-linea bg-white shadow-[0_20px_50px_-20px_rgba(42,32,27,.3)] overflow-hidden" aria-hidden>
         <div className="flex items-center gap-2 px-3 h-9 bg-fondo border-b border-linea">
           <span className="w-2.5 h-2.5 rounded-full bg-[#e5e7eb]" />
@@ -125,7 +117,6 @@ function Maqueta() {
         </div>
       </div>
 
-      {/* celular */}
       <div className="absolute -bottom-2 right-0 sm:-right-4 w-[44%] sm:w-[36%] max-w-[190px] rounded-[1.6rem] border-[5px] border-tinta bg-white shadow-[0_24px_50px_-18px_rgba(42,32,27,.5)] overflow-hidden" aria-hidden>
         <div className="mx-auto mt-1.5 h-1.5 w-10 rounded-full bg-tinta/90" />
         <div className="px-3 pt-3 pb-14">
@@ -252,7 +243,7 @@ function Portafolio() {
                 <h3 className="mt-1.5 text-[1.1rem]">{d.titulo}</h3>
                 {d.url ? (
                   <a href={d.url} target="_blank" rel="noopener noreferrer" className="mt-5 btn btn-secundario !min-h-[44px] self-start">
-                    Ver demo en vivo <ArrowRight size={16} />
+                    Ver demo en vivo
                   </a>
                 ) : (
                   <span className="mt-5 btn btn-secundario !min-h-[44px] self-start opacity-60 cursor-default">Demo muy pronto</span>
@@ -334,7 +325,6 @@ function Confianza() {
         <div className="aparece">
           <p className="etiqueta">Por qué trabajar conmigo</p>
           <div className="mt-5 flex items-center gap-5">
-            {/* FOTO: cuando Josh mande su foto, cambiar este círculo por <img src={foto} … /> */}
             <div className="grid place-items-center w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-full bg-marino text-white font-[family-name:var(--font-titulo)] font-bold text-[2.2rem]" aria-hidden>
               J
             </div>

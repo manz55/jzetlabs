@@ -28,7 +28,7 @@ const SEDE = { antes: "Sede ", texto: "Zona 14", corte: "max-[359px]:hidden", ic
 export function Nav({ vista, acceso, alVista, alSeccion, alInscribirme }: { vista: Vista; acceso: Acceso; alVista: (v: Vista) => void; alSeccion: (id: string) => void; alInscribirme: () => void }) {
   const [abierto, setAbierto] = useState(false);
   const portada = vista === "planes";
-  const ancha = portada ? "(min-width: 1180px)" : "(min-width: 860px)";
+  const ancha = "(min-width: 1024px)";
   const aviso = vista === "recepcion" ? SEDE : SOCIO[acceso];
   const Aviso = aviso.icono;
   const barra = useRef<HTMLElement>(null);
@@ -55,7 +55,7 @@ export function Nav({ vista, acceso, alVista, alSeccion, alInscribirme }: { vist
       removeEventListener("pointerdown", fuera);
       medida.removeEventListener("change", crecio);
     };
-  }, [abierto, ancha]);
+  }, [abierto]);
 
   const elegir = (accion: () => void) => () => {
     setAbierto(false);
@@ -87,7 +87,7 @@ export function Nav({ vista, acceso, alVista, alSeccion, alInscribirme }: { vist
       aria-controls="ip-menu"
       aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
       onClick={() => setAbierto((v) => !v)}
-      className={`grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-slate-300 text-[#0F172A] ${portada ? "min-[1180px]:hidden" : "min-[860px]:hidden"}`}
+      className={`grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-slate-300 text-[#0F172A] lg:hidden`}
     >
       {abierto ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
     </button>
@@ -101,31 +101,15 @@ export function Nav({ vista, acceso, alVista, alSeccion, alInscribirme }: { vist
 
   return (
     <header ref={barra} className="sticky top-0 z-30 border-b border-slate-200 bg-white">
-      {portada ? (
-        <div className="mx-auto flex h-[4.5rem] w-full max-w-[90rem] items-center justify-between gap-2 px-3 sm:px-6">
-          {logo}
-          <div className="hidden min-w-0 items-center gap-3 min-[1180px]:flex min-[1360px]:gap-5">
-            {vistas("hidden min-[1360px]:block")}
-            <nav aria-label="Secciones" className="flex">
-              {SECCIONES.map((s) => (
-                <button key={s.id} type="button" onClick={elegir(() => alSeccion(s.id))} className="min-h-10 cursor-pointer whitespace-nowrap px-2 text-[0.85rem] font-semibold text-slate-600 hover:text-[#15803D] min-[1360px]:px-2.5">
-                  {s.nombre}
-                </button>
-              ))}
-            </nav>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+      <div className="mx-auto grid h-[4.5rem] w-full max-w-[90rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        {logo}
+        <div className="hidden lg:block">{vistas("hidden min-[1100px]:block")}</div>
+        <div className="flex shrink-0 items-center gap-1.5 justify-self-end sm:gap-2">
+          {portada ? (
             <button type="button" onClick={elegir(alInscribirme)} className={`${VERDE} !min-h-11 whitespace-nowrap !px-2.5 !text-[0.78rem] sm:!px-4 sm:!text-[0.88rem]`}>
               Inscribirme hoy
             </button>
-            {hamburguesa}
-          </div>
-        </div>
-      ) : (
-        <div className="mx-auto grid h-[4.5rem] w-full max-w-[90rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 sm:px-6 min-[860px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-          {logo}
-          <div className="hidden min-[860px]:block">{vistas("hidden min-[1100px]:block")}</div>
-          <div className="flex shrink-0 items-center gap-1.5 justify-self-end sm:gap-2">
+          ) : (
             <p role="status" className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[0.75rem] font-bold sm:px-3 sm:text-[0.82rem] ${aviso.clase}`}>
               <Aviso size={15} aria-hidden className="shrink-0" />
               <span>
@@ -133,13 +117,23 @@ export function Nav({ vista, acceso, alVista, alSeccion, alInscribirme }: { vist
                 <span className="max-[389px]:capitalize">{aviso.texto}</span>
               </span>
             </p>
-            {hamburguesa}
-          </div>
+          )}
+          {hamburguesa}
         </div>
+      </div>
+
+      {portada && (
+        <nav aria-label="Secciones" className="hidden justify-center gap-4 border-t border-slate-200 py-0.5 lg:flex">
+          {SECCIONES.map((s) => (
+            <button key={s.id} type="button" onClick={elegir(() => alSeccion(s.id))} className="min-h-9 cursor-pointer whitespace-nowrap px-3 text-[0.82rem] font-semibold text-slate-600 hover:text-[#15803D]">
+              {s.nombre}
+            </button>
+          ))}
+        </nav>
       )}
 
       {abierto && (
-        <div id="ip-menu" className={`absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-slate-200 bg-white px-4 pb-5 pt-3 shadow-[0_24px_40px_-24px_rgba(15,23,42,.45)] ${portada ? "min-[1180px]:hidden" : "min-[860px]:hidden"}`}>
+        <div id="ip-menu" className={`absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-slate-200 bg-white px-4 pb-5 pt-3 shadow-[0_24px_40px_-24px_rgba(15,23,42,.45)] lg:hidden`}>
           <div className="mx-auto max-w-xl">
             <nav aria-label="Vistas" className="grid gap-1.5">
               {VISTAS.map(({ id, nombre, icono: Icono }) => (

@@ -42,10 +42,10 @@ html:has(.pa-modal[open]) { overflow: hidden; }
 .pa-logo-tipo { display: block; font-size: .6rem; font-weight: 600; letter-spacing: .13em; color: ${SUAVE}; white-space: nowrap; }
 .pa-logo-nombre { display: block; margin-top: .22rem; font-size: 1.12rem; font-weight: 800; letter-spacing: .03em; color: ${BOSQUE}; white-space: nowrap; }
 
-.pa-nav { position: sticky; top: 0; z-index: 20; background: ${CREMA}; border-bottom: 1px solid ${BORDE}; }
+.pa-nav { position: sticky; top: 0; z-index: 30; background: ${CREMA}; border-bottom: 1px solid ${BORDE}; }
 .pa-nav-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-block: .6rem; }
-.pa-nav-enlaces { display: none; gap: .15rem; }
-.pa-nav-enlaces button { min-height: 40px; padding-inline: .7rem; border-radius: 99px; font-size: .88rem; font-weight: 500; color: ${SUAVE}; white-space: nowrap; }
+.pa-nav-enlaces { display: none; justify-content: center; gap: 1rem; border-top: 1px solid ${BORDE}; }
+.pa-nav-enlaces button { min-height: 36px; padding-inline: .7rem; border-radius: 99px; font-size: .88rem; font-weight: 500; color: ${SUAVE}; white-space: nowrap; }
 .pa-nav-enlaces button:hover { background: ${SALVIA}; color: ${BOSQUE}; }
 .pa-vistas { display: grid; grid-template-columns: .75fr 1fr 1.1fr; gap: .25rem; width: 100%; padding: .375rem; background: ${SALVIA}; border: 1px solid ${BORDE}; border-radius: 999px; }
 .pa-vistas button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 40px; padding-inline: .5rem; border-radius: 999px; color: ${BOSQUE}; font-size: .84rem; font-weight: 700; white-space: nowrap; transition: background-color .15s, color .15s; }
@@ -53,7 +53,7 @@ html:has(.pa-modal[open]) { overflow: hidden; }
 .pa-vistas button[aria-current="page"] { background: ${BOSQUE}; color: #fff; }
 @media (max-width: 399px) { .pa-vistas svg { display: none; } .pa-vistas button { font-size: .8rem; } }
 @media (min-width: 720px) { .pa-nav-fila { min-height: 72px; } .pa-vistas { display: flex; width: auto; } .pa-vistas button { padding-inline: 1.05rem; font-size: .88rem; } }
-@media (min-width: 1140px) { .pa-nav-enlaces { display: flex; } }
+@media (min-width: 1024px) { .pa-nav-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } .pa-nav-fila > button { justify-self: start; } .pa-nav-enlaces { display: flex; } .pa section[id] { scroll-margin-top: 7.5rem; } }
 
 .pa-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: .6rem 1.3rem; border: 1px solid transparent; border-radius: 999px; font-weight: 700; font-size: .95rem; line-height: 1.25; text-align: center; text-decoration: none; transition: background-color .15s, border-color .15s, color .15s, transform .1s; }
 .pa-btn:active:not(:disabled) { transform: translateY(1px); }

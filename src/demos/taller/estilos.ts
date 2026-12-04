@@ -106,23 +106,21 @@ export const ESTILOS = `
   .at-menu { left: auto; right: 1.1rem; width: 24rem; border: 1px solid ${BORDE}; border-radius: 0 0 14px 14px; }
 }
 
-@media (min-width: 960px) {
-  .at-nav-fila { min-height: 72px; padding-inline: 1.75rem; }
-  .at-nav-centro { display: flex; align-items: center; justify-content: center; gap: .75rem; min-width: 0; }
+.at-accesos-nav { display: none; }
+@media (min-width: 1024px) {
+  .at-nav-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); min-height: 72px; padding-inline: 1.75rem; }
+  .at-nav-logo { justify-self: start; }
+  .at-nav-centro { display: flex; justify-content: center; min-width: 0; }
+  .at-nav-derecha { justify-self: end; }
   .at-vistas { display: flex; gap: 3px; padding: .375rem; background: ${ACERO}; border: 1px solid ${BORDE}; border-radius: 999px; }
   .at-vistas button { padding-inline: .75rem; }
   .at-vistas svg { display: none; }
-}
-.at-accesos-nav { display: none; }
-@media (min-width: 1100px) { .at-vistas svg { display: block; } }
-@media (min-width: 1280px) {
   .at-nav-menu, .at-menu { display: none; }
-  .at-accesos-nav { display: flex; gap: .1rem; padding-left: .75rem; border-left: 1px solid ${BORDE}; }
-  .at-accesos-nav button { min-height: 40px; padding-inline: .6rem; border-radius: 8px; color: ${SUAVE}; font-size: .84rem; font-weight: 600; white-space: nowrap; }
+  .at-accesos-nav { display: flex; justify-content: center; gap: 1rem; border-top: 1px solid ${BORDE}; }
+  .at-accesos-nav button { min-height: 36px; padding-inline: .7rem; border-radius: 8px; color: ${SUAVE}; font-size: .82rem; font-weight: 600; white-space: nowrap; }
   .at-accesos-nav button:hover { background: ${ACERO}; color: ${PIZARRA}; }
-  .at-vistas svg { display: none; }
 }
-@media (min-width: 1440px) { .at-vistas svg { display: block; } }
+@media (min-width: 1200px) { .at-vistas svg { display: block; } }
 
 @media (max-width: 359px) {
   .at-nav-fila { gap: .4rem; padding-inline: .8rem; }
@@ -130,7 +128,7 @@ export const ESTILOS = `
   .at-nav-menu { width: 40px; }
   .at .at-sintomas button { gap: .4rem; padding-inline: .5rem; font-size: .82rem; }
 }
-#at-marcas, #at-nosotros, #at-calidad, #at-proceso, #at-triaje, #at-servicios, #at-equipo, #at-resenas, #at-ubicacion { scroll-margin-top: 6rem; }
+#at-marcas, #at-nosotros, #at-calidad, #at-proceso, #at-triaje, #at-servicios, #at-equipo, #at-resenas, #at-ubicacion { scroll-margin-top: 7rem; }
 
 .at-portada { border-bottom: 1px solid ${BORDE}; }
 .at-portada-fila { display: grid; gap: 1.8rem; padding-block: 1.6rem 2.4rem; }

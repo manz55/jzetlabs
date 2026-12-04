@@ -403,6 +403,7 @@ function inicial(): Estado {
     inventario: Object.fromEntries(Object.entries(INVENTARIO_INICIAL).map(([k, [precio, stock]]) => [k, { precio, stock }])),
     carrito: {},
     ordenes: [
+      { id: "NXS-1042", fecha: deHoy, cliente: "Josué Ramírez", lineas: [{ clave: "cargador20||", precio: 229, cantidad: 1 }], plazo: 1, entrega: "tienda", estado: "nueva" },
       { id: "NXS-1041", fecha: deHoy, cliente: "Mariela Ortiz", lineas: [{ clave: "ip15|128 GB|Azul", precio: 5899, cantidad: 1 }, { clave: "cargador20||", precio: 229, cantidad: 1 }], plazo: 12, entrega: "envio", estado: "confirmada" },
       { id: "NXS-1040", fecha: hace(27), cliente: "Diego Herrera", lineas: [{ clave: "rn13|256 GB|Blanco Luz de Luna", precio: 2899, cantidad: 1 }], plazo: 1, entrega: "tienda", estado: "entregada" },
     ],
@@ -431,7 +432,7 @@ function inicial(): Estado {
   };
 }
 
-const CLAVE = "demo-nexus-v3";
+const CLAVE = "demo-nexus-v4";
 
 function leerGuardado(texto: string | null): Estado | null {
   if (!texto) return null;

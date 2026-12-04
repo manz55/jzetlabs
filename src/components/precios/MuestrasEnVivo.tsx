@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
-import { ArrowUpRight } from "lucide-react";
 import { Selector, type Opcion } from "@/components/inicio/Selector";
 import { GRUPOS_DEMOS, type CategoriaDemo } from "@/data/demos";
 
@@ -45,7 +44,7 @@ export function MuestrasEnVivo() {
                   <span className="mt-1.5 block text-[0.7rem] font-bold uppercase tracking-[0.08em] text-[#1D4ED8]">{NOMBRES[categoria]}</span>
                 </span>
                 <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 text-[0.84rem] font-bold text-[#09090B] transition-colors group-hover:border-[#09090B] group-hover:bg-[#09090B] group-hover:text-white">
-                  Probar <ArrowUpRight size={15} aria-hidden />
+                  Probar
                 </span>
               </a>
             </li>

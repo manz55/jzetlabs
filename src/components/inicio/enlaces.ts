@@ -1,9 +1,9 @@
 export type Enlace = { href: string; texto: string };
 
 export const ENLACES_PORTADA: Enlace[] = [
+  { href: "#pruebas", texto: "Demos" },
+  { href: "#proceso", texto: "Cómo trabajo" },
   { href: "#proyectos", texto: "Proyectos" },
-  { href: "#pruebas", texto: "Pruebas en vivo" },
-  { href: "#tecnologia", texto: "Tecnología" },
   { href: "#ventajas", texto: "Comparativa" },
   { href: "#calculadora", texto: "Calculadora" },
   { href: "/precios/", texto: "Precios" },

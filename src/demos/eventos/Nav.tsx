@@ -67,7 +67,7 @@ export function Nav({ vista, avisos, alVista, alSeccion, alCotizar }: { vista: V
 
   return (
     <header ref={barra} className="sticky top-0 z-30 border-b border-[#E4DDD3] bg-[#FAF8F5]/95 backdrop-blur">
-      <div className={`${ancho} !max-w-[88rem] flex h-[4.5rem] items-center justify-between gap-3 ${portada ? "" : "lg:grid lg:grid-cols-[1fr_auto_1fr]"}`}>
+      <div className={`${ancho} !max-w-[88rem] flex h-[4.5rem] items-center justify-between gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]`}>
         <button type="button" onClick={elegir(() => alVista("renta"))} aria-label="Casa Imperial, ir al inicio" className="shrink-0 justify-self-start text-left">
           <Logo />
         </button>
@@ -76,16 +76,9 @@ export function Nav({ vista, avisos, alVista, alSeccion, alCotizar }: { vista: V
           {vistas(false)}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center justify-end gap-1">
           {portada && (
             <>
-              <nav aria-label="Secciones de la portada" className="mr-2 hidden items-center min-[1320px]:flex">
-                {SECCIONES.map((s) => (
-                  <button key={s.id} type="button" onClick={() => alSeccion(s.id)} className="min-h-11 px-2.5 text-[0.82rem] font-semibold text-[#57534E] transition hover:text-[#A16207]">
-                    {s.nombre}
-                  </button>
-                ))}
-              </nav>
               <button type="button" onClick={elegir(alCotizar)} className={`${boton.bronce} whitespace-nowrap max-sm:hidden`}>
                 Cotizar fecha
               </button>
@@ -98,15 +91,25 @@ export function Nav({ vista, avisos, alVista, alSeccion, alCotizar }: { vista: V
             aria-controls="ci-menu"
             aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
             onClick={() => setAbierto((v) => !v)}
-            className={`${boton.linea} size-11 !px-0 ${portada ? "min-[1320px]:hidden" : "lg:hidden"}`}
+            className={`${boton.linea} size-11 !px-0 lg:hidden`}
           >
             {abierto ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
           </button>
         </div>
       </div>
 
+      {portada && (
+        <nav aria-label="Secciones de la portada" className="hidden justify-center gap-4 border-t border-[#E4DDD3] py-0.5 lg:flex">
+          {SECCIONES.map((s) => (
+            <button key={s.id} type="button" onClick={() => alSeccion(s.id)} className="min-h-9 px-3 text-[0.82rem] font-semibold text-[#57534E] transition hover:text-[#A16207]">
+              {s.nombre}
+            </button>
+          ))}
+        </nav>
+      )}
+
       {abierto && (
-        <div id="ci-menu" className={`absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-[#E4DDD3] bg-[#FAF8F5] shadow-xl ${portada ? "min-[1320px]:hidden" : "lg:hidden"}`}>
+        <div id="ci-menu" className={`absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-[#E4DDD3] bg-[#FAF8F5] shadow-xl lg:hidden`}>
           <div className={`${ancho} grid gap-4 py-5 sm:max-w-md sm:!mr-0 sm:!ml-auto`}>
             <nav aria-label="Vistas" className="grid gap-1 lg:hidden">
               {vistas(true)}

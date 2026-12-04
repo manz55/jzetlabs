@@ -1,10 +1,6 @@
-/*
- * Muestra hecha para Studio Privée (reventa de lujo, Guatemala) con sus piezas,
- * fotos y precios de Instagram, en temporada de Navidad. Lo que se aparta no se
- * envía: se enseña cómo le llegaría el mensaje a su WhatsApp.
- */
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Gift, Heart, MessageCircle, Package, Send, X } from "lucide-react";
+import { CierreJzet } from "@/demos/comun";
 import {
   CATEGORIAS, CHAT, CREMA, ORO, PEDIDO_EJEMPLO, PIEDRA, PIEZAS, PASOS, PREGUNTAS, TINTA, VINO, formato, moneda, navidad, numero, portada,
   type Categoria, type Pieza,
@@ -54,8 +50,7 @@ export default function MuestraStudioPrivee() {
         Muestra hecha por <b className="text-white">Jzet Labs</b> para Studio Privée, con sus piezas y precios de Instagram.
       </div>
 
-      {/* encabezado */}
-      <header className="sticky top-0 z-20 border-b backdrop-blur" style={{ background: "rgba(246,241,234,.94)", borderColor: PIEDRA }}>
+      <header className="sticky top-0 z-30 border-b backdrop-blur" style={{ background: "rgba(246,241,234,.94)", borderColor: PIEDRA }}>
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <a href="#inicio" className="flex items-center gap-3">
             <span className="serif grid h-11 w-11 place-items-center rounded-full border text-[1.05rem]" style={{ borderColor: ORO, color: ORO }}>SP</span>
@@ -82,7 +77,6 @@ export default function MuestraStudioPrivee() {
         </nav>
       </header>
 
-      {/* portada */}
       <section id="inicio" className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:grid-cols-2 md:py-16">
         <div>
           <p className="text-[1rem]" style={{ color: VINO }}>Temporada de Navidad</p>
@@ -101,7 +95,6 @@ export default function MuestraStudioPrivee() {
         <img src={PIEZAS[0].fotos[0]} alt="Vestido Wilfred de Aritzia junto a un árbol de Navidad" className="aspect-[4/5] max-h-[620px] w-full rounded-[28px] object-cover md:aspect-[4/5]" />
       </section>
 
-      {/* piezas */}
       <section id="piezas" className="mx-auto max-w-6xl scroll-mt-28 px-4 pb-14">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -132,7 +125,6 @@ export default function MuestraStudioPrivee() {
         )}
       </section>
 
-      {/* 12 días */}
       <section id="navidad" className="scroll-mt-28 text-white" style={{ background: VINO }}>
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 md:grid-cols-[1fr_1.2fr]">
           <img src={navidad} alt="Los 12 Días de Navidad de Studio Privée" className="mx-auto w-full max-w-sm rounded-2xl" />
@@ -147,7 +139,6 @@ export default function MuestraStudioPrivee() {
         </div>
       </section>
 
-      {/* cómo apartar */}
       <section id="como" className="mx-auto max-w-6xl scroll-mt-28 px-4 py-14">
         <h2 className="serif text-[2rem]">Cómo apartar una pieza</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -163,10 +154,8 @@ export default function MuestraStudioPrivee() {
 
       <MiPedido />
 
-      {/* consignación */}
       <Consigna alEnviar={setMensaje} />
 
-      {/* preguntas */}
       <section className="mx-auto max-w-3xl px-4 py-14">
         <h2 className="serif text-[2rem]">Preguntas frecuentes</h2>
         <div className="mt-5 divide-y rounded-2xl border bg-white" style={{ borderColor: PIEDRA }}>
@@ -185,6 +174,7 @@ export default function MuestraStudioPrivee() {
         <p className="mt-2">Moda e interiores de lujo vintage, cuidadosamente seleccionados.</p>
         <p className="mt-6 text-[0.85rem]">Muestra hecha por Jzet Labs. Fotos, piezas y precios tomados de las publicaciones de @studioprivee.co; los estados “Apartada” y “Vendida”, el pedido SP-2041 y las respuestas del chat son de ejemplo.</p>
       </footer>
+      <CierreJzet demo="Studio Privée" />
 
       {ficha && <Ficha p={ficha} alCerrar={() => setFicha(null)} alApartar={(m) => { setFicha(null); setMensaje(m); }} favorita={deseos.ids.includes(ficha.id)} alFavorita={() => deseos.cambiar(ficha.id)} />}
       {mensaje && <AsiLlega mensaje={mensaje} alCerrar={() => setMensaje(null)} />}

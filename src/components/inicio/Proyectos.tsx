@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from "react";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { ArrowUpRight, Lock, RotateCw } from "lucide-react";
+import { ExternalLink, Lock, RotateCw } from "lucide-react";
 import { Selector, type Opcion } from "./Selector";
 import { CASOS, type Caso, type Categoria } from "./casos";
 import { AL_VERSE, ENTRADA } from "./movimiento";
@@ -37,7 +37,7 @@ function BarraNavegador({ caso }: { caso: Caso }) {
         >
           <Lock size={11} aria-hidden className="shrink-0" />
           <span className="truncate">{direccion}</span>
-          <ArrowUpRight size={12} aria-hidden className="shrink-0 transition-transform group-hover/url:-translate-y-0.5 group-hover/url:translate-x-0.5" />
+          <ExternalLink size={11} aria-hidden className="shrink-0" />
         </a>
       ) : (
         <span className="mx-auto inline-flex min-w-0 max-w-[75%] items-center gap-1.5 rounded-md bg-slate-100 px-3 py-1 text-[0.72rem] font-semibold text-slate-500">
@@ -113,7 +113,7 @@ function Proyecto({ caso, invertido }: { caso: Caso; invertido: boolean }) {
         <p className="text-[0.8rem] font-bold text-[#1D4ED8]">{caso.tipo}</p>
         <h3 className="mt-2 text-[1.7rem] font-extrabold">{caso.nombre}</h3>
         <p className="mt-3 text-slate-600">{caso.resumen}</p>
-        <div className="mt-6 border-l-2 border-[#059669] pl-4">
+        <div className="mt-6 border-t border-slate-200 pt-4">
           <p className="text-[0.72rem] font-bold uppercase tracking-[0.1em] text-slate-500">Resultado</p>
           <p className="mt-1 text-[1.6rem] font-extrabold leading-tight tracking-[-0.03em] tabular-nums text-[#059669]">{caso.resultado.destacado}</p>
           <p className="mt-1 text-[0.92rem] font-medium text-slate-600">{caso.resultado.detalle}</p>
@@ -121,7 +121,7 @@ function Proyecto({ caso, invertido }: { caso: Caso; invertido: boolean }) {
         <div className="mt-5">
           {caso.sitio ? (
             <a href={caso.sitio} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-bold text-[#09090B] underline decoration-slate-300 underline-offset-4 hover:decoration-[#1D4ED8]">
-              {caso.sitio.replace("https://", "")} <ArrowUpRight size={17} aria-hidden />
+              {caso.sitio.replace("https://", "")} <ExternalLink size={16} aria-hidden />
             </a>
           ) : (
             <p className="inline-flex min-h-11 items-center gap-2 text-[0.875rem] font-bold text-slate-500">

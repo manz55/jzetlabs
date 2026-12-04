@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { MessageCircle } from "lucide-react";
+import { WA_HOLA } from "@/data/site";
 import { Asomo } from "@/components/marca/Asomo";
 import { AL_VERSE, ENTRADA } from "./movimiento";
 import { Pase } from "./Pase";
@@ -16,9 +17,14 @@ export function Cierre() {
                 Cuénteme cómo trabaja hoy
               </h2>
               <p className="mt-3 text-slate-300">Le digo qué conviene sistematizar primero y cuánto cuesta, por escrito.</p>
-              <a href="/precios/" className="jz-boton jz-boton-blanco mt-7">
-                Ver precios <ArrowRight size={18} aria-hidden />
-              </a>
+              <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
+                <a href={WA_HOLA} target="_blank" rel="noopener noreferrer" className="jz-boton jz-boton-verde w-full sm:w-auto">
+                  <MessageCircle size={20} aria-hidden /> ¡Escríbeme!
+                </a>
+                <a href="/precios/" className="inline-flex min-h-11 items-center font-bold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+                  Ver precios
+                </a>
+              </div>
             </div>
             <div className="shrink-0">
               <Pase />

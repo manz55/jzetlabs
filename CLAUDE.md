@@ -1,4 +1,40 @@
-# Reglas del Proyecto — Jzet Labs Demos
+# Reglas del Proyecto — Jzet Labs
+
+## Contrato de arquitectura (obligatorio en `/`, `/demos/*` y `/muestras/*`)
+Cada entrega es un sistema de venta y operación que le muestre a un dueño de negocio en Guatemala cómo recupera su inversión. Antes de escribir código, defina los requisitos: rubro, problema operativo, acciones del cliente, decisiones del dueño y datos que pasan de uno a otro.
+
+### 1. Estándar visual `unslop-ui`
+- Cero comentarios en el código generado.
+- Cero franjas laterales de acento (`border-l-4`), cero flechas decorativas (`→`, `↗`, íconos de flecha) en botones y enlaces, y cero ilustraciones SVG inventadas en lugar de fotos de productos.
+- Titulares editoriales en un solo tono: sin degradados de texto ni palabras resaltadas con otro color.
+- Cifras, precios en Quetzales (`Q`), porcentajes y contadores con `tabular-nums`.
+- Fecha y hora separadas por coma: `16:30, 03/12/2026`.
+
+### 2. Navegación sin saltos
+- Barra global del portafolio en `z-50`; cabeceras `sticky` internas en `z-30`, sin tapar nunca el menú "Ver otras demos". Las ventanas modales van por encima de `z-50` o en `<dialog>`.
+- Header interno en grid de 3 columnas (`grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center`) desde escritorio, con el selector tipo píldora (`rounded-full p-1.5`, botón activo oscuro redondeado, íconos finos de Lucide y contador circular) fijo al centro en todas las vistas.
+- Los enlaces de ancla de la portada van en una segunda fila, para no mover el selector.
+- Se comprueba midiendo el centro del selector en cada vista a 1280 px y 1024 px.
+
+### 3. Datos vivos
+- Toda demo o muestra arranca precargada con datos realistas de Guatemala (nombres, precios en Quetzales, estados activos y solicitudes pendientes). Ningún indicador de panel arranca en `0`, a cualquier hora y día: los datos sembrados se calculan desde la fecha actual.
+- Toda acción de la vista pública (apartar, cotizar, agendar o pedir) actualiza al instante los contadores de la píldora, el perfil del cliente y las bandejas de administración.
+- Si cambian los datos sembrados, suba la versión de la clave de `localStorage`.
+
+### 4. Jerarquía de los paneles de administración
+1. 4 KPIs críticos en una sola fila (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4`).
+2. Barra de 3 a 4 atajos de acción directa.
+3. Módulos operativos separados en pestañas internas, sin bloques amontonados.
+
+Use `Kpis`, `Atajos` y `Modulos` de `src/demos/panel.tsx`.
+
+### 5. Cierre de conversión único
+- Al final de cada demo o muestra, un solo botón principal centrado **`¡Escríbeme!`** a WhatsApp (`https://wa.me/50239915890`), sin botones secundarios. Use `CierreJzet` de `src/demos/comun.tsx`.
+
+### 6. Portada de Jzet Labs
+- En los primeros 5 segundos: titular con el dolor del dueño, subtítulo con lo que se entrega, botón `¡Escríbeme!` y botón secundario a las demos.
+- Las demos se presentan por rubro (`src/components/inicio/rubros.ts`), cada una con el problema que resuelve y enlaces a la vista del cliente y al panel del dueño. Toda demo nueva se agrega ahí.
+- El retorno de inversión se explica con cuentas condicionales sobre precios publicados; nunca se promete un resultado.
 
 ## Estilo de Código y Comentarios (Estricto)
 - **Cero comentarios de contexto o meta-explicaciones:** Nunca escribas comentarios encabezando archivos para describir de qué trata el proyecto, si es una demo, el origen de las imágenes o cómo funciona la arquitectura general.

@@ -208,6 +208,9 @@ function citasIniciales(): Cita[] {
       });
     });
   });
+  const deHoy = out.filter((c) => c.fecha === hoy);
+  const enSala = deHoy.find((c) => c.estado === "Confirmada") ?? deHoy[deHoy.length - 1];
+  if (enSala && !deHoy.some((c) => c.estado === "En sala")) Object.assign(enSala, { estado: "En sala", cobrada: false });
   const fecha = proximosDias().find((f) => f > hoy && [1, 3, 5].includes(desdeIso(f).getDay()));
   if (fecha) {
     const libre = bloques(out, fecha, "montenegro", 60).find((b) => b.libre && b.hora >= "09:00");
@@ -230,7 +233,7 @@ export function cuentaDe(citas: Cita[], paciente: Paciente) {
 }
 
 type Estado = { sembrado: string; citas: Cita[]; precios: Record<string, number>; pacientes: Paciente[] };
-const CLAVE = "valleverde-v2";
+const CLAVE = "valleverde-v3";
 
 const estadoInicial = (): Estado => ({ sembrado: iso(new Date()), citas: citasIniciales(), precios: {}, pacientes: pacientesIniciales() });
 

@@ -97,7 +97,7 @@ function useMedicina() {
       if (t) return JSON.parse(t) as Estado;
     } catch {
     }
-    return { lecturas: LECTURAS, agenda: AGENDA, renovar: false, renovada: false };
+    return { lecturas: LECTURAS, agenda: AGENDA, renovar: true, renovada: false };
   });
   useEffect(() => {
     try {
@@ -112,7 +112,7 @@ function useMedicina() {
     terminar: (hora: string) => setE((v) => ({ ...v, agenda: v.agenda.map((c) => (c.hora === hora ? { ...c, listo: true } : c)) })),
     pedirReceta: () => setE((v) => ({ ...v, renovar: true })),
     firmarReceta: () => setE((v) => ({ ...v, renovar: false, renovada: true })),
-    reiniciar: () => setE({ lecturas: LECTURAS, agenda: AGENDA, renovar: false, renovada: false }),
+    reiniciar: () => setE({ lecturas: LECTURAS, agenda: AGENDA, renovar: true, renovada: false }),
   };
 }
 type Med = ReturnType<typeof useMedicina>;

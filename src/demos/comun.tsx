@@ -49,7 +49,7 @@ export function BandaDemos() {
     };
   }, [abierto]);
   return (
-    <div ref={caja} className="banda-demos relative z-40 bg-[#1c1714] text-white/85 text-[0.82rem]">
+    <div ref={caja} className="banda-demos relative z-50 bg-[#1c1714] text-white/85 text-[0.82rem]">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2">
         <a href="/" className="min-w-0 shrink truncate hover:text-white">
           <span className={actual?.avisoSiempre ? undefined : "hidden sm:inline"}>Demo de </span><b className="text-white">Jzet Labs</b>

@@ -17,7 +17,7 @@ const ACCESOS = [
   { id: "al-sucursales", nombre: "Sucursales" },
 ];
 
-export const ANCHA = "(min-width: 1240px)";
+export const ANCHA = "(min-width: 1024px)";
 
 export function Nav({ vista, pendientes, alVista, alSeccion, alAgendar }: { vista: Vista; pendientes: number; alVista: (v: Vista) => void; alSeccion: (id: string) => void; alAgendar: () => void }) {
   const [abierto, setAbierto] = useState(false);
@@ -82,11 +82,6 @@ export function Nav({ vista, pendientes, alVista, alSeccion, alAgendar }: { vist
           <nav className="al-vistas" aria-label="Vistas">
             {vistas}
           </nav>
-          {vista === "servicios" && (
-            <nav className="al-accesos" aria-label="Secciones de la portada">
-              {accesos}
-            </nav>
-          )}
         </div>
 
         <div className="al-nav-derecha">
@@ -98,6 +93,12 @@ export function Nav({ vista, pendientes, alVista, alSeccion, alAgendar }: { vist
           </button>
         </div>
       </div>
+
+      {vista === "servicios" && (
+        <nav className="al-accesos" aria-label="Secciones de la portada">
+          {accesos}
+        </nav>
+      )}
 
       {abierto && (
         <div id="al-menu" className="al-menu">

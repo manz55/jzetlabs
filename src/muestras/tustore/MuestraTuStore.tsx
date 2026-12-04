@@ -1,10 +1,6 @@
-/*
- * Muestra hecha para Tu Store (tienda real de Xela) con sus equipos y precios
- * de Instagram. Lo que se pide no se envía: se enseña cómo le llegaría el
- * mensaje a su WhatsApp. Accesorios, reparaciones y testimonios son de ejemplo.
- */
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, CreditCard, MapPin, MessageCircle, Package, Search, Send, ShieldCheck, Star, Truck, Wallet, Wrench, X } from "lucide-react";
+import { CierreJzet } from "@/demos/comun";
 import {
   ACCESORIOS, EQUIPOS, FALLAS, GAMAS, NEGRO, PREGUNTAS, ROJO, TERMINOS, TESTIMONIOS, fotoPiezas, fotoReparacion, qz,
   type Equipo, type Opcion,
@@ -35,8 +31,7 @@ export default function MuestraTuStore() {
           Muestra hecha por <b className="text-white">Jzet Labs</b> para Tu Store, con sus equipos, fotos y precios de Instagram.
         </div>
 
-        {/* encabezado */}
-        <header className="sticky top-0 z-20 bg-[#111] text-white">
+        <header className="sticky top-0 z-30 bg-[#111] text-white">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
             <a href="#inicio" className="flex items-center gap-2.5">
               <span className="grid h-10 w-10 place-items-center rounded-full text-[0.8rem] font-black" style={{ background: ROJO }}>TU</span>
@@ -58,7 +53,6 @@ export default function MuestraTuStore() {
           </nav>
         </header>
 
-        {/* portada */}
         <section id="inicio" className="text-white" style={{ background: NEGRO }}>
           <div className="mx-auto grid max-w-6xl gap-6 px-4 pb-10 pt-8 md:grid-cols-[1.2fr_1fr] md:items-center">
             <div>
@@ -82,7 +76,6 @@ export default function MuestraTuStore() {
           </div>
         </section>
 
-        {/* equipos */}
         <main className="mx-auto max-w-6xl px-4">
           <section id="equipos" className="scroll-mt-28 py-10">
             <h2 className="text-[1.7rem] font-black">Equipos disponibles</h2>
@@ -107,7 +100,6 @@ export default function MuestraTuStore() {
             </ul>
           </section>
 
-          {/* accesorios */}
           <section id="accesorios" className="scroll-mt-28 py-10">
             <h2 className="text-[1.7rem] font-black">Accesorios</h2>
             <p className="text-black/60">Cargadores, audífonos, fundas y más. Precios de ejemplo: en su página van los suyos.</p>
@@ -141,6 +133,7 @@ export default function MuestraTuStore() {
           <button type="button" onClick={() => setTerminos(true)} className="mt-3 underline underline-offset-4">Términos y condiciones</button>
           <p className="mt-4 text-white/45">Muestra hecha por Joshua Zet | Jzet Labs, jzetlabs.vercel.app</p>
         </footer>
+        <CierreJzet demo="Tu Store" />
       </div>
 
       {ficha && <Ficha e={ficha} alCerrar={() => setFicha(null)} alPedir={setMensaje} alPagar={(o) => { setPago({ e: ficha, o }); setFicha(null); }} />}
@@ -180,7 +173,6 @@ function TarjetaEquipo({ e, alAbrir }: { e: Equipo; alAbrir: () => void }) {
   );
 }
 
-/** Cierra la ventana con la tecla Escape. */
 function useEscape(alCerrar: () => void) {
   useEffect(() => {
     const f = (ev: KeyboardEvent) => { if (ev.key === "Escape") alCerrar(); };
@@ -446,7 +438,6 @@ function Terminos({ alCerrar }: { alCerrar: () => void }) {
   );
 }
 
-/* Chat con preguntas y respuestas listas, sin servicios externos */
 function Chat({ alHablar }: { alHablar: () => void }) {
   const [abierto, setAbierto] = useState(false);
   const [texto, setTexto] = useState("");
@@ -505,11 +496,6 @@ function Chat({ alHablar }: { alHablar: () => void }) {
   );
 }
 
-/**
- * Pago con tarjeta SIMULADO para la muestra: no se conecta a ningún banco y no
- * acepta tarjetas reales. En la página real esto lo hace la plataforma de pagos
- * (Recurrente) y ya está probado aparte en ~/Proyectos/tienda-pagos-prueba.
- */
 const TARJETA_OK = "4242424242424242";
 const TARJETA_NO = "4000000000000002";
 
@@ -546,7 +532,7 @@ function PagoTarjeta({ e, o, alCerrar }: { e: Equipo; o: Opcion; alCerrar: () =>
 
   const campo = "mt-1 w-full rounded-xl border border-black/15 px-3 py-3 text-[1rem] outline-none focus:border-black";
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={paso === "procesando" ? undefined : alCerrar}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={paso === "procesando" ? undefined : alCerrar}>
       <div role="dialog" aria-modal="true" aria-label="Pagar con tarjeta" className="max-h-[94vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white sm:rounded-3xl" onClick={(ev) => ev.stopPropagation()}>
         <div className="flex items-center justify-between gap-3 bg-[#111] px-5 py-4 text-white">
           <span><span className="block text-[0.8rem] text-white/60">TU STORE, pago seguro</span><span className="block font-black">{paso === "listo" ? "Pago recibido" : "Pagar con tarjeta"}</span></span>

@@ -41,7 +41,7 @@ const NIVEL_SUGERIDO: Nivel = "Gold";
 const DURACION_AVISO_MS = 3800;
 
 export default function TiempoDemo() {
-  const [vista, setVista] = useState<Vista>("portada");
+  const [vista, setVista] = useState<Vista>(() => (location.hash === "#panel" ? "panel" : "portada"));
   const [pestana, setPestana] = useState<PestanaPortal>("carne");
   const [busqueda, setBusqueda] = useState<Busqueda>(BUSQUEDA_INICIAL);
   const [nivelDeAlta, setNivelDeAlta] = useState<Nivel | null>(null);

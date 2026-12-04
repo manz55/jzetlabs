@@ -1,7 +1,3 @@
-/*
- * Movimiento mínimo: cada sección con la clase "aparece" se muestra suave al
- * entrar en pantalla. Sin JS o con "reducir movimiento", todo se ve completo.
- */
 export function activarAparecer() {
   const root = document.documentElement;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;

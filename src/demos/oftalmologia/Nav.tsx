@@ -43,7 +43,7 @@ export function Nav({ vista, alVista, alSeccion, alAgendar }: { vista: Vista; al
 
   return (
     <header ref={barra} className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-[#FAFAFA]/95 backdrop-blur">
-      <div className="cv-ancho !max-w-[90rem] grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-2.5 lg:grid-cols-[auto_1fr_auto]">
+      <div className="cv-ancho !max-w-[90rem] grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-2.5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <button type="button" onClick={elegir(() => alVista("inicio"))} aria-label="CLARAVISTA, ir a la portada" className="min-h-11 justify-self-start">
           <Logo />
         </button>
@@ -65,13 +65,6 @@ export function Nav({ vista, alVista, alSeccion, alAgendar }: { vista: Vista; al
         <div className="flex min-w-0 items-center justify-end gap-2">
           {portada ? (
             <>
-              <nav aria-label="Secciones de la portada" className="hidden items-center min-[1240px]:flex">
-                {SECCIONES.map((s) => (
-                  <button key={s.id} type="button" onClick={() => alSeccion(s.id)} className="min-h-11 whitespace-nowrap px-1.5 text-[0.76rem] font-semibold text-[#475569] transition hover:text-[#1E3A8A] min-[1360px]:px-2.5 min-[1360px]:text-[0.8rem]">
-                    {s.nombre}
-                  </button>
-                ))}
-              </nav>
               <button type="button" onClick={elegir(alAgendar)} className="cv-boton cv-zafiro whitespace-nowrap max-sm:hidden">
                 Agendar examen
               </button>
@@ -82,7 +75,7 @@ export function Nav({ vista, alVista, alSeccion, alAgendar }: { vista: Vista; al
                 aria-controls="cv-menu"
                 aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
                 onClick={() => setAbierto((v) => !v)}
-                className="cv-boton cv-linea size-11 !px-0 min-[1240px]:!hidden"
+                className="cv-boton cv-linea size-11 !px-0 lg:!hidden"
               >
                 {abierto ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
               </button>
@@ -96,8 +89,18 @@ export function Nav({ vista, alVista, alSeccion, alAgendar }: { vista: Vista; al
         </div>
       </div>
 
+      {portada && (
+        <nav aria-label="Secciones de la portada" className="hidden justify-center gap-4 border-t border-[#E2E8F0] py-0.5 lg:flex">
+          {SECCIONES.map((s) => (
+            <button key={s.id} type="button" onClick={() => alSeccion(s.id)} className="min-h-9 whitespace-nowrap px-3 text-[0.82rem] font-semibold text-[#475569] transition hover:text-[#1E3A8A]">
+              {s.nombre}
+            </button>
+          ))}
+        </nav>
+      )}
+
       {portada && abierto && (
-        <div id="cv-menu" className="absolute inset-x-0 top-full border-b border-[#E2E8F0] bg-[#FAFAFA] shadow-xl min-[1240px]:hidden">
+        <div id="cv-menu" className="absolute inset-x-0 top-full border-b border-[#E2E8F0] bg-[#FAFAFA] shadow-xl lg:hidden">
           <div className="cv-ancho grid gap-3 py-4 sm:!mr-0 sm:max-w-sm">
             <nav aria-label="Secciones de la portada" className="grid">
               {SECCIONES.map((s) => (

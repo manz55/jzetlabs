@@ -1,8 +1,3 @@
-/*
- * Ventana (modal) con <dialog>: Esc y el botón cerrar la cierran, también un
- * toque afuera. En celular sube desde abajo como una hoja; en compu aparece
- * al centro. El foco queda dentro mientras está abierta.
- */
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 

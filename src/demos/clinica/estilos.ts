@@ -37,7 +37,7 @@ export const ESTILOS = `
 .vv-logo-tipo { display: block; font-size: .7rem; font-weight: 500; color: ${SUAVE}; }
 .vv-logo-nombre { display: block; margin-top: .2rem; font-size: 1.2rem; font-weight: 700; letter-spacing: -.025em; color: ${PETROLEO}; }
 
-.vv-cabeza { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid ${BORDE}; }
+.vv-cabeza { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid ${BORDE}; }
 .vv-cabeza-fila { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 68px; }
 .vv-logo-boton { flex-shrink: 0; }
 .vv-menu { display: none; gap: .25rem; }
