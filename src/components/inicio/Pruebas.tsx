@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { LayoutDashboard, UserRound } from "lucide-react";
 import { RUBROS, type RubroId } from "./rubros";
@@ -13,6 +13,23 @@ const FILTROS: { id: Filtro; nombre: string; cuenta: number }[] = [
   { id: "todos", nombre: "Todos", cuenta: DEMOS.length },
   ...RUBROS.map(({ id, nombre, demos }) => ({ id, nombre, cuenta: demos.length })),
 ];
+
+const DESTACADAS = RUBROS.map(({ demos }) => demos[0].href);
+
+const DEMOS_EN_CELULAR = [...DEMOS].sort((a, b) => Number(DESTACADAS.includes(b.href)) - Number(DESTACADAS.includes(a.href)));
+
+const CELULAR = "(max-width: 767px)";
+
+function useEsCelular() {
+  return useSyncExternalStore(
+    (avisar) => {
+      const consulta = window.matchMedia(CELULAR);
+      consulta.addEventListener("change", avisar);
+      return () => consulta.removeEventListener("change", avisar);
+    },
+    () => window.matchMedia(CELULAR).matches,
+  );
+}
 
 const REACOMODO = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
 
@@ -39,7 +56,18 @@ function AlturaFluida({ children }: { children: ReactNode }) {
 
 export function Pruebas() {
   const [activo, setActivo] = useState<Filtro>("todos");
-  const visibles = activo === "todos" ? DEMOS : DEMOS.filter(({ rubroId }) => rubroId === activo);
+  const [desplegado, setDesplegado] = useState(false);
+  const filtros = useRef<HTMLDivElement>(null);
+  const esCelular = useEsCelular();
+  const recortable = esCelular && activo === "todos";
+  const todas = esCelular ? DEMOS_EN_CELULAR : DEMOS;
+  const delFiltro = activo === "todos" ? todas : DEMOS.filter(({ rubroId }) => rubroId === activo);
+  const visibles = recortable && !desplegado ? delFiltro.slice(0, DESTACADAS.length) : delFiltro;
+
+  function alternar() {
+    if (desplegado) filtros.current?.scrollIntoView({ block: "start" });
+    setDesplegado(!desplegado);
+  }
 
   return (
     <section id="pruebas" className="border-b border-slate-200" aria-labelledby="pruebas-titulo">
@@ -48,7 +76,7 @@ export function Pruebas() {
           Vea todas o filtre por su tipo de negocio. En cada demo puede pedir o agendar desde la vista del cliente y ver cómo le llega en el panel del dueño.
         </Encabezado>
 
-        <div role="group" aria-label="Rubro de negocio" className="mt-8 flex flex-wrap gap-2">
+        <div ref={filtros} role="group" aria-label="Rubro de negocio" className="mt-8 flex scroll-mt-24 flex-wrap gap-2">
           {FILTROS.map(({ id, nombre, cuenta }) => {
             const elegido = id === activo;
             return (
@@ -99,6 +127,18 @@ export function Pruebas() {
             </AnimatePresence>
           </ul>
         </AlturaFluida>
+
+        {recortable && (
+          <motion.button
+            type="button"
+            aria-expanded={desplegado}
+            onClick={alternar}
+            whileTap={{ scale: 0.97 }}
+            className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-[#09090B] px-4 text-[0.9rem] font-bold tabular-nums text-[#09090B]"
+          >
+            {desplegado ? "Ver menos" : `Ver todas (${DEMOS.length})`}
+          </motion.button>
+        )}
       </div>
     </section>
   );
