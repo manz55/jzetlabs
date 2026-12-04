@@ -1,5 +1,5 @@
 import '../../index.css'
 import { iniciar } from '../app'
-import SalonDemo from './SalonDemo.tsx'
+import AuraDemo from './AuraDemo.tsx'
 
-iniciar(SalonDemo)
+iniciar(AuraDemo)

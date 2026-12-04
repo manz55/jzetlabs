@@ -44,7 +44,7 @@ export const RUBROS: { id: RubroId; nombre: string; demos: DemoDeRubro[] }[] = [
     id: "salones",
     nombre: "Salones y gimnasios",
     demos: [
-      { nombre: "Salón de belleza", href: "/demos/salon/", panel: "#panel", resuelve: "Citas por confirmar y expediente de color de cada clienta." },
+      { nombre: "Estética y spa", href: "/demos/salon/", panel: "#panel", resuelve: "Agenda por cabina y control de sesiones de cada paquete prepagado." },
       { nombre: "Cosméticos y salón", href: "/demos/cosmeticos/", panel: "#panel", resuelve: "Citas, apartados de producto, puntos y existencias por tono." },
       { nombre: "Consultora de belleza", href: "/demos/perfil-belleza/", panel: "#panel", resuelve: "Pedidos de catálogo y seguimiento a cada clienta." },
       { nombre: "Gimnasio", href: "/demos/gimnasio/", panel: "#recepcion", resuelve: "Mensualidades al día, pase con QR y reserva de clases." },

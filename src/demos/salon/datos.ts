@@ -1,372 +1,396 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-export const foto = (id: string, ancho: number, alto: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${ancho}&h=${alto}&q=74`;
+export const foto = (id: string, ancho = 800, alto = 600) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${ancho}&h=${alto}&q=76`;
 
 export const FOTOS = {
-  portada: "1712213396688-c6f2d536671f",
+  portada: "1693578538512-fc66f318c833",
+  estudio: "1706795033728-9232ef548a16",
 };
 
-export type SucId = "z10" | "cayala";
-export type Sucursal = {
-  id: SucId;
-  nombre: string;
-  direccion: string;
-  referencia: string;
-  mapa: string;
-  horario: [string, string][];
-  semana: [number, number];
-  domingo: [number, number];
-  foto: string;
-  alt: string;
-};
+export const CLIENTA = "Lucía Villagrán";
+export const TEL_CLIENTA = "5518 2640";
+export const TURNOS_DE_CABINA = 20;
+export const HORAS = ["09:00", "10:30", "12:00", "13:30", "15:00", "16:30", "18:00"];
+export const METODOS = ["Visanet", "NeoNet", "Transferencia BI", "Transferencia BAC", "Efectivo"];
 
-export const SUCURSALES: Sucursal[] = [
-  {
-    id: "z10",
-    nombre: "Zona 10",
-    direccion: "14 calle 3-51, zona 10, Ciudad de Guatemala",
-    referencia: "Zona Viva, con parqueo en el edificio",
-    mapa: "14 calle zona 10, Ciudad de Guatemala",
-    horario: [
-      ["Lunes a sábado", "9:00 a 19:00"],
-      ["Domingo", "10:00 a 15:00"],
-    ],
-    semana: [9, 19],
-    domingo: [10, 15],
-    foto: "1626383137804-ff908d2753a2",
-    alt: "Interior luminoso de un salón con sillones y estantería de productos",
-  },
-  {
-    id: "cayala",
-    nombre: "Cayalá",
-    direccion: "Paseo Cayalá, zona 16, Ciudad de Guatemala",
-    referencia: "Nivel 2, con parqueo en el sótano del paseo",
-    mapa: "Paseo Cayalá, Ciudad de Guatemala",
-    horario: [
-      ["Lunes a sábado", "10:00 a 20:00"],
-      ["Domingo", "10:00 a 17:00"],
-    ],
-    semana: [10, 20],
-    domingo: [10, 17],
-    foto: "1695527081848-1e46c06e6458",
-    alt: "Estilista peinando a una clienta junto a un ventanal",
-  },
+export type TratamientoId = "facial" | "lifting" | "piedras" | "manicure" | "ultrasonica" | "corporal";
+
+export type Tratamiento = { id: TratamientoId; nombre: string; corto: string; minutos: number; precio: number; beneficios: string[]; foto: string; cabinas: string[] };
+
+export const TRATAMIENTOS: Tratamiento[] = [
+  { id: "facial", nombre: "Facial Hidratante Profundo", corto: "Facial", minutos: 75, precio: 385, beneficios: ["Ácido hialurónico según su tipo de piel", "Masaje de drenaje en rostro y cuello", "Mascarilla calmante y protector solar"], foto: "1570172619644-dfd03ed5d881", cabinas: ["Cabina Salvia", "Cabina Lino"] },
+  { id: "lifting", nombre: "Lifting de Pestañas y Diseño de Cejas", corto: "Lifting y cejas", minutos: 60, precio: 295, beneficios: ["Curvatura que dura de 6 a 8 semanas", "Diseño de ceja medido a su rostro", "Tinte y nutrición con queratina"], foto: "1589710751893-f9a6770ad71b", cabinas: ["Estudio de Mirada", "Cabina Salvia"] },
+  { id: "piedras", nombre: "Masaje Relajante con Piedras", corto: "Masaje", minutos: 80, precio: 425, beneficios: ["Piedras volcánicas tibias en espalda", "Aceite de lavanda o eucalipto", "Presión a su gusto y té al terminar"], foto: "1745327883348-8d78cb4661b0", cabinas: ["Cabina Piedra", "Cabina Lino"] },
+  { id: "manicure", nombre: "Manicure Spa en Gel", corto: "Manicure", minutos: 50, precio: 185, beneficios: ["Exfoliación e hidratación de manos", "Gel con duración de 3 semanas", "Retiro del gel anterior incluido"], foto: "1610992015732-2449b76344bc", cabinas: ["Mesa de Manos", "Estudio de Mirada"] },
+  { id: "ultrasonica", nombre: "Limpieza Facial Ultrasónica", corto: "Limpieza", minutos: 60, precio: 325, beneficios: ["Espátula ultrasónica sin maltrato", "Extracción cuidadosa de impurezas", "Alta frecuencia para zonas con brotes"], foto: "1616394584738-fc6e612e71b9", cabinas: ["Cabina Lino", "Cabina Salvia"] },
+  { id: "corporal", nombre: "Ritual Renovador Corporal", corto: "Ritual corporal", minutos: 90, precio: 495, beneficios: ["Exfoliación de café y azúcar morena", "Envoltura hidratante de karité", "Masaje final de cuerpo completo"], foto: "1786359410255-f0144e1a38e0", cabinas: ["Cabina Piedra", "Cabina Lino"] },
 ];
-export const sucursal = (id: SucId) => SUCURSALES.find((s) => s.id === id)!;
 
-export const CATEGORIAS = ["Colorimetría", "Corte y Styling", "Tratamientos", "Manicure"] as const;
-export type Categoria = (typeof CATEGORIAS)[number];
+export const CABINAS = ["Cabina Salvia", "Cabina Lino", "Cabina Piedra", "Estudio de Mirada", "Mesa de Manos"];
 
-export type Estilista = { id: string; nombre: string; rol: string; suc: SucId; hace: Categoria[]; anios: number };
-export const EQUIPO: Estilista[] = [
-  { id: "andrea", nombre: "Andrea Morales", rol: "Directora de color", suc: "z10", hace: ["Colorimetría", "Corte y Styling", "Tratamientos"], anios: 12 },
-  { id: "daniel", nombre: "Daniel Reyes", rol: "Corte y styling", suc: "z10", hace: ["Corte y Styling", "Tratamientos"], anios: 8 },
-  { id: "sofia", nombre: "Sofía Lemus", rol: "Manicurista", suc: "z10", hace: ["Manicure"], anios: 6 },
-  { id: "mariana", nombre: "Mariana Castillo", rol: "Colorista senior", suc: "cayala", hace: ["Colorimetría", "Corte y Styling", "Tratamientos"], anios: 10 },
-  { id: "jose", nombre: "José Pablo Ruiz", rol: "Corte y styling", suc: "cayala", hace: ["Corte y Styling", "Tratamientos"], anios: 7 },
-  { id: "fer", nombre: "Fernanda Solís", rol: "Manicurista", suc: "cayala", hace: ["Manicure"], anios: 5 },
+export type EspecialistaId = "valeria" | "camila" | "sofia";
+
+export type Especialista = { id: EspecialistaId; nombre: string; oficio: string; atiende: TratamientoId[] };
+
+export const ESPECIALISTAS: Especialista[] = [
+  { id: "valeria", nombre: "Dra. Valeria Méndez", oficio: "Dermocosmética y piel", atiende: ["facial", "ultrasonica", "corporal"] },
+  { id: "camila", nombre: "Camila Torres", oficio: "Pestañas, cejas y manos", atiende: ["lifting", "manicure", "facial", "ultrasonica"] },
+  { id: "sofia", nombre: "Sofía Rivas", oficio: "Masajes y rituales de spa", atiende: ["piedras", "corporal", "manicure"] },
 ];
-export const estilista = (id: string) => EQUIPO.find((e) => e.id === id)!;
 
-export const ESTACIONES = ["Sillón 1", "Sillón 2", "Lavacabezas VIP"] as const;
-export type Estacion = (typeof ESTACIONES)[number];
+export const tratamiento = (id: TratamientoId) => TRATAMIENTOS.find((t) => t.id === id)!;
+export const especialista = (id: EspecialistaId) => ESPECIALISTAS.find((e) => e.id === id)!;
+export const quienesAtienden = (id: TratamientoId) => ESPECIALISTAS.filter((e) => e.atiende.includes(id));
 
-export type ServicioId = "balayage" | "canas" | "corte" | "ondas" | "kerastase" | "olaplex" | "gel" | "spa";
-export type Servicio = {
-  id: ServicioId;
-  cat: Categoria;
-  nombre: string;
-  detalle: string;
-  dura: number;
-  precio: number;
-  retoque?: number;
-  foto: string;
-  alt: string;
-};
-
-export const SERVICIOS: Servicio[] = [
-  { id: "balayage", cat: "Colorimetría", nombre: "Balayage e iluminación", detalle: "Aclarado a mano alzada, matizado y protector de enlace.", dura: 180, precio: 950, retoque: 90, foto: "1785456283212-338f5bc44d50", alt: "Cabello largo y ondulado con balayage dorado" },
-  { id: "canas", cat: "Colorimetría", nombre: "Cobertura de canas", detalle: "Raíz con fórmula a su tono y brillo en medios y puntas.", dura: 90, precio: 425, retoque: 28, foto: "1707720531504-ce087725861a", alt: "Colorista preparando una mezcla de tinte" },
-  { id: "corte", cat: "Corte y Styling", nombre: "Corte de diseño y secado", detalle: "Asesoría según rostro y caída, lavado, corte y secado.", dura: 60, precio: 220, foto: "1700760934268-8aa0ef52ce0a", alt: "Estilista cortando cabello oscuro con tijeras" },
-  { id: "ondas", cat: "Corte y Styling", nombre: "Peinado con ondas", detalle: "Lavado, protector térmico y ondas que duran el evento.", dura: 45, precio: 180, foto: "1629397685944-7073f5589754", alt: "Estilista formando ondas con tenaza" },
-  { id: "kerastase", cat: "Tratamientos", nombre: "Ritual de hidratación Kérastase", detalle: "Diagnóstico de cuero cabelludo, mascarilla y masaje en lavacabezas.", dura: 60, precio: 375, foto: "1634449571010-02389ed0f9b0", alt: "Clienta en el lavacabezas durante un tratamiento" },
-  { id: "olaplex", cat: "Tratamientos", nombre: "Reconstrucción Olaplex", detalle: "Repara enlaces en cabello decolorado o con calor frecuente.", dura: 45, precio: 325, foto: "1793998370304-3308275bc99c", alt: "Aplicación de tratamiento en el lavacabezas" },
-  { id: "gel", cat: "Manicure", nombre: "Manicure en gel", detalle: "Preparación, esmaltado en gel y aceite de cutícula.", dura: 60, precio: 175, foto: "1613457492120-4fcfbb7c3a5b", alt: "Aplicación de esmalte en gel" },
-  { id: "spa", cat: "Manicure", nombre: "Manicure spa", detalle: "Exfoliación, hidratación, masaje de manos y esmalte.", dura: 45, precio: 135, foto: "1659391542239-9648f307c0b1", alt: "Manicurista trabajando las uñas de una clienta" },
-];
-export const servicio = (id: ServicioId) => SERVICIOS.find((s) => s.id === id)!;
-export const nombresDe = (ids: ServicioId[]) => ids.map((i) => servicio(i).nombre).join(" + ");
-export const totalDe = (ids: ServicioId[]) => ids.reduce((n, i) => n + servicio(i).precio, 0);
-export const duraDe = (ids: ServicioId[]) => ids.reduce((n, i) => n + servicio(i).dura, 0);
-export const llevaPelo = (ids: ServicioId[]) => ids.some((i) => servicio(i).cat !== "Manicure");
-
-export function especialistas(suc: SucId, ids: ServicioId[]) {
-  const cats = ids.map((i) => servicio(i).cat);
-  const pelo = cats.filter((c) => c !== "Manicure");
-  const necesita: Categoria[] = pelo.length ? pelo : cats;
-  const lista = EQUIPO.filter((e) => e.suc === suc && necesita.every((c) => e.hace.includes(c)));
-  const manos = pelo.length && cats.includes("Manicure") ? EQUIPO.find((e) => e.suc === suc && e.hace.includes("Manicure")) : undefined;
-  return { lista, manos };
-}
-
-export const ESTADOS_PELO = [
-  { id: "natural", nombre: "Cabello natural", detalle: "Sin tinte ni decoloración en el último año" },
-  { id: "tenido", nombre: "Teñido oscuro", detalle: "Tinte permanente en tonos castaños o negro" },
-  { id: "procesado", nombre: "Decolorado / Procesado", detalle: "Decoloración, alisado o keratina reciente" },
-] as const;
-export type EstadoPelo = (typeof ESTADOS_PELO)[number]["id"];
-
-export const OBJETIVOS = [
-  { id: "balayage", nombre: "Balayage / Iluminación" },
-  { id: "canas", nombre: "Cobertura de canas" },
-  { id: "hidratacion", nombre: "Hidratación profunda" },
-  { id: "corte", nombre: "Corte y styling" },
-] as const;
-export type Objetivo = (typeof OBJETIVOS)[number]["id"];
-
-export type Resultado = { minutos: number; desde: number; hasta: number; titulo: string; recomendacion: string; antes: string; servicios: ServicioId[] };
-const r = (minutos: number, desde: number, hasta: number, titulo: string, recomendacion: string, antes: string, servicios: ServicioId[]): Resultado => ({ minutos, desde, hasta, titulo, recomendacion, antes, servicios });
-
-export const DIAGNOSTICO: Record<EstadoPelo, Record<Objetivo, Resultado>> = {
-  natural: {
-    balayage: r(180, 950, 1350, "Balayage en una sesión", "La base virgen aclara pareja. Trabajamos con 20 volúmenes, protector de enlace y matizado al final.", "Prueba de mechón de 15 minutos.", ["balayage"]),
-    canas: r(90, 425, 560, "Cobertura sin amoníaco agresivo", "Igualamos su base natural y difuminamos el crecimiento para que el retoque se note menos.", "Prueba de sensibilidad en piel.", ["canas"]),
-    hidratacion: r(60, 375, 475, "Ritual de hidratación", "Mascarilla según porosidad y sellado con vapor. Una vez al mes mantiene brillo y elasticidad.", "Lectura de porosidad en seco.", ["kerastase"]),
-    corte: r(60, 220, 300, "Corte de diseño", "Definimos forma según densidad y caída natural, con acabado que pueda repetir en casa.", "Asesoría de 10 minutos frente al espejo.", ["corte"]),
-  },
-  tenido: {
-    balayage: r(270, 1400, 2200, "Aclarado por etapas", "El pigmento oscuro sube por fases. Puede requerir dos visitas separadas tres semanas para no romper la fibra.", "Prueba de mechón y elasticidad obligatoria.", ["balayage", "olaplex"]),
-    canas: r(105, 475, 620, "Raíz igualada al color actual", "Formulamos sobre el tinte que ya tiene para evitar bandas más oscuras en medios y puntas.", "Revisión de la fórmula anterior.", ["canas"]),
-    hidratacion: r(75, 400, 525, "Hidratación y sellado de color", "El tinte reseca puntas. Combinamos mascarilla nutritiva con sellador de pH ácido.", "Lectura de porosidad en seco.", ["kerastase"]),
-    corte: r(60, 220, 325, "Corte y saneado de puntas", "Retiramos puntas con pigmento acumulado y damos movimiento con capas suaves.", "Asesoría de 10 minutos frente al espejo.", ["corte"]),
-  },
-  procesado: {
-    balayage: r(240, 1350, 1900, "Primero salud, luego luz", "Reconstruimos antes de aclarar. Si el mechón no resiste la prueba, no decoloramos ese día.", "Prueba de mechón y elasticidad obligatoria.", ["olaplex", "balayage"]),
-    canas: r(105, 525, 690, "Color suave con reconstrucción", "Usamos oxidante de bajo volumen y protector de enlace para no sumar daño.", "Prueba de elasticidad en medios.", ["canas", "olaplex"]),
-    hidratacion: r(105, 650, 825, "Reconstrucción e hidratación", "Olaplex para los enlaces y mascarilla Kérastase para la suavidad. Sugerimos tres sesiones, una cada dos semanas.", "Lectura de porosidad y elasticidad.", ["olaplex", "kerastase"]),
-    corte: r(90, 450, 600, "Corte con reparación", "Saneamos lo quebradizo sin perder largo de más y cerramos con reconstrucción.", "Prueba de elasticidad en puntas.", ["corte", "olaplex"]),
-  },
-};
-
-export const qz = (n: number) => `Q${n.toLocaleString("en-US")}`;
-export const tiempo = (min: number) => {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return [h ? `${h} h` : "", m ? `${m} min` : ""].filter(Boolean).join(" ") || "0 min";
-};
+export type Sesiones = 3 | 5;
+export const PAQUETES: Sesiones[] = [3, 5];
 
 export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const masDias = (n: number) => {
   const d = new Date();
-  d.setHours(0, 0, 0, 0);
+  d.setHours(12, 0, 0, 0);
   d.setDate(d.getDate() + n);
-  return d;
+  return iso(d);
 };
-export const dia = (n: number) => iso(masDias(n));
-export const aFecha = (f: string) => {
-  const [a, m, d] = f.split("-").map(Number);
-  return new Date(a, m - 1, d);
-};
-const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-export const diaCorto = (f: string) => DIAS[aFecha(f).getDay()].slice(0, 3);
-export const mesCorto = (f: string) => MESES[aFecha(f).getMonth()].slice(0, 3);
-export const numeroDia = (f: string) => aFecha(f).getDate();
-export const fechaLarga = (f: string) => `${DIAS[aFecha(f).getDay()]} ${numeroDia(f)} de ${MESES[aFecha(f).getMonth()]}`;
-export const fechaMedia = (f: string) => `${numeroDia(f)} ${mesCorto(f)} ${aFecha(f).getFullYear()}`;
-export const fechaCercana = (f: string) => (f === dia(0) ? "Hoy" : f === dia(1) ? "Mañana" : `${diaCorto(f)} ${numeroDia(f)} ${mesCorto(f)}`);
-export const faltan = (f: string) => Math.round((aFecha(f).getTime() - masDias(0).getTime()) / 864e5);
-export const aMin = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
-export const aHora = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-export const hora12 = (h: string) => {
-  const m = aMin(h);
-  const hh = Math.floor(m / 60);
-  return `${hh % 12 || 12}:${String(m % 60).padStart(2, "0")} ${hh >= 12 ? "p. m." : "a. m."}`;
-};
-export const horarioDe = (s: Sucursal, f: string) => (aFecha(f).getDay() === 0 ? s.domingo : s.semana);
-export const abiertaAhora = (s: Sucursal) => {
-  const ahora = new Date();
-  const [abre, cierra] = horarioDe(s, iso(ahora));
-  return ahora.getHours() >= abre && ahora.getHours() < cierra;
-};
-export const whatsapp = (texto: string) => `https://wa.me/?text=${encodeURIComponent(texto)}`;
+const aFecha = (f: string) => new Date(`${f}T12:00:00`);
+export const fechaCorta = (f: string) => f.split("-").reverse().join("/");
+export const cuando = (f: string, hora: string) => `${hora}, ${fechaCorta(f)}`;
+export const diaSemana = (f: string) => ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"][aFecha(f).getDay()];
+export const diaMes = (f: string) => aFecha(f).getDate();
+export const mesLargo = (f: string) => ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][aFecha(f).getMonth()];
 
-export type EstadoCita = "por-confirmar" | "confirmada" | "en-sillon" | "completada" | "cancelada";
+export type EstadoCita = "pendiente" | "confirmada" | "cabina" | "finalizada";
+
 export const NOMBRE_ESTADO: Record<EstadoCita, string> = {
-  "por-confirmar": "Por confirmar",
+  pendiente: "Pendiente de confirmar",
   confirmada: "Confirmada",
-  "en-sillon": "En sillón",
-  completada: "Completada",
-  cancelada: "Cancelada",
+  cabina: "En cabina",
+  finalizada: "Finalizada y cobrada",
 };
-
-export const POROSIDADES = ["Baja", "Media", "Alta"] as const;
-export type Porosidad = (typeof POROSIDADES)[number];
-export const OXIDANTES = ["Sin oxidante", "10 Vol", "20 Vol", "30 Vol", "40 Vol"] as const;
-export type Formula = { mezcla: string; oxidante: string; minutos: number; porosidad: Porosidad; tratamiento: string; nota: string };
 
 export type Cita = {
   id: string;
-  folio: string;
   clienta: string;
-  suc: SucId;
-  servicios: ServicioId[];
-  estilista: string;
-  manos?: string;
+  tel: string;
+  tratamientoId: TratamientoId;
+  especialistaId: EspecialistaId;
+  cabina: string;
   fecha: string;
   hora: string;
   estado: EstadoCita;
-  estacion: Estacion | "";
-  formula: Formula | null;
-  nueva?: boolean;
+  precio: number;
+  paqueteId?: string;
+  cupon?: string;
 };
 
-export type Clienta = { id: string; nombre: string; tel: string; desde: number; base: string; cuidado: string };
+export type Paquete = { id: string; clienta: string; tel: string; tratamientoId: TratamientoId; especialistaId: EspecialistaId; total: number; usadas: number; precio: number; pagado: boolean; comprado: string };
+export type Cobro = { id: string; fecha: string; hora: string; clienta: string; concepto: string; monto: number; metodo: string };
+export type Bloqueo = { id: string; especialistaId: EspecialistaId; fecha: string; hora: string; motivo: string };
+export type Promo = { id: string; titulo: string; detalle: string; porcentaje: number; tratamientoId: TratamientoId | "todos"; grupo: "Cumpleaños" | "Clienta frecuente" | "Temporada"; codigo: string; activa: boolean };
+export type Nota = { id: string; autor: string; fecha: string; texto: string };
+export type Ficha = { piel: string; sensibilidad: string; alergias: string; presion: string; preferencias: string; notas: Nota[] };
 
-type Estado = { dia: string; citas: Cita[]; clientas: Clienta[]; folio: number };
+export type Estado = {
+  dia: string;
+  citas: Cita[];
+  paquetes: Paquete[];
+  cobros: Cobro[];
+  bloqueos: Bloqueo[];
+  promos: Promo[];
+  precios: Record<TratamientoId, number>;
+  ficha: Ficha;
+  puntos: number;
+  serie: number;
+};
 
-const cl = (id: string, nombre: string, tel: string, desde: number, base: string, cuidado: string): Clienta => ({ id, nombre, tel, desde, base, cuidado });
+export const precioPaquete = (precio: number, sesiones: Sesiones) => Math.round((precio * sesiones * (sesiones === 3 ? 0.9 : 0.85)) / 5) * 5;
 
-function inicial(): Estado {
-  const clientas: Clienta[] = [
-    cl("valeria", "Valeria Méndez", "50000001", 2023, "Castaño medio, nivel 5", "Sensibilidad leve en la línea de la frente: aplicar barrera antes del tinte."),
-    cl("mariajose", "María José Ruiz", "50000002", 2022, "Castaño claro, nivel 6", "Cabello fino. Evitar tracción con la plancha."),
-    cl("gabriela", "Gabriela Pineda", "50000003", 2024, "Castaño oscuro, nivel 4", "Canas resistentes en la parte frontal."),
-    cl("lucia", "Lucía Paz", "50000004", 2021, "Rubio oscuro, nivel 7", "Puntas decoloradas, reconstruir cada mes."),
-    cl("daniela", "Daniela Ortiz", "50000005", 2025, "Negro natural, nivel 2", "Sin procesos químicos previos."),
-    cl("anasofia", "Ana Sofía Herrera", "50000006", 2024, "Castaño medio, nivel 5", "Alisado hace ocho meses: probar elasticidad."),
-    cl("monica", "Mónica Aguilar", "50000007", 2023, "Castaño medio, nivel 5", "Prefiere reflejos fríos."),
-    cl("paola", "Paola Estrada", "50000008", 2022, "Rubio medio, nivel 8", "Matizar sin violeta intenso."),
-  ];
-  let folio = 1040;
-  const c = (id: string, clienta: string, suc: SucId, servicios: ServicioId[], est: string, enDias: number, hora: string, estado: EstadoCita, estacion: Estacion | "" = "", formula: Formula | null = null): Cita => ({
-    id,
-    folio: `AL-${folio++}`,
-    clienta,
-    suc,
-    servicios,
-    estilista: est,
-    fecha: dia(enDias),
-    hora,
-    estado,
-    estacion,
-    formula,
-  });
-  const f = (mezcla: string, oxidante: string, minutos: number, porosidad: Porosidad, tratamiento: string, nota: string): Formula => ({ mezcla, oxidante, minutos, porosidad, tratamiento, nota });
+const horaActual = () => new Date().toTimeString().slice(0, 5);
 
-  const citas: Cita[] = [
-    c("h1", "mariajose", "z10", ["balayage", "olaplex"], "andrea", 0, "09:00", "completada", "Sillón 2", f("30 g polvo decolorante + 60 g oxidante, matiz 9.1 + 9.2 (1:1)", "20 Vol", 40, "Media", "Olaplex No.1 y No.2", "Subió a nivel 8 parejo. Próxima visita: matizar.")),
-    c("h2", "gabriela", "z10", ["canas"], "andrea", 0, "13:00", "en-sillon", "Sillón 1"),
-    c("h3", "monica", "z10", ["corte"], "daniel", 0, "15:00", "por-confirmar"),
-    c("h4", "paola", "z10", ["gel"], "sofia", 0, "16:30", "confirmada"),
-    c("h5", "lucia", "cayala", ["kerastase"], "mariana", 0, "11:00", "en-sillon", "Lavacabezas VIP"),
-    c("h6", "daniela", "cayala", ["corte", "ondas"], "jose", 0, "12:00", "completada", "Sillón 1"),
-    c("h7", "anasofia", "cayala", ["balayage"], "mariana", 0, "16:00", "por-confirmar"),
-    c("p1", "monica", "cayala", ["spa"], "fer", 1, "11:00", "confirmada"),
-    c("p2", "daniela", "z10", ["ondas"], "daniel", 2, "17:00", "por-confirmar"),
-    c("p3", "valeria", "z10", ["canas", "kerastase"], "andrea", 6, "10:00", "confirmada"),
-    c("v1", "valeria", "z10", ["canas", "kerastase"], "andrea", -17, "10:00", "completada", "Sillón 1", f("40 g tinte 7.1 + 20 g tinte 8.12", "20 Vol", 35, "Media", "Ritual de hidratación Kérastase", "Cobertura completa en raíz. Emulsionar en medios los últimos 5 minutos.")),
-    c("v2", "valeria", "z10", ["balayage", "olaplex"], "andrea", -84, "09:30", "completada", "Sillón 2", f("35 g polvo decolorante + 70 g oxidante, matiz 8.12 + 9.1 (2:1)", "30 Vol", 40, "Media", "Olaplex No.1 y No.2", "Balayage desde medios. Evitar solapar sobre la iluminación anterior.")),
-    c("v3", "valeria", "z10", ["canas", "corte"], "andrea", -168, "11:00", "completada", "Sillón 1", f("45 g tinte 6.0 + 15 g tinte 7.1", "20 Vol", 35, "Baja", "Sellador de color", "Primer registro de la fórmula base.")),
-    c("v4", "paola", "z10", ["balayage"], "andrea", -76, "09:00", "completada", "Sillón 2", f("30 g polvo decolorante + 60 g oxidante, matiz 10.2", "20 Vol", 35, "Alta", "Olaplex No.2", "Puntas porosas: matizar solo 8 minutos.")),
-    c("v5", "monica", "cayala", ["canas"], "mariana", -20, "14:00", "completada", "Sillón 1", f("50 g tinte 5.1 + 10 g tinte 6.11", "20 Vol", 35, "Media", "Mascarilla de brillo", "Reflejo frío estable.")),
-    c("v6", "lucia", "cayala", ["balayage", "olaplex"], "mariana", -69, "10:00", "completada", "Sillón 2", f("matiz 9.12 + 10.1 (1:1)", "10 Vol", 20, "Alta", "Olaplex No.1 y No.2", "No decolorar puntas en la próxima visita.")),
-    c("v7", "gabriela", "z10", ["canas"], "andrea", -29, "13:00", "completada", "Sillón 1", f("60 g tinte 4.0", "20 Vol", 40, "Baja", "Sellador de color", "Pre-pigmentar canas frontales.")),
-  ];
-  return { dia: dia(0), citas, clientas, folio };
+export function cabinaLibre(e: Estado, especialistaId: EspecialistaId, tratamientoId: TratamientoId, fecha: string, hora: string, ignorar?: string) {
+  const mismas = e.citas.filter((c) => c.id !== ignorar && c.fecha === fecha && c.hora === hora);
+  if (mismas.some((c) => c.especialistaId === especialistaId)) return null;
+  if (e.bloqueos.some((b) => b.especialistaId === especialistaId && b.fecha === fecha && b.hora === hora)) return null;
+  return tratamiento(tratamientoId).cabinas.find((cabina) => !mismas.some((c) => c.cabina === cabina)) ?? null;
 }
 
-const CLAVE = "atelier-lart-v1";
-function leer(): Estado {
-  try {
-    const t = localStorage.getItem(CLAVE);
-    if (t) {
-      const e = JSON.parse(t) as Estado;
-      if (e.dia === dia(0) && Array.isArray(e.citas) && Array.isArray(e.clientas)) return e;
-    }
-  } catch {
-  }
-  return inicial();
+export function horasLibres(e: Estado, especialistaId: EspecialistaId, tratamientoId: TratamientoId, fecha: string, ignorar?: string) {
+  const limite = fecha === masDias(0) ? horaActual() : "";
+  return HORAS.filter((h) => h > limite && cabinaLibre(e, especialistaId, tratamientoId, fecha, h, ignorar));
 }
 
-export type NuevaCita = { suc: SucId; servicios: ServicioId[]; estilista: string; manos?: string; fecha: string; hora: string; nombre: string; tel: string };
-
-export function useAtelier() {
-  const [estado, setEstado] = useState<Estado>(leer);
-  useEffect(() => {
-    try {
-      localStorage.setItem(CLAVE, JSON.stringify(estado));
-    } catch {
-    }
-  }, [estado]);
-
-  const agendar = useCallback(
-    (n: NuevaCita) => {
-      const ya = estado.clientas.find((c) => c.tel === n.tel && c.nombre.toLowerCase() === n.nombre.toLowerCase());
-      const clienta: Clienta = ya ?? { id: `c${estado.folio}`, nombre: n.nombre, tel: n.tel, desde: new Date().getFullYear(), base: "Se registra en su primera visita", cuidado: "Se anota durante el diagnóstico en sillón." };
-      const cita: Cita = {
-        id: `n${estado.folio}`,
-        folio: `AL-${estado.folio}`,
-        clienta: clienta.id,
-        suc: n.suc,
-        servicios: n.servicios,
-        estilista: n.estilista,
-        manos: n.manos,
-        fecha: n.fecha,
-        hora: n.hora,
-        estado: "por-confirmar",
-        estacion: "",
-        formula: null,
-        nueva: true,
-      };
-      setEstado((e) => ({ ...e, folio: e.folio + 1, clientas: ya ? e.clientas : [...e.clientas, clienta], citas: [...e.citas, cita] }));
-      return { cita, clienta };
-    },
-    [estado.clientas, estado.folio],
-  );
-
-  const cambiar = useCallback((id: string, x: Partial<Cita>) => setEstado((e) => ({ ...e, citas: e.citas.map((c) => (c.id === id ? { ...c, ...x } : c)) })), []);
-
-  return { citas: estado.citas, clientas: estado.clientas, agendar, cambiar };
-}
-export type Atelier = ReturnType<typeof useAtelier>;
-
-export function horasLibres(citas: Cita[], suc: SucId, quienes: string[], fecha: string, dura: number, ignorar = "") {
-  const [abre, cierra] = horarioDe(sucursal(suc), fecha);
-  const ocupado = citas
-    .filter((c) => c.id !== ignorar && c.fecha === fecha && c.estado !== "cancelada" && (quienes.includes(c.estilista) || (c.manos && quienes.includes(c.manos))))
-    .map((c) => [aMin(c.hora), aMin(c.hora) + duraDe(c.servicios)]);
-  const ahora = new Date();
-  const esHoy = fecha === dia(0);
-  const libres: string[] = [];
-  for (let t = abre * 60; t + dura <= cierra * 60; t += 30) {
-    if (esHoy && t <= ahora.getHours() * 60 + ahora.getMinutes() + 30) continue;
-    if (ocupado.some(([i, f]) => t < f && t + dura > i)) continue;
-    libres.push(aHora(t));
-  }
-  return libres;
-}
-
-export function proximaHora(citas: Cita[], suc: SucId) {
-  for (let n = 0; n < 7; n++) {
-    let mejor: { hora: string; quien: Estilista } | null = null;
-    for (const e of EQUIPO.filter((x) => x.suc === suc && x.hace.includes("Corte y Styling"))) {
-      const [hora] = horasLibres(citas, suc, [e.id], dia(n), 60);
-      if (hora && (!mejor || hora < mejor.hora)) mejor = { hora, quien: e };
-    }
-    if (mejor) return { fecha: dia(n), ...mejor };
+export function primerHueco(e: Estado, especialistaId: EspecialistaId, tratamientoId: TratamientoId, desde = 0) {
+  for (let i = desde; i < desde + 60; i++) {
+    const fecha = masDias(i);
+    const [hora] = horasLibres(e, especialistaId, tratamientoId, fecha);
+    if (hora) return { fecha, hora };
   }
   return null;
 }
 
-export function retoqueDe(citas: Cita[], clienta: string) {
-  const ultima = citas
-    .filter((c) => c.clienta === clienta && (c.estado === "completada" || c.estado === "en-sillon") && c.servicios.some((s) => servicio(s).retoque))
-    .sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
-  if (!ultima) return null;
-  const ciclo = Math.min(...ultima.servicios.map((s) => servicio(s).retoque ?? Infinity));
-  const toca = aFecha(ultima.fecha);
-  toca.setDate(toca.getDate() + ciclo);
-  const fecha = iso(toca);
-  return { ultima, ciclo, fecha, dias: faltan(fecha) };
+export const agendadasDe = (e: Estado, paqueteId: string) => e.citas.filter((c) => c.paqueteId === paqueteId && c.estado !== "finalizada").length;
+export const porAgendar = (e: Estado, p: Paquete) => Math.max(0, p.total - p.usadas - agendadasDe(e, p.id));
+export const paqueteActivo = (p: Paquete) => p.pagado && p.usadas < p.total;
+export const porFechaHora = (a: { fecha: string; hora: string }, b: { fecha: string; hora: string }) => a.fecha.localeCompare(b.fecha) || a.hora.localeCompare(b.hora);
+export const cuponesPara = (promos: Promo[], id: TratamientoId) => promos.filter((p) => p.activa && (p.tratamientoId === "todos" || p.tratamientoId === id));
+export const conDescuento = (precio: number, promo?: Promo) => (promo ? Math.round(precio * (1 - promo.porcentaje / 100)) : precio);
+
+type SemillaCita = [number, EspecialistaId, number, TratamientoId, string, string, EstadoCita];
+
+const AGENDA: SemillaCita[] = [
+  [0, "valeria", 0, "facial", "María José Arriola", "5204 1187", "finalizada"],
+  [0, "valeria", 1, "ultrasonica", "Andrea Recinos", "4711 9034", "finalizada"],
+  [0, "valeria", 2, "facial", "Paola Estrada", "3098 5521", "cabina"],
+  [0, "valeria", 4, "ultrasonica", "Gabriela Sandoval", "5630 7742", "confirmada"],
+  [0, "valeria", 5, "facial", "Mónica Barrios", "4155 2308", "confirmada"],
+  [0, "camila", 0, "lifting", "Daniela Figueroa", "5877 4410", "finalizada"],
+  [0, "camila", 1, "manicure", "Karla Monterroso", "3322 6675", "finalizada"],
+  [0, "camila", 2, "manicure", "Ximena Paz", "4980 1256", "cabina"],
+  [0, "camila", 4, "lifting", "Isabel Cifuentes", "5116 8893", "pendiente"],
+  [0, "camila", 6, "manicure", "Renata Ovalle", "4267 3019", "confirmada"],
+  [0, "sofia", 1, "piedras", "Silvia Morataya", "5409 2276", "finalizada"],
+  [0, "sofia", 2, "corporal", "Ana Lucía Prem", "3871 4402", "finalizada"],
+  [0, "sofia", 4, "piedras", "Claudia Herrera", "5733 6190", "confirmada"],
+  [0, "sofia", 5, "corporal", "Fernanda Solís", "4029 8857", "pendiente"],
+  [1, "valeria", 1, "ultrasonica", "Melissa Godoy", "5290 3341", "confirmada"],
+  [1, "camila", 2, "lifting", "Sara Alvarado", "4618 7705", "pendiente"],
+  [1, "sofia", 4, "piedras", "Julia Castañeda", "5521 0963", "confirmada"],
+  [2, "valeria", 2, "facial", CLIENTA, TEL_CLIENTA, "confirmada"],
+  [2, "camila", 0, "manicure", "Alejandra Mazariegos", "3140 5528", "pendiente"],
+  [3, "sofia", 1, "corporal", "Lorena Quiñónez", "4872 6614", "pendiente"],
+  [4, "valeria", 4, "facial", "Pamela Urrutia", "5083 2290", "confirmada"],
+  [6, "camila", 5, "lifting", CLIENTA, TEL_CLIENTA, "pendiente"],
+];
+
+const CON_PAQUETE = [
+  "María Renée Soto", "Wendy Morales", "Brenda Ixcot", "Carmen Lemus", "Diana Rosales", "Elisa Marroquín", "Flor de León", "Glenda Pineda", "Heidy Orellana",
+  "Ingrid Samayoa", "Jimena Aguilar", "Katherine Vela", "Laura Escobar", "Marisol Chacón", "Nadia Porras", "Olga Villeda", "Priscila Juárez", "Rocío Menéndez",
+  "Sandra Kestler", "Tatiana Búcaro", "Vivian Maldonado", "Yesenia Cordón", "Andrea Recinos", "Silvia Morataya", "Claudia Herrera",
+];
+
+function estadoInicial(): Estado {
+  const precios = Object.fromEntries(TRATAMIENTOS.map((t) => [t.id, t.precio])) as Record<TratamientoId, number>;
+  const hoy = masDias(0);
+
+  const paquete = (id: string, clienta: string, tel: string, tratamientoId: TratamientoId, total: Sesiones, usadas: number, hace: number): Paquete => ({
+    id, clienta, tel, tratamientoId, especialistaId: quienesAtienden(tratamientoId)[0].id, total, usadas, precio: precioPaquete(precios[tratamientoId], total), pagado: true, comprado: masDias(-hace),
+  });
+
+  const paquetes: Paquete[] = [
+    paquete("k1", CLIENTA, TEL_CLIENTA, "facial", 5, 3, 74),
+    paquete("k2", CLIENTA, TEL_CLIENTA, "piedras", 3, 1, 30),
+    paquete("k3", "Paola Estrada", "3098 5521", "facial", 5, 0, 0),
+    paquete("k4", "Daniela Figueroa", "5877 4410", "lifting", 5, 0, 0),
+    ...CON_PAQUETE.map((nombre, i) => {
+      const t = TRATAMIENTOS[i % TRATAMIENTOS.length].id;
+      const total: Sesiones = i % 3 === 0 ? 3 : 5;
+      return paquete(`k${i + 5}`, nombre, `${4100 + i * 61} ${2013 + i * 137}`, t, total, 1 + (i % (total - 1)), 12 + i * 3);
+    }),
+  ];
+
+  const citas: Cita[] = [];
+  const base: Estado = { dia: hoy, citas, paquetes, cobros: [], bloqueos: [], promos: [], precios, ficha: { piel: "", sensibilidad: "", alergias: "", presion: "", preferencias: "", notas: [] }, puntos: 0, serie: 100 };
+  AGENDA.forEach(([dias, especialistaId, turno, tratamientoId, clienta, tel, estado], i) => {
+    const fecha = masDias(dias);
+    const hora = HORAS[turno];
+    const propio = paquetes.find((p) => p.id === "k1" && clienta === CLIENTA && tratamientoId === "facial");
+    citas.push({ id: `c${i + 1}`, clienta, tel, tratamientoId, especialistaId, cabina: cabinaLibre(base, especialistaId, tratamientoId, fecha, hora) ?? tratamiento(tratamientoId).cabinas[0], fecha, hora, estado, precio: propio ? 0 : precios[tratamientoId], paqueteId: propio?.id });
+  });
+
+  const cobrosDeCitas: Cobro[] = citas
+    .filter((c) => c.estado === "finalizada")
+    .map((c, i) => ({ id: `m${i + 1}`, fecha: hoy, hora: c.hora, clienta: c.clienta, concepto: tratamiento(c.tratamientoId).nombre, monto: c.precio, metodo: METODOS[i % METODOS.length] }));
+
+  return {
+    ...base,
+    cobros: [
+      ...cobrosDeCitas,
+      { id: "m20", fecha: hoy, hora: "11:15", clienta: "Paola Estrada", concepto: "Paquete de 5 sesiones de Facial", monto: precioPaquete(precios.facial, 5), metodo: "Visanet" },
+      { id: "m21", fecha: hoy, hora: "09:55", clienta: "Daniela Figueroa", concepto: "Paquete de 5 sesiones de Lifting y cejas", monto: precioPaquete(precios.lifting, 5), metodo: "Transferencia BI" },
+      { id: "m22", fecha: hoy, hora: "12:40", clienta: "María José Arriola", concepto: "Sérum y protector para casa", monto: 450, metodo: "NeoNet" },
+    ],
+    bloqueos: [
+      { id: "b1", especialistaId: "valeria", fecha: hoy, hora: HORAS[3], motivo: "Almuerzo" },
+      { id: "b2", especialistaId: "camila", fecha: hoy, hora: HORAS[3], motivo: "Almuerzo" },
+      { id: "b3", especialistaId: "sofia", fecha: hoy, hora: HORAS[3], motivo: "Preparación de cabina" },
+      { id: "b4", especialistaId: "valeria", fecha: masDias(3), hora: HORAS[0], motivo: "Capacitación" },
+    ],
+    promos: [
+      { id: "r1", titulo: "Su mes de cumpleaños", detalle: `Regalo de ${mesLargo(hoy)} en cualquier sesión individual.`, porcentaje: 20, tratamientoId: "todos", grupo: "Cumpleaños", codigo: "CUMPLE20", activa: true },
+      { id: "r2", titulo: "Clienta frecuente", detalle: "Por tener más de seis visitas en el año.", porcentaje: 10, tratamientoId: "todos", grupo: "Clienta frecuente", codigo: "AURA10", activa: true },
+      { id: "r3", titulo: "Semana de la mirada", detalle: "Lifting de pestañas con diseño de cejas.", porcentaje: 15, tratamientoId: "lifting", grupo: "Temporada", codigo: "MIRADA15", activa: true },
+      { id: "r4", titulo: "Ritual de fin de año", detalle: "Para llegar descansada a las fiestas.", porcentaje: 12, tratamientoId: "corporal", grupo: "Temporada", codigo: "RITUAL12", activa: false },
+    ],
+    ficha: {
+      piel: "Mixta",
+      sensibilidad: "Media",
+      alergias: "Fragancias cítricas y látex.",
+      presion: "Suave",
+      preferencias: "Música baja, té de manzanilla y citas por la tarde.",
+      notas: [
+        { id: "n1", autor: "Dra. Valeria Méndez", fecha: masDias(-12), texto: "La zona T respondió bien al ácido salicílico suave. Mantener hidratación sin aceite en casa." },
+        { id: "n2", autor: "Sofía Rivas", fecha: masDias(-28), texto: "Tensión en hombro derecho. Trabajar con piedras tibias, no calientes." },
+      ],
+    },
+    puntos: 640,
+  };
 }
+
+const CLAVE = "salon:aura-estetica-v1";
+
+function leer(): Estado {
+  try {
+    const guardado = localStorage.getItem(CLAVE);
+    if (guardado) {
+      const e = JSON.parse(guardado) as Estado;
+      if (e.dia === masDias(0)) return e;
+    }
+  } catch {
+    return estadoInicial();
+  }
+  return estadoInicial();
+}
+
+export type Solicitud = {
+  clienta: string;
+  tel: string;
+  tratamientoId: TratamientoId;
+  especialistaId: EspecialistaId;
+  fecha: string;
+  hora: string;
+  estado: EstadoCita;
+  sesiones: 1 | Sesiones;
+  paqueteId?: string;
+  promoId?: string;
+};
+
+export function useAura() {
+  const [estado, setEstado] = useState<Estado>(leer);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(estado));
+    } catch {
+      return;
+    }
+  }, [estado]);
+
+  const cambiarCita = (e: Estado, id: string, cambios: Partial<Cita>) => e.citas.map((c) => (c.id === id ? { ...c, ...cambios } : c));
+
+  const conCobro = (e: Estado, clienta: string, concepto: string, monto: number, metodo: string): Estado => ({
+    ...e,
+    serie: e.serie + 1,
+    cobros: [...e.cobros, { id: `m${e.serie}`, fecha: masDias(0), hora: horaActual(), clienta, concepto, monto, metodo }],
+    puntos: clienta === CLIENTA ? e.puntos + Math.floor(monto / 10) : e.puntos,
+  });
+
+  function crearCita(s: Solicitud) {
+    const cabina = cabinaLibre(estado, s.especialistaId, s.tratamientoId, s.fecha, s.hora);
+    if (!cabina) return null;
+    const precio = estado.precios[s.tratamientoId];
+    const nuevo: Paquete | undefined =
+      !s.paqueteId && s.sesiones !== 1
+        ? { id: `k${estado.serie}`, clienta: s.clienta, tel: s.tel, tratamientoId: s.tratamientoId, especialistaId: s.especialistaId, total: s.sesiones, usadas: 0, precio: precioPaquete(precio, s.sesiones), pagado: false, comprado: masDias(0) }
+        : undefined;
+    const promo = estado.promos.find((p) => p.id === s.promoId && p.activa);
+    const cita: Cita = {
+      id: `c${estado.serie}`,
+      clienta: s.clienta,
+      tel: s.tel,
+      tratamientoId: s.tratamientoId,
+      especialistaId: s.especialistaId,
+      cabina,
+      fecha: s.fecha,
+      hora: s.hora,
+      estado: s.estado,
+      precio: s.paqueteId ? 0 : nuevo ? nuevo.precio : conDescuento(precio, promo),
+      paqueteId: s.paqueteId ?? nuevo?.id,
+      cupon: !s.paqueteId && !nuevo ? promo?.codigo : undefined,
+    };
+    setEstado((e) => ({ ...e, serie: e.serie + 1, citas: [...e.citas, cita], paquetes: nuevo ? [...e.paquetes, nuevo] : e.paquetes }));
+    return cita;
+  }
+
+  return {
+    ...estado,
+    estado,
+    crearCita,
+    siguienteSesion(p: Paquete) {
+      const hueco = primerHueco(estado, p.especialistaId, p.tratamientoId, 7);
+      if (!hueco || !porAgendar(estado, p)) return null;
+      return crearCita({ clienta: p.clienta, tel: p.tel, tratamientoId: p.tratamientoId, especialistaId: p.especialistaId, ...hueco, estado: "pendiente", sesiones: 1, paqueteId: p.id });
+    },
+    reprogramar(id: string, fecha: string, hora: string) {
+      setEstado((e) => {
+        const c = e.citas.find((x) => x.id === id);
+        const cabina = c && cabinaLibre(e, c.especialistaId, c.tratamientoId, fecha, hora, id);
+        return cabina ? { ...e, citas: cambiarCita(e, id, { fecha, hora, cabina, estado: "pendiente" }) } : e;
+      });
+    },
+    confirmar(id: string) {
+      setEstado((e) => ({ ...e, citas: cambiarCita(e, id, { estado: "confirmada" }) }));
+    },
+    pasarACabina(id: string) {
+      setEstado((e) => ({ ...e, citas: cambiarCita(e, id, { estado: "cabina" }) }));
+    },
+    finalizar(id: string, metodo: string) {
+      setEstado((e) => {
+        const c = e.citas.find((x) => x.id === id);
+        if (!c || c.estado === "finalizada") return e;
+        const p = e.paquetes.find((x) => x.id === c.paqueteId);
+        const monto = p ? (p.pagado ? 0 : p.precio) : c.precio;
+        const siguiente: Estado = {
+          ...e,
+          citas: cambiarCita(e, id, { estado: "finalizada" }),
+          paquetes: e.paquetes.map((x) => (x.id === p?.id ? { ...x, pagado: true, usadas: Math.min(x.total, x.usadas + 1) } : x)),
+        };
+        const concepto = p ? `Paquete de ${p.total} sesiones de ${tratamiento(p.tratamientoId).corto}` : tratamiento(c.tratamientoId).nombre;
+        return monto > 0 ? conCobro(siguiente, c.clienta, concepto, monto, metodo) : siguiente;
+      });
+    },
+    descontarSesion(id: string) {
+      setEstado((e) => {
+        const p = e.paquetes.find((x) => x.id === id);
+        if (!p || !paqueteActivo(p)) return e;
+        const deHoy = e.citas.find((c) => c.paqueteId === id && c.fecha === masDias(0) && c.estado !== "finalizada");
+        return {
+          ...e,
+          paquetes: e.paquetes.map((x) => (x.id === id ? { ...x, usadas: x.usadas + 1 } : x)),
+          citas: deHoy ? cambiarCita(e, deHoy.id, { estado: "finalizada" }) : e.citas,
+        };
+      });
+    },
+    venderPaquete(clienta: string, tel: string, tratamientoId: TratamientoId, sesiones: Sesiones, metodo: string) {
+      setEstado((e) => {
+        const monto = precioPaquete(e.precios[tratamientoId], sesiones);
+        const nuevo: Paquete = { id: `k${e.serie}`, clienta, tel, tratamientoId, especialistaId: quienesAtienden(tratamientoId)[0].id, total: sesiones, usadas: 0, precio: monto, pagado: true, comprado: masDias(0) };
+        return conCobro({ ...e, serie: e.serie + 1, paquetes: [nuevo, ...e.paquetes] }, clienta, `Paquete de ${sesiones} sesiones de ${tratamiento(tratamientoId).corto}`, monto, metodo);
+      });
+    },
+    bloquear(especialistaId: EspecialistaId, fecha: string, hora: string, motivo: string) {
+      setEstado((e) => ({ ...e, serie: e.serie + 1, bloqueos: [...e.bloqueos, { id: `b${e.serie}`, especialistaId, fecha, hora, motivo }] }));
+    },
+    liberar(id: string) {
+      setEstado((e) => ({ ...e, bloqueos: e.bloqueos.filter((b) => b.id !== id) }));
+    },
+    alternarPromo(id: string) {
+      setEstado((e) => ({ ...e, promos: e.promos.map((p) => (p.id === id ? { ...p, activa: !p.activa } : p)) }));
+    },
+    crearPromo(titulo: string, porcentaje: number, tratamientoId: TratamientoId | "todos") {
+      setEstado((e) => ({
+        ...e,
+        serie: e.serie + 1,
+        promos: [{ id: `r${e.serie}`, titulo, porcentaje, tratamientoId, grupo: "Temporada", codigo: `AURA${porcentaje}-${e.serie}`, detalle: tratamientoId === "todos" ? "En cualquier sesión individual." : `En ${tratamiento(tratamientoId).nombre}.`, activa: true }, ...e.promos],
+      }));
+    },
+    ponerPrecio(id: TratamientoId, precio: number) {
+      setEstado((e) => ({ ...e, precios: { ...e.precios, [id]: Math.max(50, precio) } }));
+    },
+    editarFicha(cambios: Partial<Ficha>) {
+      setEstado((e) => ({ ...e, ficha: { ...e.ficha, ...cambios } }));
+    },
+  };
+}
+
+export type Aura = ReturnType<typeof useAura>;

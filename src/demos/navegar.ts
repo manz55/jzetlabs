@@ -4,7 +4,7 @@ type Demo = { titulo: string; carga: () => Promise<{ default: ComponentType }> }
 
 export const RUTAS: Record<string, Demo> = {
   "/demos/perfil-belleza/": { titulo: "Tu perfil de belleza | Demo de Jzet Labs", carga: () => import("./perfil/PerfilDemo") },
-  "/demos/salon/": { titulo: "Atelier L’Art | Demo de Jzet Labs", carga: () => import("./salon/SalonDemo") },
+  "/demos/salon/": { titulo: "Aura Estética & Beauty Studio | Demo de Jzet Labs", carga: () => import("./salon/AuraDemo") },
   "/demos/cosmeticos/": { titulo: "Ámbar Cosmetics & Salón | Demo de Jzet Labs", carga: () => import("./cosmeticos/CosmeticosDemo") },
   "/demos/ropa/": { titulo: "Vértice Studio | Demo de Jzet Labs", carga: () => import("./ropa/RopaDemo") },
   "/demos/boutique/": { titulo: "Maison Soler Boutique | Demo de Jzet Labs", carga: () => import("./boutique/BoutiqueDemo") },

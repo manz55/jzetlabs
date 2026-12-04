@@ -1,37 +1,49 @@
-import { useRef, useState } from "react";
-import { useCifra } from "./animar";
-import { foto, qz } from "./datos";
+import { diaMes, diaSemana, fechaCorta, horasLibres, masDias, mesLargo, NOMBRE_ESTADO, type Estado, type EstadoCita, type EspecialistaId, type TratamientoId } from "./datos";
 
-export function Logo() {
-  return (
-    <span className="al-logo">
-      <span className="al-logo-nombre">ATELIER L’ART</span>
-      <span className="al-logo-raya" aria-hidden />
-      <span className="al-logo-linea">SALÓN &amp; COLORIMETRÍA</span>
-    </span>
-  );
+export function Chip({ estado }: { estado: EstadoCita }) {
+  return <span className={`chip chip-${estado}`}>{NOMBRE_ESTADO[estado]}</span>;
 }
 
-export function Foto({ id, alt, ancho, alto, pronto = false, className = "" }: { id: string; alt: string; ancho: number; alto: number; pronto?: boolean; className?: string }) {
-  const [fallo, setFallo] = useState(false);
+export function Horario({
+  estado,
+  especialistaId,
+  tratamientoId,
+  fecha,
+  hora,
+  alFecha,
+  alHora,
+  ignorar,
+}: {
+  estado: Estado;
+  especialistaId: EspecialistaId;
+  tratamientoId: TratamientoId;
+  fecha: string;
+  hora: string;
+  alFecha: (f: string) => void;
+  alHora: (h: string) => void;
+  ignorar?: string;
+}) {
+  const dias = Array.from({ length: 14 }, (_, i) => masDias(i));
+  const libres = horasLibres(estado, especialistaId, tratamientoId, fecha, ignorar);
   return (
-    <span className={`al-foto ${className}`}>
-      {fallo ? (
-        <span className="al-foto-sin" role="img" aria-label={alt}>
-          Atelier L’Art
-        </span>
-      ) : (
-        <img src={foto(id, ancho, alto)} alt={alt} width={ancho} height={alto} loading={pronto ? "eager" : "lazy"} decoding="async" onError={() => setFallo(true)} />
-      )}
-    </span>
+    <div className="grid min-w-0 gap-3">
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-7" role="group" aria-label="Fecha">
+        {dias.map((f) => (
+          <button key={f} type="button" aria-pressed={fecha === f} aria-label={fechaCorta(f)} disabled={!horasLibres(estado, especialistaId, tratamientoId, f, ignorar).length} onClick={() => alFecha(f)} className="opcion opcion-fecha">
+            <span>{diaSemana(f)}</span>
+            <b>{diaMes(f)}</b>
+            <span>{mesLargo(f).slice(0, 3)}</span>
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Horario disponible">
+        {libres.map((h) => (
+          <button key={h} type="button" aria-pressed={hora === h} onClick={() => alHora(h)} className="opcion">
+            {h}
+          </button>
+        ))}
+        {!libres.length && <p className="text-[0.88rem] text-[var(--suave)]">Sin horarios libres ese día. Pruebe otra fecha.</p>}
+      </div>
+    </div>
   );
-}
-
-const entero = (n: number) => n.toLocaleString("en-US");
-
-export function Cifra({ valor, dinero = false, desde = 0 }: { valor: number; dinero?: boolean; desde?: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const formato = dinero ? qz : entero;
-  useCifra(ref, valor, formato, desde);
-  return <span ref={ref}>{formato(valor)}</span>;
 }

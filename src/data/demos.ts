@@ -40,7 +40,7 @@ export const GRUPOS_DEMOS: { grupo: string; categoria: CategoriaDemo; demos: Dem
       { nombre: "Centro Médico y Laboratorio", href: "/demos/clinica-medica/", para: "Citas, resultados de lab en línea, recetas y caja", avisoSiempre: true },
       { nombre: "Oftalmología y Óptica", href: "/demos/oftalmologia/", para: "Citas, receta digital, aros y taller óptico", avisoSiempre: true },
       { nombre: "Veterinaria y Grooming", href: "/demos/veterinaria/", para: "Citas, carnet de vacunas, pet shop y panel de la clínica", avisoSiempre: true },
-      { nombre: "Salón de belleza", href: "/demos/salon/", para: "Diagnóstico capilar, citas, expediente de color y panel", avisoSiempre: true },
+      { nombre: "Estética y spa", href: "/demos/salon/", para: "Citas, paquetes de sesiones, perfil de clienta y panel", avisoSiempre: true },
       { nombre: "Mobiliario para eventos", href: "/demos/eventos/", para: "Cotizador por fecha, portal del cliente y logística de bodega", avisoSiempre: true },
       { nombre: "Convivios y Stands", href: "/demos/convivios/", para: "Stock por puesto, caja, despacho y cierre del evento", avisoSiempre: true },
     ],
