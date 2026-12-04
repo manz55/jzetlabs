@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, MapPin, Navigation, Star, Users } from "lucide-react";
+import { Car, Check, MapPin, Star, Users } from "lucide-react";
 import Cotizador from "./Cotizador";
 import { AMENIDADES, CELEBRACIONES, DIRECCION, FACEBOOK, FOTO_PORTADA, INSTAGRAM, MAPA_INCRUSTADO, MAPS, RESENAS, TELEFONO, TIPOS, WAZE, foto, type Jardin } from "./datos";
 
@@ -71,7 +71,7 @@ export default function Portada({ jardin }: { jardin: Jardin }) {
           <p className="tl-direccion">Saliendo de la capital, tome la Interamericana hacia San Lucas y siga por la carretera a la Antigua hasta el kilómetro 32.5.</p>
           <p className="tl-direccion">WhatsApp {TELEFONO}</p>
           <div className="tl-acciones">
-            <a className="tl-boton" href={WAZE} target="_blank" rel="noopener noreferrer"><Navigation size={17} strokeWidth={1.5} /> Abrir en Waze</a>
+            <a className="tl-boton" href={WAZE} target="_blank" rel="noopener noreferrer"><Car size={17} strokeWidth={1.5} /> Abrir en Waze</a>
             <a className="tl-boton tl-boton-borde" href={MAPS} target="_blank" rel="noopener noreferrer"><MapPin size={17} strokeWidth={1.5} /> Google Maps</a>
           </div>
         </div>

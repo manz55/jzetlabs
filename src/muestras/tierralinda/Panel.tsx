@@ -1,150 +1,70 @@
-import { useState, type FormEvent } from "react";
-import { CalendarCheck, Check, Copy, Inbox, Plus } from "lucide-react";
-import { Atajos, Kpis } from "@/demos/panel";
-import Calendario from "./Calendario";
-import { ESTADOS, HOY, NOMBRE_ESTADO, OCUPADAS, fechaCorta, fechaLarga, mesInicial, momento, prefijoMes, soloMes, textoPublicacion, type EstadoFecha, type Jardin } from "./datos";
+import { useState } from "react";
+import { Check, Copy, Inbox, Plus, Wallet } from "lucide-react";
+import { Atajos, Kpis, Modulos, mostrarModulos } from "@/demos/panel";
+import Agenda from "./Agenda";
+import Pagos from "./Pagos";
+import Instalaciones from "./Instalaciones";
+import Solicitudes from "./Solicitudes";
+import { HOY, OCUPADAS, falta, pagado, quetzales, saldo, textoPublicacion, type Jardin } from "./datos";
 
 const TEMA = { tinta: "#1B2620", linea: "#ECE7DE", fondo: "#FFFFFF", radio: "0.9rem" };
+const DIAS_VISTA = 90;
 
-const irA = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+type IdModulo = "calendario" | "pagos" | "instalaciones" | "solicitudes";
 
 export default function Panel({ jardin }: { jardin: Jardin }) {
-  const libres = jardin.con("libre");
-  const [mes, setMes] = useState(() => mesInicial(libres));
-  const [fecha, setFecha] = useState("");
+  const [modulo, setModulo] = useState<IdModulo>("calendario");
   const [bloqueando, setBloqueando] = useState(false);
-  const [filtro, setFiltro] = useState<"pendientes" | "todas">("pendientes");
-  const [copiado, setCopiado] = useState("");
+  const [copia, setCopia] = useState({ texto: "", fallo: false });
+  const libres = jardin.con("libre");
   const publicacion = textoPublicacion(libres);
-  const delMes = (f: string) => f.startsWith(prefijoMes(mes));
-  const proximo = jardin.con("reservada")[0];
-  const bandeja = filtro === "pendientes" ? jardin.pendientes : jardin.solicitudes;
+  const copiada = copia.texto === publicacion && !copia.fallo;
+  const limite = new Date(Date.parse(HOY) + DIAS_VISTA * 86400000).toISOString().slice(0, 10);
+  const porCobrar = jardin.eventos.reduce((suma, e) => suma + saldo(e), 0);
+  const cobrado = jardin.eventos.reduce((suma, e) => suma + pagado(e), 0);
+  const estimado = jardin.pendientes.reduce((suma, s) => suma + s.monto, 0);
 
-  function copiar() {
-    navigator.clipboard.writeText(publicacion).then(() => setCopiado(publicacion), () => setCopiado(""));
-  }
-
-  function bloquear(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const datos = new FormData(e.currentTarget);
-    const dia = String(datos.get("dia"));
-    jardin.marcar(dia, datos.get("estado") as EstadoFecha);
-    jardin.anotar(dia, String(datos.get("nota")).trim());
-    setFecha(dia);
-    setMes(mesInicial([dia]));
-    setBloqueando(false);
-    irA("control");
-  }
+  const abrir = (id: IdModulo) => {
+    setModulo(id);
+    mostrarModulos();
+  };
+  const copiar = () => {
+    navigator.clipboard.writeText(publicacion).then(
+      () => setCopia({ texto: publicacion, fallo: false }),
+      () => setCopia({ texto: publicacion, fallo: true }),
+    );
+  };
 
   return (
     <main className="tl-seccion tl-panel">
       <h1>Panel del Dueño</h1>
-      <p className="tl-direccion">Calendario, solicitudes y publicación de fechas de Tierra Linda.</p>
+      <p className="tl-direccion">Fechas, anticipos, personal y cotizaciones de Tierra Linda.</p>
 
       <Kpis tema={TEMA} items={[
-        { etiqueta: `Fechas libres en ${soloMes(mes)}`, valor: libres.filter(delMes).length, nota: `En todo el calendario: ${libres.length}` },
-        { etiqueta: "Apartadas y reservadas", valor: jardin.con(...OCUPADAS).length, nota: `Apartadas: ${jardin.con("apartada").length}, reservadas: ${jardin.con("reservada").length}` },
-        { etiqueta: "Solicitudes por responder", valor: jardin.pendientes.length, nota: "Enviadas desde la página" },
-        { etiqueta: "Próximo evento confirmado", valor: proximo ? fechaCorta(proximo) : "Sin fecha", nota: proximo ? jardin.notas[proximo] || "Reservada" : "Aparece al marcar una fecha como reservada" },
+        { etiqueta: "Fechas libres en 90 días", valor: libres.filter((f) => f <= limite).length, nota: `En todo el calendario: ${libres.length}` },
+        { etiqueta: "Fechas apartadas y reservadas", valor: jardin.con(...OCUPADAS).length, nota: `Apartadas: ${jardin.con("apartada").length}, reservadas: ${jardin.con("reservada").length}` },
+        { etiqueta: "Saldo por cobrar", valor: quetzales(porCobrar), nota: `Ya cobrado: ${quetzales(cobrado)}` },
+        { etiqueta: "Cotizaciones por responder", valor: jardin.pendientes.length, nota: `Monto estimado: ${quetzales(estimado)}` },
       ]} />
 
       <Atajos tema={TEMA} items={[
-        { texto: copiado === publicacion ? "Lista copiada" : "Copiar lista de fechas libres para Facebook", Icono: copiado === publicacion ? Check : Copy, alTocar: () => { copiar(); irA("publicacion"); } },
-        { texto: "Bloquear fecha manual", Icono: Plus, alTocar: () => { setBloqueando(true); irA("bloqueo"); } },
-        { texto: "Ver solicitudes sin responder", Icono: Inbox, alTocar: () => { setFiltro("pendientes"); irA("bandeja"); } },
+        { texto: copiada ? "Lista copiada" : "Copiar lista para Facebook", Icono: copiada ? Check : Copy, alTocar: () => { copiar(); abrir("calendario"); } },
+        { texto: "Registrar un abono", Icono: Wallet, alTocar: () => abrir("pagos") },
+        { texto: "Bloquear fecha manual", Icono: Plus, alTocar: () => { setBloqueando(true); abrir("calendario"); } },
+        { texto: "Responder cotizaciones", Icono: Inbox, alTocar: () => abrir("solicitudes") },
       ]} />
 
-      {bloqueando && (
-        <form id="bloqueo" className="tl-caja tl-bloqueo" onSubmit={bloquear}>
-          <label className="tl-campo"><span>Fecha</span><input type="date" name="dia" min={HOY} required /></label>
-          <label className="tl-campo"><span>Estado</span><select name="estado" defaultValue="reservada">{OCUPADAS.map((e) => <option key={e} value={e}>{NOMBRE_ESTADO[e]}</option>)}</select></label>
-          <label className="tl-campo"><span>Nota (opcional)</span><input name="nota" placeholder="Boda familia López" /></label>
-          <div className="tl-acciones">
-            <button className="tl-boton" type="submit">Bloquear fecha</button>
-            <button className="tl-boton tl-boton-borde" type="button" onClick={() => setBloqueando(false)}>Cancelar</button>
-          </div>
-        </form>
-      )}
+      <Modulos<IdModulo> tema={TEMA} actual={modulo} alCambiar={setModulo} items={[
+        { id: "calendario", nombre: "Calendario y Facebook" },
+        { id: "pagos", nombre: "Control de Pagos y Anticipos", cuenta: jardin.eventos.filter((e) => falta(e) > 0).length },
+        { id: "instalaciones", nombre: "Instalaciones y Empleados" },
+        { id: "solicitudes", nombre: "Solicitudes de Cotización", cuenta: jardin.pendientes.length },
+      ]} />
 
-      <div className="mt-8 grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-        <div className="grid min-w-0 gap-6 xl:col-span-7">
-          <section id="control" className="tl-caja">
-            <h2><CalendarCheck size={20} strokeWidth={1.5} /> Control rápido del calendario</h2>
-            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
-              <Calendario mes={mes} alCambiarMes={setMes} estadoDe={jardin.estadoDe} elegida={fecha} alElegir={setFecha} />
-              <div className="min-w-0">
-                {fecha ? (
-                  <>
-                    <h3>{fechaLarga(fecha)}</h3>
-                    <div className="tl-opciones tl-estados" role="group" aria-label="Estado de la fecha">
-                      {ESTADOS.map((e) => (
-                        <button key={e} type="button" data-estado={e} aria-pressed={jardin.estadoDe(fecha) === e} onClick={() => jardin.marcar(fecha, e)}>{NOMBRE_ESTADO[e]}</button>
-                      ))}
-                    </div>
-                    <label className="tl-campo">
-                      <span>Nota del evento (opcional)</span>
-                      <input value={jardin.notas[fecha] ?? ""} onChange={(e) => jardin.anotar(fecha, e.target.value)} placeholder="Quién, qué celebra, anticipo" />
-                    </label>
-                  </>
-                ) : (
-                  <p className="tl-direccion">Toque un día para cambiar su estado. El cambio se ve al instante en la página.</p>
-                )}
-                {jardin.con(...OCUPADAS).length > 0 && (
-                  <ul className="tl-agenda">
-                    {jardin.con(...OCUPADAS).map((f) => (
-                      <li key={f}>
-                        <button type="button" onClick={() => { setFecha(f); setMes(mesInicial([f])); }}>
-                          <b>{fechaCorta(f)}</b>
-                          <span>{NOMBRE_ESTADO[jardin.estadoDe(f)]}{jardin.notas[f] ? `, ${jardin.notas[f]}` : ""}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-          </section>
-
-          <section id="publicacion" className="tl-caja">
-            <h2><Copy size={20} strokeWidth={1.5} /> Lista para Facebook</h2>
-            <pre>{publicacion}</pre>
-            <button type="button" className="tl-boton" onClick={copiar}>
-              {copiado === publicacion ? <Check size={17} /> : <Copy size={17} strokeWidth={1.5} />}
-              {copiado === publicacion ? "Texto copiado" : "Copiar texto para Facebook"}
-            </button>
-            <p className="tl-ayuda" role="status">{copiado === publicacion ? "Ya puede pegarlo en su publicación." : "Se actualiza sola con las fechas que siguen libres."}</p>
-          </section>
-        </div>
-
-        <section id="bandeja" className="tl-caja min-w-0 xl:col-span-5">
-          <h2><Inbox size={20} strokeWidth={1.5} /> Solicitudes recibidas</h2>
-          <div className="tl-opciones" role="group" aria-label="Filtrar solicitudes">
-            <button type="button" aria-pressed={filtro === "pendientes"} onClick={() => setFiltro("pendientes")}>Sin responder ({jardin.pendientes.length})</button>
-            <button type="button" aria-pressed={filtro === "todas"} onClick={() => setFiltro("todas")}>Todas ({jardin.solicitudes.length})</button>
-          </div>
-          {bandeja.length === 0 ? (
-            <p className="tl-direccion">{filtro === "pendientes" ? "No hay solicitudes por responder." : "Todavía no hay solicitudes."} Cuando alguien cotice desde la página, aparece aquí.</p>
-          ) : (
-            <ul className="tl-solicitudes">
-              {bandeja.map((s) => {
-                const ocupada = OCUPADAS.includes(jardin.estadoDe(s.fecha));
-                return (
-                  <li key={s.id}>
-                    <h3>{s.nombre}</h3>
-                    <p>{s.tipo}, {s.invitados} invitados, {s.horario.toLowerCase()}</p>
-                    <p><b>{fechaLarga(s.fecha)}</b></p>
-                    <small>Recibida {momento(s.id)}. Fecha {NOMBRE_ESTADO[jardin.estadoDe(s.fecha)].toLowerCase()}.</small>
-                    <div className="tl-acciones">
-                      <button type="button" className="tl-boton" disabled={ocupada} onClick={() => jardin.apartar(s)}>Apartar fecha</button>
-                      <button type="button" className="tl-boton tl-boton-borde" disabled={s.atendida} onClick={() => jardin.atender(s.id)}>{s.atendida ? "Atendida" : "Marcar atendida"}</button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-      </div>
+      {modulo === "calendario" && <Agenda jardin={jardin} publicacion={publicacion} copia={copia} alCopiar={copiar} bloqueando={bloqueando} alBloquear={setBloqueando} />}
+      {modulo === "pagos" && <Pagos jardin={jardin} />}
+      {modulo === "instalaciones" && <Instalaciones jardin={jardin} />}
+      {modulo === "solicitudes" && <Solicitudes jardin={jardin} alVerPagos={() => abrir("pagos")} />}
     </main>
   );
 }
