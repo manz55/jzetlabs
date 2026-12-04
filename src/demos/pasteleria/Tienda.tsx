@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { Modal } from "@/components/Modal";
-import { ACABADOS, BIZCOCHOS, CLIENTA, FOTOS, HORAS, PAGOS, RELLENOS, TAMANOS, VITRINA, cuando, foto, por, qz, totales, type Diseno, type Maison, type Pedido } from "./datos";
+import { ACABADOS, CLIENTA, FOTOS, FOTOS_ACABADO, HORAS, PAGOS, VITRINA, conEntrega, cuando, foto, por, qz, totales, type Diseno, type Maison, type Pedido } from "./datos";
 import { Opciones } from "./Opciones";
 import { irASeccion } from "./PasteleriaDemo";
 
@@ -137,13 +137,10 @@ function Vitrina({ maison, porApartar, alApartar, alVerPerfil }: Pick<Props, "ma
 function Disenador({ maison, diseno, alDisenar, alVerPerfil }: Pick<Props, "maison" | "diseno" | "alDisenar" | "alVerPerfil">) {
   const [pago, setPago] = useState(PAGOS[0]);
   const [confirmado, setConfirmado] = useState<Pedido | null>(null);
-  const t = totales(diseno, maison.especiales);
-  const fechaLibre = !!diseno.fecha && maison.ocupacion(diseno.fecha).disponible;
-  const listo = fechaLibre && !!diseno.hora;
-  const bizcocho = por(BIZCOCHOS, diseno.bizcocho);
-  const relleno = por(RELLENOS, diseno.relleno);
-  const acabado = por(ACABADOS, diseno.acabado);
-  const pisos = por(TAMANOS, diseno.tamano).personas >= 35 ? 2 : 1;
+  const elegido = conEntrega(diseno, maison);
+  const t = totales(elegido, maison.especiales);
+  const listo = !!elegido.fecha;
+  const acabado = por(ACABADOS, elegido.acabado);
 
   function cambiar(cambios: Partial<Diseno>) {
     setConfirmado(null);
@@ -152,7 +149,7 @@ function Disenador({ maison, diseno, alDisenar, alVerPerfil }: Pick<Props, "mais
 
   function confirmar() {
     if (!listo) return;
-    setConfirmado(maison.encargar(diseno, CLIENTA, "5612 4480"));
+    setConfirmado(maison.encargar(elegido, CLIENTA, "5612 4480"));
     alDisenar({ ...diseno, fecha: "", hora: "", dedicatoria: "" });
   }
 
@@ -161,7 +158,7 @@ function Disenador({ maison, diseno, alDisenar, alVerPerfil }: Pick<Props, "mais
       <h2 className="titular text-[2.4rem] font-semibold leading-none">Diseñe su pastel</h2>
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_1fr] lg:items-start">
         <div className="tarjeta min-w-0 p-5 sm:p-6">
-          <Opciones maison={maison} diseno={diseno} alCambiar={cambiar} />
+          <Opciones maison={maison} diseno={elegido} alCambiar={cambiar} />
         </div>
 
         <aside className="tarjeta min-w-0 p-5 sm:p-6 lg:sticky lg:top-24" aria-label="Resumen del encargo">
@@ -183,27 +180,8 @@ function Disenador({ maison, diseno, alDisenar, alVerPerfil }: Pick<Props, "mais
             </div>
           ) : (
             <>
-              <div className="rounded-2xl bg-[#F7F1EA] px-6 pb-4 pt-6">
-                <div className="mx-auto flex max-w-[15rem] flex-col items-center" role="img" aria-label={`Corte del pastel: ${bizcocho.nombre} con ${relleno.nombre} y ${acabado.nombre}`}>
-                  {diseno.acabado === "flores" && (
-                    <div className="flex gap-1.5">
-                      {["#A63A3A", "#C59B5F", "#E7A9A4", "#A63A3A"].map((c, i) => (
-                        <span key={i} className="size-3.5 rounded-full" style={{ background: c }} />
-                      ))}
-                    </div>
-                  )}
-                  {Array.from({ length: pisos }, (_, i) => (
-                    <div key={i} className={`corte-pastel ${pisos === 2 && i === 0 ? "w-3/5" : "w-full"}`} style={{ borderColor: acabado.color }}>
-                      <span className="h-2.5" style={{ background: acabado.color }} />
-                      <span className="h-6" style={{ background: bizcocho.color }} />
-                      <span className="h-2" style={{ background: relleno.color }} />
-                      <span className="h-6" style={{ background: bizcocho.color }} />
-                    </div>
-                  ))}
-                  <span className="h-1.5 w-[118%] rounded-full bg-[#C59B5F]" />
-                </div>
-                <p className="titular mt-3 min-h-[1.6rem] text-center text-[1.25rem] italic">{diseno.dedicatoria}</p>
-              </div>
+              <img src={foto(FOTOS_ACABADO[acabado.id], 960, 540)} alt={`Pastel con acabado ${acabado.nombre.toLowerCase()}`} className="aspect-[16/9] w-full rounded-xl bg-[#F2ECE4] object-cover" />
+              {elegido.dedicatoria && <p className="titular mt-2 text-center text-[1.2rem] italic">“{elegido.dedicatoria}”</p>}
 
               <dl className="mt-4 grid gap-2 text-[0.9rem]">
                 {t.lineas.map((l) => (
@@ -230,7 +208,7 @@ function Disenador({ maison, diseno, alDisenar, alVerPerfil }: Pick<Props, "mais
                   <span className="text-[0.9rem] font-semibold">Anticipo del 50% para reservar</span>
                   <span className="text-[1.15rem] font-extrabold">{qz(t.anticipo)}</span>
                 </div>
-                <p className="mt-3 text-[0.84rem] text-[#6B554C]">{listo ? `Entrega ${cuando(diseno.fecha, diseno.hora)}` : "Elija fecha y hora de entrega para reservar."}</p>
+                <p className="mt-3 text-[0.84rem] text-[#6B554C]">{listo ? `Entrega ${cuando(elegido.fecha, elegido.hora)}` : "No hay cupo en las próximas semanas."}</p>
               </div>
               <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Forma de pago del anticipo">
                 {PAGOS.map((p) => (

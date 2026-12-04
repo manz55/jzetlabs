@@ -15,6 +15,12 @@ export const FOTOS = {
   flores: "1568827999250-3f6afff96e66",
 };
 
+export const FOTOS_ACABADO: Record<string, string> = {
+  lisa: "1675111039800-5febe890b7b7",
+  flores: "1627077457288-18c9ad3c68e5",
+  ganache: "1605807646983-377bc5a76493",
+};
+
 export const qz = (n: number) => `Q${n.toLocaleString("en-US")}`;
 export const CLIENTA = "Daniela Estrada";
 export const CUPO_BASE = 6;
@@ -135,7 +141,7 @@ export type Pedido = {
 
 export const nombreEncargo = (d: Diseno) => `Pastel de ${por(BIZCOCHOS, d.bizcocho).nombre}, ${por(TAMANOS, d.tamano).personas} personas`;
 export const detalleEncargo = (d: Diseno) => `Relleno: ${por(RELLENOS, d.relleno).nombre}. Acabado: ${por(ACABADOS, d.acabado).nombre}.`;
-export const fotoEncargo = (d: Diseno) => (d.acabado === "ganache" ? FOTOS.chocolate : d.acabado === "flores" ? FOTOS.flores : FOTOS.portada);
+export const fotoEncargo = (d: Diseno) => FOTOS_ACABADO[d.acabado];
 
 function encargo(folio: number, cliente: string, tel: string, dias: number, hora: string, etapa: number, cambios: Partial<Diseno>): Pedido {
   const diseno: Diseno = { ...DISENO_INICIAL, ...cambios, fecha: masDias(dias), hora };
@@ -252,3 +258,10 @@ export function useMaison() {
 }
 
 export type Maison = ReturnType<typeof useMaison>;
+
+export function conEntrega(d: Diseno, maison: Maison): Diseno {
+  const minimo = por(TAMANOS, d.tamano).dias;
+  const vigente = d.fecha >= masDias(minimo) && maison.ocupacion(d.fecha).disponible;
+  const fecha = vigente ? d.fecha : (Array.from({ length: 60 }, (_, i) => masDias(i + minimo)).find((f) => maison.ocupacion(f).disponible) ?? "");
+  return { ...d, fecha, hora: d.hora || HORAS[0] };
+}
