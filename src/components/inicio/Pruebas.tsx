@@ -1,52 +1,104 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { LayoutDashboard, UserRound } from "lucide-react";
 import { RUBROS, type RubroId } from "./rubros";
 import { Encabezado } from "./piezas";
+import { RESORTE, SUAVE } from "./movimiento";
 
-const TOTAL = RUBROS.reduce((suma, { demos }) => suma + demos.length, 0);
+const DEMOS = RUBROS.flatMap(({ id, nombre, demos }) => demos.map((demo) => ({ ...demo, rubroId: id, rubro: nombre })));
+
+type Filtro = RubroId | "todos";
+
+const FILTROS: { id: Filtro; nombre: string; cuenta: number }[] = [
+  { id: "todos", nombre: "Todos", cuenta: DEMOS.length },
+  ...RUBROS.map(({ id, nombre, demos }) => ({ id, nombre, cuenta: demos.length })),
+];
+
+const REACOMODO = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
+
+function AlturaFluida({ children }: { children: ReactNode }) {
+  const contenido = useRef<HTMLDivElement>(null);
+  const [altura, setAltura] = useState<number | "auto">("auto");
+
+  useEffect(() => {
+    const nodo = contenido.current;
+    if (!nodo) return;
+    const observador = new ResizeObserver(() => setAltura(nodo.offsetHeight));
+    observador.observe(nodo);
+    return () => observador.disconnect();
+  }, []);
+
+  return (
+    <motion.div className="-mx-2 mt-4 overflow-hidden" initial={false} animate={{ height: altura }} transition={{ duration: 0.45, ease: SUAVE }}>
+      <div ref={contenido} className="p-2">
+        {children}
+      </div>
+    </motion.div>
+  );
+}
 
 export function Pruebas() {
-  const [activo, setActivo] = useState<RubroId>("clinicas");
-  const rubro = RUBROS.find(({ id }) => id === activo) ?? RUBROS[0];
+  const [activo, setActivo] = useState<Filtro>("todos");
+  const visibles = activo === "todos" ? DEMOS : DEMOS.filter(({ rubroId }) => rubroId === activo);
 
   return (
     <section id="pruebas" className="border-b border-slate-200" aria-labelledby="pruebas-titulo">
       <div className="jz-ancho py-16 sm:py-24">
-        <Encabezado id="pruebas-titulo" antetitulo={`${TOTAL} demos por rubro`} titulo="Pruébelo como su cliente y como dueño">
-          Elija su tipo de negocio. En cada demo puede pedir o agendar desde la vista del cliente y ver cómo le llega en el panel del dueño.
+        <Encabezado id="pruebas-titulo" antetitulo={`${DEMOS.length} demos por rubro`} titulo="Pruébelo como su cliente y como dueño">
+          Vea todas o filtre por su tipo de negocio. En cada demo puede pedir o agendar desde la vista del cliente y ver cómo le llega en el panel del dueño.
         </Encabezado>
 
         <div role="group" aria-label="Rubro de negocio" className="mt-8 flex flex-wrap gap-2">
-          {RUBROS.map(({ id, nombre, demos }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={id === activo}
-              onClick={() => setActivo(id)}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[0.88rem] font-bold transition-colors ${id === activo ? "border-[#09090B] bg-[#09090B] text-white" : "border-slate-200 bg-white text-slate-600 hover:border-[#09090B] hover:text-[#09090B]"}`}
-            >
-              {nombre}
-              <span className={`text-[0.76rem] tabular-nums ${id === activo ? "text-slate-300" : "text-slate-400"}`}>{demos.length}</span>
-            </button>
-          ))}
+          {FILTROS.map(({ id, nombre, cuenta }) => {
+            const elegido = id === activo;
+            return (
+              <motion.button
+                key={id}
+                type="button"
+                aria-pressed={elegido}
+                onClick={() => setActivo(id)}
+                whileTap={{ scale: 0.96 }}
+                className={`relative inline-flex min-h-11 items-center rounded-full border px-4 text-[0.88rem] font-bold transition-colors duration-300 ${elegido ? "border-transparent text-white" : "border-slate-200 text-slate-600 hover:border-[#09090B] hover:text-[#09090B]"}`}
+              >
+                {elegido && <motion.span layoutId="filtro-rubro" aria-hidden className="absolute -inset-px rounded-full bg-[#09090B]" transition={RESORTE} />}
+                <span className="relative inline-flex items-center gap-2">
+                  {nombre}
+                  <span className={`text-[0.76rem] tabular-nums ${elegido ? "text-slate-300" : "text-slate-400"}`}>{cuenta}</span>
+                </span>
+              </motion.button>
+            );
+          })}
         </div>
 
-        <ul className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {rubro.demos.map(({ nombre, href, panel, resuelve }) => (
-            <li key={href} className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-              <h3 className="text-[1.15rem] font-extrabold text-[#09090B]">{nombre}</h3>
-              <p className="mt-2 flex-1 text-[0.94rem] font-medium tabular-nums text-slate-600">{resuelve}</p>
-              <div className="mt-5 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
-                <a href={href} aria-label={`${nombre}: vista del cliente`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-[0.84rem] font-bold text-[#09090B] transition-colors hover:border-[#09090B]">
-                  <UserRound size={16} aria-hidden /> Vista del cliente
-                </a>
-                <a href={`${href}${panel}`} aria-label={`${nombre}: panel del dueño`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#09090B] px-3 text-[0.84rem] font-bold text-white transition-colors hover:bg-[#1D4ED8]">
-                  <LayoutDashboard size={16} aria-hidden /> Panel del dueño
-                </a>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <AlturaFluida>
+          <ul className="relative grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {visibles.map(({ nombre, href, panel, resuelve, rubro }) => (
+                <motion.li
+                  key={href}
+                  layout="position"
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.18, ease: SUAVE } }}
+                  transition={{ layout: REACOMODO, duration: 0.35, ease: SUAVE }}
+                  className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-[border-color,box-shadow,translate] duration-300 ease-out hover:border-slate-300 hover:shadow-[0_14px_32px_-18px_rgba(9,9,11,0.28)] motion-safe:hover:-translate-y-0.5 sm:p-6"
+                >
+                  <p className="text-[0.72rem] font-bold uppercase tracking-[0.12em] text-slate-500">{rubro}</p>
+                  <h3 className="mt-2 text-[1.15rem] font-extrabold text-[#09090B]">{nombre}</h3>
+                  <p className="mt-2 flex-1 text-[0.94rem] font-medium tabular-nums text-slate-600">{resuelve}</p>
+                  <div className="mt-5 grid grid-cols-2 gap-2">
+                    <a href={href} aria-label={`${nombre}: vista del cliente`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-2 text-center text-[0.8rem] min-[420px]:px-3 min-[420px]:text-[0.84rem] font-bold text-[#09090B] transition-colors duration-200 hover:border-[#09090B]">
+                      <UserRound size={16} aria-hidden className="hidden shrink-0 min-[420px]:block" /> Vista del cliente
+                    </a>
+                    <a href={`${href}${panel}`} aria-label={`${nombre}: panel del dueño`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#09090B] px-2 text-center text-[0.8rem] min-[420px]:px-3 min-[420px]:text-[0.84rem] font-bold text-white transition-colors duration-200 hover:bg-[#1D4ED8]">
+                      <LayoutDashboard size={16} aria-hidden className="hidden shrink-0 min-[420px]:block" /> Panel del dueño
+                    </a>
+                  </div>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+        </AlturaFluida>
       </div>
     </section>
   );
