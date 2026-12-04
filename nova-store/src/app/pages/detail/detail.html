@@ -1,0 +1,51 @@
+<div class="page">
+  <a class="back" routerLink="/" (click)="goBack($event)">Volver al catálogo</a>
+
+  @if (product.isLoading()) {
+    <div class="layout">
+      <div class="stage shimmer"></div>
+      <div class="placeholder shimmer"></div>
+    </div>
+  } @else if (product.hasValue()) {
+    @let item = product.value();
+    <article class="layout">
+      <div>
+        <div class="stage"><img [src]="selectedImage()" [alt]="item.title"></div>
+        @if (item.images.length > 1) {
+          <div class="thumbs">
+            @for (image of item.images; track image) {
+              <button type="button" [class.active]="image === selectedImage()" [attr.aria-label]="'Ver imagen ' + ($index + 1)" [attr.aria-pressed]="image === selectedImage()" (click)="selectedImage.set(image)">
+                <img [src]="image" alt="">
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="summary">
+        <p class="tag">{{ item.brand ?? item.category.replaceAll('-', ' ') }}</p>
+        <h1>{{ item.title }}</h1>
+        <p class="rating"><span>★</span> {{ item.rating | number:'1.1-1' }} de 5</p>
+        <div class="pricing">
+          <strong>{{ item.price | currency:'USD' }}</strong>
+          @if (item.discountPercentage >= 1) {
+            <s>{{ originalPrice() | currency:'USD' }}</s>
+            <span>-{{ item.discountPercentage | number:'1.0-0' }}%</span>
+          }
+        </div>
+        <p lang="en">{{ item.description }}</p>
+        <dl>
+          <div><dt>Disponibles</dt><dd>{{ item.stock }} unidades</dd></div>
+          @if (item.shippingInformation) { <div><dt>Envío</dt><dd lang="en">{{ item.shippingInformation }}</dd></div> }
+          @if (item.warrantyInformation) { <div><dt>Garantía</dt><dd lang="en">{{ item.warrantyInformation }}</dd></div> }
+          @if (item.returnPolicy) { <div><dt>Devoluciones</dt><dd lang="en">{{ item.returnPolicy }}</dd></div> }
+        </dl>
+      </div>
+    </article>
+  } @else {
+    <div class="state">
+      <h1>No encontramos este producto</h1>
+      <button class="button" type="button" (click)="product.reload()">Reintentar</button>
+    </div>
+  }
+</div>

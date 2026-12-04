@@ -1,0 +1,27 @@
+.page { padding: 28px var(--gutter) 72px; }
+.back { display: inline-block; margin-bottom: 22px; padding: 8px 18px; border-radius: 999px; background: var(--white); color: var(--primary); font-weight: 700; text-decoration: none; }
+.back:hover { background: var(--primary); color: var(--white); }
+.layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: start; }
+.stage { aspect-ratio: 1; border-radius: 28px; background: var(--white); padding: 32px; }
+.stage img { width: 100%; height: 100%; object-fit: contain; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.thumbs button { width: 76px; height: 76px; padding: 6px; border: 2px solid transparent; border-radius: 16px; background: var(--white); cursor: pointer; }
+.thumbs button.active { border-color: var(--secondary); }
+.thumbs img { width: 100%; height: 100%; object-fit: contain; }
+.summary { display: grid; gap: 18px; }
+.tag { justify-self: start; padding: 4px 14px; border-radius: 999px; background: var(--primary); color: var(--white); font-size: .8rem; font-weight: 700; text-transform: capitalize; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.7rem); color: var(--primary); }
+.rating span { color: var(--accent); font-size: 1.15rem; }
+.pricing { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; }
+.pricing strong { font: 700 2.3rem var(--display); color: var(--primary); font-variant-numeric: tabular-nums; }
+.pricing s { opacity: .6; font-variant-numeric: tabular-nums; }
+.pricing span { background: var(--accent); border-radius: 8px; padding: 2px 10px; font-weight: 700; }
+dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 8px 0 0; }
+dl div { background: var(--white); border-radius: 16px; padding: 14px 16px; }
+dt { font-size: .8rem; font-weight: 700; color: var(--primary); }
+dd { margin: 4px 0 0; font-size: .9rem; }
+.placeholder { min-height: 360px; border-radius: 28px; }
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .stage { padding: 20px; }
+}

@@ -1,0 +1,25 @@
+:root {
+  --primary: #174B5B;
+  --secondary: #329D9C;
+  --accent: #E8A23D;
+  --background: #F4F6F8;
+  --text: #263238;
+  --white: #FFFFFF;
+  --display: 'Sora', system-ui, sans-serif;
+  --gutter: max(20px, calc((100vw - 1200px) / 2));
+  --shadow: 0 18px 40px -22px rgb(23 75 91 / .45);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--text); font-family: 'Manrope', system-ui, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, p { margin: 0; }
+h1, h2 { font-family: var(--display); line-height: 1.15; }
+img { display: block; max-width: 100%; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.button { display: inline-block; border: 0; border-radius: 999px; padding: 12px 24px; background: var(--accent); color: var(--text); font-weight: 700; cursor: pointer; text-decoration: none; }
+.state { text-align: center; padding: 64px 20px; display: grid; justify-items: center; gap: 14px; }
+.shimmer { background: linear-gradient(100deg, #e6ebee 30%, #f8fafb 50%, #e6ebee 70%) 0 0 / 300% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -300% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
