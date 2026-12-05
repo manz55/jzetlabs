@@ -1,6 +1,6 @@
 :host { display: flex; flex-direction: column; min-height: 100dvh; }
 main { flex: 1; }
 .topbar { background: var(--white); padding: 14px var(--gutter); }
-.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--primary); text-decoration: none; font: 700 1.2rem var(--display); }
-.brand b { color: var(--secondary); font-weight: 600; }
+.brand { display: inline-flex; align-items: center; }
+.brand img { height: 44px; width: auto; }
 .footer { background: var(--primary); color: var(--white); padding: 28px var(--gutter); text-align: center; font-size: .875rem; }

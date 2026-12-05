@@ -1,13 +1,26 @@
 <section class="hero">
   <h1>Todo lo que buscas, en un solo catálogo</h1>
-  <p>Busca por nombre y revisa precio y detalle de cada producto.</p>
+  <p>Busca por nombre, filtra por sección y revisa el detalle de cada producto.</p>
   <label class="search">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-    <input type="search" placeholder="Buscar por nombre" aria-label="Buscar productos por nombre" [value]="query()" (input)="search($any($event.target).value)">
+    <svg lucideSearch [size]="20" [strokeWidth]="1.75" aria-hidden="true"></svg>
+    <input #box type="search" placeholder="Buscar por nombre" aria-label="Buscar productos por nombre" [value]="query()" (input)="search(box.value)">
   </label>
 </section>
 
-<section class="results" aria-live="polite">
+<div class="toolbar">
+  <nav class="pills" aria-label="Secciones">
+    <button type="button" [class.active]="!activeSection()" [attr.aria-pressed]="!activeSection()" (click)="selectSection(null)">
+      Todo <span>{{ searched().length }}</span>
+    </button>
+    @for (section of sections; track section.id) {
+      <button type="button" [class.active]="activeSection()?.id === section.id" [attr.aria-pressed]="activeSection()?.id === section.id" [disabled]="!sectionCounts().get(section.id)" (click)="selectSection(section.id)">
+        {{ section.label }} <span>{{ sectionCounts().get(section.id) }}</span>
+      </button>
+    }
+  </nav>
+</div>
+
+<section #results class="results" aria-live="polite">
   @if (catalog.isLoading()) {
     <div class="grid">
       @for (item of skeletons; track $index) {
@@ -23,11 +36,12 @@
   } @else if (products().length) {
     <p class="count">{{ products().length }} {{ products().length === 1 ? 'producto' : 'productos' }}</p>
     <div class="grid">
-      @for (product of products(); track product.id) {
+      @for (product of visible(); track product.id) {
         <a class="card" [routerLink]="['/producto', product.id]" [style.animation-delay.ms]="($index % 8) * 50">
           <div class="media">
             @if (product.discountPercentage >= 5) { <span class="badge">-{{ product.discountPercentage | number:'1.0-0' }}%</span> }
-            <img [src]="product.thumbnail" [alt]="product.title" loading="lazy" width="300" height="300"></div>
+            <img [src]="product.thumbnail" [alt]="product.title" loading="lazy" width="300" height="300">
+          </div>
           <div class="info">
             <span class="category">{{ product.category.replaceAll('-', ' ') }}</span>
             <h2>{{ product.title }}</h2>
@@ -36,11 +50,18 @@
         </a>
       }
     </div>
+    @if (pageCount() > 1) {
+      <nav class="pager" aria-label="Paginación">
+        <button type="button" [disabled]="page() === 1" (click)="goToPage(page() - 1)">Anterior</button>
+        <span>Página {{ page() }} de {{ pageCount() }}</span>
+        <button type="button" [disabled]="page() === pageCount()" (click)="goToPage(page() + 1)">Siguiente</button>
+      </nav>
+    }
   } @else {
     <div class="state">
-      <h2>Sin resultados para “{{ query() }}”</h2>
-      <p>Prueba con otro nombre. Los nombres de los productos están en inglés.</p>
-      <button class="button" type="button" (click)="search('')">Ver todo el catálogo</button>
+      <h2>Sin resultados{{ query() ? ' para “' + query() + '”' : '' }}</h2>
+      <p>Prueba con otro nombre o sección. Los nombres de los productos están en inglés.</p>
+      <button class="button" type="button" (click)="search(''); selectSection(null)">Ver todo el catálogo</button>
     </div>
   }
 </section>

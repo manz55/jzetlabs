@@ -20,7 +20,7 @@ La salida queda en `dist/nova-store/browser`.
 ## Decisiones de diseño
 
 - Paleta aplicada por rol: petróleo para marca y precios, turquesa para categorías, ámbar solo en acciones y descuentos.
-- Búsqueda protagonista e instantánea sobre el catálogo completo, conservada en la URL al volver del detalle.
-- Cuadrícula adaptable (dos columnas en móvil) con imágenes sobre fondo neutro, categoría, nombre y precio con cifras tabulares.
-- Detalle con galería, precio con descuento y datos agrupados; estados de carga, error y sin resultados.
-- Titulares en un solo tono, sin degradados ni flechas decorativas, y foco visible con teclado.
+- Catálogo dividido en seis secciones con contador y paginación de 12 productos, sin scroll infinito; búsqueda, sección y página viven en la URL.
+- Consulta de existencias en un panel de chat: responde por producto o categoría en español, con unidades disponibles y enlace al detalle.
+- Tarjetas con categoría, nombre y precio en cifras tabulares; detalle con galería, descuento y datos agrupados.
+- Titulares en un solo tono, íconos Lucide, logo oficial y foco visible con teclado.

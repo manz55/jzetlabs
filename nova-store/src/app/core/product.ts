@@ -8,6 +8,7 @@ export interface Product {
   rating: number;
   stock: number;
   brand?: string;
+  tags?: string[];
   thumbnail: string;
   images: string[];
   warrantyInformation?: string;

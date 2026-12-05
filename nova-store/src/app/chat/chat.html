@@ -1,0 +1,53 @@
+@if (open()) {
+  <section class="panel" role="dialog" aria-label="Consulta de existencias">
+    <header>
+      <div>
+        <h2>Consulta de existencias</h2>
+        <p>Respuesta inmediata sobre el catálogo</p>
+      </div>
+      <button type="button" class="close" aria-label="Cerrar consulta" (click)="open.set(false)">
+        <svg lucideX [size]="20" [strokeWidth]="1.75" aria-hidden="true"></svg>
+      </button>
+    </header>
+
+    <div #log class="log" aria-live="polite">
+      @for (message of messages(); track $index) {
+        <div class="message" [class.user]="message.from === 'user'">
+          <p>{{ message.text }}</p>
+          @if (message.products.length) {
+            <ul>
+              @for (product of message.products; track product.id) {
+                <li>
+                  <a [routerLink]="['/producto', product.id]" (click)="open.set(false)">
+                    <img [src]="product.thumbnail" alt="" width="40" height="40">
+                    <span class="name">{{ product.title }}</span>
+                    <span class="stock" [class.low]="product.stock <= 10">{{ stockLabel(product.stock) }}</span>
+                    <span class="price">{{ product.price | currency:'USD' }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="suggestions">
+      @for (suggestion of suggestions; track suggestion) {
+        <button type="button" (click)="ask(suggestion)">{{ suggestion }}</button>
+      }
+    </div>
+
+    <form (submit)="$event.preventDefault(); submit(field)">
+      <input #field type="text" placeholder="Ej. laptops, perfume, reloj" aria-label="Producto o categoría" autocomplete="off">
+      <button type="submit" aria-label="Consultar">
+        <svg lucideSend [size]="18" [strokeWidth]="1.75" aria-hidden="true"></svg>
+      </button>
+    </form>
+  </section>
+}
+
+<button type="button" class="launcher" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+  <svg lucideMessageCircle [size]="20" [strokeWidth]="1.75" aria-hidden="true"></svg>
+  <span>Existencias</span>
+</button>
