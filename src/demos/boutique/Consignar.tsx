@@ -12,7 +12,7 @@ export function FormularioConsignacion({ b, enTienda, alGuardar }: { b: Controle
   const [categoria, setCategoria] = useState<Categoria>("Carteras");
   const [talla, setTalla] = useState("Única");
   const [condicion, setCondicion] = useState<(typeof CONDICIONES)[number]>("Como nueva");
-  const [precio, setPrecio] = useState("");
+  const [precio, setPrecio] = useState("2200");
   const [banco, setBanco] = useState<string>(BANCOS[0]);
   const valor = Number(precio) || 0;
 
