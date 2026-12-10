@@ -1,13 +1,37 @@
 import { useState, type FormEvent } from "react";
+import { Upload } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { Campo, Pildoras } from "./Comunes";
 import { FormularioConsignacion } from "./Consignar";
-import { CATEGORIAS, METODOS, TALLAS, anticipoDe, q, type Categoria, type Metodo } from "./datos";
+import { CATEGORIAS, FOTOS_MUESTRA, FOTO_POR_CATEGORIA, METODOS, TALLAS, anticipoDe, q, type Categoria, type Metodo } from "./datos";
 import { existencias, type Controles } from "./estado";
 
 export type ModalAdmin = "pieza" | "apartado" | "consignacion";
 
-const TITULOS: Record<ModalAdmin, string> = { pieza: "Registrar pieza única", apartado: "Nuevo apartado en tienda", consignacion: "Ingresar prenda en consignación" };
+const TITULOS: Record<ModalAdmin, string> = { pieza: "Subir prenda", apartado: "Nuevo apartado", consignacion: "Recibir prenda de clienta" };
+
+const LADO_MAXIMO = 900;
+
+function reducirImagen(archivo: File): Promise<string> {
+  return new Promise((resolver, rechazar) => {
+    const lector = new FileReader();
+    lector.onerror = () => rechazar(lector.error);
+    lector.onload = () => {
+      const imagen = new Image();
+      imagen.onerror = () => rechazar(new Error("Imagen no válida"));
+      imagen.onload = () => {
+        const escala = Math.min(1, LADO_MAXIMO / Math.max(imagen.width, imagen.height));
+        const lienzo = document.createElement("canvas");
+        lienzo.width = Math.round(imagen.width * escala);
+        lienzo.height = Math.round(imagen.height * escala);
+        lienzo.getContext("2d")!.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+        resolver(lienzo.toDataURL("image/jpeg", 0.82));
+      };
+      imagen.src = String(lector.result);
+    };
+    lector.readAsDataURL(archivo);
+  });
+}
 
 function NuevaPieza({ b, alGuardar }: { b: Controles; alGuardar: () => void }) {
   const [nombre, setNombre] = useState("");
@@ -16,9 +40,22 @@ function NuevaPieza({ b, alGuardar }: { b: Controles; alGuardar: () => void }) {
   const [composicion, setComposicion] = useState("");
   const [precio, setPrecio] = useState("");
   const [unidades, setUnidades] = useState("1");
+  const [subida, setSubida] = useState<string | null>(null);
+  const [muestra, setMuestra] = useState<string | null>(null);
+  const [errorFoto, setErrorFoto] = useState(false);
+  const foto = subida ?? muestra ?? FOTO_POR_CATEGORIA[categoria];
+  const elegirArchivo = async (archivo?: File) => {
+    if (!archivo) return;
+    setErrorFoto(false);
+    try {
+      setSubida(await reducirImagen(archivo));
+    } catch {
+      setErrorFoto(true);
+    }
+  };
   const enviar = (e: FormEvent) => {
     e.preventDefault();
-    b.registrarPieza({ nombre: nombre.trim(), categoria, talla, composicion: composicion.trim(), precio: Number(precio), unidades: Number(unidades) });
+    b.registrarPieza({ nombre: nombre.trim(), categoria, talla, composicion: composicion.trim(), precio: Number(precio), unidades: Number(unidades), foto });
     alGuardar();
   };
   return (
@@ -27,6 +64,26 @@ function NuevaPieza({ b, alGuardar }: { b: Controles; alGuardar: () => void }) {
       <div className="grid gap-2">
         <p className="ms-rotulo">Categoría</p>
         <Pildoras nombre="Categoría" opciones={CATEGORIAS} actual={categoria} alElegir={setCategoria} />
+      </div>
+      <div className="grid gap-3">
+        <p className="ms-rotulo">Foto de la prenda</p>
+        <div className="flex items-start gap-4">
+          <img src={foto} alt="Vista previa de la prenda" className="h-32 w-24 shrink-0 rounded-xl object-cover" />
+          <div className="grid min-w-0 gap-3">
+            <label className="ms-boton ms-boton-chico ms-boton-linea w-fit cursor-pointer">
+              <Upload size={15} strokeWidth={1.5} aria-hidden /> Subir desde la computadora
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => elegirArchivo(e.target.files?.[0])} />
+            </label>
+            {errorFoto && <p className="text-xs">No se pudo leer esa imagen. Prueba con otra.</p>}
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Fotos de muestra">
+              {FOTOS_MUESTRA.map((f) => (
+                <button key={f.nombre} type="button" title={f.nombre} aria-label={f.nombre} aria-pressed={!subida && muestra === f.foto} onClick={() => { setSubida(null); setMuestra(f.foto); }} className="overflow-hidden rounded-lg border-2 border-transparent aria-pressed:border-[var(--tinta)]">
+                  <img src={f.foto} alt="" className="h-14 w-11 object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
       <Campo rotulo="Composición"><input required value={composicion} onChange={(e) => setComposicion(e.target.value)} placeholder="100% lino" /></Campo>
       <div className="grid gap-4 sm:grid-cols-3">

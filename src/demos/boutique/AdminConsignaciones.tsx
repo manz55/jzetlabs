@@ -34,7 +34,7 @@ export default function AdminConsignaciones({ b }: { b: Controles }) {
     <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
       <section className="min-w-0 xl:col-span-8">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="ms-h3">Liquidación a consignadoras</h2>
+          <h2 className="ms-h3">Pagos a clientas</h2>
           <p className="text-sm font-bold">Pendiente de transferir {q(pendiente)}</p>
         </div>
         <Pildoras nombre="Filtro de consignaciones" opciones={FILTROS} actual={filtro} alElegir={setFiltro} rotulo={(f) => `${f} (${b.consignaciones.filter((c) => c.estado === ESTADO_DE[f]).length})`} />

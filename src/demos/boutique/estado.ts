@@ -146,7 +146,7 @@ function semillas(): Boutique {
   };
 }
 
-const LLAVE = "jzet-maison-soler";
+const LLAVE = "jzet-maison-soler-2";
 
 function leer(): Boutique {
   try {
@@ -194,7 +194,7 @@ function usarSaldo(lista: Consignacion[], monto: number): Consignacion[] {
 export type NuevoApartado = Pick<Apartado, "piezaCodigo" | "clienta" | "whatsapp" | "metodo" | "canal" | "anticipo">;
 export type NuevaCita = Pick<Cita, "clienta" | "whatsapp" | "sede" | "fecha" | "hora" | "piezas" | "nota">;
 export type NuevaConsignacion = Pick<Consignacion, "clienta" | "whatsapp" | "prenda" | "categoria" | "talla" | "condicion" | "precio" | "banco">;
-export type NuevaPieza = Pick<Pieza, "nombre" | "categoria" | "talla" | "composicion" | "precio" | "unidades">;
+export type NuevaPieza = Pick<Pieza, "nombre" | "categoria" | "talla" | "composicion" | "precio" | "unidades" | "foto">;
 
 const esClienta = (whatsapp: string) => whatsapp.replace(/\D/g, "") === CLIENTA.whatsapp.replace(/\D/g, "");
 
@@ -287,7 +287,7 @@ export function useBoutique() {
     rechazarConsignacion: (codigo: string) => setB((x) => ({ ...x, consignaciones: x.consignaciones.map((c) => (c.codigo === codigo ? { ...c, estado: "No aceptada" } : c)) })),
     transferir: (codigo: string) => setB((x) => ({ ...x, consignaciones: x.consignaciones.map((c) => (c.codigo === codigo && c.estado === "Vendida" ? { ...c, estado: "Pago transferido", pagada: hoyIso() } : c)) })),
     registrarPieza(n: NuevaPieza) {
-      setB((x) => ({ ...x, piezas: [{ ...n, codigo: siguientePieza(x.piezas), foto: FOTO_POR_CATEGORIA[n.categoria], nota: "Recién llegada a vitrina.", origen: "Propia", vendidas: 0 }, ...x.piezas] }));
+      setB((x) => ({ ...x, piezas: [{ ...n, codigo: siguientePieza(x.piezas), nota: "Recién llegada a vitrina.", origen: "Propia", vendidas: 0 }, ...x.piezas] }));
     },
     venderEnTienda: (piezaCodigo: string) =>
       setB((x) => {
@@ -300,7 +300,8 @@ export function useBoutique() {
           ventas: [{ id: `t-${Date.now()}`, momento: Date.now(), concepto: `${p.nombre}, venta en tienda`, monto: p.precio }, ...x.ventas],
         };
       }),
-    reponer: (piezaCodigo: string) => setB((x) => ({ ...x, piezas: x.piezas.map((p) => (p.codigo === piezaCodigo && p.origen === "Propia" ? { ...p, unidades: p.unidades + 1 } : p)) })),
+    reponer: (piezaCodigo: string) => setB((x) => ({ ...x, piezas: x.piezas.map((p) => (p.codigo === piezaCodigo ? { ...p, unidades: p.unidades + 1 } : p)) })),
+    alternarPublicada: (piezaCodigo: string) => setB((x) => ({ ...x, piezas: x.piezas.map((p) => (p.codigo === piezaCodigo ? { ...p, oculta: !p.oculta } : p)) })),
     guardarMedidas: (medidas: Medidas) => setB((x) => ({ ...x, medidas })),
     restablecer: () => setB(semillas()),
   };

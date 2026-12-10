@@ -8,9 +8,9 @@ import { q } from "./datos";
 import type { Controles } from "./estado";
 
 const MODULOS = [
-  { id: "apartados", nombre: "Apartados y Showroom" },
-  { id: "inventario", nombre: "Inventario y Piezas Únicas" },
-  { id: "consignaciones", nombre: "Liquidación de Consignaciones" },
+  { id: "apartados", nombre: "Apartados y Citas" },
+  { id: "inventario", nombre: "Catálogo y Stock" },
+  { id: "consignaciones", nombre: "Pagos a clientas" },
 ] as const;
 
 type Modulo = (typeof MODULOS)[number]["id"];
@@ -27,10 +27,10 @@ export default function Admin({ b }: { b: Controles }) {
   };
 
   const atajos = [
-    { texto: "Registrar pieza única", Icono: PackagePlus, mas: true, alTocar: () => setModal("pieza") },
-    { texto: "Nuevo apartado en tienda", Icono: ShoppingBag, mas: true, alTocar: () => setModal("apartado") },
-    { texto: "Ingresar prenda en consignación", Icono: Tag, mas: true, alTocar: () => setModal("consignacion") },
-    { texto: `Ver apartados por vencer (${resumen.porVencer})`, Icono: BellRing, mas: false, alTocar: () => { setFiltro("Por vencer"); abrir("apartados"); } },
+    { texto: "Subir prenda", Icono: PackagePlus, mas: true, alTocar: () => setModal("pieza") },
+    { texto: "Nuevo apartado", Icono: ShoppingBag, mas: true, alTocar: () => setModal("apartado") },
+    { texto: "Recibir prenda de clienta", Icono: Tag, mas: true, alTocar: () => setModal("consignacion") },
+    { texto: `Apartados por vencer (${resumen.porVencer})`, Icono: BellRing, mas: false, alTocar: () => { setFiltro("Por vencer"); abrir("apartados"); } },
   ];
 
   return (
@@ -47,10 +47,10 @@ export default function Admin({ b }: { b: Controles }) {
 
       <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          ["Ventas liquidadas del día", q(resumen.ventasHoy), "Cobrado completo"],
-          ["Apartados activos por cobrar", q(resumen.porCobrar), resumen.activos === 1 ? "1 pieza reservada" : `${resumen.activos} piezas reservadas`],
-          ["Piezas en consignación en piso", resumen.enPiso, "En vitrina"],
-          ["Citas de showroom hoy", resumen.citasHoy, "Ambas sedes"],
+          ["Vendido hoy", q(resumen.ventasHoy), "Cobrado completo"],
+          ["Por cobrar de apartados", q(resumen.porCobrar), resumen.activos === 1 ? "1 pieza reservada" : `${resumen.activos} piezas reservadas`],
+          ["Prendas de clientas", resumen.enPiso, "En vitrina"],
+          ["Citas de hoy", resumen.citasHoy, "Ambas sedes"],
         ].map(([nombre, valor, nota]) => (
           <div key={nombre} className="ms-tarjeta p-5">
             <dt className="text-sm font-semibold">{nombre}</dt>

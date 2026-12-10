@@ -178,7 +178,7 @@ export function MisMedidas({ b, alAbrir }: { b: Controles; alAbrir: (d: Dialogo)
   const m = b.medidas;
   const guardar = (cambio: Partial<Medidas>) => b.guardarMedidas({ ...m, ...cambio });
   const deSuTalla = b.piezas.filter((p) => {
-    if (existencias(b, p).estado !== "Disponible") return false;
+    if (p.oculta || existencias(b, p).estado !== "Disponible") return false;
     if (p.categoria === "Vestidos") return p.talla === m.vestido;
     if (p.categoria === "Calzado") return p.talla === m.calzado;
     if (p.categoria === "Sastrería") return p.talla === m.blusa;

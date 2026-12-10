@@ -104,7 +104,7 @@ function FormularioCita({ inicial, b, alCerrar, alVerPerfil }: { inicial: string
       <div className="grid gap-2">
         <p className="ms-rotulo">Piezas para probarse ({elegidas.length})</p>
         <div className="ms-selector">
-          {b.piezas.filter((p) => existencias(b, p).estado === "Disponible").map((p) => (
+          {b.piezas.filter((p) => !p.oculta && existencias(b, p).estado === "Disponible").map((p) => (
             <button key={p.codigo} type="button" aria-pressed={elegidas.includes(p.codigo)} onClick={() => alternar(p.codigo)}>
               <img src={p.foto} alt="" style={{ objectPosition: p.encuadre }} />
               <span>{p.nombre}</span>

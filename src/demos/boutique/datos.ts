@@ -28,6 +28,7 @@ export type Pieza = {
   origen: Origen;
   unidades: number;
   vendidas: number;
+  oculta?: boolean;
 };
 
 export const FOTO_POR_CATEGORIA: Record<Categoria, string> = {
@@ -37,6 +38,17 @@ export const FOTO_POR_CATEGORIA: Record<Categoria, string> = {
   "Joyería": perlas,
   "Sastrería": retrato,
 };
+
+export const FOTOS_MUESTRA = [
+  { nombre: "Vestido negro", foto: vestidoNegro },
+  { nombre: "Vestido marfil", foto: vestidoMarfil },
+  { nombre: "Vestido rosa", foto: vestidoRosa },
+  { nombre: "Cartera coñac", foto: bolsoCognac },
+  { nombre: "Bolso verde", foto: bolsoVerde },
+  { nombre: "Cartera rosa", foto: bolsoRosa },
+  { nombre: "Zapatos crema", foto: zapatos },
+  { nombre: "Collar de perlas", foto: perlas },
+];
 
 const base = { unidades: 1, vendidas: 0, origen: "Propia" as Origen };
 

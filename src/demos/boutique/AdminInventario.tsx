@@ -18,10 +18,10 @@ export default function AdminInventario({ b }: { b: Controles }) {
   return (
     <section className="ms-tarjeta grid min-w-0 gap-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="ms-h3">Piezas registradas</h2>
+        <h2 className="ms-h3">Prendas del catálogo</h2>
         <label className="ms-buscador">
           <Search size={16} strokeWidth={1.5} aria-hidden />
-          <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Código o nombre" aria-label="Buscar pieza" />
+          <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Código o nombre" aria-label="Buscar prenda" />
         </label>
       </div>
       <div className="flex flex-wrap gap-x-6 gap-y-3">
@@ -31,22 +31,32 @@ export default function AdminInventario({ b }: { b: Controles }) {
       <div className="ms-tabla-caja">
         <table className="ms-tabla">
           <thead>
-            <tr><th>Código</th><th>Pieza</th><th>Talla</th><th>Origen</th><th>Precio</th><th>Estado</th><th>Unidades</th><th>Controles</th></tr>
+            <tr><th>Foto</th><th>Código</th><th>Prenda</th><th>Talla</th><th>Origen</th><th>Precio</th><th>Estado</th><th>Unidades</th><th>Acciones</th></tr>
           </thead>
           <tbody>
             {filas.map(({ p, estado: actual, disponibles, apartadas }) => (
-              <tr key={p.codigo}>
+              <tr key={p.codigo} className={p.oculta ? "opacity-60" : undefined}>
+                <td><img src={p.foto} alt={p.nombre} className="h-14 w-11 rounded-lg object-cover" style={{ objectPosition: p.encuadre }} /></td>
                 <td className="whitespace-nowrap font-bold">{p.codigo}</td>
                 <td className="min-w-52">{p.nombre}</td>
                 <td>{p.talla}</td>
                 <td>{p.origen}</td>
                 <td className="whitespace-nowrap">{q(p.precio)}</td>
-                <td><Sello tono={actual === "Disponible" ? "bien" : actual === "Apartada" ? "aviso" : "neutro"}>{actual}</Sello></td>
-                <td className="whitespace-nowrap text-xs">Libres {disponibles}, apartadas {apartadas}, vendidas {p.vendidas}</td>
                 <td>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-1">
+                    <Sello tono={actual === "Disponible" ? "bien" : actual === "Apartada" ? "aviso" : "neutro"}>{actual}</Sello>
+                    {p.oculta && <Sello tono="alerta">Oculta</Sello>}
+                  </div>
+                </td>
+                <td className="whitespace-nowrap text-xs tabular-nums">
+                  <b className="block text-sm">Disponibles: {disponibles}</b>
+                  Apartadas: {apartadas}<br />Vendidas: {p.vendidas}
+                </td>
+                <td>
+                  <div className="flex flex-wrap gap-2">
                     <button type="button" className="ms-boton ms-boton-chico" disabled={!disponibles} onClick={() => b.venderEnTienda(p.codigo)}>Vender</button>
-                    {p.origen === "Propia" && <button type="button" className="ms-boton ms-boton-chico ms-boton-linea" onClick={() => b.reponer(p.codigo)}>Sumar unidad</button>}
+                    <button type="button" className="ms-boton ms-boton-chico ms-boton-linea" onClick={() => b.reponer(p.codigo)}>+ Stock</button>
+                    <button type="button" className="ms-boton ms-boton-chico ms-boton-linea" onClick={() => b.alternarPublicada(p.codigo)}>{p.oculta ? "Publicar" : "Ocultar"}</button>
                   </div>
                 </td>
               </tr>
@@ -54,7 +64,7 @@ export default function AdminInventario({ b }: { b: Controles }) {
           </tbody>
         </table>
       </div>
-      {!filas.length && <Vacio>Ninguna pieza coincide con el filtro.</Vacio>}
+      {!filas.length && <Vacio>Ninguna prenda coincide con el filtro.</Vacio>}
     </section>
   );
 }

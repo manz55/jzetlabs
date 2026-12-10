@@ -15,7 +15,7 @@ const irASeccion = (id: string) => document.getElementById(id)?.scrollIntoView({
 export default function Coleccion({ b, alAbrir, alVerPerfil }: { b: Controles; alAbrir: (d: Dialogo) => void; alVerPerfil: () => void }) {
   const [filtro, setFiltro] = useState<"Todo" | Categoria>("Todo");
   const [postulada, setPostulada] = useState("");
-  const visibles = b.piezas.filter((p) => filtro === "Todo" || p.categoria === filtro);
+  const visibles = b.piezas.filter((p) => !p.oculta && (filtro === "Todo" || p.categoria === filtro));
 
   return (
     <>
