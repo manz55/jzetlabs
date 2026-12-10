@@ -15,9 +15,9 @@ const VISTAS = [
 type Vista = (typeof VISTAS)[number]["id"];
 
 const ANCLAS = [
-  ["set", "Set de Descubrimiento"],
   ["catalogo", "Catálogo"],
-  ["envios", "Envíos y pagos"],
+  ["set", "Set de prueba"],
+  ["envios", "Envíos"],
 ] as const;
 
 const vistaDelHash = (): Vista => VISTAS.find((v) => v.hash && v.hash === location.hash)?.id ?? "coleccion";
@@ -51,10 +51,9 @@ export default function AtelierDemo() {
   return (
     <div className="ae min-h-screen overflow-x-clip">
       <BandaDemos />
-      <header className="sticky top-0 z-30 border-b border-[var(--linea)] bg-[var(--crema)]/95 backdrop-blur">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-          <p className="ae-marca min-w-0 truncate">Atelier Éter <span>Fragancias &amp; Esencias</span></p>
-          <nav className="col-span-2 row-start-2 flex min-w-0 justify-center lg:col-span-1 lg:col-start-2 lg:row-start-1" aria-label="Vistas de la demo">
+      <div className="ae-control">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center px-4 py-2 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <nav className="flex min-w-0 justify-center lg:col-start-2" aria-label="Vistas de la demo">
             <div className="ae-pildora-vistas w-full sm:w-auto">
               {VISTAS.map(({ id, nombre, Icono }) => (
                 <button key={id} type="button" onClick={() => ir(id)} aria-current={vista === id ? "page" : undefined} className="ae-vista">
@@ -65,7 +64,19 @@ export default function AtelierDemo() {
               ))}
             </div>
           </nav>
-          <div className="col-start-2 row-start-1 flex justify-end lg:col-start-3">
+        </div>
+      </div>
+      <header className="ae-cabecera sticky top-0 z-30">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <p className="ae-marca whitespace-nowrap">Atelier Éter</p>
+          {vista === "coleccion" && (
+            <nav className="hidden items-center gap-8 lg:flex" aria-label="Secciones">
+              {ANCLAS.map(([id, nombre]) => (
+                <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })} className="ae-enlace">{nombre}</button>
+              ))}
+            </nav>
+          )}
+          <div className="flex justify-end lg:col-start-3">
             {vista === "admin" ? (
               <button type="button" onClick={b.restablecer} className="ae-boton ae-boton-chico ae-boton-linea">
                 <RotateCcw size={15} strokeWidth={1.5} aria-hidden /> Restablecer
@@ -77,15 +88,6 @@ export default function AtelierDemo() {
             )}
           </div>
         </div>
-        {vista === "coleccion" && (
-          <nav className="hidden border-t border-[var(--linea)] md:block" aria-label="Secciones">
-            <div className="mx-auto flex max-w-7xl justify-center gap-8 px-6 py-2.5">
-              {ANCLAS.map(([id, nombre]) => (
-                <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })} className="ae-enlace">{nombre}</button>
-              ))}
-            </div>
-          </nav>
-        )}
       </header>
       {vista === "coleccion" ? <Coleccion b={b} alAgregar={() => setCarritoAbierto(true)} /> : <Admin b={b} alVerTienda={() => ir("coleccion")} />}
       <Carrito b={b} abierto={carritoAbierto} alCerrar={() => setCarritoAbierto(false)} />

@@ -160,7 +160,7 @@ export function useAtelier() {
     reponerBajas: () => setT((x) => ({ ...x, productos: x.productos.map((p) => (p.stockMl < STOCK_BAJO_ML ? { ...p, stockMl: p.stockMl + 100 } : p)) })),
     alternarPublicado: (id: string) => cambiarProducto(id, (p) => ({ ...p, oculto: !p.oculto })),
     subirEsencia: (n: NuevaEsencia) =>
-      setT((x) => ({ ...x, productos: [{ ...n, id: `esencia-${Date.now()}`, descripcion: "Recién llegada al catálogo.", encuadre: undefined }, ...x.productos] })),
+      setT((x) => ({ ...x, productos: [{ ...n, id: `esencia-${Date.now()}` }, ...x.productos] })),
     restablecer() {
       setT(semillas());
       setCarrito([]);

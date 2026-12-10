@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-export function Pildoras<T extends string>({ nombre, opciones, actual, alElegir }: { nombre: string; opciones: readonly T[]; actual: T; alElegir: (v: T) => void }) {
+export function Pildoras<T extends string>({ nombre, opciones, actual, alElegir, enFila = false }: { nombre: string; opciones: readonly T[]; actual: T; alElegir: (v: T) => void; enFila?: boolean }) {
   return (
-    <div className="ae-pildoras" role="group" aria-label={nombre}>
+    <div className={`ae-pildoras ${enFila ? "ae-pildoras-fila" : ""}`} role="group" aria-label={nombre}>
       {opciones.map((o) => (
         <button key={o} type="button" aria-pressed={actual === o} onClick={() => alElegir(o)}>
           {o}

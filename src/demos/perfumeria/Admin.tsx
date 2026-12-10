@@ -7,7 +7,7 @@ import Stock from "./Stock";
 import { q } from "./datos";
 import type { Controles } from "./estado";
 
-const TEMA: TemaPanel = { tinta: "#1a1918", linea: "#e8e2d9", fondo: "#ffffff", radio: "1.25rem" };
+const TEMA: TemaPanel = { tinta: "#1e2d28", linea: "#e8e2d9", fondo: "#f3efea", radio: "1.25rem" };
 
 type Modulo = "pedidos" | "stock";
 

@@ -72,7 +72,7 @@ export default function Carrito({ b, abierto, alCerrar }: { b: Controles; abiert
                 </div>
               </div>
             </div>
-            <div className="grid gap-3 border-t border-[var(--linea)] bg-white p-5">
+            <div className="grid gap-3 border-t border-[var(--linea)] bg-[var(--superficie)] p-5">
               <p className="flex items-baseline justify-between"><span>Total</span><b className="ae-precio">{q(b.totalCarrito)}</b></p>
               <button type="submit" className="ae-boton ae-boton-grande ae-boton-ambar">Confirmar pedido</button>
             </div>
