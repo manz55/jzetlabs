@@ -166,7 +166,7 @@ export function Contador({ valor, alCambiar, claro = false }: { valor: number; a
   );
 }
 
-export function Cajon({ abierto, alCerrar, children, fondo = "#fbf9f6" }: { abierto: boolean; alCerrar: () => void; children: ReactNode; fondo?: string }) {
+export function Cajon({ abierto, alCerrar, children, fondo = "#fbf9f6", etiqueta = "Su bolsa" }: { abierto: boolean; alCerrar: () => void; children: ReactNode; fondo?: string; etiqueta?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -177,7 +177,7 @@ export function Cajon({ abierto, alCerrar, children, fondo = "#fbf9f6" }: { abie
   return (
     <dialog
       ref={ref}
-      aria-label="Su bolsa"
+      aria-label={etiqueta}
       onClose={alCerrar}
       onClick={(e) => {
         if (e.target === ref.current) alCerrar();

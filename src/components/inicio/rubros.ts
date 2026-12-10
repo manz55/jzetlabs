@@ -56,6 +56,7 @@ export const RUBROS: { id: RubroId; nombre: string; demos: DemoDeRubro[] }[] = [
     demos: [
       { nombre: "Celulares", href: "/demos/celulares/", panel: "#panel", resuelve: "Venta en cuotas, inventario y rastreo de equipos en taller." },
       { nombre: "Tienda de ropa", href: "/demos/ropa/", panel: "#panel", resuelve: "Catálogo por talla que descuenta existencias con cada orden." },
+      { nombre: "Perfumería", href: "/demos/perfumeria/", panel: "#panel", resuelve: "Sets de prueba, decants por presentación y stock de esencias en mililitros." },
       { nombre: "Boutique", href: "/demos/boutique/", panel: "#panel", resuelve: "Apartados de 48 horas y piezas en consignación bajo control." },
     ],
   },

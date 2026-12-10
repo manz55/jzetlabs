@@ -8,6 +8,7 @@ export const RUTAS: Record<string, Demo> = {
   "/demos/cosmeticos/": { titulo: "Ámbar Cosmetics & Salón | Demo de Jzet Labs", carga: () => import("./cosmeticos/CosmeticosDemo") },
   "/demos/ropa/": { titulo: "Vértice Studio | Demo de Jzet Labs", carga: () => import("./ropa/RopaDemo") },
   "/demos/boutique/": { titulo: "Maison Soler Boutique | Demo de Jzet Labs", carga: () => import("./boutique/BoutiqueDemo") },
+  "/demos/perfumeria/": { titulo: "Atelier Éter | Demo de Jzet Labs", carga: () => import("./perfumeria/AtelierDemo") },
   "/demos/fundadora/": { titulo: "Camila Villagrán, dirección y gobierno para fundadoras | Demo de Jzet Labs", carga: () => import("./fundadora/FundadoraDemo") },
   "/demos/clinica/": { titulo: "Clínica Dental Valleverde | Demo de Jzet Labs", carga: () => import("./clinica/ClinicaDemo") },
   "/demos/clinica-medica/": { titulo: "Centro Médico Altamira | Demo de Jzet Labs", carga: () => import("./clinica-medica/ClinicaMedicaDemo") },

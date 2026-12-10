@@ -22,6 +22,7 @@ export const GRUPOS_DEMOS: { grupo: string; categoria: CategoriaDemo; demos: Dem
       { nombre: "Celulares", href: "/demos/celulares/", para: "Visacuotas, orden por WhatsApp y taller con rastreo" },
       { nombre: "Tienda de ropa", href: "/demos/ropa/", para: "Catálogo por tallas, outfit con descuento y panel de órdenes" },
       { nombre: "Boutique", href: "/demos/boutique/", para: "Apartados por 48 horas, consignación, perfil y panel", avisoSiempre: true },
+      { nombre: "Perfumería", href: "/demos/perfumeria/", para: "Set de descubrimiento, decants por mililitro y stock de esencias", avisoSiempre: true },
       { nombre: "Perfil de belleza", href: "/demos/perfil-belleza/", para: "Consultoras de catálogo: perfil de la clienta y pedidos" },
       { nombre: "Pastelería", href: "/demos/pasteleria/", para: "Vitrina del día y encargos con anticipo" },
       { nombre: "Ferretería", href: "/demos/ferreteria/", para: "Calculadora de obra, crédito para contratistas y bodega" },

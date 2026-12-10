@@ -73,6 +73,14 @@
       "destination": "/demos/boutique/index.html"
     },
     {
+      "source": "/demos/perfumeria",
+      "destination": "/demos/perfumeria/index.html"
+    },
+    {
+      "source": "/demos/perfumeria/",
+      "destination": "/demos/perfumeria/index.html"
+    },
+    {
       "source": "/demos/restaurante",
       "destination": "/demos/restaurante/index.html"
     },

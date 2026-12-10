@@ -34,6 +34,7 @@ export default defineConfig({
         demoCosmeticos: resolve(__dirname, 'demos/cosmeticos/index.html'),
         demoFundadora: resolve(__dirname, 'demos/fundadora/index.html'),
         demoCelulares: resolve(__dirname, 'demos/celulares/index.html'),
+        demoPerfumeria: resolve(__dirname, 'demos/perfumeria/index.html'),
         demoBoutique: resolve(__dirname, 'demos/boutique/index.html'),
         demoRestaurante: resolve(__dirname, 'demos/restaurante/index.html'),
         demoTiempo: resolve(__dirname, 'demos/tiempo-compartido/index.html'),
