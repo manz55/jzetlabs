@@ -32,6 +32,8 @@ export const GRUPOS_DEMOS: { grupo: string; categoria: CategoriaDemo; demos: Dem
     grupo: "Sistemas a medida",
     categoria: "sistema",
     demos: [
+      { nombre: "ControlOp, campo y flota", href: "/demos/controlop/", para: "Marcaje con GPS, evidencias con foto, flota por kilometraje y bonos", avisoSiempre: true },
+      { nombre: "Servicio técnico", href: "/demos/tecnico/", para: "Agenda por franja, cotización aprobada desde el celular y repuestos", avisoSiempre: true },
       { nombre: "Distribuidora", href: "/demos/distribuidora/", para: "Pedidos de tiendas, rutas y cobros" },
       { nombre: "Planilla y RR.HH.", href: "/demos/planilla/", para: "Quincenas con IGSS, boletas, vacaciones y archivo para el banco", avisoSiempre: true },
       { nombre: "Gimnasio", href: "/demos/gimnasio/", para: "Planes, reserva de clases, pase con QR y panel de recepción", avisoSiempre: true },

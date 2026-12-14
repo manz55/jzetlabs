@@ -81,6 +81,22 @@
       "destination": "/demos/perfumeria/index.html"
     },
     {
+      "source": "/demos/controlop",
+      "destination": "/demos/controlop/index.html"
+    },
+    {
+      "source": "/demos/controlop/",
+      "destination": "/demos/controlop/index.html"
+    },
+    {
+      "source": "/demos/tecnico",
+      "destination": "/demos/tecnico/index.html"
+    },
+    {
+      "source": "/demos/tecnico/",
+      "destination": "/demos/tecnico/index.html"
+    },
+    {
       "source": "/demos/restaurante",
       "destination": "/demos/restaurante/index.html"
     },
