@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, Camera, CheckCheck, Clock, MapPin, Package, Wrench } from "lucide-react";
-import { momentoDe, type TipoAlerta } from "./modelos";
-import type { Almacen } from "./store";
+import { Bell, BellRing, Camera, CheckCheck, Clock, MapPin, Package, Wrench } from "lucide-react";
+import { momentoDe, type NotificacionDirecta, type TipoAlerta } from "./modelos";
 
-const ICONO = { llegada: MapPin, flota: Wrench, evidencia: Camera, tardanza: Clock, material: Package } satisfies Record<TipoAlerta, unknown>;
-const COLOR: Record<TipoAlerta, string> = { llegada: "var(--verde)", flota: "var(--ambar)", evidencia: "var(--marino)", tardanza: "var(--rojo)", material: "var(--acero)" };
+const ICONO = { llegada: MapPin, flota: Wrench, evidencia: Camera, tardanza: Clock, material: Package, aviso: BellRing } satisfies Record<TipoAlerta, unknown>;
+const COLOR: Record<TipoAlerta, string> = { llegada: "var(--verde)", flota: "var(--ambar)", evidencia: "var(--marino)", tardanza: "var(--rojo)", material: "var(--acero)", aviso: "var(--ambar)" };
 
-export default function Notificaciones({ a }: { a: Almacen }) {
+type Props = { items: NotificacionDirecta[]; alLeer: (id: string) => void; alLeerTodas?: () => void; rotuloLeer: string };
+
+export default function Notificaciones({ items, alLeer, alLeerTodas, rotuloLeer }: Props) {
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
 
@@ -22,7 +23,7 @@ export default function Notificaciones({ a }: { a: Almacen }) {
     };
   }, [abierto]);
 
-  const { noLeidas } = a.resumen;
+  const noLeidas = items.filter((n) => !n.leida).length;
   return (
     <div ref={caja} className="relative">
       <button type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} aria-label={`Notificaciones, ${noLeidas} sin leer`} className="cl-boton cl-boton-linea cl-campana">
@@ -33,12 +34,14 @@ export default function Notificaciones({ a }: { a: Almacen }) {
         <div className="cl-alertas" role="dialog" aria-label="Notificaciones">
           <div className="flex items-center justify-between gap-3 border-b border-[var(--borde)] px-4 py-3">
             <h2 className="cl-h2">Notificaciones</h2>
-            <button type="button" onClick={a.marcarTodasLeidas} disabled={!noLeidas} className="cl-boton cl-boton-linea cl-boton-chico">
-              <CheckCheck size={14} strokeWidth={1.5} aria-hidden /> Marcar todas leídas
-            </button>
+            {alLeerTodas && (
+              <button type="button" onClick={alLeerTodas} disabled={!noLeidas} className="cl-boton cl-boton-linea cl-boton-chico">
+                <CheckCheck size={14} strokeWidth={1.5} aria-hidden /> Marcar todas leídas
+              </button>
+            )}
           </div>
           <ul className="max-h-[26rem] overflow-y-auto">
-            {a.notificaciones.map((n) => {
+            {items.map((n) => {
               const Icono = ICONO[n.tipo];
               return (
                 <li key={n.id} className="cl-alerta" data-leida={n.leida ? "" : undefined}>
@@ -48,13 +51,14 @@ export default function Notificaciones({ a }: { a: Almacen }) {
                     <p className="text-xs">{momentoDe(n.ts)}</p>
                   </div>
                   {!n.leida && (
-                    <button type="button" onClick={() => a.marcarLeida(n.id)} className="cl-boton cl-boton-linea cl-boton-chico self-start">
-                      Leída
+                    <button type="button" onClick={() => alLeer(n.id)} className="cl-boton cl-boton-linea cl-boton-chico self-start">
+                      {rotuloLeer}
                     </button>
                   )}
                 </li>
               );
             })}
+            {!items.length && <li className="px-4 py-6 text-sm">Sin notificaciones.</li>}
           </ul>
         </div>
       )}
