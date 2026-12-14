@@ -1,5 +1,5 @@
 import '../../index.css'
 import { iniciar } from '../app'
-import TecnicoDemo from './TecnicoDemo.tsx'
+import ClimatecDemo from './ClimatecDemo.tsx'
 
-iniciar(TecnicoDemo)
+iniciar(ClimatecDemo)

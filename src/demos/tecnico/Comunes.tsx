@@ -1,37 +1,37 @@
-import type { ReactNode } from "react";
-import type { Estado } from "./estado";
+import { useEffect, useRef, type ReactNode } from "react";
 
-export function Pildoras<T extends string>({ nombre, opciones, actual, alElegir, deshabilitada }: { nombre: string; opciones: readonly T[]; actual: T; alElegir: (v: T) => void; deshabilitada?: (v: T) => boolean }) {
+export function Sello({ tono, children }: { tono: "verde" | "ambar" | "acero" | "marino"; children: ReactNode }) {
+  return <span className={`cl-sello cl-sello-${tono}`}>{children}</span>;
+}
+
+export function Campo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
-    <div className="tc-pildoras" role="group" aria-label={nombre}>
-      {opciones.map((o) => (
-        <button key={o} type="button" aria-pressed={actual === o} disabled={deshabilitada?.(o)} onClick={() => alElegir(o)}>
-          {o}
-        </button>
-      ))}
+    <label className="cl-campo">
+      <span>{rotulo}</span>
+      {children}
+    </label>
+  );
+}
+
+export function Barra({ valor, tono = "verde" }: { valor: number; tono?: "verde" | "ambar" | "marino" | "acero" }) {
+  return (
+    <div className={tono === "verde" ? "cl-barra" : `cl-barra cl-barra-${tono}`} role="img" aria-label={`${Math.round(valor)}%`}>
+      <i style={{ width: `${Math.min(100, Math.max(2, valor))}%` }} />
     </div>
   );
 }
 
-const TONO_ESTADO: Record<Estado, "aviso" | "ruta" | "bien" | "neutro"> = {
-  Nueva: "aviso",
-  Agendada: "neutro",
-  "En camino": "ruta",
-  Cotizada: "aviso",
-  Aprobada: "ruta",
-  Terminada: "bien",
-};
-
-export function SelloEstado({ estado }: { estado: Estado }) {
-  return <span className={`tc-sello tc-sello-${TONO_ESTADO[estado]}`}>{estado}</span>;
-}
-
-export function Campo({ rotulo, error, children }: { rotulo: string; error?: string; children: ReactNode }) {
+export function Dialogo({ abierto, alCerrar, titulo, children }: { abierto: boolean; alCerrar: () => void; titulo: string; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (abierto && !d.open) d.showModal();
+    if (!abierto && d.open) d.close();
+  }, [abierto]);
   return (
-    <label className="tc-campo">
-      <span>{rotulo}</span>
+    <dialog ref={ref} aria-label={titulo} onClose={alCerrar} onClick={(e) => e.target === ref.current && alCerrar()} className="cl-dialogo">
       {children}
-      {error && <span className="tc-error">{error}</span>}
-    </label>
+    </dialog>
   );
 }
