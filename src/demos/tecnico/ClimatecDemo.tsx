@@ -1,55 +1,40 @@
 import { useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, ShieldCheck, Smartphone } from "lucide-react";
 import { BandaDemos, CierreJzet } from "../comun";
-import { Modulos } from "../panel";
-import Cotizaciones from "./Cotizaciones";
-import RegistroCampo from "./Campo";
-import Resumen from "./Resumen";
-import Taller from "./Taller";
-import { TEMA, useClimatec } from "./store";
+import Admin from "./Admin";
+import Notificaciones from "./Notificaciones";
+import Portal from "./Portal";
+import { useClimatec } from "./store";
 import "./climatec.css";
 
-type Pestana = "resumen" | "cotizaciones" | "taller" | "campo";
+type Vista = "admin" | "portal";
 
 export default function ClimatecDemo() {
   const a = useClimatec();
-  const [pestana, setPestana] = useState<Pestana>("resumen");
-  const { resumen } = a;
+  const [vista, setVista] = useState<Vista>("admin");
 
   return (
     <div className="cl min-h-screen overflow-x-clip">
       <BandaDemos />
       <header className="cl-cabecera sticky top-0 z-30">
         <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          <div className="flex min-w-0 items-baseline gap-3">
-            <h1 className="cl-h1">Climatec</h1>
-            <p className="hidden text-xs sm:block">Sistema operativo de proyectos, flota y campo</p>
+          <h1 className="cl-h1">Climatec</h1>
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={a.restablecer} className="cl-boton cl-boton-linea cl-boton-chico">
+              <RotateCcw size={14} strokeWidth={1.5} aria-hidden /> Restablecer datos
+            </button>
+            <Notificaciones a={a} />
           </div>
-          <button type="button" onClick={a.restablecer} className="cl-boton cl-boton-linea cl-boton-chico">
-            <RotateCcw size={14} strokeWidth={1.5} aria-hidden /> Restablecer datos
-          </button>
         </div>
-        <div className="mx-auto max-w-[90rem] px-4 sm:px-6">
-          <Modulos
-            tema={TEMA}
-            items={[
-              { id: "resumen", nombre: "Resumen General" },
-              { id: "cotizaciones", nombre: "Cotizaciones y Proveedores", cuenta: resumen.cotizacionesActivas },
-              { id: "taller", nombre: "Taller y Control de Vehículos", cuenta: resumen.alertasFlota },
-              { id: "campo", nombre: "Registro de Campo" },
-            ]}
-            actual={pestana}
-            alCambiar={setPestana}
-          />
+        <div className="mx-auto flex max-w-[90rem] gap-2 px-4 pb-3 sm:px-6" role="tablist" aria-label="Panel">
+          <button type="button" role="tab" aria-selected={vista === "admin"} onClick={() => setVista("admin")} className="cl-vista"><ShieldCheck size={16} strokeWidth={1.5} aria-hidden /> Panel Administrador</button>
+          <button type="button" role="tab" aria-selected={vista === "portal"} onClick={() => setVista("portal")} className="cl-vista"><Smartphone size={16} strokeWidth={1.5} aria-hidden /> Portal Colaborador</button>
         </div>
       </header>
       <main className="mx-auto min-h-[70vh] max-w-[90rem] px-4 py-6 sm:px-6">
-        {pestana === "resumen" && <Resumen a={a} />}
-        {pestana === "cotizaciones" && <Cotizaciones a={a} />}
-        {pestana === "taller" && <Taller a={a} />}
-        {pestana === "campo" && <RegistroCampo a={a} />}
+        {vista === "admin" ? <Admin a={a} /> : <Portal a={a} />}
       </main>
-      <CierreJzet demo="sistema de proyectos, flota y campo para empresas de climatización" />
+      <CierreJzet demo="sistema de proyectos, campo y flota para empresas de CCTV y redes" />
     </div>
   );
 }
