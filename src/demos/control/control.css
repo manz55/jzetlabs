@@ -1,0 +1,112 @@
+@reference "../../index.css";
+
+@layer components {
+  .rn-boton {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2 text-sm font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100;
+  }
+
+  .rn-primario {
+    @apply bg-[#1D4ED8] text-white hover:bg-[#1E40AF];
+  }
+
+  .rn-tinta {
+    @apply bg-[#0E1A2B] text-white hover:bg-[#1B2A40];
+  }
+
+  .rn-borde {
+    @apply border border-slate-300 bg-white text-[#0E1A2B] hover:border-slate-400 hover:bg-slate-50;
+  }
+
+  .rn-peligro {
+    @apply bg-[#B91C1C] text-white hover:bg-[#991B1B];
+  }
+
+  .rn-tarjeta {
+    @apply min-w-0 rounded-2xl border border-slate-200 bg-white;
+  }
+
+  .rn-etiqueta {
+    @apply mb-1.5 block text-[0.8rem] font-bold text-slate-600;
+  }
+
+  .rn-campo {
+    @apply min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-[0.95rem] font-semibold text-[#0E1A2B] placeholder:font-medium placeholder:text-slate-400 focus-visible:border-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1D4ED8]/40;
+  }
+
+  .rn-pildora {
+    @apply inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 text-[0.8rem] font-bold text-slate-600 transition hover:border-slate-400 hover:text-[#0E1A2B];
+  }
+
+  .rn-pildora[aria-pressed="true"] {
+    @apply border-[#0E1A2B] bg-[#0E1A2B] text-white;
+  }
+
+  .rn-chip {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.7rem] font-bold;
+  }
+
+  .rn-ok {
+    @apply bg-emerald-100 text-emerald-800;
+  }
+
+  .rn-aviso {
+    @apply bg-amber-100 text-amber-800;
+  }
+
+  .rn-error {
+    @apply bg-rose-100 text-rose-800;
+  }
+
+  .rn-neutro {
+    @apply bg-slate-100 text-slate-600;
+  }
+
+  .rn-ancla {
+    scroll-margin-top: 8rem;
+  }
+
+  .rn-entra {
+    animation: rn-entra 0.36s ease-out both;
+  }
+
+  @keyframes rn-entra {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  .rn-pulso {
+    animation: rn-pulso 1.8s ease-out infinite;
+  }
+
+  @keyframes rn-pulso {
+    0% {
+      box-shadow: 0 0 0 0 rgb(21 128 61 / 0.45);
+    }
+    100% {
+      box-shadow: 0 0 0 9px rgb(21 128 61 / 0);
+    }
+  }
+
+  .rn-dialogo {
+    @apply m-auto max-h-[92dvh] w-[min(100%-1.5rem,var(--rn-ancho))] overflow-y-auto rounded-2xl border-0 bg-white p-0 text-[#0E1A2B] shadow-2xl;
+  }
+
+  .rn-dialogo::backdrop {
+    background: rgb(14 26 43 / 0.6);
+  }
+
+  .rn-mapa {
+    background-color: #eef2f7;
+    background-image: linear-gradient(#dde4ee 1px, transparent 1px), linear-gradient(90deg, #dde4ee 1px, transparent 1px);
+    background-size: 10% 12.5%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rn-entra,
+  .rn-pulso {
+    animation: none;
+  }
+}

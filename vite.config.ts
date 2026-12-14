@@ -46,6 +46,7 @@ export default defineConfig({
         demoGimnasio: resolve(__dirname, 'demos/gimnasio/index.html'),
         demoDistribuidora: resolve(__dirname, 'demos/distribuidora/index.html'),
         demoPlanilla: resolve(__dirname, 'demos/planilla/index.html'),
+        demoControl: resolve(__dirname, 'demos/control-tecnico/index.html'),
         muestraTuStore: resolve(__dirname, 'muestras/tustore/index.html'),
         muestraStudioPrivee: resolve(__dirname, 'muestras/studioprivee/index.html'),
         muestraTierraLinda: resolve(__dirname, 'muestras/tierralinda/index.html'),

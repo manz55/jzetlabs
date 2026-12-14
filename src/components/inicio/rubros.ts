@@ -66,6 +66,7 @@ export const RUBROS: { id: RubroId; nombre: string; demos: DemoDeRubro[] }[] = [
     demos: [
       { nombre: "Taller mecánico", href: "/demos/taller-mecanico/", panel: "#panel", resuelve: "Aprobación de presupuestos y seguimiento del carro por placa." },
       { nombre: "Planilla y RR.HH.", href: "/demos/planilla/", panel: "#panel", resuelve: "Quincenas con IGSS, boletas, vacaciones y archivo para el banco." },
+      { nombre: "Control de personal técnico", href: "/demos/control-tecnico/", panel: "#admin", resuelve: "Marcaje con ubicación, horas por actividad, flota con mantenimiento y alertas." },
       { nombre: "Marca ejecutiva", href: "/demos/fundadora/", panel: "#oficina", resuelve: "Agenda con anticipo, tienda y oficina para quien dirige." },
       { nombre: "Diario digital", href: "/demos/medio-comunicacion/", panel: "#redaccion", resuelve: "Publicar noticias y ver la sala de redacción en vivo." },
     ],

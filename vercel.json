@@ -169,6 +169,14 @@
       "destination": "/demos/planilla/index.html"
     },
     {
+      "source": "/demos/control-tecnico",
+      "destination": "/demos/control-tecnico/index.html"
+    },
+    {
+      "source": "/demos/control-tecnico/",
+      "destination": "/demos/control-tecnico/index.html"
+    },
+    {
       "source": "/demos/distribuidora",
       "destination": "/demos/distribuidora/index.html"
     },

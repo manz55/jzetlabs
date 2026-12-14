@@ -19,6 +19,7 @@ export const RUTAS: Record<string, Demo> = {
   "/demos/tiempo-compartido/": { titulo: "Coralis Vacation Club | Demo de Jzet Labs", carga: () => import("./tiempo/TiempoDemo") },
   "/demos/distribuidora/": { titulo: "Distribuidora El Progreso | Demo de Jzet Labs", carga: () => import("./distribuidora/DistribuidoraDemo") },
   "/demos/planilla/": { titulo: "CLAVE NÓMINA | Demo de Jzet Labs", carga: () => import("./planilla/PlanillaDemo") },
+  "/demos/control-tecnico/": { titulo: "RONDA, control de personal técnico | Demo de Jzet Labs", carga: () => import("./control/ControlDemo") },
   "/demos/eventos/": { titulo: "Casa Imperial | Demo de Jzet Labs", carga: () => import("./eventos/EventosDemo") },
   "/demos/convivios/": { titulo: "TICKETFEST | Demo de Jzet Labs", carga: () => import("./convivios/ConviviosDemo") },
   "/demos/veterinaria/": { titulo: "Huella Vital | Demo de Jzet Labs", carga: () => import("./veterinaria/VeterinariaDemo") },
