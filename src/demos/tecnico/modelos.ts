@@ -1,8 +1,10 @@
-export type OrigenMarcaje = "Llegada automática por geocerca" | "Llegada manual";
-export type EstadoCotizacion = "Enviada" | "Aprobada";
-export type EstadoOrden = "A tiempo" | "Por confirmar" | "Urgente" | "Entregado";
-export type EstadoVehiculo = "Operativo" | "Próximo a servicio" | "En taller";
-export type TipoAlerta = "llegada" | "tardanza" | "evidencia" | "material" | "flota";
+export type Rol = "dueno" | "supervisor" | "colaborador";
+export type ClavePermiso = "personal" | "marcar" | "bonos" | "ubicaciones";
+export type OrigenMarcaje = "Llegada automática por geocerca" | "Entrada manual" | "Marcado desde oficina";
+export type TipoMovimiento = "bono" | "descuento";
+export type TipoAlerta = "llegada" | "tardanza" | "evidencia" | "material" | "flota" | "aviso";
+
+export type PermisosAdmin = Record<ClavePermiso, boolean>;
 
 export interface Proyecto {
   id: string;
@@ -11,24 +13,24 @@ export interface Proyecto {
   cliente: string;
   lat: number;
   lon: number;
-  presupuesto: number;
-  manoDeObra: number;
 }
 
-export interface Colaborador {
+export interface Empleado {
   id: string;
   nombre: string;
-  cargo: string;
+  puesto: string;
+  telefono: string;
+  dpi: string;
+  emergencia: string;
+  ingreso: string;
+  salario: number;
   proyectoId: string;
   vehiculoId?: string;
-  salario: number;
-  horasExtraMes: number;
-  telefono: string;
+  activo: boolean;
 }
 
-export interface MarcajeGPS {
-  id: string;
-  colaboradorId: string;
+export interface MarcajeTiempo {
+  empleadoId: string;
   proyectoId: string;
   entrada: number;
   salida?: number;
@@ -36,13 +38,11 @@ export interface MarcajeGPS {
   lon: number;
   origen: OrigenMarcaje;
   tarde: boolean;
-  horasTrabajadas?: number;
-  horasExtra?: number;
 }
 
-export interface EvidenciaFoto {
+export interface EvidenciaTrabajo {
   id: string;
-  colaboradorId: string;
+  empleadoId: string;
   proyectoId: string;
   ts: number;
   nota: string;
@@ -50,47 +50,47 @@ export interface EvidenciaFoto {
   tipo: string;
 }
 
-export interface Cotizacion {
-  codigo: string;
-  cliente: string;
-  sistema: string;
-  monto: number;
-  estado: EstadoCotizacion;
-  creada: number;
-}
-
-export interface OrdenMaterial {
-  id: string;
-  proveedor: string;
-  material: string;
-  proyectoId: string;
-  costo: number;
-  fecha: string;
-  estado: EstadoOrden;
-  solicitante?: string;
-  creada: number;
-  entregada?: number;
-}
-
-export interface VehiculoFlota {
+export interface VehiculoAsignado {
   id: string;
   nombre: string;
   placa: string;
   km: number;
+  kmSalida: number;
   proximo: number;
   intervalo: number;
-  ritmo: number;
-  rendimiento: number;
-  costoServicio: number;
-  servicioPendiente: string;
-  combustibleMes: number;
-  enTaller: boolean;
-  falla?: string;
-  ultimoServicio?: number;
 }
 
-export interface Notificacion {
+export interface Material {
   id: string;
+  nombre: string;
+  unidad: string;
+  stock: number;
+  minimo: number;
+}
+
+export interface MaterialUtilizado {
+  id: string;
+  empleadoId: string;
+  proyectoId: string;
+  materialId: string;
+  cantidad: number;
+  ts: number;
+}
+
+export interface MovimientoNomina {
+  id: string;
+  empleadoId: string;
+  tipo: TipoMovimiento;
+  monto: number;
+  motivo: string;
+  ts: number;
+  autor: string;
+}
+
+export interface NotificacionDirecta {
+  id: string;
+  destino: "admin" | "empleado";
+  empleadoId?: string;
   tipo: TipoAlerta;
   texto: string;
   ts: number;
@@ -104,11 +104,8 @@ export const ALERTA_KM = 300;
 export const BONO_PUNTUALIDAD = 350;
 export const BONO_CUMPLIMIENTO = 200;
 export const BONO_EVIDENCIA = 50;
-export const PAGO_HORA_EXTRA = 35;
-export const DESCUENTO = 75;
+export const DESCUENTO_TARDANZA = 75;
 export const EVIDENCIAS_PARA_META = 2;
-export const PRECIO_GALON = 32;
-export const INGRESO_RECURRENTE = 66900;
 
 export const q = (n: number) => `${n < 0 ? "-" : ""}Q${Math.abs(n).toLocaleString("en-US")}`;
 export const km = (n: number) => `${n.toLocaleString("en-US")} km`;
@@ -116,11 +113,6 @@ export const km = (n: number) => `${n.toLocaleString("en-US")} km`;
 const dos = (n: number) => String(n).padStart(2, "0");
 export const isoDia = (d: Date) => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
 export const hoyIso = () => isoDia(new Date());
-export const diaDesdeHoy = (n: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + n);
-  return isoDia(d);
-};
 export const inicioDelDia = () => new Date(new Date().setHours(0, 0, 0, 0)).getTime();
 export const fechaDe = (iso: string) => iso.split("-").reverse().join("/");
 export const hora = (ms: number) => `${dos(new Date(ms).getHours())}:${dos(new Date(ms).getMinutes())}`;
@@ -130,3 +122,4 @@ export const momentoDe = (ms: number) => {
 };
 export const coordenadas = (lat: number, lon: number) => `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
 export const duracion = (horas: number) => `${Math.floor(horas)} h ${dos(Math.round((horas % 1) * 60))} min`;
+export const iniciales = (nombre: string) => nombre.split(" ").filter((p) => !p.endsWith(".")).slice(0, 2).map((p) => p[0]).join("");

@@ -8,36 +8,34 @@ import {
   BONO_CUMPLIMIENTO,
   BONO_EVIDENCIA,
   BONO_PUNTUALIDAD,
-  DESCUENTO,
+  DESCUENTO_TARDANZA,
   EVIDENCIAS_PARA_META,
   HORA_LIMITE,
-  INGRESO_RECURRENTE,
-  JORNADA_HORAS,
-  PAGO_HORA_EXTRA,
-  PRECIO_GALON,
-  diaDesdeHoy,
   hoyIso,
   inicioDelDia,
-  km,
-  type Colaborador,
-  type Cotizacion,
-  type EstadoVehiculo,
-  type EvidenciaFoto,
-  type MarcajeGPS,
-  type Notificacion,
-  type OrdenMaterial,
+  type ClavePermiso,
+  type Empleado,
+  type EvidenciaTrabajo,
+  type Material,
+  type MaterialUtilizado,
+  type MarcajeTiempo,
+  type MovimientoNomina,
+  type NotificacionDirecta,
   type OrigenMarcaje,
+  type PermisosAdmin,
   type Proyecto,
+  type Rol,
   type TipoAlerta,
-  type VehiculoFlota,
+  type TipoMovimiento,
+  type VehiculoAsignado,
 } from "./modelos";
 
 export const TEMA: TemaPanel = { tinta: "#0f172a", linea: "#e2e8f0", fondo: "#ffffff", radio: "0.5rem" };
 
 export const PROYECTOS: Proyecto[] = [
-  { id: "p1", codigo: "PRJ-01", nombre: "Instalación CCTV IP y NVR 32 Canales", cliente: "Torre Corporativa Zona 10", lat: 14.5995, lon: -90.5133, presupuesto: 62500, manoDeObra: 21400 },
-  { id: "p2", codigo: "PRJ-02", nombre: "Cableado Estructurado Cat6A y Rack Principal", cliente: "Bodega Mixco", lat: 14.6349, lon: -90.6064, presupuesto: 48000, manoDeObra: 14800 },
-  { id: "p3", codigo: "PRJ-03", nombre: "Control de Acceso Biométrico y Fibra Óptica", cliente: "Plaza Cayalá", lat: 14.587, lon: -90.503, presupuesto: 38000, manoDeObra: 6200 },
+  { id: "p1", codigo: "PRJ-01", nombre: "CCTV Torre Zona 10", cliente: "Torre Corporativa Zona 10", lat: 14.5995, lon: -90.5133 },
+  { id: "p2", codigo: "PRJ-02", nombre: "Cableado Bodega Mixco", cliente: "Bodega Mixco", lat: 14.6349, lon: -90.6064 },
+  { id: "p3", codigo: "PRJ-03", nombre: "Control Acceso Cayalá", cliente: "Plaza Cayalá", lat: 14.587, lon: -90.503 },
 ];
 
 export const FOTOS_MUESTRA = [
@@ -46,24 +44,32 @@ export const FOTOS_MUESTRA = [
   { id: "perimetro", nombre: "Revisión del perímetro exterior", foto: perimetro },
 ] as const;
 
-export const CATALOGO_MATERIAL = [
-  { id: "utp", nombre: "2 bobinas cable UTP Cat6 exterior", proveedor: "Cableado y Fibra del Sur", costo: 1850 },
-  { id: "domo", nombre: "4 cámaras domo PoE 4MP", proveedor: "Mayorista CCTV Centroamérica", costo: 3200 },
-  { id: "switch", nombre: "Switch PoE 16 puertos", proveedor: "Distribuidora de Redes y Seguridad GT", costo: 2950 },
-  { id: "rj45", nombre: "Conectores RJ45 blindados, caja de 100", proveedor: "Cableado y Fibra del Sur", costo: 420 },
-] as const;
+export const ROLES: { id: Rol; nombre: string }[] = [
+  { id: "dueno", nombre: "Dueño (Admin Total)" },
+  { id: "supervisor", nombre: "Supervisor (Permisos delegados)" },
+  { id: "colaborador", nombre: "Vista Colaborador (Móvil)" },
+];
+
+export const PERMISOS: { id: ClavePermiso; nombre: string }[] = [
+  { id: "personal", nombre: "Agregar y quitar personal" },
+  { id: "marcar", nombre: "Marcar asistencia por otros" },
+  { id: "bonos", nombre: "Aplicar bonos y descuentos" },
+  { id: "ubicaciones", nombre: "Ver ubicaciones y enviar alertas" },
+];
 
 export const buscarProyecto = (id: string) => PROYECTOS.find((p) => p.id === id)!;
 
 type Datos = {
   sembrado: string;
-  colaboradores: Colaborador[];
-  marcajes: MarcajeGPS[];
-  evidencias: EvidenciaFoto[];
-  cotizaciones: Cotizacion[];
-  ordenes: OrdenMaterial[];
-  vehiculos: VehiculoFlota[];
-  notificaciones: Notificacion[];
+  empleados: Empleado[];
+  marcajes: MarcajeTiempo[];
+  evidencias: EvidenciaTrabajo[];
+  vehiculos: VehiculoAsignado[];
+  inventario: Material[];
+  usos: MaterialUtilizado[];
+  movimientos: MovimientoNomina[];
+  notificaciones: NotificacionDirecta[];
+  permisosSupervisor: PermisosAdmin;
 };
 
 // Solo el turno de mañana (hasta las 12:00) se compara contra la hora límite de entrada.
@@ -72,91 +78,87 @@ const esTardia = (ms: number) => {
   return d.getHours() < 12 && d.getHours() * 60 + d.getMinutes() > HORA_LIMITE * 60;
 };
 
-const cercaDe = (p: Proyecto, semilla: number) => ({ lat: p.lat + (semilla % 5) * 0.00007, lon: p.lon - (semilla % 4) * 0.00008 });
+export const horasDe = (m: MarcajeTiempo, ahora: number) => Math.max(0, ((m.salida ?? ahora) - m.entrada) / 3_600_000);
 
 function semillas(): Datos {
   const inicio = inicioDelDia();
   const ahora = Date.now();
-  const a = (h: number, m: number) => inicio + (h * 60 + m) * 60_000;
+  const minutos = (n: number) => n * 60_000;
+  const reloj = (h: number, m: number, k: number) => Math.min(Math.max(inicio + minutos(h * 60 + m), ahora - minutos(540)), ahora - minutos(k));
+  const evento = (h: number, m: number) => Math.min(inicio + minutos(h * 60 + m), ahora - minutos(5));
   const dias = (n: number) => inicio - n * 86_400_000 + 9 * 3_600_000;
-  const hace = (min: number) => Math.max(ahora - min * 60_000, inicio + 60_000);
-  const col = (n: number, nombre: string, cargo: string, proyectoId: string, salario: number, horasExtraMes: number, vehiculoId?: string): Colaborador => ({
-    id: `c${n}`, nombre, cargo, proyectoId, vehiculoId, salario, horasExtraMes, telefono: `+502 5555-01${String(n).padStart(2, "0")}`,
+  const emp = (n: number, nombre: string, puesto: string, proyectoId: string, salario: number, ingreso: string, vehiculoId?: string): Empleado => ({
+    id: `e${n}`, nombre, puesto, proyectoId, salario, ingreso, vehiculoId, activo: true,
+    telefono: `+502 4${100 + n * 37}-0${180 + n * 11}`.slice(0, 15),
+    dpi: `2${950 + n * 13} ${40000 + n * 1317} 010${n % 10}`,
+    emergencia: `${["María", "José", "Ana", "Pedro", "Rosa"][n % 5]} ${nombre.split(" ")[1]}, +502 5${200 + n * 29}-0${300 + n * 7}`.slice(0, 40),
   });
-  const marcaje = (n: number, h: number, m: number, origen: OrigenMarcaje = "Llegada automática por geocerca"): MarcajeGPS => {
-    const colaborador = colaboradores.find((c) => c.id === `c${n}`)!;
-    const p = buscarProyecto(colaborador.proyectoId);
-    const entrada = a(h, m);
-    return { id: `m${n}`, colaboradorId: colaborador.id, proyectoId: p.id, entrada, ...cercaDe(p, n), origen, tarde: esTardia(entrada) };
-  };
-  const ev = (n: number, c: number, proyectoId: string, h: number, m: number, nota: string, f: (typeof FOTOS_MUESTRA)[number]): EvidenciaFoto => ({ id: `e${n}`, colaboradorId: `c${c}`, proyectoId, ts: a(h, m), nota, foto: f.foto, tipo: f.nombre });
-  const cot = (n: number, cliente: string, sistema: string, monto: number, estado: Cotizacion["estado"], antes: number): Cotizacion => ({ codigo: `COT-${n}`, cliente, sistema, monto, estado, creada: dias(antes) });
-  const orden = (n: number, proveedor: string, material: string, proyectoId: string, costo: number, offset: number, estado: OrdenMaterial["estado"], antes: number, entregada?: number): OrdenMaterial => ({ id: `o${n}`, proveedor, material, proyectoId, costo, fecha: diaDesdeHoy(offset), estado, creada: dias(antes), entregada });
-  const colaboradores = [
-    col(1, "Carlos Ruiz", "Técnico Senior CCTV", "p1", 5200, 4, "v3"),
-    col(2, "Luis Morales", "Instalador Redes", "p2", 4300, 6, "v1"),
-    col(3, "Jorge Castro", "Soporte y Fibra", "p3", 4600, 2, "v2"),
-    col(4, "Ing. Roberto Méndez", "Supervisor de proyectos", "p1", 8200, 0),
-    col(5, "Byron Ajanel", "Técnico CCTV", "p1", 4100, 5),
-    col(6, "Silvia Cabrera", "Coordinadora de compras", "p2", 5600, 0),
-    col(7, "Wilfredo Chávez", "Bodeguero", "p2", 3400, 8),
-    col(8, "Josué Tzul", "Instalador Redes", "p2", 3900, 3),
-    col(9, "Marlon Gómez", "Técnico de Control de Acceso", "p3", 4400, 0),
-    col(10, "Daniela Ramírez", "Instaladora", "p3", 3800, 4),
-    col(11, "Kevin Sandoval", "Técnico de Fibra", "p3", 4200, 6),
-    col(12, "Estuardo López", "Auxiliar de campo", "p1", 3300, 7),
+  const empleados = [
+    emp(1, "Carlos Ruiz", "Técnico Senior CCTV", "p1", 5200, "2021-03-15", "v3"),
+    emp(2, "Luis Morales", "Instalador de Redes", "p2", 4300, "2022-06-01", "v1"),
+    emp(3, "Jorge Castro", "Soporte y Fibra", "p3", 4600, "2022-01-10", "v2"),
+    emp(4, "Byron Ajanel", "Técnico CCTV", "p1", 4100, "2023-02-20"),
+    emp(5, "Silvia Cabrera", "Coordinadora de Obra", "p2", 5600, "2020-09-07"),
+    emp(6, "Wilfredo Chávez", "Bodeguero", "p2", 3400, "2021-11-02"),
+    emp(7, "Josué Tzul", "Instalador de Redes", "p2", 3900, "2023-05-15"),
+    emp(8, "Marlon Gómez", "Técnico de Control de Acceso", "p3", 4400, "2022-08-22"),
+    emp(9, "Daniela Ramírez", "Instaladora", "p3", 3800, "2024-01-08"),
+    emp(10, "Estuardo López", "Auxiliar de Campo", "p1", 3300, "2024-04-29"),
   ];
+  const marca = (n: number, h: number, m: number, k: number, origen: OrigenMarcaje = "Llegada automática por geocerca", tarde = false): MarcajeTiempo => {
+    const e = empleados[n - 1];
+    const p = buscarProyecto(e.proyectoId);
+    return { empleadoId: e.id, proyectoId: p.id, entrada: reloj(h, m, k), lat: p.lat + (n % 5) * 0.00007, lon: p.lon - (n % 4) * 0.00008, origen, tarde };
+  };
+  const ev = (n: number, e: number, h: number, m: number, nota: string, f: (typeof FOTOS_MUESTRA)[number]): EvidenciaTrabajo => ({ id: `ev${n}`, empleadoId: `e${e}`, proyectoId: empleados[e - 1].proyectoId, ts: evento(h, m), nota, foto: f.foto, tipo: f.nombre });
+  const uso = (n: number, e: number, materialId: string, cantidad: number, h: number, m: number): MaterialUtilizado => ({ id: `u${n}`, empleadoId: `e${e}`, proyectoId: empleados[e - 1].proyectoId, materialId, cantidad, ts: evento(h, m) });
+  const mov = (n: number, e: number, tipo: TipoMovimiento, monto: number, motivo: string, antes: number, autor: string): MovimientoNomina => ({ id: `mv${n}`, empleadoId: `e${e}`, tipo, monto, motivo, ts: dias(antes), autor });
+  const alerta = (n: number, tipo: TipoAlerta, texto: string, ts: number, leida: boolean): NotificacionDirecta => ({ id: `n${n}`, destino: "admin", tipo, texto, ts, leida });
   return {
     sembrado: hoyIso(),
-    colaboradores,
+    empleados,
     marcajes: [
-      marcaje(2, 7, 41), marcaje(3, 7, 52), marcaje(4, 7, 12), marcaje(5, 7, 25), marcaje(6, 7, 5), marcaje(7, 7, 18),
-      marcaje(8, 7, 32), marcaje(9, 8, 24, "Llegada manual"), marcaje(10, 7, 40), marcaje(11, 7, 51), marcaje(12, 7, 36),
+      marca(2, 7, 41, 130), marca(3, 7, 52, 118), marca(4, 7, 25, 150), marca(5, 7, 5, 170),
+      marca(6, 7, 18, 160), marca(7, 7, 32, 140), marca(8, 8, 24, 100, "Entrada manual", true), marca(9, 7, 40, 125),
     ],
     evidencias: [
-      ev(1, 4, "p1", 7, 48, "Cámaras bala del perímetro norte instaladas y orientadas.", FOTOS_MUESTRA[2]),
-      ev(2, 4, "p1", 10, 40, "Inspección con el administrador, sin observaciones.", FOTOS_MUESTRA[0]),
-      ev(3, 5, "p1", 8, 5, "Canalización hasta el cuarto de NVR terminada.", FOTOS_MUESTRA[0]),
-      ev(4, 5, "p1", 10, 22, "Pruebas de enlace de 12 cámaras aprobadas.", FOTOS_MUESTRA[1]),
-      ev(5, 12, "p1", 9, 30, "Soportes de cámaras en el parqueo del sótano.", FOTOS_MUESTRA[2]),
-      ev(6, 2, "p2", 8, 35, "Ponchado de 24 puntos del patch panel principal.", FOTOS_MUESTRA[1]),
-      ev(7, 2, "p2", 10, 10, "Rack de 42U ordenado y etiquetado.", FOTOS_MUESTRA[0]),
-      ev(8, 7, "p2", 8, 10, "Ingreso de bobinas Cat6A a bodega con la orden.", FOTOS_MUESTRA[0]),
-      ev(9, 8, "p2", 9, 15, "Tendido de cable en el pasillo oeste.", FOTOS_MUESTRA[0]),
-      ev(10, 10, "p3", 8, 25, "Canaleta lista para los lectores de la entrada principal.", FOTOS_MUESTRA[2]),
-      ev(11, 11, "p3", 8, 55, "Empalme de fibra monomodo, 6 hilos probados.", FOTOS_MUESTRA[1]),
-      ev(12, 3, "p3", 9, 40, "Pozo de registro de fibra revisado.", FOTOS_MUESTRA[0]),
-    ],
-    cotizaciones: [
-      cot(101, "Torre Corporativa Zona 10", "CCTV IP y NVR de 32 canales", 62500, "Aprobada", 21),
-      cot(102, "Bodega Mixco", "Cableado Cat6A y rack principal", 48000, "Aprobada", 18),
-      cot(103, "Plaza Cayalá", "Control de acceso biométrico y fibra óptica", 38000, "Aprobada", 14),
-      cot(104, "Colegio San Ignacio", "CCTV de 24 cámaras y red WiFi", 41200, "Enviada", 5),
-      cot(105, "Clínica Dental Sonrisa", "Control de acceso y 8 cámaras", 27800, "Enviada", 3),
-      cot(106, "Restaurante La Terraza", "Red y cámaras para 2 sucursales", 18900, "Enviada", 1),
-    ],
-    ordenes: [
-      orden(1, "Mayorista CCTV Centroamérica", "NVR de 32 canales y 8 discos de 4 TB", "p1", 18900, 1, "Por confirmar", 4),
-      orden(2, "Cableado y Fibra del Sur", "Cable UTP Cat6A, 6 bobinas de 305 m", "p2", 6900, 0, "A tiempo", 5),
-      orden(3, "Distribuidora de Redes y Seguridad GT", "Rack de piso 42U y patch panels", "p2", 8400, -2, "Entregado", 9, dias(2) + 3_600_000),
-      orden(4, "Cableado y Fibra del Sur", "Fibra óptica monomodo de 12 hilos, 300 m", "p3", 5600, 3, "Por confirmar", 3),
-      orden(5, "Mayorista CCTV Centroamérica", "Lectores biométricos faciales, 6 unidades", "p3", 11800, 2, "A tiempo", 4),
+      ev(1, 4, 7, 48, "Cámaras bala del perímetro norte instaladas y orientadas.", FOTOS_MUESTRA[2]),
+      ev(2, 4, 10, 22, "Pruebas de enlace de 12 cámaras aprobadas.", FOTOS_MUESTRA[1]),
+      ev(3, 2, 8, 35, "Ponchado de 24 puntos del patch panel principal.", FOTOS_MUESTRA[1]),
+      ev(4, 2, 10, 10, "Rack de 42U ordenado y etiquetado.", FOTOS_MUESTRA[0]),
+      ev(5, 7, 9, 15, "Tendido de cable en el pasillo oeste.", FOTOS_MUESTRA[0]),
+      ev(6, 9, 8, 25, "Canaleta lista para los lectores de la entrada principal.", FOTOS_MUESTRA[2]),
+      ev(7, 3, 9, 40, "Empalme de fibra monomodo, 6 hilos probados.", FOTOS_MUESTRA[1]),
     ],
     vehiculos: [
-      { id: "v1", nombre: "Toyota Hilux", placa: "P-482JKL", km: 14820, proximo: 15000, intervalo: 5000, ritmo: 85, rendimiento: 24, costoServicio: 1150, servicioPendiente: "Servicio preventivo de 15,000 km (aceite, filtros y frenos)", combustibleMes: 1420, enTaller: false },
-      { id: "v2", nombre: "Panel Hyundai H100", placa: "C-819BTR", km: 41200, proximo: 45000, intervalo: 5000, ritmo: 110, rendimiento: 22, costoServicio: 3800, servicioPendiente: "Cambio de embrague, vibración al arrancar", combustibleMes: 1860, enTaller: true },
-      { id: "v3", nombre: "Pickup Nissan NP300", placa: "P-215KLP", km: 24310, proximo: 25000, intervalo: 5000, ritmo: 95, rendimiento: 26, costoServicio: 1050, servicioPendiente: "Servicio preventivo de 25,000 km", combustibleMes: 1150, enTaller: false },
+      { id: "v1", nombre: "Toyota Hilux", placa: "P-482JKL", km: 14820, kmSalida: 14702, proximo: 15000, intervalo: 5000 },
+      { id: "v2", nombre: "Panel Hyundai H100", placa: "C-819BTR", km: 41200, kmSalida: 41132, proximo: 45000, intervalo: 5000 },
+      { id: "v3", nombre: "Pickup Nissan NP300", placa: "P-215KLP", km: 24310, kmSalida: 24310, proximo: 25000, intervalo: 5000 },
+    ],
+    inventario: [
+      { id: "utp", nombre: "Bobina cable UTP Cat6", unidad: "bobinas", stock: 14, minimo: 4 },
+      { id: "domo", nombre: "Cámara domo PoE 4MP", unidad: "unidades", stock: 22, minimo: 6 },
+      { id: "rj45", nombre: "Conector RJ45 blindado", unidad: "unidades", stock: 380, minimo: 100 },
+      { id: "switch", nombre: "Switch PoE 16 puertos", unidad: "unidades", stock: 5, minimo: 2 },
+      { id: "panel", nombre: "Patch panel de 24 puertos", unidad: "unidades", stock: 7, minimo: 2 },
+    ],
+    usos: [uso(1, 4, "domo", 4, 9, 30), uso(2, 2, "utp", 2, 9, 5), uso(3, 7, "rj45", 12, 9, 50), uso(4, 3, "rj45", 6, 10, 15)],
+    movimientos: [
+      mov(1, 4, "bono", 150, "Bono instalación rápida", 6, "Dueño"),
+      mov(2, 8, "descuento", 60, "Descuento por herramienta extraviada", 4, "Dueño"),
+      mov(3, 2, "bono", 100, "Bono por rack certificado sin observaciones", 2, "Supervisor"),
     ],
     notificaciones: [
-      { id: "n4", tipo: "flota", texto: "Toyota Hilux P-482JKL: faltan 180 km para el servicio de 15,000 km.", ts: hace(35), leida: false },
-      { id: "n3", tipo: "flota", texto: "Panel Hyundai H100 C-819BTR sigue en taller: cambio de embrague.", ts: hace(70), leida: false },
-      { id: "n2", tipo: "tardanza", texto: "Marlon Gómez marcó llegada manual a las 08:24 en Plaza Cayalá, después del límite de las 08:00.", ts: a(8, 24), leida: true },
-      { id: "n1", tipo: "evidencia", texto: "Byron Ajanel subió evidencia en PRJ-01.", ts: a(10, 22), leida: true },
+      alerta(4, "flota", "Toyota Hilux P-482JKL: faltan 180 km para el servicio de 15,000 km.", ahora - minutos(35), false),
+      alerta(3, "material", "Quedan 5 switches PoE de 16 puertos en bodega.", ahora - minutos(70), false),
+      alerta(2, "tardanza", "Marlon Gómez registró entrada manual a las 08:24 en PRJ-03, después del límite de las 08:00.", evento(8, 24), true),
+      alerta(1, "evidencia", "Byron Ajanel subió evidencia en PRJ-01.", evento(10, 22), true),
     ],
+    permisosSupervisor: { personal: false, marcar: true, bonos: false, ubicaciones: true },
   };
 }
 
-const LLAVE = "jzet-climatec-3";
+const LLAVE = "jzet-climatec-4";
 
 function leer(): Datos {
   try {
@@ -168,27 +170,28 @@ function leer(): Datos {
   return semillas();
 }
 
-export const restantes = (v: VehiculoFlota) => v.proximo - v.km;
-export const estadoVehiculo = (v: VehiculoFlota): EstadoVehiculo => (v.enTaller ? "En taller" : v.falla || restantes(v) < ALERTA_KM ? "Próximo a servicio" : "Operativo");
-export const avanceServicio = (v: VehiculoFlota) => Math.min(100, Math.max(0, ((v.km - (v.proximo - v.intervalo)) / v.intervalo) * 100));
-export const diasParaServicio = (v: VehiculoFlota) => Math.max(0, Math.round(restantes(v) / v.ritmo));
-export const gastoCombustible = (v: VehiculoFlota) => Math.round(((v.ritmo * 30) / v.rendimiento) * PRECIO_GALON);
-export const gastoTaller = (v: VehiculoFlota) => (v.enTaller || diasParaServicio(v) <= 30 ? v.costoServicio : 0);
+export const restantes = (v: VehiculoAsignado) => v.proximo - v.km;
+export const proximoAServicio = (v: VehiculoAsignado) => restantes(v) < ALERTA_KM;
 
-export const calcularPago = (c: Colaborador, marcaje: MarcajeGPS | undefined, evidencias: EvidenciaFoto[]) => {
-  const propias = evidencias.filter((e) => e.colaboradorId === c.id).length;
-  const puntualidad = marcaje && marcaje.origen === "Llegada automática por geocerca" && !marcaje.tarde ? BONO_PUNTUALIDAD : 0;
-  const cumplimiento = propias >= EVIDENCIAS_PARA_META ? BONO_CUMPLIMIENTO : 0;
-  const porEvidencia = propias * BONO_EVIDENCIA;
-  const horasExtra = c.horasExtraMes + (marcaje?.horasExtra ?? 0);
-  const extras = Math.round(horasExtra * PAGO_HORA_EXTRA);
-  const descuento = marcaje && (marcaje.tarde || propias === 0) ? DESCUENTO : 0;
-  const bonos = puntualidad + cumplimiento + porEvidencia;
-  return { propias, puntualidad, cumplimiento, porEvidencia, horasExtra, extras, descuento, bonos, total: c.salario + bonos + extras - descuento };
+export const calcularPago = (e: Empleado, m: MarcajeTiempo | undefined, evidencias: EvidenciaTrabajo[], movimientos: MovimientoNomina[]) => {
+  const propias = evidencias.filter((x) => x.empleadoId === e.id).length;
+  const manuales = movimientos.filter((x) => x.empleadoId === e.id);
+  const puntualidad = m && m.origen === "Llegada automática por geocerca" && !m.tarde ? BONO_PUNTUALIDAD : 0;
+  const porEvidencia = propias * BONO_EVIDENCIA + (propias >= EVIDENCIAS_PARA_META ? BONO_CUMPLIMIENTO : 0);
+  const bonosManuales = manuales.filter((x) => x.tipo === "bono").reduce((s, x) => s + x.monto, 0);
+  const descuentoTardanza = m?.tarde ? DESCUENTO_TARDANZA : 0;
+  const descuentosManuales = manuales.filter((x) => x.tipo === "descuento").reduce((s, x) => s + x.monto, 0);
+  const bonosAuto = puntualidad + porEvidencia;
+  const descuentos = descuentoTardanza + descuentosManuales;
+  return { propias, puntualidad, porEvidencia, bonosAuto, bonosManuales, descuentoTardanza, descuentosManuales, descuentos, total: e.salario + bonosAuto + bonosManuales - descuentos };
 };
 
-export function useClimatec() {
+const PERMISOS_TOTALES: PermisosAdmin = { personal: true, marcar: true, bonos: true, ubicaciones: true };
+const SIN_PERMISOS: PermisosAdmin = { personal: false, marcar: false, bonos: false, ubicaciones: false };
+
+export function useClimatec(rol: Rol) {
   const [t, setT] = useState(leer);
+  const [ahora, setAhora] = useState(Date.now);
 
   useEffect(() => {
     try {
@@ -198,102 +201,125 @@ export function useClimatec() {
     }
   }, [t]);
 
-  const alerta = (tipo: TipoAlerta, texto: string): Notificacion => ({ id: `n${Date.now()}${Math.random().toString(36).slice(2, 5)}`, tipo, texto, ts: Date.now(), leida: false });
-  const nombreDe = (id: string) => t.colaboradores.find((c) => c.id === id)!.nombre;
-  const marcajeDe = (colaboradorId: string) => t.marcajes.find((m) => m.colaboradorId === colaboradorId);
-  const vehiculoDe = (c: Colaborador) => t.vehiculos.find((v) => v.id === c.vehiculoId);
-  const agregarAlerta = (x: Datos, n: Notificacion[]): Datos => ({ ...x, notificaciones: [...n, ...x.notificaciones] });
+  useEffect(() => {
+    const id = setInterval(() => setAhora(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
 
-  const aprobadas = t.cotizaciones.filter((c) => c.estado === "Aprobada");
-  const enObra = t.marcajes.filter((m) => m.salida === undefined);
-  const pagos = t.colaboradores.map((c) => ({ c, marcaje: marcajeDe(c.id), ...calcularPago(c, marcajeDe(c.id), t.evidencias) }));
-  const nomina = pagos.reduce((s, p) => s + p.total, 0);
-  const combustible = t.vehiculos.reduce((s, v) => s + gastoCombustible(v), 0);
-  const mantenimiento = t.vehiculos.reduce((s, v) => s + gastoTaller(v), 0);
-  const ingresos = INGRESO_RECURRENTE + aprobadas.reduce((s, c) => s + c.monto, 0);
+  const autor = rol === "dueno" ? "Dueño" : "Supervisor";
+  const puede = rol === "dueno" ? PERMISOS_TOTALES : rol === "supervisor" ? t.permisosSupervisor : SIN_PERMISOS;
+  const activos = t.empleados.filter((e) => e.activo);
+  const aviso = (tipo: TipoAlerta, texto: string): NotificacionDirecta => ({ id: `n${Date.now()}${Math.random().toString(36).slice(2, 5)}`, destino: "admin", tipo, texto, ts: Date.now(), leida: false });
+  const conAvisos = (x: Datos, n: NotificacionDirecta[]): Datos => ({ ...x, notificaciones: [...n, ...x.notificaciones] });
+  const nombreDe = (id: string) => t.empleados.find((e) => e.id === id)!.nombre;
+  const marcajeDe = (id: string) => t.marcajes.find((m) => m.empleadoId === id);
+  const vehiculoDe = (e: Empleado) => t.vehiculos.find((v) => v.id === e.vehiculoId);
+  const ultimaEvidencia = (id: string) => t.evidencias.filter((x) => x.empleadoId === id).sort((a, b) => b.ts - a.ts)[0];
+  const usosDe = (id: string) => t.usos.filter((u) => u.empleadoId === id);
+
+  const pagos = activos.map((e) => ({ e, marcaje: marcajeDe(e.id), ...calcularPago(e, marcajeDe(e.id), t.evidencias, t.movimientos) }));
+  const enSitio = activos.filter((e) => {
+    const m = marcajeDe(e.id);
+    return m && !m.salida;
+  });
+  const horasHoy = activos.reduce((s, e) => {
+    const m = marcajeDe(e.id);
+    return s + (m ? horasDe(m, ahora) : 0);
+  }, 0);
+  const vehiculosEnUso = new Set(activos.filter((e) => marcajeDe(e.id) && e.vehiculoId).map((e) => e.vehiculoId)).size;
+  const unidadesHoy = t.usos.filter((u) => activos.some((e) => e.id === u.empleadoId)).reduce((s, u) => s + u.cantidad, 0);
 
   const resumen = {
-    enObra: enObra.length,
-    total: t.colaboradores.length,
-    aprobado: aprobadas.reduce((s, c) => s + c.monto, 0),
-    enviadas: t.cotizaciones.filter((c) => c.estado === "Enviada").length,
-    montoEnviadas: t.cotizaciones.filter((c) => c.estado === "Enviada").reduce((s, c) => s + c.monto, 0),
-    alertasFlota: t.vehiculos.filter((v) => estadoVehiculo(v) !== "Operativo").length,
-    ingresos,
-    nomina,
-    combustible,
-    mantenimiento,
-    gasto: nomina + combustible + mantenimiento,
-    noLeidas: t.notificaciones.filter((n) => !n.leida).length,
-    ordenesPendientes: t.ordenes.filter((o) => o.estado !== "Entregado").length,
+    enSitio: enSitio.length,
+    total: activos.length,
+    horasHoy,
+    vehiculosEnUso,
+    unidadesHoy,
+    nomina: pagos.reduce((s, p) => s + p.total, 0),
+    alertasFlota: t.vehiculos.filter(proximoAServicio).length,
+    noLeidasAdmin: t.notificaciones.filter((n) => n.destino === "admin" && !n.leida).length,
+  };
+
+  const alMarcarEntrada = (empleadoId: string, origen: OrigenMarcaje) => {
+    const e = t.empleados.find((x) => x.id === empleadoId)!;
+    const p = buscarProyecto(e.proyectoId);
+    const entrada = Date.now();
+    const nuevo: MarcajeTiempo = {
+      empleadoId, proyectoId: p.id, entrada, origen, tarde: esTardia(entrada),
+      lat: p.lat + (Math.random() - 0.5) * 0.0006, lon: p.lon + (Math.random() - 0.5) * 0.0006,
+    };
+    const avisos = [aviso("llegada", `${e.nombre} llegó a ${p.codigo}, ${p.cliente}. ${origen}.`)];
+    if (nuevo.tarde) avisos.unshift(aviso("tardanza", `${e.nombre} marcó después de las 0${HORA_LIMITE}:00 en ${p.codigo}.`));
+    setT((x) => conAvisos({ ...x, marcajes: [...x.marcajes.filter((m) => m.empleadoId !== empleadoId), nuevo] }, avisos));
+    return nuevo;
   };
 
   return {
     ...t,
+    ahora,
+    puede,
+    autor,
+    activos,
     pagos,
     resumen,
     marcajeDe,
     vehiculoDe,
-    marcarLlegada(colaboradorId: string, origen: OrigenMarcaje) {
-      const c = t.colaboradores.find((y) => y.id === colaboradorId)!;
-      const p = buscarProyecto(c.proyectoId);
-      const ahora = Date.now();
-      const nuevo: MarcajeGPS = {
-        id: `m${ahora}`, colaboradorId, proyectoId: p.id, entrada: ahora,
-        lat: p.lat + (Math.random() - 0.5) * 0.0006, lon: p.lon + (Math.random() - 0.5) * 0.0006,
-        origen, tarde: esTardia(ahora),
-      };
-      setT((x) => agregarAlerta({ ...x, marcajes: [...x.marcajes.filter((m) => m.colaboradorId !== colaboradorId), nuevo] }, [
-        ...(nuevo.tarde ? [alerta("tardanza", `${c.nombre} marcó a las ${new Date(ahora).toTimeString().slice(0, 5)} en ${p.codigo}, después del límite de las 0${HORA_LIMITE}:00.`)] : []),
-        alerta("llegada", `${c.nombre} llegó a ${p.codigo}, ${p.cliente}. ${origen}.`),
-      ]));
-      return nuevo;
-    },
-    marcarSalida(colaboradorId: string) {
-      const m = marcajeDe(colaboradorId);
+    ultimaEvidencia,
+    usosDe,
+    nombreDe,
+    marcarEntrada: alMarcarEntrada,
+    marcarSalida(empleadoId: string) {
+      const m = marcajeDe(empleadoId);
       if (!m || m.salida) return null;
       const salida = Date.now();
-      const horasTrabajadas = Math.round(((salida - m.entrada) / 3_600_000) * 100) / 100;
-      const horasExtra = Math.round(Math.max(0, horasTrabajadas - JORNADA_HORAS) * 10) / 10;
-      setT((x) => ({ ...x, marcajes: x.marcajes.map((y) => (y.colaboradorId === colaboradorId ? { ...y, salida, horasTrabajadas, horasExtra } : y)) }));
-      return { horasTrabajadas, horasExtra };
+      setT((x) => ({ ...x, marcajes: x.marcajes.map((y) => (y.empleadoId === empleadoId ? { ...y, salida } : y)) }));
+      return horasDe({ ...m, salida }, salida);
     },
-    enviarEvidencia(colaboradorId: string, nota: string, foto: string, tipo: string) {
-      const c = t.colaboradores.find((y) => y.id === colaboradorId)!;
-      const e: EvidenciaFoto = { id: `e${Date.now()}`, colaboradorId, proyectoId: c.proyectoId, ts: Date.now(), nota, foto, tipo };
-      setT((x) => agregarAlerta({ ...x, evidencias: [...x.evidencias, e] }, [alerta("evidencia", `${c.nombre} subió evidencia en ${buscarProyecto(c.proyectoId).codigo}.`)]));
+    enviarEvidencia(empleadoId: string, nota: string, foto: string, tipo: string) {
+      const e = t.empleados.find((y) => y.id === empleadoId)!;
+      const ev: EvidenciaTrabajo = { id: `ev${Date.now()}`, empleadoId, proyectoId: e.proyectoId, ts: Date.now(), nota, foto, tipo };
+      setT((x) => conAvisos({ ...x, evidencias: [...x.evidencias, ev] }, [aviso("evidencia", `${e.nombre} subió evidencia en ${buscarProyecto(e.proyectoId).codigo}.`)]));
     },
-    solicitarMaterial(colaboradorId: string, itemId: string) {
-      const c = t.colaboradores.find((y) => y.id === colaboradorId)!;
-      const item = CATALOGO_MATERIAL.find((i) => i.id === itemId)!;
-      const o: OrdenMaterial = { id: `o${Date.now()}`, proveedor: item.proveedor, material: item.nombre, proyectoId: c.proyectoId, costo: item.costo, fecha: diaDesdeHoy(0), estado: "Urgente", solicitante: c.nombre, creada: Date.now() };
-      setT((x) => agregarAlerta({ ...x, ordenes: [o, ...x.ordenes] }, [alerta("material", `Orden urgente de ${c.nombre} en ${buscarProyecto(c.proyectoId).codigo}: ${item.nombre}.`)]));
-      return o;
-    },
-    crearCotizacion(cliente: string, sistema: string, monto: number) {
-      const codigo = `COT-${Math.max(100, ...t.cotizaciones.map((c) => Number(c.codigo.slice(4)))) + 1}`;
-      setT((x) => ({ ...x, cotizaciones: [{ codigo, cliente, sistema, monto, estado: "Enviada", creada: Date.now() }, ...x.cotizaciones] }));
-      return codigo;
-    },
-    aprobarCotizacion: (codigo: string) => setT((x) => ({ ...x, cotizaciones: x.cotizaciones.map((c) => (c.codigo === codigo ? { ...c, estado: "Aprobada" } : c)) })),
-    marcarEntregado: (id: string) => setT((x) => ({ ...x, ordenes: x.ordenes.map((o) => (o.id === id && o.estado !== "Entregado" ? { ...o, estado: "Entregado", entregada: Date.now() } : o)) })),
-    guardarBitacora(colaboradorId: string, vehiculoId: string, kmFinal: number | null, combustibleQ: number, falla: string) {
+    registrarVehiculo(empleadoId: string, vehiculoId: string, kmFinal: number | null) {
       const v = t.vehiculos.find((y) => y.id === vehiculoId)!;
-      const despues: VehiculoFlota = { ...v, km: Math.max(v.km, kmFinal ?? v.km), combustibleMes: v.combustibleMes + combustibleQ, falla: falla || v.falla };
-      const cruza = estadoVehiculo(v) === "Operativo" && estadoVehiculo(despues) === "Próximo a servicio";
-      const nuevas: Notificacion[] = [];
-      if (falla) nuevas.push(alerta("flota", `${nombreDe(colaboradorId)} reportó falla en ${v.nombre} ${v.placa}: ${falla}.`));
-      else if (cruza) nuevas.push(alerta("flota", `${v.nombre} ${v.placa}: ${restantes(despues) > 0 ? `faltan ${km(restantes(despues))}` : `pasó el servicio por ${km(-restantes(despues))}`} para el servicio de ${km(v.proximo)}.`));
-      setT((x) => agregarAlerta({ ...x, vehiculos: x.vehiculos.map((y) => (y.id === vehiculoId ? despues : y)) }, nuevas));
-      return { alerta: cruza || !!falla, restantes: restantes(despues) };
+      const despues = { ...v, km: Math.max(v.km, kmFinal ?? v.km) };
+      const cruza = !proximoAServicio(v) && proximoAServicio(despues);
+      const avisos = cruza ? [aviso("flota", `${v.nombre} ${v.placa}: faltan ${Math.max(0, restantes(despues)).toLocaleString("en-US")} km para el servicio de ${v.proximo.toLocaleString("en-US")} km.`)] : [];
+      setT((x) => conAvisos({ ...x, vehiculos: x.vehiculos.map((y) => (y.id === vehiculoId ? despues : y)), empleados: x.empleados.map((e) => (e.id === empleadoId ? { ...e, vehiculoId } : e)) }, avisos));
+      return cruza;
     },
-    registrarServicio: (id: string) => setT((x) => ({ ...x, vehiculos: x.vehiculos.map((v) => (v.id === id ? { ...v, enTaller: false, falla: undefined, proximo: v.km + v.intervalo, ultimoServicio: Date.now() } : v)) })),
-    enviarATaller(id: string) {
-      const v = t.vehiculos.find((y) => y.id === id)!;
-      setT((x) => agregarAlerta({ ...x, vehiculos: x.vehiculos.map((y) => (y.id === id ? { ...y, enTaller: true } : y)) }, [alerta("flota", `${v.nombre} ${v.placa} ingresó a taller.`)]));
+    registrarMaterial(empleadoId: string, materialId: string, cantidad: number) {
+      const e = t.empleados.find((y) => y.id === empleadoId)!;
+      const m = t.inventario.find((y) => y.id === materialId)!;
+      const usado = Math.min(cantidad, m.stock);
+      const stock = m.stock - usado;
+      const u: MaterialUtilizado = { id: `u${Date.now()}`, empleadoId, proyectoId: e.proyectoId, materialId, cantidad: usado, ts: Date.now() };
+      const avisos = stock <= m.minimo && m.stock > m.minimo ? [aviso("material", `Quedan ${stock} ${m.unidad} de ${m.nombre} en bodega.`)] : [];
+      setT((x) => conAvisos({ ...x, usos: [...x.usos, u], inventario: x.inventario.map((y) => (y.id === materialId ? { ...y, stock } : y)) }, avisos));
+      return usado;
     },
+    aplicarMovimiento(empleadoId: string, tipo: TipoMovimiento, monto: number, motivo: string) {
+      const mv: MovimientoNomina = { id: `mv${Date.now()}`, empleadoId, tipo, monto, motivo, ts: Date.now(), autor };
+      setT((x) => ({ ...x, movimientos: [mv, ...x.movimientos] }));
+    },
+    enviarAlerta(empleadoId: string, texto: string) {
+      const n: NotificacionDirecta = { id: `n${Date.now()}`, destino: "empleado", empleadoId, tipo: "aviso", texto, ts: Date.now(), leida: false };
+      setT((x) => ({ ...x, notificaciones: [n, ...x.notificaciones] }));
+    },
+    confirmarAlerta(id: string) {
+      const n = t.notificaciones.find((y) => y.id === id);
+      if (!n) return;
+      setT((x) => conAvisos({ ...x, notificaciones: x.notificaciones.map((y) => (y.id === id ? { ...y, leida: true } : y)) }, [aviso("aviso", `${nombreDe(n.empleadoId!)} confirmó enterado: ${n.texto}`)]));
+    },
+    agregarEmpleado(datos: Omit<Empleado, "id" | "activo" | "ingreso">) {
+      const nuevo: Empleado = { ...datos, id: `e${Date.now()}`, activo: true, ingreso: hoyIso() };
+      setT((x) => ({ ...x, empleados: [...x.empleados, nuevo] }));
+    },
+    cambiarActivo: (id: string, activo: boolean) => setT((x) => ({ ...x, empleados: x.empleados.map((e) => (e.id === id ? { ...e, activo } : e)) })),
+    cambiarPermiso: (clave: ClavePermiso, valor: boolean) => setT((x) => ({ ...x, permisosSupervisor: { ...x.permisosSupervisor, [clave]: valor } })),
+    registrarServicio: (id: string) => setT((x) => ({ ...x, vehiculos: x.vehiculos.map((v) => (v.id === id ? { ...v, proximo: v.km + v.intervalo } : v)) })),
     marcarLeida: (id: string) => setT((x) => ({ ...x, notificaciones: x.notificaciones.map((n) => (n.id === id ? { ...n, leida: true } : n)) })),
-    marcarTodasLeidas: () => setT((x) => ({ ...x, notificaciones: x.notificaciones.map((n) => ({ ...n, leida: true })) })),
+    marcarTodasAdmin: () => setT((x) => ({ ...x, notificaciones: x.notificaciones.map((n) => (n.destino === "admin" ? { ...n, leida: true } : n)) })),
     restablecer: () => setT(semillas()),
   };
 }
