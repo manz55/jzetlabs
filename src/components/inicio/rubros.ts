@@ -64,6 +64,7 @@ export const RUBROS: { id: RubroId; nombre: string; demos: DemoDeRubro[] }[] = [
     id: "empresas",
     nombre: "Servicios y empresas",
     demos: [
+      { nombre: "Servicio técnico a domicilio", href: "/demos/tecnico/", panel: "#panel", resuelve: "Visitas por franja, cotización que el cliente aprueba y repuestos en bodega." },
       { nombre: "Taller mecánico", href: "/demos/taller-mecanico/", panel: "#panel", resuelve: "Aprobación de presupuestos y seguimiento del carro por placa." },
       { nombre: "Planilla y RR.HH.", href: "/demos/planilla/", panel: "#panel", resuelve: "Quincenas con IGSS, boletas, vacaciones y archivo para el banco." },
       { nombre: "Marca ejecutiva", href: "/demos/fundadora/", panel: "#oficina", resuelve: "Agenda con anticipo, tienda y oficina para quien dirige." },
