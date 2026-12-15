@@ -15,7 +15,7 @@
   --rojo: #b91c1c;
   background: var(--fondo);
   color: var(--texto);
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 14px;
   line-height: 1.5;
   font-variant-numeric: lining-nums tabular-nums;
@@ -116,13 +116,13 @@ button.cl-card { padding: 0; }
 button.cl-card.cl-card-boton { padding: 1rem; border-radius: 0.5rem; }
 .cl-card-boton .cl-sub { display: block; color: var(--texto); font-size: 0.72rem; font-weight: 400; }
 
-.cl-mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-feature-settings: "zero" 0; }
-.cl .cl-mono { font-size: 0.92em; }
+.cl-cifra { font-variant-numeric: tabular-nums; }
+.cl .cl-cifra { font-size: 0.92em; }
 .cl-chico { width: 4.5rem; padding: 0.1rem 0.4rem; border: 1px solid #d3cfc7; border-radius: 0.25rem; background: #fff; }
 .cl-dir { display: block; max-width: 22rem; color: var(--marino); }
 .cl-mapa { position: relative; z-index: 0; isolation: isolate; height: 26rem; background: #eceae4; }
 .cl-pin-caja { background: none; border: 0; }
-.cl-pin { display: grid; width: 40px; height: 40px; place-items: center; border: 2px solid #fff; border-radius: 9999px; color: #fff; font: 700 12px "Plus Jakarta Sans", sans-serif; box-shadow: 0 1px 4px rgb(20 23 26 / 0.4); }
+.cl-pin { display: grid; width: 40px; height: 40px; place-items: center; border: 2px solid #fff; border-radius: 9999px; color: #fff; font: 700 12px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; box-shadow: 0 1px 4px rgb(20 23 26 / 0.4); }
 .cl-pin-verde, .cl-pin-muestra.cl-pin-verde { background: var(--verde); }
 .cl-pin-cobalto, .cl-pin-muestra.cl-pin-cobalto { background: var(--cobalto); }
 .cl-pin-ambar, .cl-pin-muestra.cl-pin-ambar { background: var(--ambar); }
@@ -153,7 +153,7 @@ button.cl-card.cl-card-boton { padding: 1rem; border-radius: 0.5rem; }
 .cl .cl-sub { display: block; }
 
 .cl-pin-caja { overflow: visible; }
-.cl-pin-nombre { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; padding: 1px 6px; border: 1px solid var(--borde); border-radius: 0.25rem; background: #fff; color: var(--tinta); font: 700 11px "Plus Jakarta Sans", sans-serif; white-space: nowrap; box-shadow: 0 1px 3px rgb(20 23 26 / 0.25); }
+.cl-pin-nombre { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; padding: 1px 6px; border: 1px solid var(--borde); border-radius: 0.25rem; background: #fff; color: var(--tinta); font: 700 11px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; white-space: nowrap; box-shadow: 0 1px 3px rgb(20 23 26 / 0.25); }
 .cl-pin-nombre small { display: block; color: var(--texto); font-size: 10px; font-weight: 500; }
 .cl-pin-nombre-activo { border-color: #1d4ed8; z-index: 2; }
 .cl-seleccion[data-activa] td { background: #eaf0fd; }

@@ -93,8 +93,8 @@ export default function Monitoreo({ a }: { a: Almacen }) {
                         {alerta ? <Sello tono="rojo">{alerta}</Sello> : p.estado === "sitio" ? <Sello tono="verde">En sitio (Obra)</Sello> : p.estado === "parada" ? <Sello tono="ambar">Parada registrada</Sello> : <Sello tono="cobalto">En tránsito</Sello>}
                         {p.estado === "transito" && <span className="cl-sub">{p.velocidad} km/h, {p.trafico}</span>}
                       </td>
-                      <td><span className="cl-dir">{p.direccion}</span><span className="cl-sub cl-mono">{coordenadas(p.lat, p.lon)}</span></td>
-                      <td>{mm ? <Sello tono={mm.tarde ? "ambar" : "verde"}>{mm.tarde ? "Tardanza" : "A tiempo"}</Sello> : <Sello tono="acero">Pendiente</Sello>}{mm && <span className="cl-sub cl-mono">{hora(mm.entrada)}</span>}</td>
+                      <td><span className="cl-dir">{p.direccion}</span><span className="cl-sub cl-cifra">{coordenadas(p.lat, p.lon)}</span></td>
+                      <td>{mm ? <Sello tono={mm.tarde ? "ambar" : "verde"}>{mm.tarde ? "Tardanza" : "A tiempo"}</Sello> : <Sello tono="acero">Pendiente</Sello>}{mm && <span className="cl-sub cl-cifra">{hora(mm.entrada)}</span>}</td>
                       <td>{emp.ubicacion.paradaMin} min<span className="cl-sub">{emp.ubicacion.paradaLugar}</span></td>
                       <td>{n ? <button type="button" onClick={(ev) => { ev.stopPropagation(); setGaleria(emp.id); }} className="cl-enlace">Ver evidencia ({n} {n === 1 ? "foto" : "fotos"})</button> : <span className="cl-sub">Pendiente</span>}</td>
                     </tr>
@@ -114,15 +114,15 @@ export default function Monitoreo({ a }: { a: Almacen }) {
         <div className="cl-cuerpo grid gap-4">
           {aviso && <p className="cl-aviso" role="status">{aviso}</p>}
           <dl className="grid gap-3">
-            <div><dt className="text-xs">Ubicación exacta</dt><dd className="font-semibold text-[var(--tinta)]">{a.puede.ubicaciones ? pos.direccion : "Sin permiso para ver ubicaciones"}</dd>{a.puede.ubicaciones && <dd className="cl-mono text-xs">{coordenadas(pos.lat, pos.lon)}</dd>}</div>
-            <div><dt className="text-xs">Dispositivo vinculado</dt><dd className="cl-mono font-semibold text-[var(--tinta)]">{e.dispositivo}</dd></div>
+            <div><dt className="text-xs">Ubicación exacta</dt><dd className="font-semibold text-[var(--tinta)]">{a.puede.ubicaciones ? pos.direccion : "Sin permiso para ver ubicaciones"}</dd>{a.puede.ubicaciones && <dd className="cl-cifra text-xs">{coordenadas(pos.lat, pos.lon)}</dd>}</div>
+            <div><dt className="text-xs">Dispositivo vinculado</dt><dd className="cl-cifra font-semibold text-[var(--tinta)]">{e.dispositivo}</dd></div>
           </dl>
           <div>
             <h3 className="mb-2 text-sm">Línea de tiempo del día</h3>
             <ol className="cl-linea">
-              {linea.map((l, i) => <li key={i}><span className="cl-mono">{hora(l.hora)}</span> {l.texto}</li>)}
-              {e.intentoBloqueado && <li className="text-[var(--rojo)]"><span className="cl-mono">{hora(e.intentoBloqueado)}</span> Intento de marcaje bloqueado desde otro dispositivo</li>}
-              {!e.gps && <li className="text-[var(--rojo)]"><span className="cl-mono">{hora(a.ahora)}</span> Ubicación GPS desactivada en el teléfono</li>}
+              {linea.map((l, i) => <li key={i}><span className="cl-cifra">{hora(l.hora)}</span> {l.texto}</li>)}
+              {e.intentoBloqueado && <li className="text-[var(--rojo)]"><span className="cl-cifra">{hora(e.intentoBloqueado)}</span> Intento de marcaje bloqueado desde otro dispositivo</li>}
+              {!e.gps && <li className="text-[var(--rojo)]"><span className="cl-cifra">{hora(a.ahora)}</span> Ubicación GPS desactivada en el teléfono</li>}
             </ol>
           </div>
           {a.evidencias.some((x) => x.empleadoId === e.id) && <button type="button" onClick={() => setGaleria(e.id)} className="cl-boton cl-boton-linea cl-boton-chico justify-self-start"><Images size={14} strokeWidth={1.5} aria-hidden /> Ver evidencia</button>}
@@ -148,7 +148,7 @@ export default function Monitoreo({ a }: { a: Almacen }) {
                   <li key={f.id} className="grid gap-1">
                     <img src={f.foto} alt={f.tipo} className="w-full rounded" />
                     <p className="text-[var(--tinta)]">{f.nota}</p>
-                    <p className="cl-mono text-xs">{momentoDe(f.ts)}, GPS {coordenadas(p.lat, p.lon)}</p>
+                    <p className="cl-cifra text-xs">{momentoDe(f.ts)}, GPS {coordenadas(p.lat, p.lon)}</p>
                   </li>
                 );
               })}

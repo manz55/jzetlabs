@@ -42,13 +42,13 @@ export default function Expedientes({ a }: { a: Almacen }) {
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       <section className="cl-tarjeta min-w-0 self-start xl:col-span-4">
-        <div className="cl-titulo"><h2 className="cl-h2">Colaboradores</h2><span className="cl-mono text-xs">{q(total)}</span></div>
+        <div className="cl-titulo"><h2 className="cl-h2">Colaboradores</h2><span className="cl-cifra text-xs">{q(total)}</span></div>
         <ul>
           {a.pagos.map((x) => (
             <li key={x.e.id} data-activa={x.e.id === p.e.id ? "" : undefined} className="cl-lista-fila">
               <button type="button" onClick={() => setId(x.e.id)} aria-pressed={x.e.id === p.e.id}>
                 <span className="min-w-0"><strong>{x.e.nombre}</strong><span className="cl-sub">{x.e.puesto}, {buscarProyecto(x.e.proyectoId).codigo}</span></span>
-                <span className="cl-mono font-semibold">{q(x.total)}</span>
+                <span className="cl-cifra font-semibold">{q(x.total)}</span>
               </button>
             </li>
           ))}
@@ -64,19 +64,19 @@ export default function Expedientes({ a }: { a: Almacen }) {
           </div>
           <div className="cl-cuerpo grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <Campo rotulo="Nombre completo"><input {...campo("nombre")} required /></Campo>
-            <Campo rotulo="DPI"><input className="cl-mono" {...campo("dpi")} required /></Campo>
-            <Campo rotulo="NIT"><input className="cl-mono" {...campo("nit")} required /></Campo>
-            <Campo rotulo="Teléfono"><input className="cl-mono" {...campo("telefono")} required /></Campo>
+            <Campo rotulo="DPI"><input className="cl-cifra" {...campo("dpi")} required /></Campo>
+            <Campo rotulo="NIT"><input className="cl-cifra" {...campo("nit")} required /></Campo>
+            <Campo rotulo="Teléfono"><input className="cl-cifra" {...campo("telefono")} required /></Campo>
             <Campo rotulo="Dirección"><input {...campo("direccion")} required /></Campo>
             <Campo rotulo="Contacto de emergencia"><input {...campo("emergencia")} required /></Campo>
             <Campo rotulo="Puesto"><input {...campo("puesto")} required /></Campo>
             <Campo rotulo="Fecha de ingreso"><input type="date" {...campo("ingreso")} required /></Campo>
             <Campo rotulo="Proyecto asignado"><select {...campo("proyectoId")}>{PROYECTOS.map((x) => <option key={x.id} value={x.id}>{x.codigo}, {x.cliente}</option>)}</select></Campo>
-            <Campo rotulo="Salario base mensual Q"><input type="number" min={1} inputMode="numeric" className="cl-mono" {...campo("salario")} required /></Campo>
+            <Campo rotulo="Salario base mensual Q"><input type="number" min={1} inputMode="numeric" className="cl-cifra" {...campo("salario")} required /></Campo>
             <Campo rotulo="Banco"><select {...campo("banco")}>{BANCOS.map((b) => <option key={b}>{b}</option>)}</select></Campo>
-            <Campo rotulo="Número de cuenta"><input className="cl-mono" {...campo("cuenta")} required /></Campo>
+            <Campo rotulo="Número de cuenta"><input className="cl-cifra" {...campo("cuenta")} required /></Campo>
             <Campo rotulo="Tipo de cuenta"><select {...campo("tipoCuenta")}><option>Monetaria</option><option>Ahorro</option></select></Campo>
-            <Campo rotulo="Afiliación IGSS"><input className="cl-mono" {...campo("igssAfiliacion")} required /></Campo>
+            <Campo rotulo="Afiliación IGSS"><input className="cl-cifra" {...campo("igssAfiliacion")} required /></Campo>
           </div>
         </form>
 
@@ -87,25 +87,25 @@ export default function Expedientes({ a }: { a: Almacen }) {
           </div>
           <table className="cl-tabla">
             <tbody>
-              <tr><td>Salario base pactado<span className="cl-sub">Intacto cuando cumple entrada y salida a tiempo</span></td><td className="cl-num cl-mono">{q(p.e.salario)}</td></tr>
-              <tr><td>Bonificación Incentivo de Ley</td><td className="cl-num cl-mono">{q(p.incentivo)}</td></tr>
-              <tr><td>Bonos por puntualidad GPS</td><td className="cl-num cl-mono">{q(p.puntualidad)}</td></tr>
-              <tr><td>Bonos por evidencias<span className="cl-sub">{p.propias} {p.propias === 1 ? "evidencia" : "evidencias"} publicadas</span></td><td className="cl-num cl-mono">{q(p.porEvidencia)}</td></tr>
-              <tr><td>Bonos manuales</td><td className="cl-num cl-mono">{q(p.bonosManuales)}</td></tr>
-              <tr><td>Horas extra</td><td className="cl-num cl-mono">{q(p.extras)}</td></tr>
+              <tr><td>Salario base pactado<span className="cl-sub">Intacto cuando cumple entrada y salida a tiempo</span></td><td className="cl-num cl-cifra">{q(p.e.salario)}</td></tr>
+              <tr><td>Bonificación Incentivo de Ley</td><td className="cl-num cl-cifra">{q(p.incentivo)}</td></tr>
+              <tr><td>Bonos por puntualidad GPS</td><td className="cl-num cl-cifra">{q(p.puntualidad)}</td></tr>
+              <tr><td>Bonos por evidencias<span className="cl-sub">{p.propias} {p.propias === 1 ? "evidencia" : "evidencias"} publicadas</span></td><td className="cl-num cl-cifra">{q(p.porEvidencia)}</td></tr>
+              <tr><td>Bonos manuales</td><td className="cl-num cl-cifra">{q(p.bonosManuales)}</td></tr>
+              <tr><td>Horas extra</td><td className="cl-num cl-cifra">{q(p.extras)}</td></tr>
               <tr>
                 <td>
                   <div className="flex flex-wrap items-center gap-3">
                     <label className="cl-interruptor"><input type="checkbox" role="switch" checked={p.e.igssActivo} onChange={(x) => a.editarEmpleado(p.e.id, { igssActivo: x.target.checked })} /><span>Descuento IGSS laboral</span></label>
-                    <label className="flex items-center gap-1 text-xs">Porcentaje <input type="number" step="0.01" min={0} max={20} value={p.e.igssPct} onChange={(x) => a.editarEmpleado(p.e.id, { igssPct: Number(x.target.value) })} className="cl-mono cl-chico" disabled={!p.e.igssActivo} /> %</label>
+                    <label className="flex items-center gap-1 text-xs">Porcentaje <input type="number" step="0.01" min={0} max={20} value={p.e.igssPct} onChange={(x) => a.editarEmpleado(p.e.id, { igssPct: Number(x.target.value) })} className="cl-cifra cl-chico" disabled={!p.e.igssActivo} /> %</label>
                   </div>
                 </td>
-                <td className="cl-num cl-mono">{p.igss ? `-${q(p.igss)}` : q(0)}</td>
+                <td className="cl-num cl-cifra">{p.igss ? `-${q(p.igss)}` : q(0)}</td>
               </tr>
-              <tr><td>Descuento por tardanza</td><td className="cl-num cl-mono">{p.descuentoTardanza ? `-${q(p.descuentoTardanza)}` : q(0)}</td></tr>
-              <tr><td>Descuentos y anticipos</td><td className="cl-num cl-mono">{p.descuentosManuales ? `-${q(p.descuentosManuales)}` : q(0)}</td></tr>
+              <tr><td>Descuento por tardanza</td><td className="cl-num cl-cifra">{p.descuentoTardanza ? `-${q(p.descuentoTardanza)}` : q(0)}</td></tr>
+              <tr><td>Descuentos y anticipos</td><td className="cl-num cl-cifra">{p.descuentosManuales ? `-${q(p.descuentosManuales)}` : q(0)}</td></tr>
             </tbody>
-            <tfoot><tr><td className="font-semibold">Total neto a depositar, {p.e.banco} {p.e.tipoCuenta}</td><td className="cl-num cl-mono font-semibold">{q(p.total)}</td></tr></tfoot>
+            <tfoot><tr><td className="font-semibold">Total neto a depositar, {p.e.banco} {p.e.tipoCuenta}</td><td className="cl-num cl-cifra font-semibold">{q(p.total)}</td></tr></tfoot>
           </table>
 
           <div className="cl-cuerpo grid gap-3 border-t border-[var(--borde)]">
@@ -115,7 +115,7 @@ export default function Expedientes({ a }: { a: Almacen }) {
               <button type="button" aria-pressed={tipo === "descuento"} onClick={() => cambiarTipo("descuento")} className="cl-vista">Descuento / Anticipo</button>
             </div>
             <div className="grid items-end gap-3 md:grid-cols-[8rem_1fr_9rem_auto]">
-              <Campo rotulo={tipo === "extra" ? "Horas" : "Monto Q"}><input type="number" min={1} step={tipo === "extra" ? "0.5" : "1"} inputMode="decimal" className="cl-mono" value={monto} onChange={(x) => setMonto(x.target.value)} /></Campo>
+              <Campo rotulo={tipo === "extra" ? "Horas" : "Monto Q"}><input type="number" min={1} step={tipo === "extra" ? "0.5" : "1"} inputMode="decimal" className="cl-cifra" value={monto} onChange={(x) => setMonto(x.target.value)} /></Campo>
               <Campo rotulo="Motivo"><input value={motivo} onChange={(x) => setMotivo(x.target.value)} /></Campo>
               <Campo rotulo="Fecha"><input type="date" value={fecha} onChange={(x) => setFecha(x.target.value)} /></Campo>
               <button type="button" disabled={!a.puede.bonos || !Number(monto)} onClick={agregar} className="cl-boton"><Plus size={14} strokeWidth={1.5} aria-hidden /> Agregar</button>
@@ -131,7 +131,7 @@ export default function Expedientes({ a }: { a: Almacen }) {
               <thead><tr><th>Fecha</th><th>Tipo</th><th>Motivo</th><th>Autorizó</th><th className="cl-num">Monto</th></tr></thead>
               <tbody>
                 {movimientos.map((m) => (
-                  <tr key={m.id}><td className="cl-mono">{momentoDe(m.ts)}</td><td>{m.tipo === "bono" ? "Bono" : m.tipo === "extra" ? `Horas extra, ${m.horas ?? 0} h` : "Descuento"}</td><td>{m.motivo}</td><td>{m.autor}</td><td className="cl-num cl-mono">{m.tipo === "descuento" ? `-${q(m.monto)}` : `+${q(m.monto)}`}</td></tr>
+                  <tr key={m.id}><td className="cl-cifra">{momentoDe(m.ts)}</td><td>{m.tipo === "bono" ? "Bono" : m.tipo === "extra" ? `Horas extra, ${m.horas ?? 0} h` : "Descuento"}</td><td>{m.motivo}</td><td>{m.autor}</td><td className="cl-num cl-cifra">{m.tipo === "descuento" ? `-${q(m.monto)}` : `+${q(m.monto)}`}</td></tr>
                 ))}
                 {!movimientos.length && <tr><td colSpan={5}>Sin movimientos manuales en el período.</td></tr>}
               </tbody>

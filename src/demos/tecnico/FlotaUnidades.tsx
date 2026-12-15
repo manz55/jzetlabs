@@ -41,7 +41,7 @@ export function Vehiculos({ a }: { a: Almacen }) {
           return (
             <button key={x.id} type="button" onClick={() => elegir(x.id)} aria-pressed={x.id === id} className="cl-tarjeta cl-card-boton cl-vehiculo">
               <Foto src={FOTO_VEHICULO[x.id]} titulo={`${x.nombre} ${x.placa}`} detalle={x.placa} clase="cl-foto-chica" />
-              <strong className="text-[var(--tinta)]">{x.nombre}<span className="cl-sub cl-mono">{x.placa}</span></strong>
+              <strong className="text-[var(--tinta)]">{x.nombre}<span className="cl-sub cl-cifra">{x.placa}</span></strong>
               <Sello tono={estado === "Operativo" ? (proximoAServicio(x) ? "ambar" : "verde") : "ambar"}>{estado === "Operativo" ? (proximoAServicio(x) ? "Servicio próximo" : "Operativo") : "Con incidente"}</Sello>
             </button>
           );
@@ -50,18 +50,18 @@ export function Vehiculos({ a }: { a: Almacen }) {
 
       <section className="cl-tarjeta min-w-0 self-start xl:sticky xl:top-36 xl:col-span-5" aria-label={`Detalle de ${v.nombre}`}>
         <Foto src={FOTO_VEHICULO[v.id]} titulo={`${v.nombre} ${v.placa}`} detalle={v.placa} clase="cl-foto-grande" />
-        <div className="cl-titulo"><div><h2 className="cl-h2">{v.nombre}</h2><p className="cl-mono text-xs">{v.placa}</p></div><Sello tono={estadoVehiculo(a.incidentes, v) === "Operativo" ? "verde" : "ambar"}>{estadoVehiculo(a.incidentes, v)}</Sello></div>
+        <div className="cl-titulo"><div><h2 className="cl-h2">{v.nombre}</h2><p className="cl-cifra text-xs">{v.placa}</p></div><Sello tono={estadoVehiculo(a.incidentes, v) === "Operativo" ? "verde" : "ambar"}>{estadoVehiculo(a.incidentes, v)}</Sello></div>
         <div className="cl-cuerpo grid gap-4">
-          <p className="flex items-start gap-2 text-sm"><MapPin size={16} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden /> <span>{ub.texto}<span className="cl-sub cl-mono">{coordenadas(ub.lat, ub.lon)}</span></span></p>
+          <p className="flex items-start gap-2 text-sm"><MapPin size={16} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden /> <span>{ub.texto}<span className="cl-sub cl-cifra">{coordenadas(ub.lat, ub.lon)}</span></span></p>
           <div>
-            <div className="mb-1 flex justify-between text-xs"><span>Combustible</span><strong className="cl-mono text-[var(--tinta)]">{v.combustible}%</strong></div>
+            <div className="mb-1 flex justify-between text-xs"><span>Combustible</span><strong className="cl-cifra text-[var(--tinta)]">{v.combustible}%</strong></div>
             <Barra valor={v.combustible} tono={v.combustible < 30 ? "ambar" : "verde"} />
           </div>
           <p className="text-xs">Último mantenimiento {dia(v.ultimoMantenimiento)}. {restantes(v) > 0 ? `Faltan ${km(restantes(v))} para el servicio de ${km(v.proximo)}.` : "Servicio vencido."}</p>
           <div className="grid gap-3 sm:grid-cols-3">
             <Campo rotulo="Piloto asignado"><select value={piloto} onChange={(e) => { setPiloto(e.target.value); setGuardado(false); }}><option value="">Sin piloto</option>{a.activos.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select></Campo>
-            <Campo rotulo="Odómetro km"><input type="number" min={0} inputMode="numeric" className="cl-mono" value={km_} onChange={(e) => { setKm(e.target.value); setGuardado(false); }} /></Campo>
-            <Campo rotulo="Combustible %"><input type="number" min={0} max={100} inputMode="numeric" className="cl-mono" value={comb} onChange={(e) => { setComb(e.target.value); setGuardado(false); }} /></Campo>
+            <Campo rotulo="Odómetro km"><input type="number" min={0} inputMode="numeric" className="cl-cifra" value={km_} onChange={(e) => { setKm(e.target.value); setGuardado(false); }} /></Campo>
+            <Campo rotulo="Combustible %"><input type="number" min={0} max={100} inputMode="numeric" className="cl-cifra" value={comb} onChange={(e) => { setComb(e.target.value); setGuardado(false); }} /></Campo>
           </div>
           <div className="flex items-center gap-3"><button type="button" onClick={guardar} className="cl-boton"><Save size={16} strokeWidth={1.5} aria-hidden /> Guardar cambios</button>{guardado && <span className="text-xs text-[var(--verde)]" role="status">Cambios guardados</span>}</div>
         </div>
@@ -92,12 +92,12 @@ export function Mantenimiento({ a }: { a: Almacen }) {
             <tbody>
               {servicios.map((s) => (
                 <tr key={s.id}>
-                  <td className="font-semibold">{s.vehiculo.nombre}<span className="cl-sub cl-mono">{s.vehiculo.placa}</span></td>
-                  <td><span className="cl-mono">{km(s.vehiculo.proximo)}</span><span className="cl-sub">{restantes(s.vehiculo) > 0 ? `faltan ${km(restantes(s.vehiculo))}` : "vencido"}</span></td>
+                  <td className="font-semibold">{s.vehiculo.nombre}<span className="cl-sub cl-cifra">{s.vehiculo.placa}</span></td>
+                  <td><span className="cl-cifra">{km(s.vehiculo.proximo)}</span><span className="cl-sub">{restantes(s.vehiculo) > 0 ? `faltan ${km(restantes(s.vehiculo))}` : "vencido"}</span></td>
                   <td>{s.tipo}<span className="cl-sub">{s.descripcion}</span></td>
-                  <td className="cl-mono">{dia(s.ts)}</td>
+                  <td className="cl-cifra">{dia(s.ts)}</td>
                   <td>{s.taller}</td>
-                  <td className="cl-num cl-mono">{q(s.costo)}</td>
+                  <td className="cl-num cl-cifra">{q(s.costo)}</td>
                 </tr>
               ))}
             </tbody>
@@ -111,14 +111,14 @@ export function Mantenimiento({ a }: { a: Almacen }) {
           <Campo rotulo="Tipo de servicio"><select value={tipo} onChange={(e) => { setTipo(e.target.value as TipoServicio); setEnviado(false); }}>{TIPOS.map((t) => <option key={t}>{t}</option>)}</select></Campo>
           <Campo rotulo="Taller asignado"><input value={taller} onChange={(e) => setTaller(e.target.value)} placeholder="Taller Aliado Zona 12" required /></Campo>
           <div className="grid grid-cols-2 gap-3">
-            <Campo rotulo="Costo Q"><input type="number" min={0} inputMode="numeric" className="cl-mono" value={costo} onChange={(e) => setCosto(e.target.value)} required /></Campo>
-            <Campo rotulo="Odómetro km"><input type="number" min={v.km} inputMode="numeric" className="cl-mono" value={odometro} onChange={(e) => setOdometro(e.target.value)} placeholder={String(v.km)} /></Campo>
+            <Campo rotulo="Costo Q"><input type="number" min={0} inputMode="numeric" className="cl-cifra" value={costo} onChange={(e) => setCosto(e.target.value)} required /></Campo>
+            <Campo rotulo="Odómetro km"><input type="number" min={v.km} inputMode="numeric" className="cl-cifra" value={odometro} onChange={(e) => setOdometro(e.target.value)} placeholder={String(v.km)} /></Campo>
           </div>
           <div><button type="submit" className="cl-boton">Registrar servicio</button></div>
           <div><button type="button" aria-expanded={verMensaje} onClick={() => { setVerMensaje((x) => !x); setEnviado(false); }} className="cl-boton cl-boton-verde"><MessageCircle size={16} strokeWidth={1.5} aria-hidden /> WhatsApp Mecánico</button></div>
           {verMensaje && (
             <div className="grid gap-3 border-t border-[var(--borde)] pt-3">
-              <p className="cl-mono text-xs">+502 0000-0000 · Taller Aliado Demo</p>
+              <p className="cl-cifra text-xs">+502 0000-0000 · Taller Aliado Demo</p>
               <p className="cl-mensaje">{mensaje}</p>
               {enviado && <p className="cl-aviso" role="status">Orden enviada a Taller Aliado Demo.</p>}
               <div className="flex gap-3"><button type="button" disabled={enviado} onClick={() => setEnviado(true)} className="cl-boton cl-boton-verde"><Send size={16} strokeWidth={1.5} aria-hidden /> Simular envío al taller</button><button type="button" onClick={() => setVerMensaje(false)} className="cl-boton cl-boton-linea">Cerrar</button></div>
@@ -158,8 +158,8 @@ export function SeguimientoGps({ a }: { a: Almacen }) {
         {a.vehiculos.map((x) => (
           <li key={x.id}>
             <button type="button" onClick={() => setId(x.id)} aria-pressed={x.id === id} className="cl-tarjeta cl-card-boton cl-vehiculo-fila">
-              <span><strong className="text-[var(--tinta)]">{x.nombre}</strong><span className="cl-sub cl-mono">{x.placa}</span></span>
-              <span className="cl-mono text-xs">{km(x.km - x.kmSalida)} hoy</span>
+              <span><strong className="text-[var(--tinta)]">{x.nombre}</strong><span className="cl-sub cl-cifra">{x.placa}</span></span>
+              <span className="cl-cifra text-xs">{km(x.km - x.kmSalida)} hoy</span>
             </button>
           </li>
         ))}
@@ -167,20 +167,20 @@ export function SeguimientoGps({ a }: { a: Almacen }) {
 
       <div className="grid min-w-0 content-start gap-6 xl:col-span-8">
         <section className="cl-tarjeta overflow-hidden">
-          <div className="cl-titulo"><h2 className="cl-h2">{v.nombre}, <span className="cl-mono">{v.placa}</span></h2><span className="text-xs">{ub.texto}</span></div>
+          <div className="cl-titulo"><h2 className="cl-h2">{v.nombre}, <span className="cl-cifra">{v.placa}</span></h2><span className="text-xs">{ub.texto}</span></div>
           <Mapa puntos={puntos} alElegir={() => undefined} ruta={ruta} claveVista={v.id} />
         </section>
         <section className="cl-tarjeta">
           <div className="cl-titulo"><h2 className="cl-h2">Ficha de recorrido</h2></div>
           <div className="cl-cuerpo grid gap-4 md:grid-cols-4">
-            <div><p className="text-xs">Hora de encendido</p><p className="cl-mono font-semibold text-[var(--tinta)]">{r.encendido}</p></div>
-            <div><p className="text-xs">Velocidad máxima</p><p className="cl-mono font-semibold text-[var(--tinta)]">{r.velocidadMaxima} km/h</p></div>
-            <div><p className="text-xs">Kilómetros hoy</p><p className="cl-mono font-semibold text-[var(--tinta)]">{km(v.km - v.kmSalida)}</p></div>
+            <div><p className="text-xs">Hora de encendido</p><p className="cl-cifra font-semibold text-[var(--tinta)]">{r.encendido}</p></div>
+            <div><p className="text-xs">Velocidad máxima</p><p className="cl-cifra font-semibold text-[var(--tinta)]">{r.velocidadMaxima} km/h</p></div>
+            <div><p className="text-xs">Kilómetros hoy</p><p className="cl-cifra font-semibold text-[var(--tinta)]">{km(v.km - v.kmSalida)}</p></div>
             <div><p className="text-xs">Piloto</p><p className="font-semibold text-[var(--tinta)]">{ub.piloto?.nombre ?? "Sin piloto"}</p></div>
             <div className="md:col-span-4"><p className="text-xs">Ruta tomada</p><p className="text-[var(--tinta)]">{r.ruta}</p></div>
             <div className="md:col-span-4">
               <p className="mb-1 text-xs">Paradas realizadas</p>
-              <ul className="grid gap-1 text-sm">{r.paradas.map((p, k) => <li key={p.hora}><span className="cl-mono">{p.hora}</span> P{k + 1}, {p.lugar}, {p.minutos} min</li>)}{!r.paradas.length && <li>Sin paradas hoy.</li>}</ul>
+              <ul className="grid gap-1 text-sm">{r.paradas.map((p, k) => <li key={p.hora}><span className="cl-cifra">{p.hora}</span> P{k + 1}, {p.lugar}, {p.minutos} min</li>)}{!r.paradas.length && <li>Sin paradas hoy.</li>}</ul>
             </div>
           </div>
         </section>
