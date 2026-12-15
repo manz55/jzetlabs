@@ -157,3 +157,5 @@ button.cl-card.cl-card-boton { padding: 1rem; border-radius: 0.5rem; }
 .cl-pin-nombre small { display: block; color: var(--texto); font-size: 10px; font-weight: 500; }
 .cl-pin-nombre-activo { border-color: #1d4ed8; z-index: 2; }
 .cl-seleccion[data-activa] td { background: #eaf0fd; }
+.cl-vehiculo-fila { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; text-align: left; }
+.cl-vehiculo-fila[aria-pressed="true"] { border-color: var(--cobalto); box-shadow: 0 0 0 1px var(--cobalto); }
