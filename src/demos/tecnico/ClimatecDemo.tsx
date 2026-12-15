@@ -4,7 +4,7 @@ import { BandaDemos, CierreJzet } from "../comun";
 import type { Rol } from "./modelos";
 import { ROLES, useClimatec } from "./store";
 import Admin from "./Admin";
-import AppEmpleado from "./AppEmpleado";
+import AppEmpleado, { EMPLEADO_DEL_DISPOSITIVO } from "./AppEmpleado";
 import Notificaciones from "./Notificaciones";
 import "./climatec.css";
 
@@ -13,11 +13,10 @@ type Vista = "panel" | "app";
 export default function ClimatecDemo() {
   const [rol, setRol] = useState<Rol>("dueno");
   const [vista, setVista] = useState<Vista>("panel");
-  const [empleadoId, setEmpleadoId] = useState("e1");
   const a = useClimatec(rol);
   const enApp = vista === "app";
   const alertasAdmin = a.notificaciones.filter((n) => n.destino === "admin");
-  const alertasEmpleado = a.notificaciones.filter((n) => n.destino === "empleado" && n.empleadoId === empleadoId);
+  const alertasEmpleado = a.notificaciones.filter((n) => n.destino === "empleado" && n.empleadoId === EMPLEADO_DEL_DISPOSITIVO);
 
   const cambiarRol = (nuevo: Rol) => {
     setRol(nuevo);
@@ -57,7 +56,7 @@ export default function ClimatecDemo() {
         </div>
       </header>
       <main className="mx-auto min-h-[70vh] max-w-[90rem] px-4 py-6 sm:px-6">
-        {enApp ? <AppEmpleado a={a} empleadoId={empleadoId} alCambiar={setEmpleadoId} /> : <Admin a={a} esDueno={rol === "dueno"} />}
+        {enApp ? <AppEmpleado a={a} /> : <Admin a={a} esDueno={rol === "dueno"} />}
       </main>
       <CierreJzet demo="sistema de control de personal y operaciones para empresas de CCTV y redes" />
     </div>

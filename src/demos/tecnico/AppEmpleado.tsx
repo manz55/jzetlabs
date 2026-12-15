@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { BellRing, Camera, CheckCircle2, Crosshair, LogOut, MapPin, Package, Truck, Upload } from "lucide-react";
+import { BellRing, Camera, CheckCircle2, Crosshair, KeyRound, LogOut, MapPin, MapPinOff, Package, ShieldAlert, Smartphone, Truck, Upload } from "lucide-react";
 import { BONO_EVIDENCIA, BONO_PUNTUALIDAD, RADIO_PERIMETRO, coordenadas, duracion, hora, km, q } from "./modelos";
 import { FOTOS_MUESTRA, buscarProyecto, horasDe, type Almacen } from "./store";
 import { Campo, Sello } from "./Comunes";
@@ -24,10 +24,14 @@ const reducir = (archivo: File) =>
     lector.readAsDataURL(archivo);
   });
 
-type Props = { a: Almacen; empleadoId: string; alCambiar: (id: string) => void };
+export const EMPLEADO_DEL_DISPOSITIVO = "e1";
+const COMPANERO_SUPLANTADO = "e2";
 
-export default function AppEmpleado({ a, empleadoId, alCambiar }: Props) {
-  const e = a.empleados.find((x) => x.id === empleadoId) ?? a.activos[0];
+export default function AppEmpleado({ a }: { a: Almacen }) {
+  const e = a.empleados.find((x) => x.id === EMPLEADO_DEL_DISPOSITIVO)!;
+  const [pin, setPin] = useState("");
+  const [verificado, setVerificado] = useState(false);
+  const [errorPin, setErrorPin] = useState(false);
   const proyecto = buscarProyecto(e.proyectoId);
   const marcaje = a.marcajeDe(e.id);
   const pago = a.pagos.find((p) => p.e.id === e.id);
@@ -44,13 +48,17 @@ export default function AppEmpleado({ a, empleadoId, alCambiar }: Props) {
   const archivo = useRef<HTMLInputElement>(null);
   const vehiculo = a.vehiculos.find((v) => v.id === vehiculoId)!;
 
-  const cambiar = (id: string) => {
-    const nuevo = a.empleados.find((x) => x.id === id)!;
-    alCambiar(id);
-    setVehiculoId(nuevo.vehiculoId ?? a.vehiculos[0].id);
-    setAviso("");
-    setKmFinal("");
-    setSubida(null);
+  const verificar = (valor: string) => {
+    const bueno = valor === e.pin;
+    setVerificado(bueno);
+    setErrorPin(!bueno);
+  };
+  const bloquear = () => {
+    a.simularFraude(e.id, COMPANERO_SUPLANTADO);
+    setVerificado(false);
+    setPin("");
+    setErrorPin(false);
+    setAviso("Dispositivo bloqueado. Se notificó al jefe el intento de marcaje para otro compañero.");
   };
 
   const enviarEvidencia = () => {
@@ -64,14 +72,24 @@ export default function AppEmpleado({ a, empleadoId, alCambiar }: Props) {
   return (
     <div className="cl-telefono mx-auto grid max-w-md gap-4">
       <section className="cl-tarjeta">
+        <div className="cl-titulo"><h2 className="cl-h2">Acceso vinculado</h2>{verificado ? <Sello tono="verde">PIN verificado</Sello> : <Sello tono="ambar">Bloqueado</Sello>}</div>
         <div className="cl-cuerpo grid gap-3">
-          <Campo rotulo="Empleado">
-            <select value={e.id} onChange={(x) => cambiar(x.target.value)}>
-              {a.activos.map((x) => <option key={x.id} value={x.id}>{x.nombre}, {x.puesto}</option>)}
-            </select>
-          </Campo>
+          <p className="flex items-center gap-2 text-sm text-[var(--marino)]"><Smartphone size={16} strokeWidth={1.5} aria-hidden /> ID Dispositivo: {e.dispositivo} · Vinculado a {e.nombre}</p>
           <p className="text-sm"><strong className="text-[var(--marino)]">{proyecto.codigo}</strong>, {proyecto.cliente}</p>
           {pago && <p className="text-xs">Mi pago proyectado del período: <strong className="text-[var(--marino)]">{q(pago.total)}</strong></p>}
+          {!verificado && (
+            <form className="grid gap-3" onSubmit={(ev) => { ev.preventDefault(); verificar(pin); }}>
+              <Campo rotulo="PIN personal de 4 dígitos"><input type="password" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={pin} onChange={(x) => { setPin(x.target.value.replace(/\D/g, "")); setErrorPin(false); }} autoComplete="off" /></Campo>
+              {errorPin && <p className="text-xs text-[var(--rojo)]" role="alert">PIN incorrecto.</p>}
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" disabled={pin.length !== 4} className="cl-boton"><KeyRound size={16} strokeWidth={1.5} aria-hidden /> Verificar PIN</button>
+                <button type="button" onClick={() => { setPin(e.pin); verificar(e.pin); }} className="cl-boton cl-boton-linea">Autocompletar PIN demo</button>
+              </div>
+            </form>
+          )}
+          <button type="button" onClick={bloquear} className="cl-boton cl-boton-linea"><ShieldAlert size={16} strokeWidth={1.5} aria-hidden /> Simular bloqueo / cambio de dispositivo</button>
+          <label className="cl-interruptor"><input type="checkbox" role="switch" checked={!e.gps} onChange={(x) => a.cambiarGps(e.id, !x.target.checked)} /><span className="flex items-center gap-1"><MapPinOff size={14} strokeWidth={1.5} aria-hidden /> Simular pérdida/apagado de GPS</span></label>
+          {!e.gps && <p className="cl-aviso" data-tono="rojo">GPS apagado. El jefe fue alertado y la llegada automática está deshabilitada.</p>}
         </div>
       </section>
 
@@ -94,6 +112,7 @@ export default function AppEmpleado({ a, empleadoId, alCambiar }: Props) {
       <section className="cl-tarjeta">
         <div className="cl-titulo"><h2 className="cl-h2">Tiempo y perímetro GPS</h2><span className="text-xs">Radio de {RADIO_PERIMETRO} m</span></div>
         <div className="cl-cuerpo grid gap-3">
+          {!verificado && <p className="text-xs">Verifique su PIN para habilitar el marcaje.</p>}
           <p className="text-xs">Obra {coordenadas(proyecto.lat, proyecto.lon)}. Puntualidad por GPS: {q(BONO_PUNTUALIDAD)}.</p>
           {marcaje && (
             <p className="cl-aviso" data-tono={marcaje.tarde ? "ambar" : undefined}>
@@ -101,9 +120,9 @@ export default function AppEmpleado({ a, empleadoId, alCambiar }: Props) {
               {marcaje.salida ? ` Salida ${hora(marcaje.salida)}, ${duracion(horasDe(marcaje, a.ahora))} trabajadas.` : ` Reloj activo: ${duracion(horasDe(marcaje, a.ahora))}.`}
             </p>
           )}
-          <button type="button" disabled={!!marcaje} onClick={() => { const m = a.marcarEntrada(e.id, "Llegada automática por geocerca"); setAviso(`Entrada ${hora(m.entrada)} registrada por perímetro GPS.`); }} className="cl-boton cl-boton-verde"><Crosshair size={16} strokeWidth={1.5} aria-hidden /> Llegada automática por perímetro GPS</button>
-          <button type="button" disabled={!!marcaje} onClick={() => { const m = a.marcarEntrada(e.id, "Entrada manual"); setAviso(`Entrada manual ${hora(m.entrada)} registrada.`); }} className="cl-boton cl-boton-linea"><MapPin size={16} strokeWidth={1.5} aria-hidden /> Marcar entrada manual</button>
-          <button type="button" disabled={!marcaje || !!marcaje.salida} onClick={() => { const h = a.marcarSalida(e.id); if (h !== null) setAviso(`Salida registrada: ${duracion(h)} trabajadas.`); }} className="cl-boton cl-boton-linea"><LogOut size={16} strokeWidth={1.5} aria-hidden /> Marcar salida</button>
+          <button type="button" disabled={!!marcaje || !verificado || !e.gps} onClick={() => { const m = a.marcarEntrada(e.id, "Llegada automática por geocerca"); setAviso(`Entrada ${hora(m.entrada)} registrada por perímetro GPS.`); }} className="cl-boton cl-boton-verde"><Crosshair size={16} strokeWidth={1.5} aria-hidden /> Llegada automática por perímetro GPS</button>
+          <button type="button" disabled={!!marcaje || !verificado} onClick={() => { const m = a.marcarEntrada(e.id, "Entrada manual"); setAviso(`Entrada manual ${hora(m.entrada)} registrada.`); }} className="cl-boton cl-boton-linea"><MapPin size={16} strokeWidth={1.5} aria-hidden /> Marcar entrada manual</button>
+          <button type="button" disabled={!verificado || !marcaje || !!marcaje.salida} onClick={() => { const h = a.marcarSalida(e.id); if (h !== null) setAviso(`Salida registrada: ${duracion(h)} trabajadas.`); }} className="cl-boton cl-boton-linea"><LogOut size={16} strokeWidth={1.5} aria-hidden /> Marcar salida</button>
         </div>
       </section>
 
@@ -121,8 +140,8 @@ export default function AppEmpleado({ a, empleadoId, alCambiar }: Props) {
           <input ref={archivo} type="file" accept="image/*" hidden onChange={async (ev) => { const f = ev.target.files?.[0]; if (f) setSubida({ foto: await reducir(f), nombre: f.name }); ev.target.value = ""; }} />
           <button type="button" onClick={() => archivo.current?.click()} className="cl-boton cl-boton-linea"><Upload size={16} strokeWidth={1.5} aria-hidden /> {subida ? `Foto cargada: ${subida.nombre}` : "Subir foto propia"}</button>
           <Campo rotulo="Descripción del avance"><textarea value={nota} onChange={(x) => setNota(x.target.value)} placeholder="Ejemplo: 24 puntos ponchados en rack principal" /></Campo>
-          <button type="button" disabled={!marcaje} onClick={enviarEvidencia} className="cl-boton"><Camera size={16} strokeWidth={1.5} aria-hidden /> Enviar evidencia</button>
-          {!marcaje && <p className="text-xs">Marque la entrada para publicar evidencias.</p>}
+          <button type="button" disabled={!marcaje || !verificado} onClick={enviarEvidencia} className="cl-boton"><Camera size={16} strokeWidth={1.5} aria-hidden /> Enviar evidencia</button>
+          {(!marcaje || !verificado) && <p className="text-xs">Verifique su PIN y marque la entrada para publicar evidencias.</p>}
         </div>
       </section>
 

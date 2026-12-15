@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, BellRing, Camera, CheckCheck, Clock, MapPin, Package, Wrench } from "lucide-react";
+import { Bell, BellRing, Camera, CheckCheck, Clock, MapPin, MapPinOff, Package, ShieldAlert, Wrench } from "lucide-react";
 import { momentoDe, type NotificacionDirecta, type TipoAlerta } from "./modelos";
 
-const ICONO = { llegada: MapPin, flota: Wrench, evidencia: Camera, tardanza: Clock, material: Package, aviso: BellRing } satisfies Record<TipoAlerta, unknown>;
-const COLOR: Record<TipoAlerta, string> = { llegada: "var(--verde)", flota: "var(--ambar)", evidencia: "var(--marino)", tardanza: "var(--rojo)", material: "var(--acero)", aviso: "var(--ambar)" };
+const ICONO = { llegada: MapPin, flota: Wrench, evidencia: Camera, tardanza: Clock, material: Package, aviso: BellRing, fraude: ShieldAlert, gps: MapPinOff } satisfies Record<TipoAlerta, unknown>;
+const COLOR: Record<TipoAlerta, string> = { llegada: "var(--verde)", flota: "var(--ambar)", evidencia: "var(--marino)", tardanza: "var(--rojo)", material: "var(--acero)", aviso: "var(--ambar)", fraude: "var(--rojo)", gps: "var(--rojo)" };
 
 type Props = { items: NotificacionDirecta[]; alLeer: (id: string) => void; alLeerTodas?: () => void; rotuloLeer: string };
 

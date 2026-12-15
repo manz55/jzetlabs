@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
-export function Sello({ tono, children }: { tono: "verde" | "ambar" | "acero" | "marino"; children: ReactNode }) {
+export function Sello({ tono, children }: { tono: "verde" | "ambar" | "acero" | "marino" | "rojo"; children: ReactNode }) {
   return <span className={`cl-sello cl-sello-${tono}`}>{children}</span>;
 }
 
