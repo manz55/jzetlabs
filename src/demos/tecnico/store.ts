@@ -18,6 +18,7 @@ import {
   JORNADA_HORAS,
   hoyIso,
   inicioDelDia,
+  q,
   stockTotal,
   type CargaCombustible,
   type ClavePermiso,
@@ -30,6 +31,8 @@ import {
   type MaterialUtilizado,
   type MovimientoNomina,
   type NotificacionDirecta,
+  type PedidoMaterial,
+  type TareaObra,
   type OrigenMarcaje,
   type PermisosAdmin,
   type Proyecto,
@@ -84,6 +87,8 @@ type Datos = {
   incidentes: Incidente[];
   inventario: Material[];
   usos: MaterialUtilizado[];
+  tareas: TareaObra[];
+  pedidos: PedidoMaterial[];
   movimientos: MovimientoNomina[];
   notificaciones: NotificacionDirecta[];
   permisosSupervisor: PermisosAdmin;
@@ -163,6 +168,20 @@ function semillas(): Datos {
     incidentes: construirIncidentes(dias),
     inventario: construirMateriales(),
     usos: [uso(1, 4, "domo", 4, 9, 30), uso(2, 2, "utp", 2, 9, 5), uso(3, 7, "rj45", 12, 9, 50), uso(4, 3, "rj45", 6, 10, 15)],
+    tareas: [
+      { id: "t1", proyectoId: "p1", titulo: "Montaje de 8 cámaras domo PoE 4MP", hechaTs: evento(8, 40), hechaPor: "Byron Ajanel" },
+      { id: "t2", proyectoId: "p1", titulo: "Cableado estructurado UTP Cat6A y etiquetado" },
+      { id: "t3", proyectoId: "p1", titulo: "Ponchado de patch panel y ordenamiento de rack" },
+      { id: "t4", proyectoId: "p1", titulo: "Configuración de NVR y pruebas de enlace" },
+      { id: "t5", proyectoId: "p2", titulo: "Tendido de UTP Cat6 en pasillo oeste", hechaTs: evento(9, 30), hechaPor: "Luis Morales" },
+      { id: "t6", proyectoId: "p2", titulo: "Certificación de 48 puntos de red" },
+      { id: "t7", proyectoId: "p2", titulo: "Instalación de rack de 42U" },
+      { id: "t8", proyectoId: "p3", titulo: "Montaje de lectores en entrada principal", hechaTs: evento(9, 50), hechaPor: "Jorge Castro" },
+      { id: "t9", proyectoId: "p3", titulo: "Configuración de controladora y tarjetas" },
+    ],
+    pedidos: [
+      { id: "pd1", empleadoId: "e5", proyectoId: "p2", materialId: "utp", cantidad: 2, ts: evento(10, 5), atendido: false },
+    ],
     movimientos: [
       mov(1, 4, "bono", 150, "Bono por instalación extra", 6, "Dueño"),
       mov(2, 8, "descuento", 60, "Anticipo de salario", 4, "Dueño"),
@@ -179,7 +198,7 @@ function semillas(): Datos {
   };
 }
 
-const LLAVE = "jzet-climatec-6";
+const LLAVE = "jzet-climatec-7";
 
 function leer(): Datos {
   try {
@@ -343,6 +362,49 @@ export function useClimatec(rol: Rol) {
       setT((x) => conAvisos({ ...x, usos: [...x.usos, u], inventario: x.inventario.map((y) => (y.id === materialId ? { ...y, ubicaciones } : y)) }, avisos));
       return usado;
     },
+    completarTarea(id: string, empleadoId: string, hecha: boolean) {
+      const e = t.empleados.find((y) => y.id === empleadoId)!;
+      const tarea = t.tareas.find((y) => y.id === id)!;
+      const avisos = hecha ? [aviso("aviso", `${e.nombre} completó la tarea "${tarea.titulo}" en ${buscarProyecto(tarea.proyectoId).codigo}.`)] : [];
+      setT((x) => conAvisos({ ...x, tareas: x.tareas.map((y) => (y.id === id ? { ...y, hechaTs: hecha ? Date.now() : undefined, hechaPor: hecha ? e.nombre : undefined } : y)) }, avisos));
+    },
+    pedirMaterial(empleadoId: string, materialId: string, cantidad: number) {
+      const e = t.empleados.find((y) => y.id === empleadoId)!;
+      const m = t.inventario.find((y) => y.id === materialId)!;
+      const p = buscarProyecto(e.proyectoId);
+      const pedido: PedidoMaterial = { id: `pd${Date.now()}`, empleadoId, proyectoId: p.id, materialId, cantidad, ts: Date.now(), atendido: false };
+      setT((x) => conAvisos({ ...x, pedidos: [pedido, ...x.pedidos] }, [aviso("material", `Pedido urgente de ${e.nombre} en ${p.codigo}: ${cantidad} ${m.unidad} de ${m.nombre}.`)]));
+    },
+    atenderPedido(id: string) {
+      const pd = t.pedidos.find((y) => y.id === id)!;
+      const p = buscarProyecto(pd.proyectoId);
+      const destino = `En Obra: ${p.nombre.replace(/^\S+ /, "")} (${p.codigo})`;
+      const m = t.inventario.find((y) => y.id === pd.materialId)!;
+      const disponible = m.ubicaciones.find((u) => u.lugar === BODEGA)?.cantidad ?? 0;
+      const mueve = Math.min(pd.cantidad, disponible);
+      setT((x) => ({
+        ...x,
+        pedidos: x.pedidos.map((y) => (y.id === id ? { ...y, atendido: true } : y)),
+        inventario: x.inventario.map((y) => {
+          if (y.id !== pd.materialId || mueve < 1) return y;
+          const restado = y.ubicaciones.map((u) => (u.lugar === BODEGA ? { ...u, cantidad: u.cantidad - mueve } : u));
+          return { ...y, ubicaciones: sumarEn({ ...y, ubicaciones: restado }, destino, mueve) };
+        }),
+      }));
+      return mueve;
+    },
+    cargarEnRuta(empleadoId: string, vehiculoId: string, gasolinera: string, galones: number, monto: number) {
+      const e = t.empleados.find((y) => y.id === empleadoId)!;
+      const v = t.vehiculos.find((y) => y.id === vehiculoId)!;
+      const c: CargaCombustible = { id: `c${Date.now()}`, gasolinera, galones, monto, odometro: v.km, ts: Date.now() };
+      setT((x) => conAvisos(editarVehiculo(vehiculoId, (y) => ({ ...y, combustible: Math.min(100, y.combustible + Math.round(galones * 3)), cargas: [c, ...y.cargas] }))(x), [aviso("flota", `${e.nombre} cargó ${galones} gal en ${gasolinera} (${q(monto)}) a ${v.nombre} ${v.placa}.`)]));
+    },
+    reportarFalla(empleadoId: string, vehiculoId: string, tipo: TipoIncidente, descripcion: string) {
+      const e = t.empleados.find((y) => y.id === empleadoId)!;
+      const v = t.vehiculos.find((y) => y.id === vehiculoId)!;
+      const i: Incidente = { id: `i${Date.now()}`, vehiculoId, tipo, descripcion, responsable: e.nombre, estado: "Abierto", ts: Date.now() };
+      setT((x) => conAvisos({ ...x, incidentes: [i, ...x.incidentes] }, [aviso("flota", `${e.nombre} reportó ${tipo.toLowerCase()} en ${v.nombre} ${v.placa}.`)]));
+    },
     moverMaterial(materialId: string, desde: string, hacia: string, cantidad: number) {
       const m = t.inventario.find((y) => y.id === materialId)!;
       const origen = m.ubicaciones.find((u) => u.lugar === desde)?.cantidad ?? 0;
@@ -419,4 +481,10 @@ export const ubicacionVehiculo = (a: { activos: Empleado[]; marcajeDe: (id: stri
   const p = posicionEmpleado(piloto, a.marcajeDe(piloto.id));
   const texto = p.estado === "sitio" ? `En sitio: ${p.direccion.split(",")[0]} · Motor apagado` : p.estado === "parada" ? `Parada: ${piloto.ubicacion.paradaLugar} · Motor apagado` : `En ruta: ${p.direccion.split(",")[0]} · ${p.velocidad} km/h`;
   return { texto, lat: p.lat, lon: p.lon, piloto };
+};
+
+export const avanceObra = (tareas: TareaObra[], proyectoId: string) => {
+  const propias = tareas.filter((x) => x.proyectoId === proyectoId);
+  const hechas = propias.filter((x) => x.hechaTs).length;
+  return { propias, hechas, total: propias.length, porcentaje: propias.length ? Math.round((hechas / propias.length) * 100) : 0 };
 };

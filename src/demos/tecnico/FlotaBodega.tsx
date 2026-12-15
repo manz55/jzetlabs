@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ArrowRightLeft, PackagePlus } from "lucide-react";
-import { BODEGA, stockTotal, q } from "./modelos";
+import { BODEGA, momentoDe, stockTotal, q } from "./modelos";
 import { PROVEEDORES, PROYECTOS_PROXIMOS } from "./datos";
-import { lugaresMaterial, type Almacen } from "./store";
+import { buscarProyecto, lugaresMaterial, type Almacen } from "./store";
 import { FOTO_MATERIAL } from "./fotos";
 import { Barra, Campo, Foto, Sello } from "./Comunes";
 
@@ -22,6 +22,22 @@ export function Materiales({ a }: { a: Almacen }) {
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       <div className="grid min-w-0 grid-cols-1 content-start gap-4 sm:grid-cols-2 xl:col-span-7 2xl:grid-cols-3">
+        {a.pedidos.some((x) => !x.atendido) && (
+          <section className="cl-tarjeta sm:col-span-2 2xl:col-span-3" aria-label="Pedidos urgentes de campo">
+            <div className="cl-titulo"><h2 className="cl-h2">Pedidos urgentes de campo</h2><Sello tono="ambar">{a.pedidos.filter((x) => !x.atendido).length}</Sello></div>
+            <ul className="cl-cuerpo grid gap-2">
+              {a.pedidos.filter((x) => !x.atendido).map((x) => {
+                const mat = a.inventario.find((m) => m.id === x.materialId)!;
+                return (
+                  <li key={x.id} className="cl-fila">
+                    <span><strong className="text-[var(--tinta)]">{x.cantidad} {mat.unidad} de {mat.nombre}</strong><span className="cl-sub block text-xs">{a.nombreDe(x.empleadoId)}, {buscarProyecto(x.proyectoId).codigo}, <span className="cl-cifra">{momentoDe(x.ts)}</span></span></span>
+                    <button type="button" onClick={() => setAviso(`${a.atenderPedido(x.id)} ${mat.unidad} enviadas desde bodega a ${buscarProyecto(x.proyectoId).codigo}.`)} className="cl-boton cl-boton-chico">Atender desde bodega</button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
         {a.inventario.map((x) => {
           const t = stockTotal(x);
           return (
