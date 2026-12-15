@@ -33,7 +33,7 @@ export default function Monitoreo({ a }: { a: Almacen }) {
       const p = posicionEmpleado(emp, a.marcajeDe(emp.id));
       const separacion = p.estado === "sitio" ? a.activos.slice(0, i).filter((x) => x.proyectoId === emp.proyectoId && a.marcajeDe(x.id)).length * 0.0012 : 0;
       const tono = !emp.gps || emp.intentoBloqueado ? "rojo" : p.estado === "sitio" ? "verde" : p.estado === "parada" ? "ambar" : "cobalto";
-      return { id: emp.id, lat: p.lat + separacion, lon: p.lon + separacion, etiqueta: iniciales(emp.nombre), titulo: `${emp.nombre}, ${p.direccion}`, tono } as PuntoMapa;
+      return { id: emp.id, lat: p.lat + separacion, lon: p.lon + separacion, etiqueta: iniciales(emp.nombre), titulo: `${emp.nombre}, ${p.direccion}`, tono, nombre: emp.nombre.split(" ")[0], estado: !emp.gps ? "Ubicación desactivada" : emp.intentoBloqueado ? "Marcaje bloqueado" : p.estado === "sitio" ? "En sitio" : p.estado === "parada" ? "Parada" : "En tránsito" } as PuntoMapa;
     });
     return [...base, ...gente];
   })();
@@ -82,8 +82,8 @@ export default function Monitoreo({ a }: { a: Almacen }) {
                   const mm = a.marcajeDe(emp.id);
                   const n = a.evidencias.filter((x) => x.empleadoId === emp.id).length;
                   return (
-                    <tr key={emp.id} className="cl-seleccion" data-activa={emp.id === seleccion ? "" : undefined}>
-                      <td>
+                    <tr key={emp.id} className="cl-seleccion cursor-pointer" data-activa={emp.id === seleccion ? "" : undefined} onClick={() => setSeleccion(emp.id)}>
+                      <td className={emp.id === seleccion ? "border-l-4 border-blue-700" : "border-l-4 border-transparent"}>
                         <button type="button" onClick={() => setSeleccion(emp.id)} aria-pressed={emp.id === seleccion} className="cl-fila-boton cl-fila-avatar">
                           <span className="cl-avatar" aria-hidden>{iniciales(emp.nombre)}</span>
                           <span><strong>{emp.nombre}</strong><span className="cl-sub">{emp.puesto}</span></span>
@@ -96,7 +96,7 @@ export default function Monitoreo({ a }: { a: Almacen }) {
                       <td><span className="cl-dir">{p.direccion}</span><span className="cl-sub cl-mono">{coordenadas(p.lat, p.lon)}</span></td>
                       <td>{mm ? <Sello tono={mm.tarde ? "ambar" : "verde"}>{mm.tarde ? "Tardanza" : "A tiempo"}</Sello> : <Sello tono="acero">Pendiente</Sello>}{mm && <span className="cl-sub cl-mono">{hora(mm.entrada)}</span>}</td>
                       <td>{emp.ubicacion.paradaMin} min<span className="cl-sub">{emp.ubicacion.paradaLugar}</span></td>
-                      <td>{n ? <button type="button" onClick={() => setGaleria(emp.id)} className="cl-enlace">Ver evidencia ({n} {n === 1 ? "foto" : "fotos"})</button> : <span className="cl-sub">Pendiente</span>}</td>
+                      <td>{n ? <button type="button" onClick={(ev) => { ev.stopPropagation(); setGaleria(emp.id); }} className="cl-enlace">Ver evidencia ({n} {n === 1 ? "foto" : "fotos"})</button> : <span className="cl-sub">Pendiente</span>}</td>
                     </tr>
                   );
                 })}
