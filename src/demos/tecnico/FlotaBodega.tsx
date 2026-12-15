@@ -28,7 +28,7 @@ export function Materiales({ a }: { a: Almacen }) {
             <button key={x.id} type="button" onClick={() => elegir(x.id)} aria-pressed={x.id === id} className="cl-tarjeta cl-card-boton cl-vehiculo">
               <Foto src={FOTO_MATERIAL[x.id]} titulo={x.nombre} detalle={x.nombre} clase="cl-foto-chica" />
               <strong className="text-[var(--tinta)]">{x.nombre}</strong>
-              <span className="cl-mono text-xl font-bold text-[var(--tinta)]">{t}<span className="ml-1 text-xs font-normal">{x.unidad}</span></span>
+              <span className="cl-cifra text-xl font-bold text-[var(--tinta)]">{t}<span className="ml-1 text-xs font-normal">{x.unidad}</span></span>
               <Barra valor={Math.min(100, (t / (x.minimo * 5)) * 100)} tono={t <= x.minimo ? "ambar" : "verde"} />
               <span className="text-xs">{t <= x.minimo ? "Stock bajo" : `Mínimo ${x.minimo}`}</span>
             </button>
@@ -38,12 +38,12 @@ export function Materiales({ a }: { a: Almacen }) {
 
       <section className="cl-tarjeta min-w-0 self-start xl:sticky xl:top-36 xl:col-span-5" aria-label={`Gestión de ${m.nombre}`}>
         <Foto src={FOTO_MATERIAL[m.id]} titulo={m.nombre} detalle={m.nombre} clase="cl-foto-grande" />
-        <div className="cl-titulo"><div><h2 className="cl-h2">{m.nombre}</h2><p className="text-xs">Total <span className="cl-mono">{total}</span> {m.unidad}</p></div></div>
+        <div className="cl-titulo"><div><h2 className="cl-h2">{m.nombre}</h2><p className="text-xs">Total <span className="cl-cifra">{total}</span> {m.unidad}</p></div></div>
         <div className="cl-cuerpo grid gap-4">
           {aviso && <p className="cl-aviso" role="status">{aviso}</p>}
           <div>
             <h3 className="mb-2 text-sm">Dónde está almacenado o asignado</h3>
-            <ul className="grid gap-2">{m.ubicaciones.map((u) => <li key={u.lugar} className="cl-fila"><span>{u.lugar}</span><strong className="cl-mono text-[var(--tinta)]">{u.cantidad}</strong></li>)}</ul>
+            <ul className="grid gap-2">{m.ubicaciones.map((u) => <li key={u.lugar} className="cl-fila"><span>{u.lugar}</span><strong className="cl-cifra text-[var(--tinta)]">{u.cantidad}</strong></li>)}</ul>
           </div>
           <form
             className="grid gap-3 border-t border-[var(--borde)] pt-4"
@@ -52,12 +52,12 @@ export function Materiales({ a }: { a: Almacen }) {
             <h3 className="text-sm">Mover stock entre bodega, proyectos y unidades</h3>
             <Campo rotulo="Desde"><select value={desde} onChange={(e) => setDesde(e.target.value)}>{m.ubicaciones.filter((u) => u.cantidad > 0).map((u) => <option key={u.lugar}>{u.lugar}</option>)}</select></Campo>
             <Campo rotulo="Hacia"><select value={hacia} onChange={(e) => setHacia(e.target.value)}>{lugares.map((l) => <option key={l}>{l}</option>)}</select></Campo>
-            <Campo rotulo="Cantidad"><input type="number" min={1} inputMode="numeric" className="cl-mono" value={cantidad} onChange={(e) => setCantidad(e.target.value)} /></Campo>
+            <Campo rotulo="Cantidad"><input type="number" min={1} inputMode="numeric" className="cl-cifra" value={cantidad} onChange={(e) => setCantidad(e.target.value)} /></Campo>
             <div><button type="submit" className="cl-boton"><ArrowRightLeft size={16} strokeWidth={1.5} aria-hidden /> Mover stock</button></div>
           </form>
           <form className="grid gap-3 border-t border-[var(--borde)] pt-4" onSubmit={(ev) => { ev.preventDefault(); const n = Math.floor(Number(compra)); if (n < 1) return; a.ingresarCompra(m.id, n); setCompra(""); setAviso(`Ingresaron ${n} ${m.unidad} a ${BODEGA}.`); }}>
             <h3 className="text-sm">Ingresar compra a bodega (+)</h3>
-            <div className="flex items-end gap-3"><div className="min-w-0 flex-1"><Campo rotulo="Cantidad comprada"><input type="number" min={1} inputMode="numeric" className="cl-mono" value={compra} onChange={(e) => setCompra(e.target.value)} /></Campo></div><button type="submit" className="cl-boton"><PackagePlus size={16} strokeWidth={1.5} aria-hidden /> Ingresar</button></div>
+            <div className="flex items-end gap-3"><div className="min-w-0 flex-1"><Campo rotulo="Cantidad comprada"><input type="number" min={1} inputMode="numeric" className="cl-cifra" value={compra} onChange={(e) => setCompra(e.target.value)} /></Campo></div><button type="submit" className="cl-boton"><PackagePlus size={16} strokeWidth={1.5} aria-hidden /> Ingresar</button></div>
           </form>
         </div>
       </section>
@@ -88,10 +88,10 @@ export function ProveedoresProyecciones({ a }: { a: Almacen }) {
               {PROVEEDORES.map((p) => (
                 <tr key={p.id}>
                   <td className="font-semibold">{p.nombre}<span className="cl-sub">{p.rubro}</span></td>
-                  <td>{p.contacto}<span className="cl-sub cl-mono">{p.telefono}</span></td>
-                  <td className="cl-num cl-mono">{p.credito ? `${p.credito} días` : "Contado"}</td>
-                  <td className="cl-num cl-mono">{p.entrega} {p.entrega === 1 ? "día" : "días"}</td>
-                  <td className="cl-num">{p.ordenes ? <Sello tono="cobalto">{p.ordenes}</Sello> : <span className="cl-mono">0</span>}</td>
+                  <td>{p.contacto}<span className="cl-sub cl-cifra">{p.telefono}</span></td>
+                  <td className="cl-num cl-cifra">{p.credito ? `${p.credito} días` : "Contado"}</td>
+                  <td className="cl-num cl-cifra">{p.entrega} {p.entrega === 1 ? "día" : "días"}</td>
+                  <td className="cl-num">{p.ordenes ? <Sello tono="cobalto">{p.ordenes}</Sello> : <span className="cl-cifra">0</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -112,7 +112,7 @@ export function ProveedoresProyecciones({ a }: { a: Almacen }) {
                     {Object.entries(p.consumo).map(([mid, req]) => {
                       const m = a.inventario.find((x) => x.id === mid)!;
                       const t = stockTotal(m);
-                      return <tr key={mid}><td>{m.nombre}</td><td className="cl-num cl-mono">{req}</td><td className="cl-num cl-mono">{t}</td><td className="cl-num cl-mono">{t >= req ? "0" : <strong className="text-[var(--ambar)]">{req - t}</strong>}</td></tr>;
+                      return <tr key={mid}><td>{m.nombre}</td><td className="cl-num cl-cifra">{req}</td><td className="cl-num cl-cifra">{t}</td><td className="cl-num cl-cifra">{t >= req ? "0" : <strong className="text-[var(--ambar)]">{req - t}</strong>}</td></tr>;
                     })}
                   </tbody>
                 </table>
@@ -122,14 +122,14 @@ export function ProveedoresProyecciones({ a }: { a: Almacen }) {
         </section>
 
         <section className="cl-tarjeta self-start">
-          <div className="cl-titulo"><h2 className="cl-h2">Proyección mensual de flota</h2><span className="cl-mono text-xs">{q(gasolinaMes + tallerMes)}</span></div>
+          <div className="cl-titulo"><h2 className="cl-h2">Proyección mensual de flota</h2><span className="cl-cifra text-xs">{q(gasolinaMes + tallerMes)}</span></div>
           <div className="overflow-x-auto">
             <table className="cl-tabla">
               <thead><tr><th>Vehículo</th><th className="cl-num">Gasolina, 30 días</th><th className="cl-num">Mantenimiento mensual</th></tr></thead>
               <tbody>
-                {filas.map((f) => <tr key={f.v.id}><td>{f.v.nombre}<span className="cl-sub cl-mono">{f.v.placa}</span></td><td className="cl-num cl-mono">{q(f.gasolina)}</td><td className="cl-num cl-mono">{q(f.taller)}</td></tr>)}
+                {filas.map((f) => <tr key={f.v.id}><td>{f.v.nombre}<span className="cl-sub cl-cifra">{f.v.placa}</span></td><td className="cl-num cl-cifra">{q(f.gasolina)}</td><td className="cl-num cl-cifra">{q(f.taller)}</td></tr>)}
               </tbody>
-              <tfoot><tr><td className="font-semibold">Total proyectado</td><td className="cl-num cl-mono font-semibold">{q(gasolinaMes)}</td><td className="cl-num cl-mono font-semibold">{q(tallerMes)}</td></tr></tfoot>
+              <tfoot><tr><td className="font-semibold">Total proyectado</td><td className="cl-num cl-cifra font-semibold">{q(gasolinaMes)}</td><td className="cl-num cl-cifra font-semibold">{q(tallerMes)}</td></tr></tfoot>
             </table>
           </div>
         </section>

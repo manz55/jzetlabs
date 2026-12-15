@@ -40,10 +40,10 @@ export default function Personal({ a, esDueno }: { a: Almacen; esDueno: boolean 
               <tbody>
                 {a.activos.map((e) => (
                   <tr key={e.id} data-activa={panel === e.id ? "" : undefined} className="cl-seleccion">
-                    <td className="font-semibold">{e.nombre}<span className="cl-sub">{e.puesto}, <span className="cl-mono">{e.telefono}</span></span></td>
+                    <td className="font-semibold">{e.nombre}<span className="cl-sub">{e.puesto}, <span className="cl-cifra">{e.telefono}</span></span></td>
                     <td>{buscarProyecto(e.proyectoId).codigo}</td>
-                    <td className="cl-mono">{a.vehiculoDe(e)?.placa ?? "Sin vehículo"}</td>
-                    {esDueno && <td className="cl-num cl-mono">{q(e.salario)}</td>}
+                    <td className="cl-cifra">{a.vehiculoDe(e)?.placa ?? "Sin vehículo"}</td>
+                    {esDueno && <td className="cl-num cl-cifra">{q(e.salario)}</td>}
                     <td><div className="cl-acciones">{a.puede.personal && <button type="button" onClick={() => abrirEdicion(e.id)} className="cl-boton cl-boton-linea cl-boton-chico"><Pencil size={14} strokeWidth={1.5} aria-hidden /> Editar / Dar de baja</button>}</div></td>
                   </tr>
                 ))}
@@ -67,11 +67,11 @@ export default function Personal({ a, esDueno }: { a: Almacen; esDueno: boolean 
             <div className="cl-titulo"><h2 className="cl-h2">{panel === "nuevo" ? "Agregar nuevo empleado" : "Editar empleado"}</h2></div>
             <div className="cl-cuerpo grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <Campo rotulo="Nombre completo"><input {...campo("nombre")} required /></Campo>
-              <Campo rotulo="DPI"><input className="cl-mono" {...campo("dpi")} required /></Campo>
-              <Campo rotulo="Teléfono"><input className="cl-mono" {...campo("telefono")} required /></Campo>
+              <Campo rotulo="DPI"><input className="cl-cifra" {...campo("dpi")} required /></Campo>
+              <Campo rotulo="Teléfono"><input className="cl-cifra" {...campo("telefono")} required /></Campo>
               <Campo rotulo="Contacto de emergencia"><input {...campo("emergencia")} required /></Campo>
               <Campo rotulo="Puesto"><input {...campo("puesto")} required /></Campo>
-              <Campo rotulo="Salario base mensual Q"><input type="number" min={1} inputMode="numeric" className="cl-mono" {...campo("salario")} required /></Campo>
+              <Campo rotulo="Salario base mensual Q"><input type="number" min={1} inputMode="numeric" className="cl-cifra" {...campo("salario")} required /></Campo>
               <Campo rotulo="Proyecto"><select {...campo("proyectoId")}>{PROYECTOS.map((p) => <option key={p.id} value={p.id}>{p.codigo}, {p.cliente}</option>)}</select></Campo>
               <Campo rotulo="Vehículo asignado"><select {...campo("vehiculoId")}><option value="">Sin vehículo</option>{a.vehiculos.map((v) => <option key={v.id} value={v.id}>{v.nombre}, {v.placa}</option>)}</select></Campo>
             </div>

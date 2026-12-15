@@ -41,17 +41,17 @@ export default function FlotaInformes({ a }: { a: Almacen }) {
             <tbody>
               {flota.map((f) => (
                 <tr key={f.v.id}>
-                  <td className="font-semibold">{f.v.nombre}<span className="cl-sub cl-mono">{f.v.placa}</span></td>
+                  <td className="font-semibold">{f.v.nombre}<span className="cl-sub cl-cifra">{f.v.placa}</span></td>
                   <td>{estadoVehiculo(a.incidentes, f.v)}</td>
-                  <td className="cl-num cl-mono">{km(f.hoy)}</td>
-                  <td className="cl-num cl-mono">{km(f.v.km)}</td>
-                  <td className="cl-num cl-mono">{q(f.gasolina)}</td>
-                  <td className="cl-num cl-mono">{q(f.taller)}</td>
-                  <td className="cl-num cl-mono">{f.incidentes.length}</td>
+                  <td className="cl-num cl-cifra">{km(f.hoy)}</td>
+                  <td className="cl-num cl-cifra">{km(f.v.km)}</td>
+                  <td className="cl-num cl-cifra">{q(f.gasolina)}</td>
+                  <td className="cl-num cl-cifra">{q(f.taller)}</td>
+                  <td className="cl-num cl-cifra">{f.incidentes.length}</td>
                 </tr>
               ))}
             </tbody>
-            <tfoot><tr><td colSpan={4} className="font-semibold">Totales</td><td className="cl-num cl-mono font-semibold">{q(flota.reduce((s, f) => s + f.gasolina, 0))}</td><td className="cl-num cl-mono font-semibold">{q(flota.reduce((s, f) => s + f.taller, 0))}</td><td className="cl-num cl-mono font-semibold">{a.incidentes.length}</td></tr></tfoot>
+            <tfoot><tr><td colSpan={4} className="font-semibold">Totales</td><td className="cl-num cl-cifra font-semibold">{q(flota.reduce((s, f) => s + f.gasolina, 0))}</td><td className="cl-num cl-cifra font-semibold">{q(flota.reduce((s, f) => s + f.taller, 0))}</td><td className="cl-num cl-cifra font-semibold">{a.incidentes.length}</td></tr></tfoot>
           </table>
         </div>
       </section>
@@ -71,9 +71,9 @@ export default function FlotaInformes({ a }: { a: Almacen }) {
               {materiales.map((r) => (
                 <tr key={r.m.id}>
                   <td className="font-semibold">{r.m.nombre}</td>
-                  <td className="cl-num cl-mono">{r.total} {r.m.unidad}</td>
-                  <td className="cl-num cl-mono">{r.obras}</td>
-                  <td className="cl-num cl-mono">{r.consumido}</td>
+                  <td className="cl-num cl-cifra">{r.total} {r.m.unidad}</td>
+                  <td className="cl-num cl-cifra">{r.obras}</td>
+                  <td className="cl-num cl-cifra">{r.consumido}</td>
                   <td>{r.principal}</td>
                 </tr>
               ))}

@@ -40,7 +40,7 @@ export function Foto({ src, titulo, detalle, clase = "" }: { src?: string; titul
   if (src) return <img src={src} alt={titulo} loading="lazy" className={`cl-foto ${clase}`} />;
   return (
     <div className={`cl-foto cl-foto-vacia ${clase}`} role="img" aria-label={titulo}>
-      <span className="cl-mono">{detalle}</span>
+      <span className="cl-cifra">{detalle}</span>
     </div>
   );
 }

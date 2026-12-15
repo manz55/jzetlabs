@@ -27,8 +27,8 @@ export function Incidentes({ a }: { a: Almacen }) {
                 const v = a.vehiculos.find((x) => x.id === i.vehiculoId)!;
                 return (
                   <tr key={i.id}>
-                    <td className="cl-mono">{dia(i.ts)}</td>
-                    <td className="font-semibold">{v.nombre}<span className="cl-sub cl-mono">{v.placa}</span></td>
+                    <td className="cl-cifra">{dia(i.ts)}</td>
+                    <td className="font-semibold">{v.nombre}<span className="cl-sub cl-cifra">{v.placa}</span></td>
                     <td>{i.tipo}<span className="cl-sub">{i.descripcion}</span></td>
                     <td>{i.responsable}</td>
                     <td>
@@ -81,13 +81,13 @@ export function Gasolina({ a }: { a: Almacen }) {
             <tbody>
               {cargas.map((c) => (
                 <tr key={c.id}>
-                  <td className="cl-mono">{dia(c.ts)}</td>
-                  <td className="font-semibold">{c.vehiculo.nombre}<span className="cl-sub cl-mono">{c.vehiculo.placa}</span></td>
+                  <td className="cl-cifra">{dia(c.ts)}</td>
+                  <td className="font-semibold">{c.vehiculo.nombre}<span className="cl-sub cl-cifra">{c.vehiculo.placa}</span></td>
                   <td>{c.gasolinera}</td>
-                  <td className="cl-num cl-mono">{c.galones.toFixed(1)}</td>
-                  <td className="cl-num cl-mono">{q(c.monto)}</td>
-                  <td className="cl-num cl-mono">{c.odometro.toLocaleString("en-US")}</td>
-                  <td className="cl-num cl-mono">{c.rendimiento ? `${c.rendimiento.toFixed(1)} km/gal` : "Primera carga"}</td>
+                  <td className="cl-num cl-cifra">{c.galones.toFixed(1)}</td>
+                  <td className="cl-num cl-cifra">{q(c.monto)}</td>
+                  <td className="cl-num cl-cifra">{c.odometro.toLocaleString("en-US")}</td>
+                  <td className="cl-num cl-cifra">{c.rendimiento ? `${c.rendimiento.toFixed(1)} km/gal` : "Primera carga"}</td>
                 </tr>
               ))}
             </tbody>
@@ -100,10 +100,10 @@ export function Gasolina({ a }: { a: Almacen }) {
           <Campo rotulo="Vehículo"><select value={vehiculoId} onChange={(e) => setVehiculoId(e.target.value)}>{a.vehiculos.map((x) => <option key={x.id} value={x.id}>{x.nombre}, {x.placa}</option>)}</select></Campo>
           <Campo rotulo="Gasolinera"><select value={gasolinera} onChange={(e) => setGasolinera(e.target.value)}>{GASOLINERAS.map((g) => <option key={g}>{g}</option>)}</select></Campo>
           <div className="grid grid-cols-2 gap-3">
-            <Campo rotulo="Galones"><input type="number" min={1} step="0.1" inputMode="decimal" className="cl-mono" value={galones} onChange={(e) => { setGalones(e.target.value); setMonto(String(Math.round(Number(e.target.value) * 32))); }} required /></Campo>
-            <Campo rotulo="Monto Q"><input type="number" min={1} inputMode="numeric" className="cl-mono" value={monto} onChange={(e) => setMonto(e.target.value)} required /></Campo>
+            <Campo rotulo="Galones"><input type="number" min={1} step="0.1" inputMode="decimal" className="cl-cifra" value={galones} onChange={(e) => { setGalones(e.target.value); setMonto(String(Math.round(Number(e.target.value) * 32))); }} required /></Campo>
+            <Campo rotulo="Monto Q"><input type="number" min={1} inputMode="numeric" className="cl-cifra" value={monto} onChange={(e) => setMonto(e.target.value)} required /></Campo>
           </div>
-          <Campo rotulo="Odómetro al cargar"><input type="number" min={v.km} inputMode="numeric" className="cl-mono" value={odometro} onChange={(e) => setOdometro(e.target.value)} placeholder={String(v.km)} /></Campo>
+          <Campo rotulo="Odómetro al cargar"><input type="number" min={v.km} inputMode="numeric" className="cl-cifra" value={odometro} onChange={(e) => setOdometro(e.target.value)} placeholder={String(v.km)} /></Campo>
           <div><button type="submit" className="cl-boton">Registrar carga</button></div>
         </div>
       </form>
