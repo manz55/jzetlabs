@@ -1,9 +1,8 @@
 export type Rol = "dueno" | "supervisor" | "colaborador";
 export type ClavePermiso = "personal" | "marcar" | "bonos" | "ubicaciones";
 export type OrigenMarcaje = "Llegada automática por geocerca" | "Entrada manual" | "Marcado desde oficina";
-export type TipoMovimiento = "bono" | "descuento";
+export type TipoMovimiento = "bono" | "descuento" | "extra";
 export type TipoAlerta = "llegada" | "tardanza" | "evidencia" | "material" | "flota" | "aviso" | "fraude" | "gps";
-export type TipoServicio = "Mantenimiento preventivo" | "Reparación mecánica" | "Incidente / choque";
 
 export type PermisosAdmin = Record<ClavePermiso, boolean>;
 
@@ -12,6 +11,7 @@ export interface Proyecto {
   codigo: string;
   nombre: string;
   cliente: string;
+  direccion: string;
   lat: number;
   lon: number;
 }
@@ -30,8 +30,28 @@ export interface Empleado {
   activo: boolean;
   pin: string;
   dispositivo: string;
+  nit: string;
+  direccion: string;
+  banco: string;
+  cuenta: string;
+  tipoCuenta: "Monetaria" | "Ahorro";
+  igssAfiliacion: string;
+  igssActivo: boolean;
+  igssPct: number;
+  ubicacion: UbicacionVivo;
   gps: boolean;
   intentoBloqueado?: number;
+}
+
+export interface UbicacionVivo {
+  estado: "transito" | "parada";
+  lat: number;
+  lon: number;
+  direccion: string;
+  velocidad: number;
+  trafico: "Tráfico fluido" | "Tráfico moderado" | "Congestión";
+  paradaLugar: string;
+  paradaMin: number;
 }
 
 export interface MarcajeTiempo {
@@ -55,6 +75,10 @@ export interface EvidenciaTrabajo {
   tipo: string;
 }
 
+export type TipoServicio = "Cambio de aceite" | "Frenos" | "Llantas" | "Batería" | "Servicio general";
+export type TipoIncidente = "Pinchazo" | "Rayón" | "Multa EMETRA" | "Falla mecánica" | "Percance vial";
+export type EstadoIncidente = "Abierto" | "En proceso" | "Resuelto";
+
 export interface ServicioVehiculo {
   id: string;
   tipo: TipoServicio;
@@ -62,28 +86,77 @@ export interface ServicioVehiculo {
   taller: string;
   costo: number;
   ts: number;
+  km: number;
+}
+
+export interface CargaCombustible {
+  id: string;
+  gasolinera: string;
+  galones: number;
+  monto: number;
+  odometro: number;
+  ts: number;
+}
+
+export interface Incidente {
+  id: string;
+  vehiculoId: string;
+  tipo: TipoIncidente;
+  descripcion: string;
+  responsable: string;
+  estado: EstadoIncidente;
+  ts: number;
+}
+
+export interface ParadaVehiculo {
+  lugar: string;
+  minutos: number;
+  hora: string;
+}
+
+export interface RecorridoVehiculo {
+  encendido: string;
+  ruta: string;
+  paradas: ParadaVehiculo[];
+  velocidadMaxima: number;
 }
 
 export interface VehiculoAsignado {
   id: string;
-  ultimoMantenimiento: number;
-  estado: "Operativo" | "Con incidente";
-  ruta: string;
-  velocidad: number;
-  historial: ServicioVehiculo[];
   nombre: string;
   placa: string;
   km: number;
   kmSalida: number;
   proximo: number;
   intervalo: number;
+  combustible: number;
+  ultimoMantenimiento: number;
+  recorrido: RecorridoVehiculo;
+  historial: ServicioVehiculo[];
+  cargas: CargaCombustible[];
+}
+
+export interface UbicacionMaterial {
+  lugar: string;
+  cantidad: number;
+}
+
+export interface Proveedor {
+  id: string;
+  nombre: string;
+  contacto: string;
+  telefono: string;
+  credito: number;
+  entrega: number;
+  ordenes: number;
+  rubro: string;
 }
 
 export interface Material {
   id: string;
   nombre: string;
   unidad: string;
-  stock: number;
+  ubicaciones: UbicacionMaterial[];
   minimo: number;
 }
 
@@ -104,6 +177,7 @@ export interface MovimientoNomina {
   motivo: string;
   ts: number;
   autor: string;
+  horas?: number;
 }
 
 export interface NotificacionDirecta {
@@ -124,6 +198,9 @@ export const BONO_PUNTUALIDAD = 350;
 export const BONO_CUMPLIMIENTO = 200;
 export const BONO_EVIDENCIA = 50;
 export const DESCUENTO_TARDANZA = 75;
+export const INCENTIVO_LEY = 250;
+export const IGSS_LABORAL = 4.83;
+export const BODEGA = "Bodega Central Zona 12 · Estante A2";
 export const EVIDENCIAS_PARA_META = 2;
 
 export const q = (n: number) => `${n < 0 ? "-" : ""}Q${Math.abs(n).toLocaleString("en-US")}`;
@@ -135,6 +212,7 @@ export const hoyIso = () => isoDia(new Date());
 export const inicioDelDia = () => new Date(new Date().setHours(0, 0, 0, 0)).getTime();
 export const fechaDe = (iso: string) => iso.split("-").reverse().join("/");
 export const hora = (ms: number) => `${dos(new Date(ms).getHours())}:${dos(new Date(ms).getMinutes())}`;
+export const stockTotal = (m: { ubicaciones: { cantidad: number }[] }) => m.ubicaciones.reduce((s, u) => s + u.cantidad, 0);
 export const momentoDe = (ms: number) => {
   const d = new Date(ms);
   return `${hora(ms)}, ${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()}`;

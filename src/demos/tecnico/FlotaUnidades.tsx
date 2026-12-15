@@ -1,0 +1,147 @@
+import { useState } from "react";
+import { MapPin, Save } from "lucide-react";
+import { coordenadas, fechaDe, isoDia, km, q, type TipoServicio } from "./modelos";
+import { estadoVehiculo, proximoAServicio, restantes, ubicacionVehiculo, type Almacen } from "./store";
+import { FOTO_VEHICULO } from "./fotos";
+import { Barra, Campo, Foto, Sello } from "./Comunes";
+
+const dia = (ms: number) => fechaDe(isoDia(new Date(ms)));
+const TIPOS: TipoServicio[] = ["Cambio de aceite", "Frenos", "Llantas", "Batería", "Servicio general"];
+
+export function Vehiculos({ a }: { a: Almacen }) {
+  const [id, setId] = useState("v1");
+  const v = a.vehiculos.find((x) => x.id === id)!;
+  const ub = ubicacionVehiculo(a, v);
+  const [km_, setKm] = useState(String(v.km));
+  const [comb, setComb] = useState(String(v.combustible));
+  const [piloto, setPiloto] = useState(ub.piloto?.id ?? "");
+  const [guardado, setGuardado] = useState(false);
+
+  const elegir = (nuevo: string) => {
+    const x = a.vehiculos.find((y) => y.id === nuevo)!;
+    setId(nuevo);
+    setKm(String(x.km));
+    setComb(String(x.combustible));
+    setPiloto(ubicacionVehiculo(a, x).piloto?.id ?? "");
+    setGuardado(false);
+  };
+  const guardar = () => {
+    a.editarVehiculoDatos(v.id, Number(km_) || v.km, Number(comb));
+    if (piloto) a.asignarPiloto(v.id, piloto);
+    setGuardado(true);
+  };
+
+  return (
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <div className="grid min-w-0 grid-cols-1 content-start gap-4 sm:grid-cols-2 xl:col-span-7 2xl:grid-cols-4">
+        {a.vehiculos.map((x) => {
+          const estado = estadoVehiculo(a.incidentes, x);
+          return (
+            <button key={x.id} type="button" onClick={() => elegir(x.id)} aria-pressed={x.id === id} className="cl-tarjeta cl-card-boton cl-vehiculo">
+              <Foto src={FOTO_VEHICULO[x.id]} titulo={`${x.nombre} ${x.placa}`} detalle={x.placa} clase="cl-foto-chica" />
+              <strong className="text-[var(--tinta)]">{x.nombre}<span className="cl-sub cl-mono">{x.placa}</span></strong>
+              <Sello tono={estado === "Operativo" ? (proximoAServicio(x) ? "ambar" : "verde") : "ambar"}>{estado === "Operativo" ? (proximoAServicio(x) ? "Servicio próximo" : "Operativo") : "Con incidente"}</Sello>
+            </button>
+          );
+        })}
+      </div>
+
+      <section className="cl-tarjeta min-w-0 self-start xl:sticky xl:top-36 xl:col-span-5" aria-label={`Detalle de ${v.nombre}`}>
+        <Foto src={FOTO_VEHICULO[v.id]} titulo={`${v.nombre} ${v.placa}`} detalle={v.placa} clase="cl-foto-grande" />
+        <div className="cl-titulo"><div><h2 className="cl-h2">{v.nombre}</h2><p className="cl-mono text-xs">{v.placa}</p></div><Sello tono={estadoVehiculo(a.incidentes, v) === "Operativo" ? "verde" : "ambar"}>{estadoVehiculo(a.incidentes, v)}</Sello></div>
+        <div className="cl-cuerpo grid gap-4">
+          <p className="flex items-start gap-2 text-sm"><MapPin size={16} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden /> <span>{ub.texto}<span className="cl-sub cl-mono">{coordenadas(ub.lat, ub.lon)}</span></span></p>
+          <div>
+            <div className="mb-1 flex justify-between text-xs"><span>Combustible</span><strong className="cl-mono text-[var(--tinta)]">{v.combustible}%</strong></div>
+            <Barra valor={v.combustible} tono={v.combustible < 30 ? "ambar" : "verde"} />
+          </div>
+          <p className="text-xs">Último mantenimiento {dia(v.ultimoMantenimiento)}. {restantes(v) > 0 ? `Faltan ${km(restantes(v))} para el servicio de ${km(v.proximo)}.` : "Servicio vencido."}</p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Campo rotulo="Piloto asignado"><select value={piloto} onChange={(e) => { setPiloto(e.target.value); setGuardado(false); }}><option value="">Sin piloto</option>{a.activos.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select></Campo>
+            <Campo rotulo="Odómetro km"><input type="number" min={0} inputMode="numeric" className="cl-mono" value={km_} onChange={(e) => { setKm(e.target.value); setGuardado(false); }} /></Campo>
+            <Campo rotulo="Combustible %"><input type="number" min={0} max={100} inputMode="numeric" className="cl-mono" value={comb} onChange={(e) => { setComb(e.target.value); setGuardado(false); }} /></Campo>
+          </div>
+          <div className="flex items-center gap-3"><button type="button" onClick={guardar} className="cl-boton"><Save size={16} strokeWidth={1.5} aria-hidden /> Guardar cambios</button>{guardado && <span className="text-xs text-[var(--verde)]" role="status">Cambios guardados</span>}</div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export function Mantenimiento({ a }: { a: Almacen }) {
+  const [vehiculoId, setVehiculoId] = useState("v1");
+  const [tipo, setTipo] = useState<TipoServicio>(TIPOS[0]);
+  const [taller, setTaller] = useState("");
+  const [costo, setCosto] = useState("");
+  const [odometro, setOdometro] = useState("");
+  const v = a.vehiculos.find((x) => x.id === vehiculoId)!;
+  const servicios = a.vehiculos.flatMap((x) => x.historial.map((s) => ({ ...s, vehiculo: x }))).sort((x, y) => y.ts - x.ts);
+
+  return (
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <section className="cl-tarjeta min-w-0 xl:col-span-8">
+        <div className="cl-titulo"><h2 className="cl-h2">Historial y programación de servicios</h2></div>
+        <div className="overflow-x-auto">
+          <table className="cl-tabla">
+            <thead><tr><th>Vehículo</th><th>Próximo servicio</th><th>Servicio</th><th>Fecha</th><th>Taller</th><th className="cl-num">Costo</th></tr></thead>
+            <tbody>
+              {servicios.map((s) => (
+                <tr key={s.id}>
+                  <td className="font-semibold">{s.vehiculo.nombre}<span className="cl-sub cl-mono">{s.vehiculo.placa}</span></td>
+                  <td><span className="cl-mono">{km(s.vehiculo.proximo)}</span><span className="cl-sub">{restantes(s.vehiculo) > 0 ? `faltan ${km(restantes(s.vehiculo))}` : "vencido"}</span></td>
+                  <td>{s.tipo}<span className="cl-sub">{s.descripcion}</span></td>
+                  <td className="cl-mono">{dia(s.ts)}</td>
+                  <td>{s.taller}</td>
+                  <td className="cl-num cl-mono">{q(s.costo)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <form className="cl-tarjeta min-w-0 self-start xl:col-span-4" onSubmit={(ev) => { ev.preventDefault(); a.registrarMantenimiento(v.id, tipo, tipo, taller.trim(), Number(costo) || 0, Number(odometro) || v.km); setTaller(""); setCosto(""); setOdometro(""); }}>
+        <div className="cl-titulo"><h2 className="cl-h2">Registrar nuevo mantenimiento</h2></div>
+        <div className="cl-cuerpo grid gap-3">
+          <Campo rotulo="Vehículo"><select value={vehiculoId} onChange={(e) => setVehiculoId(e.target.value)}>{a.vehiculos.map((x) => <option key={x.id} value={x.id}>{x.nombre}, {x.placa}</option>)}</select></Campo>
+          <Campo rotulo="Tipo de servicio"><select value={tipo} onChange={(e) => setTipo(e.target.value as TipoServicio)}>{TIPOS.map((t) => <option key={t}>{t}</option>)}</select></Campo>
+          <Campo rotulo="Taller asignado"><input value={taller} onChange={(e) => setTaller(e.target.value)} placeholder="Taller Aliado Zona 12" required /></Campo>
+          <div className="grid grid-cols-2 gap-3">
+            <Campo rotulo="Costo Q"><input type="number" min={0} inputMode="numeric" className="cl-mono" value={costo} onChange={(e) => setCosto(e.target.value)} required /></Campo>
+            <Campo rotulo="Odómetro km"><input type="number" min={v.km} inputMode="numeric" className="cl-mono" value={odometro} onChange={(e) => setOdometro(e.target.value)} placeholder={String(v.km)} /></Campo>
+          </div>
+          <div><button type="submit" className="cl-boton">Registrar servicio</button></div>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export function SeguimientoGps({ a }: { a: Almacen }) {
+  return (
+    <section className="grid gap-3" aria-label="Seguimiento GPS">
+      {a.vehiculos.map((v) => {
+        const r = v.recorrido;
+        const ub = ubicacionVehiculo(a, v);
+        return (
+          <details key={v.id} className="cl-tarjeta cl-desplegable">
+            <summary>
+              <span><strong>{v.nombre}</strong> <span className="cl-mono text-xs">{v.placa}</span></span>
+              <span className="text-xs">{km(v.km - v.kmSalida)} hoy, {r.encendido === "Apagado" ? "sin encender" : `encendido ${r.encendido}`}</span>
+            </summary>
+            <div className="cl-cuerpo grid gap-3 border-t border-[var(--borde)] md:grid-cols-4">
+              <div><p className="text-xs">Hora de encendido</p><p className="cl-mono font-semibold text-[var(--tinta)]">{r.encendido}</p></div>
+              <div><p className="text-xs">Velocidad máxima</p><p className="cl-mono font-semibold text-[var(--tinta)]">{r.velocidadMaxima} km/h</p></div>
+              <div><p className="text-xs">Kilómetros hoy</p><p className="cl-mono font-semibold text-[var(--tinta)]">{km(v.km - v.kmSalida)}</p></div>
+              <div><p className="text-xs">Ubicación actual</p><p className="font-semibold text-[var(--tinta)]">{ub.texto}</p></div>
+              <div className="md:col-span-4"><p className="text-xs">Ruta tomada</p><p className="text-[var(--tinta)]">{r.ruta}</p></div>
+              <div className="md:col-span-4">
+                <p className="mb-1 text-xs">Paradas realizadas</p>
+                <ul className="grid gap-1 text-sm">{r.paradas.map((p) => <li key={p.hora}><span className="cl-mono">{p.hora}</span> {p.lugar}, {p.minutos} min</li>)}{!r.paradas.length && <li>Sin paradas hoy.</li>}</ul>
+              </div>
+            </div>
+          </details>
+        );
+      })}
+    </section>
+  );
+}

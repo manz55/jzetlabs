@@ -3,42 +3,54 @@ import obra from "@/assets/sistema/obra-cuadrilla.jpg";
 import banco from "@/assets/demo-celulares/tecnico.jpg";
 import perimetro from "@/assets/demo-hotel/corredor.jpg";
 import type { TemaPanel } from "../panel";
+import { construirFlota, construirIncidentes, construirMateriales, ubicacionInicial } from "./datos";
 import {
   ALERTA_KM,
+  BODEGA,
   BONO_CUMPLIMIENTO,
   BONO_EVIDENCIA,
   BONO_PUNTUALIDAD,
   DESCUENTO_TARDANZA,
   EVIDENCIAS_PARA_META,
   HORA_LIMITE,
+  IGSS_LABORAL,
+  INCENTIVO_LEY,
+  JORNADA_HORAS,
   hoyIso,
   inicioDelDia,
+  stockTotal,
+  type CargaCombustible,
   type ClavePermiso,
   type Empleado,
+  type EstadoIncidente,
   type EvidenciaTrabajo,
+  type Incidente,
+  type MarcajeTiempo,
   type Material,
   type MaterialUtilizado,
-  type MarcajeTiempo,
   type MovimientoNomina,
   type NotificacionDirecta,
   type OrigenMarcaje,
   type PermisosAdmin,
-  type ServicioVehiculo,
-  type TipoServicio,
   type Proyecto,
   type Rol,
+  type ServicioVehiculo,
   type TipoAlerta,
+  type TipoIncidente,
   type TipoMovimiento,
+  type TipoServicio,
   type VehiculoAsignado,
 } from "./modelos";
 
-export const TEMA: TemaPanel = { tinta: "#0f172a", linea: "#e2e8f0", fondo: "#ffffff", radio: "0.5rem" };
+export const TEMA: TemaPanel = { tinta: "#14171a", linea: "#e5e2dc", fondo: "#ffffff", radio: "0.375rem" };
 
 export const PROYECTOS: Proyecto[] = [
-  { id: "p1", codigo: "PRJ-01", nombre: "CCTV Torre Zona 10", cliente: "Torre Corporativa Zona 10", lat: 14.5995, lon: -90.5133 },
-  { id: "p2", codigo: "PRJ-02", nombre: "Cableado Bodega Mixco", cliente: "Bodega Mixco", lat: 14.6349, lon: -90.6064 },
-  { id: "p3", codigo: "PRJ-03", nombre: "Control Acceso Cayalá", cliente: "Plaza Cayalá", lat: 14.587, lon: -90.503 },
+  { id: "p1", codigo: "PRJ-01", nombre: "CCTV Torre Zona 10", cliente: "Torre Corporativa Zona 10", direccion: "12 Calle 1-25, Zona 10", lat: 14.5982, lon: -90.5134 },
+  { id: "p2", codigo: "PRJ-02", nombre: "Cableado Bodega Mixco", cliente: "Bodega Mixco", direccion: "Calzada San Juan 30-15, Mixco", lat: 14.6349, lon: -90.6064 },
+  { id: "p3", codigo: "PRJ-03", nombre: "Control Acceso Cayalá", cliente: "Plaza Cayalá", direccion: "Ciudad Cayalá, Zona 16", lat: 14.587, lon: -90.503 },
 ];
+
+export const BODEGA_CENTRAL = { lat: 14.58, lon: -90.543, direccion: "Bodega Central, Calzada Aguilar Batres 28-10, Zona 12" };
 
 export const FOTOS_MUESTRA = [
   { id: "cableado", nombre: "Tendido de cableado en obra", foto: obra },
@@ -59,6 +71,8 @@ export const PERMISOS: { id: ClavePermiso; nombre: string }[] = [
   { id: "ubicaciones", nombre: "Ver ubicaciones y enviar alertas" },
 ];
 
+export const BANCOS = ["Banco Industrial", "BAC Credomatic", "Banrural", "G&T Continental"];
+
 export const buscarProyecto = (id: string) => PROYECTOS.find((p) => p.id === id)!;
 
 type Datos = {
@@ -67,6 +81,7 @@ type Datos = {
   marcajes: MarcajeTiempo[];
   evidencias: EvidenciaTrabajo[];
   vehiculos: VehiculoAsignado[];
+  incidentes: Incidente[];
   inventario: Material[];
   usos: MaterialUtilizado[];
   movimientos: MovimientoNomina[];
@@ -94,19 +109,28 @@ function semillas(): Datos {
     pin: String(((n * 2713 + 1234) % 9000) + 1000),
     dispositivo: ["SM-A546E", "SM-A236M", "SM-A155M", "Redmi 12", "SM-A346M", "Moto G54", "SM-A057M", "Redmi 13C", "SM-A245M", "Moto E14"][n - 1],
     gps: true,
-    telefono: `+502 4${100 + n * 37}-0${180 + n * 11}`.slice(0, 15),
+    telefono: `+502 4${100 + n * 37}-0${180 + n * 11}`,
     dpi: `2${950 + n * 13} ${40000 + n * 1317} 010${n % 10}`,
-    emergencia: `${["María", "José", "Ana", "Pedro", "Rosa"][n % 5]} ${nombre.split(" ")[1]}, +502 5${200 + n * 29}-0${300 + n * 7}`.slice(0, 40),
+    nit: `${1840000 + n * 7311}-${n % 9 + 1}`,
+    direccion: ["6a Avenida 12-40, Zona 1", "Colonia El Naranjo, Mixco", "Villa Nueva, Residenciales Bárcenas", "Zona 18, Colonia Atlántida", "Zona 7, Colonia Quinta Samayoa", "San Miguel Petapa", "Mixco, Lomas de San Cristóbal", "Zona 11, Mariscal", "Zona 21, Villas de San José", "Chinautla, Colonia Lomas del Norte"][n - 1],
+    banco: BANCOS[n % 4],
+    cuenta: `${30 + n}-${4000 + n * 281}-${n * 7 % 10}`,
+    tipoCuenta: n % 3 === 0 ? "Ahorro" : "Monetaria",
+    igssAfiliacion: `10${n}${8200 + n * 313}${n}4`,
+    igssActivo: true,
+    igssPct: IGSS_LABORAL,
+    ubicacion: ubicacionInicial(n),
+    emergencia: `${["María", "José", "Ana", "Pedro", "Rosa"][n % 5]} ${nombre.split(" ")[1]}, +502 5${200 + n * 29}-0${300 + n * 7}`,
   });
   const empleados = [
     emp(1, "Carlos Ruiz", "Técnico Senior CCTV", "p1", 5200, "2021-03-15", "v3"),
     emp(2, "Luis Morales", "Instalador de Redes", "p2", 4300, "2022-06-01", "v1"),
     emp(3, "Jorge Castro", "Soporte y Fibra", "p3", 4600, "2022-01-10", "v2"),
-    emp(4, "Byron Ajanel", "Técnico CCTV", "p1", 4100, "2023-02-20"),
-    emp(5, "Silvia Cabrera", "Coordinadora de Obra", "p2", 5600, "2020-09-07"),
-    emp(6, "Wilfredo Chávez", "Bodeguero", "p2", 3400, "2021-11-02"),
-    emp(7, "Josué Tzul", "Instalador de Redes", "p2", 3900, "2023-05-15"),
-    emp(8, "Marlon Gómez", "Técnico de Control de Acceso", "p3", 4400, "2022-08-22"),
+    emp(4, "Byron Ajanel", "Técnico CCTV", "p1", 4100, "2023-02-20", "v4"),
+    emp(5, "Silvia Cabrera", "Coordinadora de Obra", "p2", 5600, "2020-09-07", "v5"),
+    emp(6, "Wilfredo Chávez", "Bodeguero", "p2", 3400, "2021-11-02", "v6"),
+    emp(7, "Josué Tzul", "Instalador de Redes", "p2", 3900, "2023-05-15", "v7"),
+    emp(8, "Marlon Gómez", "Técnico de Control de Acceso", "p3", 4400, "2022-08-22", "v8"),
     emp(9, "Daniela Ramírez", "Instaladora", "p3", 3800, "2024-01-08"),
     emp(10, "Estuardo López", "Auxiliar de Campo", "p1", 3300, "2024-04-29"),
   ];
@@ -117,8 +141,7 @@ function semillas(): Datos {
   };
   const ev = (n: number, e: number, h: number, m: number, nota: string, f: (typeof FOTOS_MUESTRA)[number]): EvidenciaTrabajo => ({ id: `ev${n}`, empleadoId: `e${e}`, proyectoId: empleados[e - 1].proyectoId, ts: evento(h, m), nota, foto: f.foto, tipo: f.nombre });
   const uso = (n: number, e: number, materialId: string, cantidad: number, h: number, m: number): MaterialUtilizado => ({ id: `u${n}`, empleadoId: `e${e}`, proyectoId: empleados[e - 1].proyectoId, materialId, cantidad, ts: evento(h, m) });
-  const serv = (n: number, tipo: TipoServicio, descripcion: string, taller: string, costo: number, antes: number): ServicioVehiculo => ({ id: `s${n}`, tipo, descripcion, taller, costo, ts: dias(antes) });
-  const mov = (n: number, e: number, tipo: TipoMovimiento, monto: number, motivo: string, antes: number, autor: string): MovimientoNomina => ({ id: `mv${n}`, empleadoId: `e${e}`, tipo, monto, motivo, ts: dias(antes), autor });
+  const mov = (n: number, e: number, tipo: TipoMovimiento, monto: number, motivo: string, antes: number, autor: string, horas?: number): MovimientoNomina => ({ id: `mv${n}`, empleadoId: `e${e}`, tipo, monto, motivo, ts: dias(antes), autor, horas });
   const alerta = (n: number, tipo: TipoAlerta, texto: string, ts: number, leida: boolean): NotificacionDirecta => ({ id: `n${n}`, destino: "admin", tipo, texto, ts, leida });
   return {
     sembrado: hoyIso(),
@@ -136,27 +159,19 @@ function semillas(): Datos {
       ev(6, 9, 8, 25, "Canaleta lista para los lectores de la entrada principal.", FOTOS_MUESTRA[2]),
       ev(7, 3, 9, 40, "Empalme de fibra monomodo, 6 hilos probados.", FOTOS_MUESTRA[1]),
     ],
-    vehiculos: [
-      { id: "v1", nombre: "Toyota Hilux", placa: "P-482JKL", km: 14820, kmSalida: 14702, proximo: 15000, intervalo: 5000, estado: "Operativo", ultimoMantenimiento: dias(70), ruta: "Calzada Roosevelt", velocidad: 48, historial: [serv(1, "Mantenimiento preventivo", "Servicio de 10,000 km: aceite, filtros y frenos", "Taller Aliado Zona 12", 1150, 70), serv(2, "Reparación mecánica", "Cambio de pastillas delanteras", "Frenos y Suspensión Mixco", 680, 120)] },
-      { id: "v2", nombre: "Panel Hyundai H100", placa: "C-819BTR", km: 41200, kmSalida: 41132, proximo: 45000, intervalo: 5000, estado: "Operativo", ultimoMantenimiento: dias(95), ruta: "Carretera a El Salvador", velocidad: 62, historial: [serv(3, "Mantenimiento preventivo", "Servicio de 40,000 km y cambio de banda", "Taller Aliado Zona 12", 1900, 95), serv(4, "Incidente / choque", "Rozón en parqueo de bodega, defensa trasera", "Enderezado y Pintura Villa Nueva", 1450, 160)] },
-      { id: "v3", nombre: "Pickup Nissan NP300", placa: "P-215KLP", km: 24310, kmSalida: 24310, proximo: 25000, intervalo: 5000, estado: "Operativo", ultimoMantenimiento: dias(48), ruta: "Calzada Roosevelt", velocidad: 48, historial: [serv(5, "Mantenimiento preventivo", "Servicio de 20,000 km", "Taller Aliado Zona 12", 1050, 48)] },
-    ],
-    inventario: [
-      { id: "utp", nombre: "Bobina cable UTP Cat6", unidad: "bobinas", stock: 14, minimo: 4 },
-      { id: "domo", nombre: "Cámara domo PoE 4MP", unidad: "unidades", stock: 22, minimo: 6 },
-      { id: "rj45", nombre: "Conector RJ45 blindado", unidad: "unidades", stock: 380, minimo: 100 },
-      { id: "switch", nombre: "Switch PoE 16 puertos", unidad: "unidades", stock: 5, minimo: 2 },
-      { id: "panel", nombre: "Patch panel de 24 puertos", unidad: "unidades", stock: 7, minimo: 2 },
-    ],
+    vehiculos: construirFlota(dias),
+    incidentes: construirIncidentes(dias),
+    inventario: construirMateriales(),
     usos: [uso(1, 4, "domo", 4, 9, 30), uso(2, 2, "utp", 2, 9, 5), uso(3, 7, "rj45", 12, 9, 50), uso(4, 3, "rj45", 6, 10, 15)],
     movimientos: [
-      mov(1, 4, "bono", 150, "Bono instalación rápida", 6, "Dueño"),
-      mov(2, 8, "descuento", 60, "Descuento por herramienta extraviada", 4, "Dueño"),
+      mov(1, 4, "bono", 150, "Bono por instalación extra", 6, "Dueño"),
+      mov(2, 8, "descuento", 60, "Anticipo de salario", 4, "Dueño"),
       mov(3, 2, "bono", 100, "Bono por rack certificado sin observaciones", 2, "Supervisor"),
+      mov(4, 7, "extra", Math.round(3 * (3900 / 240) * 1.5), "Horas extra por cierre de proyecto", 3, "Dueño", 3),
     ],
     notificaciones: [
       alerta(4, "flota", "Toyota Hilux P-482JKL: faltan 180 km para el servicio de 15,000 km.", ahora - minutos(35), false),
-      alerta(3, "material", "Quedan 5 switches PoE de 16 puertos en bodega.", ahora - minutos(70), false),
+      alerta(3, "material", "Quedan 5 unidades de Switch PoE 16 puertos entre bodega y obras.", ahora - minutos(70), false),
       alerta(2, "tardanza", "Marlon Gómez registró entrada manual a las 08:24 en PRJ-03, después del límite de las 08:00.", evento(8, 24), true),
       alerta(1, "evidencia", "Byron Ajanel subió evidencia en PRJ-01.", evento(10, 22), true),
     ],
@@ -164,7 +179,7 @@ function semillas(): Datos {
   };
 }
 
-const LLAVE = "jzet-climatec-5";
+const LLAVE = "jzet-climatec-6";
 
 function leer(): Datos {
   try {
@@ -176,32 +191,57 @@ function leer(): Datos {
   return semillas();
 }
 
-export const ubicacionVehiculo = (a: { activos: Empleado[]; marcajeDe: (id: string) => MarcajeTiempo | undefined }, v: VehiculoAsignado) => {
-  const quien = a.activos.find((e) => e.vehiculoId === v.id);
-  if (!quien) return "En bodega central, Zona 12 · Motor apagado";
-  const m = a.marcajeDe(quien.id);
-  if (m && !m.salida) return `En sitio: ${buscarProyecto(quien.proyectoId).cliente} · Motor apagado`;
-  return `En ruta: ${v.ruta} · ${v.velocidad} km/h`;
-};
-
 export const restantes = (v: VehiculoAsignado) => v.proximo - v.km;
 export const proximoAServicio = (v: VehiculoAsignado) => restantes(v) < ALERTA_KM;
+
+export const posicionEmpleado = (e: Empleado, m: MarcajeTiempo | undefined) => {
+  if (m && !m.salida) {
+    const p = buscarProyecto(e.proyectoId);
+    return { estado: "sitio" as const, lat: m.lat, lon: m.lon, direccion: `${p.cliente}, ${p.direccion}`, velocidad: 0, trafico: null, parada: "" };
+  }
+  const u = e.ubicacion;
+  return { estado: u.estado, lat: u.lat, lon: u.lon, direccion: u.direccion, velocidad: u.velocidad, trafico: u.trafico, parada: `Parada de ${u.paradaMin} min en ${u.paradaLugar}` };
+};
+
+export const estadoVehiculo = (incidentes: Incidente[], v: VehiculoAsignado) => (incidentes.some((i) => i.vehiculoId === v.id && i.estado !== "Resuelto") ? "Con incidente" : "Operativo");
 
 export const calcularPago = (e: Empleado, m: MarcajeTiempo | undefined, evidencias: EvidenciaTrabajo[], movimientos: MovimientoNomina[]) => {
   const propias = evidencias.filter((x) => x.empleadoId === e.id).length;
   const manuales = movimientos.filter((x) => x.empleadoId === e.id);
+  const cumple = !!m && !m.tarde && (!m.salida || (m.salida - m.entrada) / 3_600_000 >= JORNADA_HORAS);
+  const incentivo = cumple ? INCENTIVO_LEY : 0;
   const puntualidad = m && m.origen === "Llegada automática por geocerca" && !m.tarde ? BONO_PUNTUALIDAD : 0;
   const porEvidencia = propias * BONO_EVIDENCIA + (propias >= EVIDENCIAS_PARA_META ? BONO_CUMPLIMIENTO : 0);
   const bonosManuales = manuales.filter((x) => x.tipo === "bono").reduce((s, x) => s + x.monto, 0);
+  const extras = manuales.filter((x) => x.tipo === "extra").reduce((s, x) => s + x.monto, 0);
+  const igss = e.igssActivo ? Math.round(e.salario * e.igssPct) / 100 : 0;
   const descuentoTardanza = m?.tarde ? DESCUENTO_TARDANZA : 0;
   const descuentosManuales = manuales.filter((x) => x.tipo === "descuento").reduce((s, x) => s + x.monto, 0);
   const bonosAuto = puntualidad + porEvidencia;
   const descuentos = descuentoTardanza + descuentosManuales;
-  return { propias, puntualidad, porEvidencia, bonosAuto, bonosManuales, descuentoTardanza, descuentosManuales, descuentos, total: e.salario + bonosAuto + bonosManuales - descuentos };
+  const total = Math.round((e.salario + incentivo + bonosAuto + bonosManuales + extras - igss - descuentos) * 100) / 100;
+  return { propias, cumple, incentivo, puntualidad, porEvidencia, bonosAuto, bonosManuales, extras, igss, descuentoTardanza, descuentosManuales, descuentos, total };
 };
 
 const PERMISOS_TOTALES: PermisosAdmin = { personal: true, marcar: true, bonos: true, ubicaciones: true };
 const SIN_PERMISOS: PermisosAdmin = { personal: false, marcar: false, bonos: false, ubicaciones: false };
+
+const consumir = (m: Material, preferido: string, cantidad: number) => {
+  let falta = cantidad;
+  const orden = [...m.ubicaciones].sort((a, b) => Number(b.lugar === preferido) - Number(a.lugar === preferido) || Number(b.lugar === BODEGA) - Number(a.lugar === BODEGA));
+  const descuentos = new Map<string, number>();
+  for (const u of orden) {
+    const toma = Math.min(falta, u.cantidad);
+    if (toma > 0) descuentos.set(u.lugar, toma);
+    falta -= toma;
+  }
+  return { usado: cantidad - falta, ubicaciones: m.ubicaciones.map((u) => ({ ...u, cantidad: u.cantidad - (descuentos.get(u.lugar) ?? 0) })) };
+};
+
+const sumarEn = (m: Material, lugar: string, cantidad: number) =>
+  m.ubicaciones.some((u) => u.lugar === lugar) ? m.ubicaciones.map((u) => (u.lugar === lugar ? { ...u, cantidad: u.cantidad + cantidad } : u)) : [...m.ubicaciones, { lugar, cantidad }];
+
+export const lugaresMaterial = (vehiculos: VehiculoAsignado[]) => [BODEGA, ...PROYECTOS.map((p) => `En Obra: ${p.nombre.replace(/^\S+ /, "")} (${p.codigo})`), ...vehiculos.map((v) => `En unidad ${v.nombre} ${v.placa}`)];
 
 export function useClimatec(rol: Rol) {
   const [t, setT] = useState(leer);
@@ -228,6 +268,7 @@ export function useClimatec(rol: Rol) {
   const nombreDe = (id: string) => t.empleados.find((e) => e.id === id)!.nombre;
   const marcajeDe = (id: string) => t.marcajes.find((m) => m.empleadoId === id);
   const vehiculoDe = (e: Empleado) => t.vehiculos.find((v) => v.id === e.vehiculoId);
+  const pilotoDe = (vehiculoId: string) => activos.find((e) => e.vehiculoId === vehiculoId);
   const ultimaEvidencia = (id: string) => t.evidencias.filter((x) => x.empleadoId === id).sort((a, b) => b.ts - a.ts)[0];
   const usosDe = (id: string) => t.usos.filter((u) => u.empleadoId === id);
 
@@ -236,23 +277,8 @@ export function useClimatec(rol: Rol) {
     const m = marcajeDe(e.id);
     return m && !m.salida;
   });
-  const horasHoy = activos.reduce((s, e) => {
-    const m = marcajeDe(e.id);
-    return s + (m ? horasDe(m, ahora) : 0);
-  }, 0);
-  const vehiculosEnUso = new Set(activos.filter((e) => marcajeDe(e.id) && e.vehiculoId).map((e) => e.vehiculoId)).size;
-  const unidadesHoy = t.usos.filter((u) => activos.some((e) => e.id === u.empleadoId)).reduce((s, u) => s + u.cantidad, 0);
 
-  const resumen = {
-    enSitio: enSitio.length,
-    total: activos.length,
-    horasHoy,
-    vehiculosEnUso,
-    unidadesHoy,
-    nomina: pagos.reduce((s, p) => s + p.total, 0),
-    alertasFlota: t.vehiculos.filter(proximoAServicio).length,
-    noLeidasAdmin: t.notificaciones.filter((n) => n.destino === "admin" && !n.leida).length,
-  };
+  const resumen = { enSitio: enSitio.length, total: activos.length, alertasFlota: t.vehiculos.filter(proximoAServicio).length };
 
   const alMarcarEntrada = (empleadoId: string, origen: OrigenMarcaje) => {
     const e = t.empleados.find((x) => x.id === empleadoId)!;
@@ -268,6 +294,8 @@ export function useClimatec(rol: Rol) {
     return nuevo;
   };
 
+  const editarVehiculo = (id: string, cambio: (v: VehiculoAsignado) => VehiculoAsignado) => (x: Datos): Datos => ({ ...x, vehiculos: x.vehiculos.map((v) => (v.id === id ? cambio(v) : v)) });
+
   return {
     ...t,
     ahora,
@@ -278,6 +306,7 @@ export function useClimatec(rol: Rol) {
     resumen,
     marcajeDe,
     vehiculoDe,
+    pilotoDe,
     ultimaEvidencia,
     usosDe,
     nombreDe,
@@ -299,21 +328,41 @@ export function useClimatec(rol: Rol) {
       const despues = { ...v, km: Math.max(v.km, kmFinal ?? v.km) };
       const cruza = !proximoAServicio(v) && proximoAServicio(despues);
       const avisos = cruza ? [aviso("flota", `${v.nombre} ${v.placa}: faltan ${Math.max(0, restantes(despues)).toLocaleString("en-US")} km para el servicio de ${v.proximo.toLocaleString("en-US")} km.`)] : [];
-      setT((x) => conAvisos({ ...x, vehiculos: x.vehiculos.map((y) => (y.id === vehiculoId ? despues : y)), empleados: x.empleados.map((e) => (e.id === empleadoId ? { ...e, vehiculoId } : e)) }, avisos));
+      setT((x) => conAvisos({ ...x, vehiculos: x.vehiculos.map((y) => (y.id === vehiculoId ? despues : y)), empleados: x.empleados.map((e) => (e.id === empleadoId ? { ...e, vehiculoId } : e.vehiculoId === vehiculoId ? { ...e, vehiculoId: undefined } : e)) }, avisos));
       return cruza;
     },
     registrarMaterial(empleadoId: string, materialId: string, cantidad: number) {
       const e = t.empleados.find((y) => y.id === empleadoId)!;
       const m = t.inventario.find((y) => y.id === materialId)!;
-      const usado = Math.min(cantidad, m.stock);
-      const stock = m.stock - usado;
+      const p = buscarProyecto(e.proyectoId);
+      const { usado, ubicaciones } = consumir(m, `En Obra: ${p.nombre.replace(/^\S+ /, "")} (${p.codigo})`, cantidad);
       const u: MaterialUtilizado = { id: `u${Date.now()}`, empleadoId, proyectoId: e.proyectoId, materialId, cantidad: usado, ts: Date.now() };
-      const avisos = stock <= m.minimo && m.stock > m.minimo ? [aviso("material", `Quedan ${stock} ${m.unidad} de ${m.nombre} en bodega.`)] : [];
-      setT((x) => conAvisos({ ...x, usos: [...x.usos, u], inventario: x.inventario.map((y) => (y.id === materialId ? { ...y, stock } : y)) }, avisos));
+      const antes = stockTotal(m);
+      const despues = antes - usado;
+      const avisos = despues <= m.minimo && antes > m.minimo ? [aviso("material", `Quedan ${despues} ${m.unidad} de ${m.nombre} entre bodega y obras.`)] : [];
+      setT((x) => conAvisos({ ...x, usos: [...x.usos, u], inventario: x.inventario.map((y) => (y.id === materialId ? { ...y, ubicaciones } : y)) }, avisos));
       return usado;
     },
-    aplicarMovimiento(empleadoId: string, tipo: TipoMovimiento, monto: number, motivo: string) {
-      const mv: MovimientoNomina = { id: `mv${Date.now()}`, empleadoId, tipo, monto, motivo, ts: Date.now(), autor };
+    moverMaterial(materialId: string, desde: string, hacia: string, cantidad: number) {
+      const m = t.inventario.find((y) => y.id === materialId)!;
+      const origen = m.ubicaciones.find((u) => u.lugar === desde)?.cantidad ?? 0;
+      const mueve = Math.min(cantidad, origen);
+      if (mueve < 1 || desde === hacia) return 0;
+      setT((x) => ({
+        ...x,
+        inventario: x.inventario.map((y) => {
+          if (y.id !== materialId) return y;
+          const restado = y.ubicaciones.map((u) => (u.lugar === desde ? { ...u, cantidad: u.cantidad - mueve } : u));
+          return { ...y, ubicaciones: sumarEn({ ...y, ubicaciones: restado }, hacia, mueve).filter((u) => u.cantidad > 0 || u.lugar === BODEGA) };
+        }),
+      }));
+      return mueve;
+    },
+    ingresarCompra: (id: string, cantidad: number) => setT((x) => ({ ...x, inventario: x.inventario.map((m) => (m.id === id ? { ...m, ubicaciones: sumarEn(m, BODEGA, cantidad) } : m)) })),
+    aplicarMovimiento(empleadoId: string, tipo: TipoMovimiento, monto: number, motivo: string, horas?: number) {
+      const e = t.empleados.find((y) => y.id === empleadoId)!;
+      const valor = tipo === "extra" ? Math.round((horas ?? 0) * (e.salario / 240) * 1.5 * 100) / 100 : monto;
+      const mv: MovimientoNomina = { id: `mv${Date.now()}`, empleadoId, tipo, monto: valor, motivo, ts: Date.now(), autor, horas };
       setT((x) => ({ ...x, movimientos: [mv, ...x.movimientos] }));
     },
     enviarAlerta(empleadoId: string, texto: string) {
@@ -325,27 +374,13 @@ export function useClimatec(rol: Rol) {
       if (!n) return;
       setT((x) => conAvisos({ ...x, notificaciones: x.notificaciones.map((y) => (y.id === id ? { ...y, leida: true } : y)) }, [aviso("aviso", `${nombreDe(n.empleadoId!)} confirmó enterado: ${n.texto}`)]));
     },
-    agregarEmpleado(datos: Omit<Empleado, "id" | "activo" | "ingreso" | "pin" | "dispositivo" | "gps">) {
-      const nuevo: Empleado = { ...datos, pin: String(1000 + Math.floor(Math.random() * 9000)), dispositivo: "Sin vincular", gps: true, id: `e${Date.now()}`, activo: true, ingreso: hoyIso() };
+    agregarEmpleado(datos: Omit<Empleado, "id" | "activo" | "ingreso" | "pin" | "dispositivo" | "gps" | "igssActivo" | "igssPct" | "ubicacion">) {
+      const nuevo: Empleado = { ...datos, pin: String(1000 + Math.floor(Math.random() * 9000)), dispositivo: "Sin vincular", gps: true, igssActivo: true, igssPct: IGSS_LABORAL, ubicacion: ubicacionInicial(4), id: `e${Date.now()}`, activo: true, ingreso: hoyIso() };
       setT((x) => ({ ...x, empleados: [...x.empleados, nuevo] }));
     },
+    editarEmpleado: (id: string, cambios: Partial<Empleado>) => setT((x) => ({ ...x, empleados: x.empleados.map((e) => (e.id === id ? { ...e, ...cambios } : e)) })),
     cambiarActivo: (id: string, activo: boolean) => setT((x) => ({ ...x, empleados: x.empleados.map((e) => (e.id === id ? { ...e, activo } : e)) })),
     cambiarPermiso: (clave: ClavePermiso, valor: boolean) => setT((x) => ({ ...x, permisosSupervisor: { ...x.permisosSupervisor, [clave]: valor } })),
-    registrarServicioVehiculo(id: string, tipo: TipoServicio, descripcion: string, taller: string, costo: number, kmActual: number | null) {
-      const nuevo: ServicioVehiculo = { id: `s${Date.now()}`, tipo, descripcion, taller, costo, ts: Date.now() };
-      setT((x) => ({
-        ...x,
-        vehiculos: x.vehiculos.map((v) => {
-          if (v.id !== id) return v;
-          const kmNuevo = Math.max(v.km, kmActual ?? v.km);
-          const base = { ...v, km: kmNuevo, historial: [nuevo, ...v.historial] };
-          if (tipo === "Incidente / choque") return { ...base, estado: "Con incidente" as const };
-          return { ...base, estado: "Operativo" as const, ultimoMantenimiento: nuevo.ts, proximo: tipo === "Mantenimiento preventivo" ? kmNuevo + v.intervalo : v.proximo };
-        }),
-      }));
-    },
-    ingresarCompra: (id: string, cantidad: number) => setT((x) => ({ ...x, inventario: x.inventario.map((m) => (m.id === id ? { ...m, stock: m.stock + cantidad } : m)) })),
-    editarEmpleado: (id: string, cambios: Partial<Empleado>) => setT((x) => ({ ...x, empleados: x.empleados.map((e) => (e.id === id ? { ...e, ...cambios } : e)) })),
     simularFraude(atacanteId: string, victimaId: string) {
       const atacante = t.empleados.find((e) => e.id === atacanteId)!;
       const ts = Date.now();
@@ -354,6 +389,22 @@ export function useClimatec(rol: Rol) {
     cambiarGps(id: string, activo: boolean) {
       setT((x) => conAvisos({ ...x, empleados: x.empleados.map((e) => (e.id === id ? { ...e, gps: activo } : e)) }, [aviso(activo ? "aviso" : "gps", activo ? `${nombreDe(id)} reactivó su ubicación GPS.` : `Alerta: ${nombreDe(id)} desactivó su ubicación GPS.`)]));
     },
+    editarVehiculoDatos: (id: string, km: number, combustible: number) => setT(editarVehiculo(id, (v) => ({ ...v, km: Math.max(0, km), combustible: Math.min(100, Math.max(0, combustible)) }))),
+    asignarPiloto: (vehiculoId: string, empleadoId: string) =>
+      setT((x) => ({ ...x, empleados: x.empleados.map((e) => (e.id === empleadoId ? { ...e, vehiculoId } : e.vehiculoId === vehiculoId ? { ...e, vehiculoId: undefined } : e)) })),
+    registrarMantenimiento(id: string, tipo: TipoServicio, descripcion: string, taller: string, costo: number, kmActual: number) {
+      const s: ServicioVehiculo = { id: `s${Date.now()}`, tipo, descripcion, taller, costo, ts: Date.now(), km: kmActual };
+      setT(editarVehiculo(id, (v) => ({ ...v, km: Math.max(v.km, kmActual), historial: [s, ...v.historial], ultimoMantenimiento: s.ts, proximo: tipo === "Cambio de aceite" || tipo === "Servicio general" ? Math.max(v.km, kmActual) + v.intervalo : v.proximo })));
+    },
+    cargarCombustible(id: string, gasolinera: string, galones: number, monto: number, odometro: number) {
+      const c: CargaCombustible = { id: `c${Date.now()}`, gasolinera, galones, monto, odometro, ts: Date.now() };
+      setT(editarVehiculo(id, (v) => ({ ...v, km: Math.max(v.km, odometro), combustible: Math.min(100, v.combustible + Math.round(galones * 3)), cargas: [c, ...v.cargas] })));
+    },
+    reportarIncidente(vehiculoId: string, tipo: TipoIncidente, descripcion: string, responsable: string, estado: EstadoIncidente) {
+      const i: Incidente = { id: `i${Date.now()}`, vehiculoId, tipo, descripcion, responsable, estado, ts: Date.now() };
+      setT((x) => ({ ...x, incidentes: [i, ...x.incidentes] }));
+    },
+    cambiarEstadoIncidente: (id: string, estado: EstadoIncidente) => setT((x) => ({ ...x, incidentes: x.incidentes.map((i) => (i.id === id ? { ...i, estado } : i)) })),
     marcarLeida: (id: string) => setT((x) => ({ ...x, notificaciones: x.notificaciones.map((n) => (n.id === id ? { ...n, leida: true } : n)) })),
     marcarTodasAdmin: () => setT((x) => ({ ...x, notificaciones: x.notificaciones.map((n) => (n.destino === "admin" ? { ...n, leida: true } : n)) })),
     restablecer: () => setT(semillas()),
@@ -361,3 +412,11 @@ export function useClimatec(rol: Rol) {
 }
 
 export type Almacen = ReturnType<typeof useClimatec>;
+
+export const ubicacionVehiculo = (a: { activos: Empleado[]; marcajeDe: (id: string) => MarcajeTiempo | undefined }, v: VehiculoAsignado) => {
+  const piloto = a.activos.find((e) => e.vehiculoId === v.id);
+  if (!piloto) return { texto: "En bodega central, Zona 12 · Motor apagado", lat: BODEGA_CENTRAL.lat, lon: BODEGA_CENTRAL.lon, piloto: undefined };
+  const p = posicionEmpleado(piloto, a.marcajeDe(piloto.id));
+  const texto = p.estado === "sitio" ? `En sitio: ${p.direccion.split(",")[0]} · Motor apagado` : p.estado === "parada" ? `Parada: ${piloto.ubicacion.paradaLugar} · Motor apagado` : `En ruta: ${p.direccion.split(",")[0]} · ${p.velocidad} km/h`;
+  return { texto, lat: p.lat, lon: p.lon, piloto };
+};

@@ -1,5 +1,5 @@
-import { JORNADA_HORAS, hoyIso, hora } from "./modelos";
-import { buscarProyecto, horasDe, type Almacen } from "./store";
+import { JORNADA_HORAS, hoyIso, hora, stockTotal } from "./modelos";
+import { buscarProyecto, estadoVehiculo, horasDe, type Almacen } from "./store";
 
 const celda = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
 
@@ -22,4 +22,33 @@ export function exportarPlanilla(a: Almacen) {
   enlace.download = `climatec-planilla-${hoyIso()}.csv`;
   enlace.click();
   URL.revokeObjectURL(enlace.href);
+}
+
+const descargar = (filas: (string | number)[][], nombre: string) => {
+  const csv = "﻿" + filas.map((f) => f.map(celda).join(",")).join("\r\n");
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  enlace.download = `${nombre}-${hoyIso()}.csv`;
+  enlace.click();
+  URL.revokeObjectURL(enlace.href);
+};
+
+export function descargarInforme(cual: "flota" | "materiales", a: Almacen) {
+  if (cual === "flota") {
+    descargar(
+      [
+        ["Vehículo", "Placa", "Estado", "Km hoy", "Odómetro", "Gasolina acumulada Q", "Mantenimiento Q", "Incidentes"],
+        ...a.vehiculos.map((v) => [v.nombre, v.placa, estadoVehiculo(a.incidentes, v), v.km - v.kmSalida, v.km, v.cargas.reduce((s, c) => s + c.monto, 0), v.historial.reduce((s, x) => s + x.costo, 0), a.incidentes.filter((i) => i.vehiculoId === v.id).length]),
+      ],
+      "climatec-informe-flota",
+    );
+    return;
+  }
+  descargar(
+    [
+      ["Material", "Stock total", "Unidad", "Ubicación", "Cantidad en ubicación"],
+      ...a.inventario.flatMap((m) => m.ubicaciones.map((u) => [m.nombre, stockTotal(m), m.unidad, u.lugar, u.cantidad])),
+    ],
+    "climatec-informe-materiales",
+  );
 }
