@@ -169,6 +169,24 @@ export interface MaterialUtilizado {
   ts: number;
 }
 
+export interface TareaObra {
+  id: string;
+  proyectoId: string;
+  titulo: string;
+  hechaTs?: number;
+  hechaPor?: string;
+}
+
+export interface PedidoMaterial {
+  id: string;
+  empleadoId: string;
+  proyectoId: string;
+  materialId: string;
+  cantidad: number;
+  ts: number;
+  atendido: boolean;
+}
+
 export interface MovimientoNomina {
   id: string;
   empleadoId: string;

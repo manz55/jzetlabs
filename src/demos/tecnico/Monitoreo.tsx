@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BellRing, Images, UserCheck } from "lucide-react";
 import { coordenadas, hora, iniciales, momentoDe } from "./modelos";
-import { BODEGA_CENTRAL, PROYECTOS, buscarProyecto, posicionEmpleado, type Almacen } from "./store";
+import { BODEGA_CENTRAL, PROYECTOS, avanceObra, buscarProyecto, posicionEmpleado, type Almacen } from "./store";
 import Mapa, { type PuntoMapa } from "./Mapa";
 import { Campo, Dialogo, Sello } from "./Comunes";
 
@@ -115,6 +115,7 @@ export default function Monitoreo({ a }: { a: Almacen }) {
           {aviso && <p className="cl-aviso" role="status">{aviso}</p>}
           <dl className="grid gap-3">
             <div><dt className="text-xs">Ubicación exacta</dt><dd className="font-semibold text-[var(--tinta)]">{a.puede.ubicaciones ? pos.direccion : "Sin permiso para ver ubicaciones"}</dd>{a.puede.ubicaciones && <dd className="cl-cifra text-xs">{coordenadas(pos.lat, pos.lon)}</dd>}</div>
+            <div><dt className="text-xs">Avance de {buscarProyecto(e.proyectoId).codigo}</dt><dd className="cl-cifra font-semibold text-[var(--tinta)]">{avanceObra(a.tareas, e.proyectoId).hechas} de {avanceObra(a.tareas, e.proyectoId).total} tareas, {avanceObra(a.tareas, e.proyectoId).porcentaje}%</dd></div>
             <div><dt className="text-xs">Dispositivo vinculado</dt><dd className="cl-cifra font-semibold text-[var(--tinta)]">{e.dispositivo}</dd></div>
           </dl>
           <div>
