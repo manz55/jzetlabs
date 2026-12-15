@@ -99,7 +99,7 @@
 .cl-miniatura span { color: var(--texto); font-size: 0.7rem; }
 .cl-pila { display: grid; gap: 0.35rem; justify-items: stretch; }
 .cl-pila .cl-boton { justify-content: flex-start; }
-.cl-seleccion[data-activa] td { background: #f1efeb; }
+
 .cl-fila-boton { display: grid; text-align: left; }
 .cl-interruptor { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; color: var(--marino); }
 .cl-interruptor input { width: 1rem; height: 1rem; accent-color: var(--verde); }
@@ -122,7 +122,7 @@ button.cl-card.cl-card-boton { padding: 1rem; border-radius: 0.5rem; }
 .cl-dir { display: block; max-width: 22rem; color: var(--marino); }
 .cl-mapa { position: relative; z-index: 0; isolation: isolate; height: 26rem; background: #eceae4; }
 .cl-pin-caja { background: none; border: 0; }
-.cl-pin { display: grid; width: 34px; height: 34px; place-items: center; border: 2px solid #fff; border-radius: 9999px; color: #fff; font: 700 11px "Plus Jakarta Sans", sans-serif; box-shadow: 0 1px 4px rgb(20 23 26 / 0.4); }
+.cl-pin { display: grid; width: 40px; height: 40px; place-items: center; border: 2px solid #fff; border-radius: 9999px; color: #fff; font: 700 12px "Plus Jakarta Sans", sans-serif; box-shadow: 0 1px 4px rgb(20 23 26 / 0.4); }
 .cl-pin-verde, .cl-pin-muestra.cl-pin-verde { background: var(--verde); }
 .cl-pin-cobalto, .cl-pin-muestra.cl-pin-cobalto { background: var(--cobalto); }
 .cl-pin-ambar, .cl-pin-muestra.cl-pin-ambar { background: var(--ambar); }
@@ -151,3 +151,11 @@ button.cl-card.cl-card-boton { padding: 1rem; border-radius: 0.5rem; }
   body[data-imprimir="flota"] .cl-informe[data-informe="materiales"], body[data-imprimir="materiales"] .cl-informe[data-informe="flota"] { display: none !important; }
 }
 .cl .cl-sub { display: block; }
+
+.cl-pin-caja { overflow: visible; }
+.cl-pin-nombre { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; padding: 1px 6px; border: 1px solid var(--borde); border-radius: 0.25rem; background: #fff; color: var(--tinta); font: 700 11px "Plus Jakarta Sans", sans-serif; white-space: nowrap; box-shadow: 0 1px 3px rgb(20 23 26 / 0.25); }
+.cl-pin-nombre small { display: block; color: var(--texto); font-size: 10px; font-weight: 500; }
+.cl-pin-nombre-activo { border-color: #1d4ed8; z-index: 2; }
+.cl-seleccion[data-activa] td { background: #eaf0fd; }
+.cl-vehiculo-fila { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; text-align: left; }
+.cl-vehiculo-fila[aria-pressed="true"] { border-color: var(--cobalto); box-shadow: 0 0 0 1px var(--cobalto); }
