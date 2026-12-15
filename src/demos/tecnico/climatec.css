@@ -179,3 +179,9 @@ button.cl-card.cl-card-boton { padding: 1rem; border-radius: 0.5rem; }
   .cl-titulo { padding: 0.8rem 0.9rem; }
   .cl-cuerpo { padding: 0.9rem; }
 }
+.cl .cl-izquierda { justify-content: flex-start; }
+.cl .cl-solo-escritorio { display: none; }
+@media (min-width: 768px) {
+  .cl .cl-solo-movil { display: none; }
+  .cl .cl-solo-escritorio { display: inline-flex; }
+}
