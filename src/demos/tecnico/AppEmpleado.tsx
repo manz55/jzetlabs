@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { BellRing, Camera, CheckCircle2, Crosshair, KeyRound, LogOut, MapPin, MapPinOff, Package, ShieldAlert, Smartphone, Truck, Upload } from "lucide-react";
 import { BONO_EVIDENCIA, BONO_PUNTUALIDAD, RADIO_PERIMETRO, coordenadas, duracion, hora, km, q } from "./modelos";
 import { FOTOS_MUESTRA, buscarProyecto, horasDe, type Almacen } from "./store";
+import { stockTotal } from "./modelos";
 import { Campo, Sello } from "./Comunes";
 
 const reducir = (archivo: File) =>
@@ -159,7 +160,7 @@ export default function AppEmpleado({ a }: { a: Almacen }) {
           <button type="button" onClick={() => { const alerta = a.registrarVehiculo(e.id, vehiculoId, kmFinal ? Number(kmFinal) : null); setKmFinal(""); setAviso(alerta ? "Kilometraje guardado. Mantenimiento próximo, se avisó al jefe." : "Kilometraje y vehículo registrados."); }} className="cl-boton"><Truck size={16} strokeWidth={1.5} aria-hidden /> Registrar vehículo</button>
           <div className="grid grid-cols-[1fr_5rem] items-end gap-2 border-t border-[var(--borde)] pt-3">
             <Campo rotulo="Material utilizado">
-              <select value={materialId} onChange={(x) => setMaterialId(x.target.value)}>{a.inventario.map((m) => <option key={m.id} value={m.id}>{m.nombre}, stock {m.stock}</option>)}</select>
+              <select value={materialId} onChange={(x) => setMaterialId(x.target.value)}>{a.inventario.map((m) => <option key={m.id} value={m.id}>{m.nombre}, stock {stockTotal(m)}</option>)}</select>
             </Campo>
             <Campo rotulo="Cantidad"><input type="number" min={1} inputMode="numeric" value={cantidad} onChange={(x) => setCantidad(x.target.value)} /></Campo>
           </div>
