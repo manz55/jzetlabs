@@ -1,12 +1,21 @@
 import { useState } from "react";
-import { Download } from "lucide-react";
-import { fechaDe, momentoDe, q } from "./modelos";
+import { Download, Minus, Plus, X } from "lucide-react";
+import { fechaDe, momentoDe, q, type TipoMovimiento } from "./modelos";
 import { buscarProyecto, type Almacen } from "./store";
 import { exportarPlanilla } from "./Reporte";
-import { Sello } from "./Comunes";
+import { Campo, Dialogo, Sello } from "./Comunes";
+
+const MOTIVOS: Record<TipoMovimiento, string[]> = {
+  bono: ["Bono por instalación extra", "Bono instalación rápida", "Bono por rack certificado sin observaciones"],
+  descuento: ["Descuento por tardanza / apagado de GPS", "Descuento por herramienta extraviada", "Descuento por falta injustificada"],
+};
 
 export default function Expedientes({ a }: { a: Almacen }) {
   const [id, setId] = useState(a.activos[0]?.id);
+  const [modal, setModal] = useState<TipoMovimiento | null>(null);
+  const [monto, setMonto] = useState("");
+  const [motivo, setMotivo] = useState("");
+  const abrir = (t: TipoMovimiento) => { setMonto(""); setMotivo(MOTIVOS[t][0]); setModal(t); };
   const p = a.pagos.find((x) => x.e.id === id) ?? a.pagos[0];
   const movimientos = p ? a.movimientos.filter((m) => m.empleadoId === p.e.id) : [];
   const total = a.pagos.reduce((s, x) => s + x.total, 0);
@@ -44,7 +53,13 @@ export default function Expedientes({ a }: { a: Almacen }) {
           </section>
 
           <section className="cl-tarjeta">
-            <div className="cl-titulo"><h2 className="cl-h2">Desglose de pago</h2><span className="text-xs">Salario base + Bonos - Descuentos = Total neto</span></div>
+            <div className="cl-titulo">
+              <div><h2 className="cl-h2">Desglose de pago</h2><p className="text-xs">Salario base + Bonos - Descuentos = Total neto</p></div>
+              <div className="flex gap-2">
+                <button type="button" disabled={!a.puede.bonos} onClick={() => abrir("bono")} className="cl-boton cl-boton-verde cl-boton-chico"><Plus size={14} strokeWidth={1.5} aria-hidden /> Aplicar Bono</button>
+                <button type="button" disabled={!a.puede.bonos} onClick={() => abrir("descuento")} className="cl-boton cl-boton-linea cl-boton-chico"><Minus size={14} strokeWidth={1.5} aria-hidden /> Aplicar Descuento</button>
+              </div>
+            </div>
             <table className="cl-tabla">
               <tbody>
                 <tr><td>Salario base</td><td className="cl-num">{q(p.e.salario)}</td></tr>
@@ -72,6 +87,23 @@ export default function Expedientes({ a }: { a: Almacen }) {
           </section>
         </div>
       )}
+
+      <Dialogo abierto={!!modal} alCerrar={() => setModal(null)} titulo="Bono o descuento">
+        {modal && p && (
+          <form className="grid gap-4 p-5" onSubmit={(ev) => { ev.preventDefault(); const n = Number(monto); if (n <= 0 || !motivo.trim()) return; a.aplicarMovimiento(p.e.id, modal, n, motivo.trim()); setModal(null); }}>
+            <div className="flex items-start justify-between gap-3">
+              <div><h2 className="cl-h2">{modal === "bono" ? "Aplicar bono" : "Aplicar descuento"}</h2><p className="text-xs">{p.e.nombre}</p></div>
+              <button type="button" onClick={() => setModal(null)} className="cl-boton cl-boton-linea cl-boton-chico"><X size={14} strokeWidth={1.5} aria-hidden /> Cerrar</button>
+            </div>
+            <Campo rotulo="Monto Q"><input type="number" min={1} inputMode="numeric" value={monto} onChange={(x) => setMonto(x.target.value)} placeholder="150" required /></Campo>
+            <Campo rotulo="Motivo">
+              <input list="motivos-climatec" value={motivo} onChange={(x) => setMotivo(x.target.value)} required />
+              <datalist id="motivos-climatec">{MOTIVOS[modal].map((m) => <option key={m} value={m} />)}</datalist>
+            </Campo>
+            <div className="flex gap-3"><button type="submit" className="cl-boton">Guardar</button><button type="button" onClick={() => setModal(null)} className="cl-boton cl-boton-linea">Cancelar</button></div>
+          </form>
+        )}
+      </Dialogo>
     </div>
   );
 }

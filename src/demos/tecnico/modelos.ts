@@ -2,7 +2,8 @@ export type Rol = "dueno" | "supervisor" | "colaborador";
 export type ClavePermiso = "personal" | "marcar" | "bonos" | "ubicaciones";
 export type OrigenMarcaje = "Llegada automática por geocerca" | "Entrada manual" | "Marcado desde oficina";
 export type TipoMovimiento = "bono" | "descuento";
-export type TipoAlerta = "llegada" | "tardanza" | "evidencia" | "material" | "flota" | "aviso";
+export type TipoAlerta = "llegada" | "tardanza" | "evidencia" | "material" | "flota" | "aviso" | "fraude" | "gps";
+export type TipoServicio = "Mantenimiento preventivo" | "Reparación mecánica" | "Incidente / choque";
 
 export type PermisosAdmin = Record<ClavePermiso, boolean>;
 
@@ -27,6 +28,10 @@ export interface Empleado {
   proyectoId: string;
   vehiculoId?: string;
   activo: boolean;
+  pin: string;
+  dispositivo: string;
+  gps: boolean;
+  intentoBloqueado?: number;
 }
 
 export interface MarcajeTiempo {
@@ -50,8 +55,22 @@ export interface EvidenciaTrabajo {
   tipo: string;
 }
 
+export interface ServicioVehiculo {
+  id: string;
+  tipo: TipoServicio;
+  descripcion: string;
+  taller: string;
+  costo: number;
+  ts: number;
+}
+
 export interface VehiculoAsignado {
   id: string;
+  ultimoMantenimiento: number;
+  estado: "Operativo" | "Con incidente";
+  ruta: string;
+  velocidad: number;
+  historial: ServicioVehiculo[];
   nombre: string;
   placa: string;
   km: number;

@@ -23,6 +23,8 @@ import {
   type NotificacionDirecta,
   type OrigenMarcaje,
   type PermisosAdmin,
+  type ServicioVehiculo,
+  type TipoServicio,
   type Proyecto,
   type Rol,
   type TipoAlerta,
@@ -89,6 +91,9 @@ function semillas(): Datos {
   const dias = (n: number) => inicio - n * 86_400_000 + 9 * 3_600_000;
   const emp = (n: number, nombre: string, puesto: string, proyectoId: string, salario: number, ingreso: string, vehiculoId?: string): Empleado => ({
     id: `e${n}`, nombre, puesto, proyectoId, salario, ingreso, vehiculoId, activo: true,
+    pin: String(((n * 2713 + 1234) % 9000) + 1000),
+    dispositivo: ["SM-A546E", "SM-A236M", "SM-A155M", "Redmi 12", "SM-A346M", "Moto G54", "SM-A057M", "Redmi 13C", "SM-A245M", "Moto E14"][n - 1],
+    gps: true,
     telefono: `+502 4${100 + n * 37}-0${180 + n * 11}`.slice(0, 15),
     dpi: `2${950 + n * 13} ${40000 + n * 1317} 010${n % 10}`,
     emergencia: `${["María", "José", "Ana", "Pedro", "Rosa"][n % 5]} ${nombre.split(" ")[1]}, +502 5${200 + n * 29}-0${300 + n * 7}`.slice(0, 40),
@@ -112,6 +117,7 @@ function semillas(): Datos {
   };
   const ev = (n: number, e: number, h: number, m: number, nota: string, f: (typeof FOTOS_MUESTRA)[number]): EvidenciaTrabajo => ({ id: `ev${n}`, empleadoId: `e${e}`, proyectoId: empleados[e - 1].proyectoId, ts: evento(h, m), nota, foto: f.foto, tipo: f.nombre });
   const uso = (n: number, e: number, materialId: string, cantidad: number, h: number, m: number): MaterialUtilizado => ({ id: `u${n}`, empleadoId: `e${e}`, proyectoId: empleados[e - 1].proyectoId, materialId, cantidad, ts: evento(h, m) });
+  const serv = (n: number, tipo: TipoServicio, descripcion: string, taller: string, costo: number, antes: number): ServicioVehiculo => ({ id: `s${n}`, tipo, descripcion, taller, costo, ts: dias(antes) });
   const mov = (n: number, e: number, tipo: TipoMovimiento, monto: number, motivo: string, antes: number, autor: string): MovimientoNomina => ({ id: `mv${n}`, empleadoId: `e${e}`, tipo, monto, motivo, ts: dias(antes), autor });
   const alerta = (n: number, tipo: TipoAlerta, texto: string, ts: number, leida: boolean): NotificacionDirecta => ({ id: `n${n}`, destino: "admin", tipo, texto, ts, leida });
   return {
@@ -131,9 +137,9 @@ function semillas(): Datos {
       ev(7, 3, 9, 40, "Empalme de fibra monomodo, 6 hilos probados.", FOTOS_MUESTRA[1]),
     ],
     vehiculos: [
-      { id: "v1", nombre: "Toyota Hilux", placa: "P-482JKL", km: 14820, kmSalida: 14702, proximo: 15000, intervalo: 5000 },
-      { id: "v2", nombre: "Panel Hyundai H100", placa: "C-819BTR", km: 41200, kmSalida: 41132, proximo: 45000, intervalo: 5000 },
-      { id: "v3", nombre: "Pickup Nissan NP300", placa: "P-215KLP", km: 24310, kmSalida: 24310, proximo: 25000, intervalo: 5000 },
+      { id: "v1", nombre: "Toyota Hilux", placa: "P-482JKL", km: 14820, kmSalida: 14702, proximo: 15000, intervalo: 5000, estado: "Operativo", ultimoMantenimiento: dias(70), ruta: "Calzada Roosevelt", velocidad: 48, historial: [serv(1, "Mantenimiento preventivo", "Servicio de 10,000 km: aceite, filtros y frenos", "Taller Aliado Zona 12", 1150, 70), serv(2, "Reparación mecánica", "Cambio de pastillas delanteras", "Frenos y Suspensión Mixco", 680, 120)] },
+      { id: "v2", nombre: "Panel Hyundai H100", placa: "C-819BTR", km: 41200, kmSalida: 41132, proximo: 45000, intervalo: 5000, estado: "Operativo", ultimoMantenimiento: dias(95), ruta: "Carretera a El Salvador", velocidad: 62, historial: [serv(3, "Mantenimiento preventivo", "Servicio de 40,000 km y cambio de banda", "Taller Aliado Zona 12", 1900, 95), serv(4, "Incidente / choque", "Rozón en parqueo de bodega, defensa trasera", "Enderezado y Pintura Villa Nueva", 1450, 160)] },
+      { id: "v3", nombre: "Pickup Nissan NP300", placa: "P-215KLP", km: 24310, kmSalida: 24310, proximo: 25000, intervalo: 5000, estado: "Operativo", ultimoMantenimiento: dias(48), ruta: "Calzada Roosevelt", velocidad: 48, historial: [serv(5, "Mantenimiento preventivo", "Servicio de 20,000 km", "Taller Aliado Zona 12", 1050, 48)] },
     ],
     inventario: [
       { id: "utp", nombre: "Bobina cable UTP Cat6", unidad: "bobinas", stock: 14, minimo: 4 },
@@ -158,7 +164,7 @@ function semillas(): Datos {
   };
 }
 
-const LLAVE = "jzet-climatec-4";
+const LLAVE = "jzet-climatec-5";
 
 function leer(): Datos {
   try {
@@ -169,6 +175,14 @@ function leer(): Datos {
   }
   return semillas();
 }
+
+export const ubicacionVehiculo = (a: { activos: Empleado[]; marcajeDe: (id: string) => MarcajeTiempo | undefined }, v: VehiculoAsignado) => {
+  const quien = a.activos.find((e) => e.vehiculoId === v.id);
+  if (!quien) return "En bodega central, Zona 12 · Motor apagado";
+  const m = a.marcajeDe(quien.id);
+  if (m && !m.salida) return `En sitio: ${buscarProyecto(quien.proyectoId).cliente} · Motor apagado`;
+  return `En ruta: ${v.ruta} · ${v.velocidad} km/h`;
+};
 
 export const restantes = (v: VehiculoAsignado) => v.proximo - v.km;
 export const proximoAServicio = (v: VehiculoAsignado) => restantes(v) < ALERTA_KM;
@@ -311,13 +325,35 @@ export function useClimatec(rol: Rol) {
       if (!n) return;
       setT((x) => conAvisos({ ...x, notificaciones: x.notificaciones.map((y) => (y.id === id ? { ...y, leida: true } : y)) }, [aviso("aviso", `${nombreDe(n.empleadoId!)} confirmó enterado: ${n.texto}`)]));
     },
-    agregarEmpleado(datos: Omit<Empleado, "id" | "activo" | "ingreso">) {
-      const nuevo: Empleado = { ...datos, id: `e${Date.now()}`, activo: true, ingreso: hoyIso() };
+    agregarEmpleado(datos: Omit<Empleado, "id" | "activo" | "ingreso" | "pin" | "dispositivo" | "gps">) {
+      const nuevo: Empleado = { ...datos, pin: String(1000 + Math.floor(Math.random() * 9000)), dispositivo: "Sin vincular", gps: true, id: `e${Date.now()}`, activo: true, ingreso: hoyIso() };
       setT((x) => ({ ...x, empleados: [...x.empleados, nuevo] }));
     },
     cambiarActivo: (id: string, activo: boolean) => setT((x) => ({ ...x, empleados: x.empleados.map((e) => (e.id === id ? { ...e, activo } : e)) })),
     cambiarPermiso: (clave: ClavePermiso, valor: boolean) => setT((x) => ({ ...x, permisosSupervisor: { ...x.permisosSupervisor, [clave]: valor } })),
-    registrarServicio: (id: string) => setT((x) => ({ ...x, vehiculos: x.vehiculos.map((v) => (v.id === id ? { ...v, proximo: v.km + v.intervalo } : v)) })),
+    registrarServicioVehiculo(id: string, tipo: TipoServicio, descripcion: string, taller: string, costo: number, kmActual: number | null) {
+      const nuevo: ServicioVehiculo = { id: `s${Date.now()}`, tipo, descripcion, taller, costo, ts: Date.now() };
+      setT((x) => ({
+        ...x,
+        vehiculos: x.vehiculos.map((v) => {
+          if (v.id !== id) return v;
+          const kmNuevo = Math.max(v.km, kmActual ?? v.km);
+          const base = { ...v, km: kmNuevo, historial: [nuevo, ...v.historial] };
+          if (tipo === "Incidente / choque") return { ...base, estado: "Con incidente" as const };
+          return { ...base, estado: "Operativo" as const, ultimoMantenimiento: nuevo.ts, proximo: tipo === "Mantenimiento preventivo" ? kmNuevo + v.intervalo : v.proximo };
+        }),
+      }));
+    },
+    ingresarCompra: (id: string, cantidad: number) => setT((x) => ({ ...x, inventario: x.inventario.map((m) => (m.id === id ? { ...m, stock: m.stock + cantidad } : m)) })),
+    editarEmpleado: (id: string, cambios: Partial<Empleado>) => setT((x) => ({ ...x, empleados: x.empleados.map((e) => (e.id === id ? { ...e, ...cambios } : e)) })),
+    simularFraude(atacanteId: string, victimaId: string) {
+      const atacante = t.empleados.find((e) => e.id === atacanteId)!;
+      const ts = Date.now();
+      setT((x) => conAvisos({ ...x, empleados: x.empleados.map((e) => (e.id === victimaId ? { ...e, intentoBloqueado: ts } : e)) }, [aviso("fraude", `Alerta: Intento de marcaje para ${nombreDe(victimaId)} desde dispositivo no autorizado (${atacante.dispositivo}).`)]));
+    },
+    cambiarGps(id: string, activo: boolean) {
+      setT((x) => conAvisos({ ...x, empleados: x.empleados.map((e) => (e.id === id ? { ...e, gps: activo } : e)) }, [aviso(activo ? "aviso" : "gps", activo ? `${nombreDe(id)} reactivó su ubicación GPS.` : `Alerta: ${nombreDe(id)} desactivó su ubicación GPS.`)]));
+    },
     marcarLeida: (id: string) => setT((x) => ({ ...x, notificaciones: x.notificaciones.map((n) => (n.id === id ? { ...n, leida: true } : n)) })),
     marcarTodasAdmin: () => setT((x) => ({ ...x, notificaciones: x.notificaciones.map((n) => (n.destino === "admin" ? { ...n, leida: true } : n)) })),
     restablecer: () => setT(semillas()),

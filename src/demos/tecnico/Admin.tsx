@@ -3,7 +3,7 @@ import { Kpis, Modulos } from "../panel";
 import { q } from "./modelos";
 import { TEMA, type Almacen } from "./store";
 import Expedientes from "./Expedientes";
-import FlotaMateriales from "./FlotaMateriales";
+import Flota from "./Flota";
 import Monitoreo from "./Monitoreo";
 import Personal from "./Personal";
 
@@ -28,8 +28,8 @@ export default function Admin({ a, esDueno }: { a: Almacen; esDueno: boolean }) 
         tema={TEMA}
         items={[
           { id: "monitoreo", nombre: "Monitoreo en Vivo" },
-          { id: "nomina", nombre: "Expedientes, Sueldos y Nómina" },
-          { id: "flota", nombre: "Flota y Materiales por Empleado", cuenta: r.alertasFlota },
+          { id: "nomina", nombre: "Expedientes y Nómina" },
+          { id: "flota", nombre: "Flota GPS y Bodega", cuenta: r.alertasFlota },
           { id: "personal", nombre: "Personal y Permisos" },
         ]}
         actual={pestana}
@@ -37,7 +37,7 @@ export default function Admin({ a, esDueno }: { a: Almacen; esDueno: boolean }) 
       />
       {pestana === "monitoreo" && <Monitoreo a={a} />}
       {pestana === "nomina" && <Expedientes a={a} />}
-      {pestana === "flota" && <FlotaMateriales a={a} />}
+      {pestana === "flota" && <Flota a={a} />}
       {pestana === "personal" && <Personal a={a} esDueno={esDueno} />}
     </div>
   );
