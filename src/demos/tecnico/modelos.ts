@@ -169,12 +169,81 @@ export interface MaterialUtilizado {
   ts: number;
 }
 
+export type TipoChecklist = "instalacion" | "migracion";
+
 export interface TareaObra {
   id: string;
   proyectoId: string;
+  tipo: TipoChecklist;
   titulo: string;
   hechaTs?: number;
   hechaPor?: string;
+  firmante?: string;
+}
+
+export type EstadoEncargo = "pendiente" | "en_ruta" | "completado";
+
+export interface Encargo {
+  id: string;
+  descripcion: string;
+  responsableId: string;
+  origen: string;
+  destino: string;
+  creado: number;
+  limite: number;
+  estado: EstadoEncargo;
+  confirmadoTs?: number;
+  completadoTs?: number;
+  validado: boolean;
+  exigidoTs?: number;
+}
+
+export type TipoSolicitud = "Material urgente" | "Falla de vehículo" | "Adelanto de sueldo" | "Permiso";
+export type EstadoSolicitud = "Pendiente" | "Aprobada" | "Rechazada";
+
+export interface Solicitud {
+  id: string;
+  empleadoId: string;
+  tipo: TipoSolicitud;
+  detalle: string;
+  monto?: number;
+  ts: number;
+  estado: EstadoSolicitud;
+  resueltaPor?: string;
+}
+
+export interface Mensaje {
+  id: string;
+  empleadoId: string;
+  de: "empleado" | "oficina";
+  texto: string;
+  ts: number;
+}
+
+export type EstadoCotizacion = "Emitida" | "Pendiente de firma" | "Aprobada" | "Rechazada";
+
+export interface LineaCotizacion {
+  itemId: string;
+  cantidad: number;
+}
+
+export interface Cotizacion {
+  id: string;
+  numero: string;
+  cliente: string;
+  lineas: LineaCotizacion[];
+  margen: number;
+  costo: number;
+  subtotal: number;
+  ts: number;
+  estado: EstadoCotizacion;
+}
+
+export interface OrdenTaller {
+  id: string;
+  vehiculoId: string;
+  motivo: string;
+  ts: number;
 }
 
 export interface PedidoMaterial {
@@ -208,6 +277,9 @@ export interface NotificacionDirecta {
   leida: boolean;
 }
 
+export const UMBRAL_FIRMA = 25000;
+export const MONTO_ADELANTO_DUENO = 500;
+export const IVA = 12;
 export const RADIO_PERIMETRO = 100;
 export const JORNADA_HORAS = 8;
 export const HORA_LIMITE = 8;
@@ -221,7 +293,7 @@ export const IGSS_LABORAL = 4.83;
 export const BODEGA = "Bodega Central Zona 12 · Estante A2";
 export const EVIDENCIAS_PARA_META = 2;
 
-export const q = (n: number) => `${n < 0 ? "-" : ""}Q${Math.abs(n).toLocaleString("en-US")}`;
+export const q = (n: number) => `${n < 0 ? "-" : ""}Q${Math.abs(n).toLocaleString("en-US", Number.isInteger(n) ? undefined : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const km = (n: number) => `${n.toLocaleString("en-US")} km`;
 
 const dos = (n: number) => String(n).padStart(2, "0");

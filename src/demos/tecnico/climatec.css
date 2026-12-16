@@ -148,6 +148,7 @@ button.cl-card.cl-card-boton { padding: 1rem; border-radius: 0.5rem; }
 .cl-desplegable summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.8rem 1.1rem; cursor: pointer; color: var(--marino); }
 @media print {
   body[data-imprimir] .cl > *:not(main), body[data-imprimir] .pnl-modulos, body[data-imprimir] .cl-subtabs, body[data-imprimir] .cl-no-imprimir { display: none !important; }
+  body[data-imprimir="cotizacion"] .cl-cotizador-edicion { display: none !important; }
   body[data-imprimir="flota"] .cl-informe[data-informe="materiales"], body[data-imprimir="materiales"] .cl-informe[data-informe="flota"] { display: none !important; }
 }
 .cl .cl-sub { display: block; }

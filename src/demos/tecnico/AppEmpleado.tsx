@@ -4,6 +4,8 @@ import { BONO_EVIDENCIA, RADIO_PERIMETRO, duracion, hora, inicioDelDia, momentoD
 import { FOTOS_MUESTRA, avanceObra, buscarProyecto, horasDe, type Almacen } from "./store";
 import { Barra, Campo, Sello } from "./Comunes";
 import { MiPago, MiUnidad, MisMateriales } from "./AppPago";
+import { ChatOficina, MisEncargos, MisSolicitudes } from "./AppCampo";
+import type { TipoChecklist } from "./modelos";
 
 const reducir = (archivo: File) =>
   new Promise<string>((resolve, reject) => {
@@ -36,7 +38,9 @@ export default function AppEmpleado({ a }: { a: Almacen }) {
   const proyecto = buscarProyecto(e.proyectoId);
   const marcaje = a.marcajeDe(e.id);
   const pendientes = a.notificaciones.filter((n) => n.destino === "empleado" && n.empleadoId === e.id && !n.leida);
-  const avance = avanceObra(a.tareas, e.proyectoId);
+  const [lista, setLista] = useState<TipoChecklist>("instalacion");
+  const [firmante, setFirmante] = useState("");
+  const avance = avanceObra(a.tareas, e.proyectoId, lista);
   const enviadasHoy = a.evidencias.filter((x) => x.empleadoId === e.id && x.ts >= inicioDelDia()).sort((x, y) => y.ts - x.ts);
   const [aviso, setAviso] = useState("");
   const [nota, setNota] = useState("");
@@ -69,6 +73,7 @@ export default function AppEmpleado({ a }: { a: Almacen }) {
       {aviso && <p className="cl-aviso lg:col-span-12" role="status"><CheckCircle2 size={14} strokeWidth={1.5} className="mr-1 inline" aria-hidden />{aviso}</p>}
 
       <div className="grid min-w-0 content-start gap-6 lg:col-span-7">
+        <MisEncargos a={a} e={e} alAvisar={setAviso} />
         <section className="cl-tarjeta" aria-label="Jornada y acceso vinculado">
           <div className="cl-titulo">
             <div><h2 className="cl-h2">{e.nombre}, <span className="cl-cifra">ID {e.dispositivo}</span></h2><p className="text-xs">{proyecto.codigo}, {proyecto.cliente}</p></div>
@@ -115,27 +120,38 @@ export default function AppEmpleado({ a }: { a: Almacen }) {
           </div>
         </section>
 
-        <section className="cl-tarjeta" aria-label="Orden de trabajo">
+        <section className="cl-tarjeta" aria-label="Checklist técnico">
           <div className="cl-titulo">
-            <div><h2 className="cl-h2">Orden de trabajo, {proyecto.nombre}</h2><p className="text-xs"><span className="cl-cifra">{avance.hechas} de {avance.total}</span> tareas completadas</p></div>
+            <div><h2 className="cl-h2">{lista === "instalacion" ? `Orden de trabajo, ${proyecto.nombre}` : `Migración de servidores, ${proyecto.cliente}`}</h2><p className="text-xs"><span className="cl-cifra">{avance.hechas} de {avance.total}</span> pasos completados</p></div>
             <strong className="cl-cifra text-xl text-[var(--tinta)]">{avance.porcentaje}%</strong>
           </div>
           <div className="cl-cuerpo grid gap-4">
+            <div className="cl-subtabs" role="tablist" aria-label="Tipo de checklist">
+              <button type="button" role="tab" aria-pressed={lista === "instalacion"} onClick={() => setLista("instalacion")} className="cl-vista">Instalación CCTV / Redes</button>
+              <button type="button" role="tab" aria-pressed={lista === "migracion"} onClick={() => setLista("migracion")} className="cl-vista">Migración de Servidores</button>
+            </div>
             <Barra valor={avance.porcentaje} />
             <ul className="grid gap-2">
-              {avance.propias.map((t) => (
-                <li key={t.id}>
-                  <label className="cl-fila cursor-pointer">
-                    <span className="flex min-w-0 items-center gap-3">
-                      <input type="checkbox" className="h-4 w-4 shrink-0 accent-[var(--verde)]" checked={!!t.hechaTs} disabled={!verificado} onChange={(x) => a.completarTarea(t.id, e.id, x.target.checked)} />
-                      <span className={t.hechaTs ? "text-[var(--texto)] line-through" : "font-semibold text-[var(--tinta)]"}>{t.titulo}</span>
-                    </span>
-                    {t.hechaTs ? <Sello tono="verde">{hora(t.hechaTs)}, {t.hechaPor?.split(" ")[0]}</Sello> : <span className="flex items-center gap-1 text-xs"><Circle size={12} strokeWidth={1.5} aria-hidden /> Pendiente</span>}
-                  </label>
-                </li>
-              ))}
+              {avance.propias.map((t, i) => {
+                const anteriorHecha = lista === "instalacion" || i === 0 || !!avance.propias[i - 1].hechaTs;
+                const siguienteHecha = lista === "migracion" && !!avance.propias[i + 1]?.hechaTs;
+                const esFirma = lista === "migracion" && i === avance.propias.length - 1;
+                const bloqueada = !verificado || !anteriorHecha || siguienteHecha || (esFirma && !t.hechaTs && !firmante.trim());
+                return (
+                  <li key={t.id} className="grid gap-2">
+                    <label className="cl-fila cursor-pointer">
+                      <span className="flex min-w-0 items-center gap-3">
+                        <input type="checkbox" className="h-4 w-4 shrink-0 accent-[var(--verde)]" checked={!!t.hechaTs} disabled={bloqueada} onChange={(x) => a.completarTarea(t.id, e.id, x.target.checked, esFirma ? firmante.trim() : undefined)} />
+                        <span className={t.hechaTs ? "text-[var(--texto)] line-through" : "font-semibold text-[var(--tinta)]"}>{t.titulo}</span>
+                      </span>
+                      {t.hechaTs ? <Sello tono="verde">{hora(t.hechaTs)}, {t.firmante ?? t.hechaPor?.split(" ")[0]}</Sello> : <span className="flex items-center gap-1 text-xs"><Circle size={12} strokeWidth={1.5} aria-hidden /> {anteriorHecha ? "Pendiente" : "Bloqueado"}</span>}
+                    </label>
+                    {esFirma && !t.hechaTs && anteriorHecha && <Campo rotulo="Nombre de quien firma por el cliente"><input value={firmante} onChange={(x) => setFirmante(x.target.value)} placeholder="Ejemplo: Ing. Marco Estrada, Torre Zona 10" /></Campo>}
+                  </li>
+                );
+              })}
             </ul>
-            <p className="flex items-center gap-2 text-xs"><ListChecks size={14} strokeWidth={1.5} aria-hidden /> El avance se actualiza al instante en el panel del administrador.</p>
+            <p className="flex items-center gap-2 text-xs"><ListChecks size={14} strokeWidth={1.5} aria-hidden /> {lista === "migracion" ? "Cada paso se desbloquea al completar el anterior." : "El avance se actualiza al instante en el panel del administrador."}</p>
           </div>
         </section>
 
@@ -179,6 +195,8 @@ export default function AppEmpleado({ a }: { a: Almacen }) {
         <MiPago a={a} e={e} />
         <MiUnidad a={a} e={e} alAvisar={setAviso} />
         <MisMateriales a={a} e={e} alAvisar={setAviso} />
+        <MisSolicitudes a={a} e={e} alAvisar={setAviso} />
+        <ChatOficina a={a} e={e} />
       </div>
     </div>
   );

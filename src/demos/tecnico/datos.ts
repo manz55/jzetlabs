@@ -92,3 +92,21 @@ export const PROYECTOS_PROXIMOS = [
   { id: "x2", nombre: "Red y cámaras Restaurante La Terraza, 2 sucursales", inicio: 18, consumo: { domo: 8, utp: 2, rj45: 40, switch: 1, canaleta: 60 } },
   { id: "x3", nombre: "Cableado Clínica Dental Sonrisa, Zona 15", inicio: 26, consumo: { utp: 3, rj45: 80, canaleta: 90, emt: 20 } },
 ] as { id: string; nombre: string; inicio: number; consumo: Record<string, number> }[];
+
+export const CATALOGO = [
+  { id: "domo", nombre: "Cámara Domo IP 4MP", unidad: "unidad", costo: 620 },
+  { id: "nvr", nombre: "NVR 16 canales", unidad: "unidad", costo: 2450 },
+  { id: "cable", nombre: "Bobina cable Cat6A", unidad: "bobina", costo: 1350 },
+  { id: "migracion", nombre: "Servicio de migración de servidor", unidad: "servicio", costo: 3200 },
+  { id: "obra", nombre: "Mano de obra de técnico", unidad: "día", costo: 450 },
+];
+
+export const LUGARES_ENCARGO = [
+  "Bodega Central, Zona 12",
+  "Bodega San Cristóbal",
+  "Torre Corporativa, Zona 10",
+  "Bodega Mixco",
+  "Plaza Cayalá, Zona 16",
+  "Almacén Digital, Zona 4",
+  "Oficina Zona 9",
+];
