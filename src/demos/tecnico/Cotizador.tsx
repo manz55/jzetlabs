@@ -52,7 +52,7 @@ export default function Cotizador({ a }: { a: Almacen }) {
   const [vista, setVista] = useState<Cotizacion | null>(null);
   const lineas = CATALOGO.map((i) => ({ itemId: i.id, cantidad: Math.floor(Number(cantidades[i.id] ?? 0)) })).filter((l) => l.cantidad > 0);
   const m = Math.min(90, Math.max(0, Number(margen) || 0));
-  const calculo = calcularCotizacion(lineas, m);
+  const calculo = calcularCotizacion(lineas, m, a.catalogo);
 
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">

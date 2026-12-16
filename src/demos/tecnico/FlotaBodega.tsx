@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { ArrowRightLeft, PackagePlus } from "lucide-react";
 import { BODEGA, momentoDe, stockTotal, q } from "./modelos";
-import { PROVEEDORES, PROYECTOS_PROXIMOS } from "./datos";
+import { CATALOGO, PROYECTOS_PROXIMOS } from "./datos";
 import { buscarProyecto, lugaresMaterial, type Almacen } from "./store";
 import { FOTO_MATERIAL } from "./fotos";
 import { Barra, Campo, Foto, Sello } from "./Comunes";
+import { EnlaceEmpleado, EnlaceMaterial, EnlaceProyecto } from "./Enlaces";
+import { useSeleccion } from "./navegacion";
 
 export function Materiales({ a }: { a: Almacen }) {
-  const [id, setId] = useState("domo");
-  const m = a.inventario.find((x) => x.id === id)!;
+  const [id, setId] = useSeleccion("flota", "materiales", "domo");
+  const m = a.inventario.find((x) => x.id === id) ?? a.inventario[0];
   const lugares = lugaresMaterial(a.vehiculos);
   const [desde, setDesde] = useState(BODEGA);
   const [hacia, setHacia] = useState(lugares[1]);
@@ -30,7 +32,7 @@ export function Materiales({ a }: { a: Almacen }) {
                 const mat = a.inventario.find((m) => m.id === x.materialId)!;
                 return (
                   <li key={x.id} className="cl-fila">
-                    <span><strong className="text-[var(--tinta)]">{x.cantidad} {mat.unidad} de {mat.nombre}</strong><span className="cl-sub block text-xs">{a.nombreDe(x.empleadoId)}, {buscarProyecto(x.proyectoId).codigo}, <span className="cl-cifra">{momentoDe(x.ts)}</span></span></span>
+                    <span><strong className="text-[var(--tinta)]">{x.cantidad} {mat.unidad} de <EnlaceMaterial id={mat.id}>{mat.nombre}</EnlaceMaterial></strong><span className="cl-sub block text-xs"><EnlaceEmpleado id={x.empleadoId}>{a.nombreDe(x.empleadoId)}</EnlaceEmpleado>, <EnlaceProyecto id={x.proyectoId}>{buscarProyecto(x.proyectoId).codigo}</EnlaceProyecto>, <span className="cl-cifra">{momentoDe(x.ts)}</span></span></span>
                     <button type="button" onClick={() => setAviso(`${a.atenderPedido(x.id)} ${mat.unidad} enviadas desde bodega a ${buscarProyecto(x.proyectoId).codigo}.`)} className="cl-boton cl-boton-chico">Atender desde bodega</button>
                   </li>
                 );
@@ -41,7 +43,7 @@ export function Materiales({ a }: { a: Almacen }) {
         {a.inventario.map((x) => {
           const t = stockTotal(x);
           return (
-            <button key={x.id} type="button" onClick={() => elegir(x.id)} aria-pressed={x.id === id} className="cl-tarjeta cl-card-boton cl-vehiculo">
+            <button key={x.id} type="button" onClick={() => elegir(x.id)} aria-pressed={x.id === m.id} className="cl-tarjeta cl-card-boton cl-vehiculo">
               <Foto src={FOTO_MATERIAL[x.id]} titulo={x.nombre} detalle={x.nombre} clase="cl-foto-chica" />
               <strong className="text-[var(--tinta)]">{x.nombre}</strong>
               <span className="cl-cifra text-xl font-bold text-[var(--tinta)]">{t}<span className="ml-1 text-xs font-normal">{x.unidad}</span></span>
@@ -59,7 +61,14 @@ export function Materiales({ a }: { a: Almacen }) {
           {aviso && <p className="cl-aviso" role="status">{aviso}</p>}
           <div>
             <h3 className="mb-2 text-sm">Dónde está almacenado o asignado</h3>
-            <ul className="grid gap-2">{m.ubicaciones.map((u) => <li key={u.lugar} className="cl-fila"><span>{u.lugar}</span><strong className="cl-cifra text-[var(--tinta)]">{u.cantidad}</strong></li>)}</ul>
+            <ul className="grid gap-2">{m.ubicaciones.map((u) => <li key={u.lugar} className="cl-fila"><span className="min-w-0">{u.lugar}</span><input aria-label={`Cantidad en ${u.lugar}`} type="number" min={0} inputMode="numeric" className="cl-cifra cl-chico" value={u.cantidad} onChange={(e) => a.ajustarStock(m.id, u.lugar, Math.floor(Number(e.target.value)))} /></li>)}</ul>
+          </div>
+          <div className="border-t border-[var(--borde)] pt-4">
+            <h3 className="mb-2 text-sm">Retiros recientes</h3>
+            <ul className="grid gap-1 text-sm">
+              {a.usos.filter((u) => u.materialId === m.id).sort((x, y) => y.ts - x.ts).slice(0, 4).map((u) => <li key={u.id}><EnlaceEmpleado id={u.empleadoId}>{a.nombreDe(u.empleadoId)}</EnlaceEmpleado>, <span className="cl-cifra">{u.cantidad}</span> {m.unidad} en <EnlaceProyecto id={u.proyectoId}>{buscarProyecto(u.proyectoId).codigo}</EnlaceProyecto>, <span className="cl-cifra">{momentoDe(u.ts)}</span></li>)}
+              {!a.usos.some((u) => u.materialId === m.id) && <li>Sin retiros registrados.</li>}
+            </ul>
           </div>
           <form
             className="grid gap-3 border-t border-[var(--borde)] pt-4"
@@ -101,18 +110,27 @@ export function ProveedoresProyecciones({ a }: { a: Almacen }) {
           <table className="cl-tabla">
             <thead><tr><th>Proveedor</th><th>Contacto</th><th className="cl-num">Crédito</th><th className="cl-num">Entrega</th><th className="cl-num">Órdenes activas</th></tr></thead>
             <tbody>
-              {PROVEEDORES.map((p) => (
+              {a.proveedores.map((p) => (
                 <tr key={p.id}>
                   <td className="font-semibold">{p.nombre}<span className="cl-sub">{p.rubro}</span></td>
-                  <td>{p.contacto}<span className="cl-sub cl-cifra">{p.telefono}</span></td>
-                  <td className="cl-num cl-cifra">{p.credito ? `${p.credito} días` : "Contado"}</td>
-                  <td className="cl-num cl-cifra">{p.entrega} {p.entrega === 1 ? "día" : "días"}</td>
+                  <td><input aria-label={`Contacto de ${p.nombre}`} value={p.contacto} onChange={(e) => a.editarProveedor(p.id, { contacto: e.target.value })} /><input aria-label={`Teléfono de ${p.nombre}`} className="cl-cifra mt-1" value={p.telefono} onChange={(e) => a.editarProveedor(p.id, { telefono: e.target.value })} /></td>
+                  <td className="cl-num"><input aria-label={`Días de crédito de ${p.nombre}`} type="number" min={0} inputMode="numeric" className="cl-cifra cl-chico" value={p.credito} onChange={(e) => a.editarProveedor(p.id, { credito: Math.max(0, Number(e.target.value)) })} /><span className="cl-sub">{p.credito ? "días de crédito" : "Contado"}</span></td>
+                  <td className="cl-num"><input aria-label={`Días de entrega de ${p.nombre}`} type="number" min={1} inputMode="numeric" className="cl-cifra cl-chico" value={p.entrega} onChange={(e) => a.editarProveedor(p.id, { entrega: Math.max(1, Number(e.target.value)) })} /><span className="cl-sub">{p.entrega === 1 ? "día" : "días"}</span></td>
                   <td className="cl-num">{p.ordenes ? <Sello tono="cobalto">{p.ordenes}</Sello> : <span className="cl-cifra">0</span>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className="cl-tarjeta">
+        <div className="cl-titulo"><h2 className="cl-h2">Catálogo de precios de costo</h2><span className="text-xs">Alimenta el Cotizador al instante</span></div>
+        <ul className="cl-cuerpo grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          {CATALOGO.map((c) => (
+            <li key={c.id}><Campo rotulo={c.nombre}><input type="number" min={0} inputMode="decimal" className="cl-cifra" value={a.catalogo[c.id] ?? c.costo} onChange={(e) => a.editarCatalogo(c.id, Number(e.target.value))} /></Campo></li>
+          ))}
+        </ul>
       </section>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">

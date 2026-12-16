@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSub } from "./navegacion";
 import type { Almacen } from "./store";
 import { Mantenimiento, SeguimientoGps, Vehiculos } from "./FlotaUnidades";
 import { Gasolina, Incidentes } from "./FlotaRegistros";
@@ -19,7 +19,7 @@ const SECCIONES = [
 type Seccion = (typeof SECCIONES)[number]["id"];
 
 export default function Flota({ a }: { a: Almacen }) {
-  const [seccion, setSeccion] = useState<Seccion>("vehiculos");
+  const [seccion, setSeccion] = useSub<Seccion>("flota", "vehiculos");
   return (
     <div className="grid gap-6">
       <nav className="cl-subtabs" aria-label="Secciones de flota y operaciones">

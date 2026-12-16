@@ -5,7 +5,7 @@ import { encargoAtrasado, minutosAtraso, type Almacen } from "./store";
 import { Campo, Sello } from "./Comunes";
 import { Hilo } from "./Chat";
 
-const TIPOS: TipoSolicitud[] = ["Material urgente", "Falla de vehículo", "Adelanto de sueldo", "Permiso"];
+const TIPOS: TipoSolicitud[] = ["Material urgente", "Falla de vehículo", "Adelanto de sueldo", "Viáticos", "Permiso"];
 
 export function MisEncargos({ a, e, alAvisar }: { a: Almacen; e: Empleado; alAvisar: (texto: string) => void }) {
   const activos = a.encargos.filter((x) => x.responsableId === e.id && !(x.estado === "completado" && x.validado));
@@ -40,7 +40,7 @@ export function MisSolicitudes({ a, e, alAvisar }: { a: Almacen; e: Empleado; al
   const [detalle, setDetalle] = useState("");
   const [monto, setMonto] = useState("");
   const propias = a.solicitudes.filter((s) => s.empleadoId === e.id).sort((x, y) => y.ts - x.ts).slice(0, 6);
-  const necesitaMonto = tipo === "Adelanto de sueldo";
+  const necesitaMonto = tipo === "Adelanto de sueldo" || tipo === "Viáticos";
   return (
     <section className="cl-tarjeta" aria-label="Mis solicitudes">
       <div className="cl-titulo"><h2 className="cl-h2">Mis solicitudes</h2></div>
@@ -49,7 +49,7 @@ export function MisSolicitudes({ a, e, alAvisar }: { a: Almacen; e: Empleado; al
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Campo rotulo="Tipo de solicitud"><select value={tipo} onChange={(x) => setTipo(x.target.value as TipoSolicitud)}>{TIPOS.map((t) => <option key={t}>{t}</option>)}</select></Campo>
             {necesitaMonto && <Campo rotulo="Monto en Q"><input type="number" min={1} inputMode="numeric" className="cl-cifra" value={monto} onChange={(x) => setMonto(x.target.value)} /></Campo>}</div>
           <Campo rotulo="Detalle"><textarea value={detalle} onChange={(x) => setDetalle(x.target.value)} placeholder="Explique qué necesita y para cuándo" /></Campo>
-          {necesitaMonto && Number(monto) > MONTO_ADELANTO_DUENO && <p className="text-xs">Los adelantos de más de {q(MONTO_ADELANTO_DUENO)} los firma el dueño.</p>}
+          {necesitaMonto && Number(monto) > (tipo === "Viáticos" ? 1000 : MONTO_ADELANTO_DUENO) && <p className="text-xs">Las solicitudes de más de {q(tipo === "Viáticos" ? 1000 : MONTO_ADELANTO_DUENO)} las firma el dueño.</p>}
           <div><button type="submit" disabled={detalle.trim().length < 4 || (necesitaMonto && Number(monto) < 1)} className="cl-boton"><Send size={16} strokeWidth={1.5} aria-hidden /> Enviar solicitud</button></div>
         </form>
         <ul className="grid gap-2">

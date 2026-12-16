@@ -1,3 +1,4 @@
+import { EnlaceEmpleado, EnlaceProyecto, EnlaceVehiculo } from "./Enlaces";
 import { useState } from "react";
 import { Pencil, UserMinus, UserPlus, UserRoundCheck } from "lucide-react";
 import { q } from "./modelos";
@@ -36,14 +37,14 @@ export default function Personal({ a, esDueno }: { a: Almacen; esDueno: boolean 
           </div>
           <div className="overflow-x-auto">
             <table className="cl-tabla">
-              <thead><tr><th>Empleado</th><th>Proyecto</th><th>Vehículo</th>{esDueno && <th className="cl-num">Salario base</th>}<th /></tr></thead>
+              <thead><tr><th>Empleado</th><th>Proyecto</th><th>Vehículo</th>{a.puede.finanzas && <th className="cl-num">Salario base</th>}<th /></tr></thead>
               <tbody>
                 {a.activos.map((e) => (
                   <tr key={e.id} data-activa={panel === e.id ? "" : undefined} className="cl-seleccion">
-                    <td className="font-semibold">{e.nombre}<span className="cl-sub">{e.puesto}, <span className="cl-cifra">{e.telefono}</span></span></td>
-                    <td>{buscarProyecto(e.proyectoId).codigo}</td>
-                    <td className="cl-cifra">{a.vehiculoDe(e)?.placa ?? "Sin vehículo"}</td>
-                    {esDueno && <td className="cl-num cl-cifra">{q(e.salario)}</td>}
+                    <td className="font-semibold"><EnlaceEmpleado id={e.id}>{e.nombre}</EnlaceEmpleado><span className="cl-sub">{e.puesto}, <span className="cl-cifra">{e.telefono}</span></span></td>
+                    <td><EnlaceProyecto id={e.proyectoId}>{buscarProyecto(e.proyectoId).codigo}</EnlaceProyecto></td>
+                    <td className="cl-cifra">{a.vehiculoDe(e) ? <EnlaceVehiculo id={a.vehiculoDe(e)!.id}>{a.vehiculoDe(e)!.placa}</EnlaceVehiculo> : "Sin vehículo"}</td>
+                    {a.puede.finanzas && <td className="cl-num cl-cifra">{q(e.salario)}</td>}
                     <td><div className="cl-acciones">{a.puede.personal && <button type="button" onClick={() => abrirEdicion(e.id)} className="cl-boton cl-boton-linea cl-boton-chico"><Pencil size={14} strokeWidth={1.5} aria-hidden /> Editar / Dar de baja</button>}</div></td>
                   </tr>
                 ))}

@@ -1,5 +1,5 @@
-import { JORNADA_HORAS, hoyIso, hora, stockTotal } from "./modelos";
-import { buscarProyecto, estadoVehiculo, horasDe, type Almacen } from "./store";
+import { INCENTIVO_LEY, JORNADA_HORAS, hoyIso, hora, stockTotal } from "./modelos";
+import { buscarProyecto, estadoVehiculo, horasDe, proyeccionEmpleado, type Almacen } from "./store";
 
 const celda = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
 
@@ -50,5 +50,18 @@ export function descargarInforme(cual: "flota" | "materiales", a: Almacen) {
       ...a.inventario.flatMap((m) => m.ubicaciones.map((u) => [m.nombre, stockTotal(m), m.unidad, u.lugar, u.cantidad])),
     ],
     "climatec-informe-materiales",
+  );
+}
+
+export function exportarProyecciones(a: Almacen) {
+  descargar(
+    [
+      ["Colaborador", "Salario base", "Incentivo Decreto 37-2001", "IGSS patronal 12.67%", "Provisión Bono 14", "Provisión Aguinaldo", "Costo 1 mes", "Costo 3 meses", "Costo 1 año"],
+      ...a.activos.map((e) => {
+        const r = proyeccionEmpleado(e);
+        return [e.nombre, e.salario, INCENTIVO_LEY, r.igssPatronal, r.bono14, r.aguinaldo, r.mensual, r.trimestre, r.anual];
+      }),
+    ],
+    "climatec-proyecciones-planilla",
   );
 }

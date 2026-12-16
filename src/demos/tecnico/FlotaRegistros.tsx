@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { fechaDe, isoDia, q, type EstadoIncidente, type TipoIncidente } from "./modelos";
+import { fechaDe, isoDia, type EstadoIncidente, type TipoIncidente } from "./modelos";
 import type { Almacen } from "./store";
 import { Campo, Sello } from "./Comunes";
+import { EnlaceEmpleado, EnlaceVehiculo } from "./Enlaces";
 
 const dia = (ms: number) => fechaDe(isoDia(new Date(ms)));
 const TIPOS: TipoIncidente[] = ["Pinchazo", "Rayón", "Multa EMETRA", "Falla mecánica", "Percance vial"];
@@ -28,9 +29,15 @@ export function Incidentes({ a }: { a: Almacen }) {
                 return (
                   <tr key={i.id}>
                     <td className="cl-cifra">{dia(i.ts)}</td>
-                    <td className="font-semibold">{v.nombre}<span className="cl-sub cl-cifra">{v.placa}</span></td>
-                    <td>{i.tipo}<span className="cl-sub">{i.descripcion}</span></td>
-                    <td>{i.responsable}</td>
+                    <td className="font-semibold">{v.nombre}<span className="cl-sub cl-cifra"><EnlaceVehiculo id={v.id}>{v.placa}</EnlaceVehiculo></span></td>
+                    <td>
+                      <select aria-label={`Tipo de incidente en ${v.placa}`} value={i.tipo} onChange={(e) => a.editarIncidente(i.id, { tipo: e.target.value as TipoIncidente })} className="cl-selector">{TIPOS.map((t) => <option key={t}>{t}</option>)}</select>
+                      <input aria-label={`Descripción en ${v.placa}`} className="mt-1 min-w-40" value={i.descripcion} onChange={(e) => a.editarIncidente(i.id, { descripcion: e.target.value })} />
+                    </td>
+                    <td>
+                      <select aria-label={`Responsable de ${i.tipo} en ${v.placa}`} value={i.responsable} onChange={(e) => a.editarIncidente(i.id, { responsable: e.target.value })} className="cl-selector">{[...new Set([i.responsable, ...a.activos.map((x) => x.nombre)])].map((n) => <option key={n}>{n}</option>)}</select>
+                      {a.empleados.find((x) => x.nombre === i.responsable) && <span className="cl-sub text-xs"><EnlaceEmpleado id={a.empleados.find((x) => x.nombre === i.responsable)!.id}>ver ficha</EnlaceEmpleado></span>}
+                    </td>
                     <td>
                       <select aria-label={`Estado de ${i.tipo} en ${v.placa}`} value={i.estado} onChange={(e) => a.cambiarEstadoIncidente(i.id, e.target.value as EstadoIncidente)} className="cl-selector">{ESTADOS.map((s) => <option key={s}>{s}</option>)}</select>
                       <Sello tono={i.estado === "Resuelto" ? "verde" : i.estado === "Abierto" ? "ambar" : "cobalto"}>{i.estado}</Sello>
@@ -74,7 +81,7 @@ export function Gasolina({ a }: { a: Almacen }) {
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       <section className="cl-tarjeta min-w-0 xl:col-span-8">
-        <div className="cl-titulo"><h2 className="cl-h2">Vales y cargas de combustible</h2></div>
+        <div className="cl-titulo"><h2 className="cl-h2">Vales y cargas de combustible</h2><span className="text-xs">Edite galones, monto y gasolinera en la fila</span></div>
         <div className="overflow-x-auto">
           <table className="cl-tabla">
             <thead><tr><th>Fecha</th><th>Vehículo</th><th>Gasolinera</th><th className="cl-num">Galones</th><th className="cl-num">Monto</th><th className="cl-num">Odómetro</th><th className="cl-num">Rendimiento</th></tr></thead>
@@ -82,10 +89,10 @@ export function Gasolina({ a }: { a: Almacen }) {
               {cargas.map((c) => (
                 <tr key={c.id}>
                   <td className="cl-cifra">{dia(c.ts)}</td>
-                  <td className="font-semibold">{c.vehiculo.nombre}<span className="cl-sub cl-cifra">{c.vehiculo.placa}</span></td>
-                  <td>{c.gasolinera}</td>
-                  <td className="cl-num cl-cifra">{c.galones.toFixed(1)}</td>
-                  <td className="cl-num cl-cifra">{q(c.monto)}</td>
+                  <td className="font-semibold">{c.vehiculo.nombre}<span className="cl-sub cl-cifra"><EnlaceVehiculo id={c.vehiculo.id}>{c.vehiculo.placa}</EnlaceVehiculo></span></td>
+                  <td><select aria-label="Gasolinera" value={c.gasolinera} onChange={(e) => a.editarCarga(c.vehiculo.id, c.id, { gasolinera: e.target.value })} className="cl-selector">{[...new Set([c.gasolinera, ...GASOLINERAS])].map((g) => <option key={g}>{g}</option>)}</select></td>
+                  <td className="cl-num"><input aria-label="Galones" type="number" min={0} step="0.1" inputMode="decimal" className="cl-cifra cl-chico" value={c.galones} onChange={(e) => a.editarCarga(c.vehiculo.id, c.id, { galones: Math.max(0, Number(e.target.value)) })} /></td>
+                  <td className="cl-num"><input aria-label="Monto de la carga" type="number" min={0} inputMode="decimal" className="cl-cifra cl-chico" value={c.monto} onChange={(e) => a.editarCarga(c.vehiculo.id, c.id, { monto: Math.max(0, Number(e.target.value)) })} /></td>
                   <td className="cl-num cl-cifra">{c.odometro.toLocaleString("en-US")}</td>
                   <td className="cl-num cl-cifra">{c.rendimiento ? `${c.rendimiento.toFixed(1)} km/gal` : "Primera carga"}</td>
                 </tr>
