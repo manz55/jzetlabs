@@ -3,7 +3,7 @@ import obra from "@/assets/sistema/obra-cuadrilla.jpg";
 import banco from "@/assets/demo-celulares/tecnico.jpg";
 import perimetro from "@/assets/demo-hotel/corredor.jpg";
 import type { TemaPanel } from "../panel";
-import { construirFlota, construirIncidentes, construirMateriales, ubicacionInicial } from "./datos";
+import { CATALOGO, construirFlota, construirIncidentes, construirMateriales, ubicacionInicial } from "./datos";
 import {
   ALERTA_KM,
   BODEGA,
@@ -16,11 +16,22 @@ import {
   IGSS_LABORAL,
   INCENTIVO_LEY,
   JORNADA_HORAS,
+  MONTO_ADELANTO_DUENO,
+  UMBRAL_FIRMA,
   hoyIso,
   inicioDelDia,
   q,
   stockTotal,
   type CargaCombustible,
+  type Cotizacion,
+  type Encargo,
+  type EstadoCotizacion,
+  type LineaCotizacion,
+  type Mensaje,
+  type OrdenTaller,
+  type Solicitud,
+  type TipoSolicitud,
+  type TipoChecklist,
   type ClavePermiso,
   type Empleado,
   type EstadoIncidente,
@@ -62,9 +73,9 @@ export const FOTOS_MUESTRA = [
 ] as const;
 
 export const ROLES: { id: Rol; nombre: string }[] = [
-  { id: "dueno", nombre: "Dueño (Admin Total)" },
-  { id: "supervisor", nombre: "Supervisor (Permisos delegados)" },
-  { id: "colaborador", nombre: "Vista Colaborador (Móvil)" },
+  { id: "dueno", nombre: "Dueño (Resumen por Excepciones)" },
+  { id: "supervisor", nombre: "Supervisor (Bandeja Operativa)" },
+  { id: "colaborador", nombre: "Empleado (App de Campo Móvil)" },
 ];
 
 export const PERMISOS: { id: ClavePermiso; nombre: string }[] = [
@@ -89,6 +100,11 @@ type Datos = {
   usos: MaterialUtilizado[];
   tareas: TareaObra[];
   pedidos: PedidoMaterial[];
+  encargos: Encargo[];
+  solicitudes: Solicitud[];
+  mensajes: Mensaje[];
+  cotizaciones: Cotizacion[];
+  ordenes: OrdenTaller[];
   movimientos: MovimientoNomina[];
   notificaciones: NotificacionDirecta[];
   permisosSupervisor: PermisosAdmin;
@@ -169,19 +185,50 @@ function semillas(): Datos {
     inventario: construirMateriales(),
     usos: [uso(1, 4, "domo", 4, 9, 30), uso(2, 2, "utp", 2, 9, 5), uso(3, 7, "rj45", 12, 9, 50), uso(4, 3, "rj45", 6, 10, 15)],
     tareas: [
-      { id: "t1", proyectoId: "p1", titulo: "Montaje de 8 cámaras domo PoE 4MP", hechaTs: evento(8, 40), hechaPor: "Byron Ajanel" },
-      { id: "t2", proyectoId: "p1", titulo: "Cableado estructurado UTP Cat6A y etiquetado" },
-      { id: "t3", proyectoId: "p1", titulo: "Ponchado de patch panel y ordenamiento de rack" },
-      { id: "t4", proyectoId: "p1", titulo: "Configuración de NVR y pruebas de enlace" },
-      { id: "t5", proyectoId: "p2", titulo: "Tendido de UTP Cat6 en pasillo oeste", hechaTs: evento(9, 30), hechaPor: "Luis Morales" },
-      { id: "t6", proyectoId: "p2", titulo: "Certificación de 48 puntos de red" },
-      { id: "t7", proyectoId: "p2", titulo: "Instalación de rack de 42U" },
-      { id: "t8", proyectoId: "p3", titulo: "Montaje de lectores en entrada principal", hechaTs: evento(9, 50), hechaPor: "Jorge Castro" },
-      { id: "t9", proyectoId: "p3", titulo: "Configuración de controladora y tarjetas" },
+      { id: "t1", proyectoId: "p1", tipo: "instalacion", titulo: "Montaje de 8 cámaras domo PoE 4MP", hechaTs: evento(8, 40), hechaPor: "Byron Ajanel" },
+      { id: "t2", proyectoId: "p1", tipo: "instalacion", titulo: "Cableado estructurado UTP Cat6A y etiquetado" },
+      { id: "t3", proyectoId: "p1", tipo: "instalacion", titulo: "Ponchado de patch panel y ordenamiento de rack" },
+      { id: "t4", proyectoId: "p1", tipo: "instalacion", titulo: "Configuración de NVR y pruebas de enlace" },
+      { id: "t5", proyectoId: "p2", tipo: "instalacion", titulo: "Tendido de UTP Cat6 en pasillo oeste", hechaTs: evento(9, 30), hechaPor: "Luis Morales" },
+      { id: "t6", proyectoId: "p2", tipo: "instalacion", titulo: "Certificación de 48 puntos de red" },
+      { id: "t7", proyectoId: "p2", tipo: "instalacion", titulo: "Instalación de rack de 42U" },
+      { id: "t8", proyectoId: "p3", tipo: "instalacion", titulo: "Montaje de lectores en entrada principal", hechaTs: evento(9, 50), hechaPor: "Jorge Castro" },
+      { id: "t9", proyectoId: "p3", tipo: "instalacion", titulo: "Configuración de controladora y tarjetas" },
+      { id: "t10", proyectoId: "p1", tipo: "migracion", titulo: "Respaldo completo verificado" },
+      { id: "t11", proyectoId: "p1", tipo: "migracion", titulo: "Ventana de mantenimiento autorizada" },
+      { id: "t12", proyectoId: "p1", tipo: "migracion", titulo: "Migración y pruebas de conectividad" },
+      { id: "t13", proyectoId: "p1", tipo: "migracion", titulo: "Firma digital de conformidad del cliente" },
+      { id: "t14", proyectoId: "p2", tipo: "migracion", titulo: "Respaldo completo verificado" },
+      { id: "t15", proyectoId: "p2", tipo: "migracion", titulo: "Ventana de mantenimiento autorizada" },
+      { id: "t16", proyectoId: "p2", tipo: "migracion", titulo: "Migración y pruebas de conectividad" },
+      { id: "t17", proyectoId: "p2", tipo: "migracion", titulo: "Firma digital de conformidad del cliente" },
     ],
     pedidos: [
       { id: "pd1", empleadoId: "e5", proyectoId: "p2", materialId: "utp", cantidad: 2, ts: evento(10, 5), atendido: false },
     ],
+    encargos: [
+      { id: "en1", descripcion: "Llevar 2 bobinas Cat6 de Bodega San Cristóbal a Torre Zona 10", responsableId: "e1", origen: "Bodega San Cristóbal", destino: "Torre Corporativa, Zona 10", creado: ahora - minutos(20), limite: ahora + minutos(40), estado: "pendiente", validado: false },
+      { id: "en2", descripcion: "Traslado de 2 bobinas Cat6 de San Cristóbal a Zona 10", responsableId: "e2", origen: "Bodega San Cristóbal", destino: "Torre Corporativa, Zona 10", creado: ahora - minutos(85), limite: ahora - minutos(25), estado: "pendiente", validado: false },
+      { id: "en3", descripcion: "Entregar 12 conectores RJ45 y 1 switch PoE en Plaza Cayalá", responsableId: "e7", origen: "Bodega Central, Zona 12", destino: "Plaza Cayalá, Zona 16", creado: ahora - minutos(50), limite: ahora + minutos(90), estado: "en_ruta", confirmadoTs: ahora - minutos(40), validado: false },
+      { id: "en4", descripcion: "Retirar 4 discos duros de 4 TB y llevarlos a Torre Zona 10", responsableId: "e4", origen: "Almacén Digital, Zona 4", destino: "Torre Corporativa, Zona 10", creado: ahora - minutos(150), limite: ahora - minutos(60), estado: "completado", confirmadoTs: ahora - minutos(120), completadoTs: ahora - minutos(75), validado: false },
+    ],
+    solicitudes: [
+      { id: "so1", empleadoId: "e2", tipo: "Adelanto de sueldo", detalle: "Gastos médicos de la familia", monto: 800, ts: ahora - minutos(55), estado: "Pendiente" },
+      { id: "so2", empleadoId: "e3", tipo: "Permiso", detalle: "Cita en el IGSS de Zona 9, mañana de 8:00 a 11:00", ts: ahora - minutos(42), estado: "Pendiente" },
+      { id: "so3", empleadoId: "e4", tipo: "Falla de vehículo", detalle: "Toyota Hilux 4x4 P-774MNB con la luz de check engine encendida", ts: ahora - minutos(30), estado: "Pendiente" },
+      { id: "so4", empleadoId: "e5", tipo: "Material urgente", detalle: "2 bobinas UTP Cat6 para PRJ-02", ts: ahora - minutos(18), estado: "Pendiente" },
+      { id: "so5", empleadoId: "e1", tipo: "Permiso", detalle: "Salir 30 minutos por trámite de DPI en el RENAP", ts: dias(1), estado: "Aprobada", resueltaPor: "Supervisor" },
+    ],
+    mensajes: [
+      { id: "m1", empleadoId: "e1", de: "oficina", texto: "Carlos, confirma por favor cuando llegues a la Torre de Zona 10.", ts: evento(7, 40) },
+      { id: "m2", empleadoId: "e1", de: "empleado", texto: "Buenos días, ya voy en camino.", ts: evento(7, 46) },
+      { id: "m3", empleadoId: "e1", de: "oficina", texto: "Perfecto, avísame al tener el rack listo.", ts: evento(8, 10) },
+    ],
+    cotizaciones: [
+      { id: "ct1", numero: "COT-0147", cliente: "Colegio San Ignacio, 24 cámaras", lineas: [{ itemId: "domo", cantidad: 24 }, { itemId: "nvr", cantidad: 2 }, { itemId: "cable", cantidad: 4 }, { itemId: "obra", cantidad: 6 }], margen: 30, ...calcularCotizacion([{ itemId: "domo", cantidad: 24 }, { itemId: "nvr", cantidad: 2 }, { itemId: "cable", cantidad: 4 }, { itemId: "obra", cantidad: 6 }], 30), ts: ahora - minutos(95), estado: "Pendiente de firma" },
+      { id: "ct2", numero: "COT-0146", cliente: "Clínica Dental Sonrisa, Zona 15", lineas: [{ itemId: "cable", cantidad: 3 }, { itemId: "obra", cantidad: 4 }], margen: 25, ...calcularCotizacion([{ itemId: "cable", cantidad: 3 }, { itemId: "obra", cantidad: 4 }], 25), ts: dias(1), estado: "Emitida" },
+    ],
+    ordenes: [],
     movimientos: [
       mov(1, 4, "bono", 150, "Bono por instalación extra", 6, "Dueño"),
       mov(2, 8, "descuento", 60, "Anticipo de salario", 4, "Dueño"),
@@ -198,7 +245,7 @@ function semillas(): Datos {
   };
 }
 
-const LLAVE = "jzet-climatec-7";
+const LLAVE = "jzet-climatec-8";
 
 function leer(): Datos {
   try {
@@ -242,6 +289,25 @@ export const calcularPago = (e: Empleado, m: MarcajeTiempo | undefined, evidenci
   return { propias, cumple, incentivo, puntualidad, porEvidencia, bonosAuto, bonosManuales, extras, igss, descuentoTardanza, descuentosManuales, descuentos, total };
 };
 
+export const precioUnitario = (itemId: string, margen: number) => {
+  const costo = CATALOGO.find((c) => c.id === itemId)?.costo ?? 0;
+  return margen >= 100 ? costo : Math.round((costo / (1 - margen / 100)) * 100) / 100;
+};
+
+export const calcularCotizacion = (lineas: LineaCotizacion[], margen: number) => {
+  const costo = lineas.reduce((s, l) => s + (CATALOGO.find((c) => c.id === l.itemId)?.costo ?? 0) * l.cantidad, 0);
+  const subtotal = Math.round(lineas.reduce((s, l) => s + precioUnitario(l.itemId, margen) * l.cantidad, 0) * 100) / 100;
+  return { costo, subtotal };
+};
+
+export const encargoAtrasado = (x: Encargo, ahora: number) => x.estado !== "completado" && ahora > x.limite;
+export const minutosAtraso = (x: Encargo, ahora: number) => Math.max(0, Math.round((ahora - x.limite) / 60_000));
+export const requiereDueno = (s: Solicitud) => s.tipo === "Adelanto de sueldo" && (s.monto ?? 0) > MONTO_ADELANTO_DUENO;
+export const estadoEncargoTexto = (x: Encargo, ahora: number) =>
+  x.estado === "completado" ? (x.validado ? "Entrega validada" : "Completado, por validar") : encargoAtrasado(x, ahora) ? "ATRASADO, escalado" : x.estado === "en_ruta" ? "En ruta" : "Pendiente de confirmar";
+
+export const COSTO_TALLER: Record<string, number> = { Servicio: 650, "Falla mecánica": 1800, Rayón: 900, Pinchazo: 250, "Percance vial": 2200 };
+
 const PERMISOS_TOTALES: PermisosAdmin = { personal: true, marcar: true, bonos: true, ubicaciones: true };
 const SIN_PERMISOS: PermisosAdmin = { personal: false, marcar: false, bonos: false, ubicaciones: false };
 
@@ -283,6 +349,7 @@ export function useClimatec(rol: Rol) {
   const puede = rol === "dueno" ? PERMISOS_TOTALES : rol === "supervisor" ? t.permisosSupervisor : SIN_PERMISOS;
   const activos = t.empleados.filter((e) => e.activo);
   const aviso = (tipo: TipoAlerta, texto: string): NotificacionDirecta => ({ id: `n${Date.now()}${Math.random().toString(36).slice(2, 5)}`, destino: "admin", tipo, texto, ts: Date.now(), leida: false });
+  const paraEmpleado = (empleadoId: string, texto: string): NotificacionDirecta => ({ id: `n${Date.now()}${Math.random().toString(36).slice(2, 5)}`, destino: "empleado", empleadoId, tipo: "aviso", texto, ts: Date.now(), leida: false });
   const conAvisos = (x: Datos, n: NotificacionDirecta[]): Datos => ({ ...x, notificaciones: [...n, ...x.notificaciones] });
   const nombreDe = (id: string) => t.empleados.find((e) => e.id === id)!.nombre;
   const marcajeDe = (id: string) => t.marcajes.find((m) => m.empleadoId === id);
@@ -362,11 +429,11 @@ export function useClimatec(rol: Rol) {
       setT((x) => conAvisos({ ...x, usos: [...x.usos, u], inventario: x.inventario.map((y) => (y.id === materialId ? { ...y, ubicaciones } : y)) }, avisos));
       return usado;
     },
-    completarTarea(id: string, empleadoId: string, hecha: boolean) {
+    completarTarea(id: string, empleadoId: string, hecha: boolean, firmante?: string) {
       const e = t.empleados.find((y) => y.id === empleadoId)!;
       const tarea = t.tareas.find((y) => y.id === id)!;
       const avisos = hecha ? [aviso("aviso", `${e.nombre} completó la tarea "${tarea.titulo}" en ${buscarProyecto(tarea.proyectoId).codigo}.`)] : [];
-      setT((x) => conAvisos({ ...x, tareas: x.tareas.map((y) => (y.id === id ? { ...y, hechaTs: hecha ? Date.now() : undefined, hechaPor: hecha ? e.nombre : undefined } : y)) }, avisos));
+      setT((x) => conAvisos({ ...x, tareas: x.tareas.map((y) => (y.id === id ? { ...y, hechaTs: hecha ? Date.now() : undefined, hechaPor: hecha ? e.nombre : undefined, firmante: hecha ? firmante : undefined } : y)) }, avisos));
     },
     pedirMaterial(empleadoId: string, materialId: string, cantidad: number) {
       const e = t.empleados.find((y) => y.id === empleadoId)!;
@@ -404,6 +471,60 @@ export function useClimatec(rol: Rol) {
       const v = t.vehiculos.find((y) => y.id === vehiculoId)!;
       const i: Incidente = { id: `i${Date.now()}`, vehiculoId, tipo, descripcion, responsable: e.nombre, estado: "Abierto", ts: Date.now() };
       setT((x) => conAvisos({ ...x, incidentes: [i, ...x.incidentes] }, [aviso("flota", `${e.nombre} reportó ${tipo.toLowerCase()} en ${v.nombre} ${v.placa}.`)]));
+    },
+    crearEncargo(descripcion: string, responsableId: string, origen: string, destino: string, limite: number) {
+      const x: Encargo = { id: `en${Date.now()}`, descripcion, responsableId, origen, destino, creado: Date.now(), limite, estado: "pendiente", validado: false };
+      setT((y) => ({ ...y, encargos: [x, ...y.encargos], notificaciones: [paraEmpleado(responsableId, `Nuevo encargo: ${descripcion}, de ${origen} a ${destino}. Confirme que lo recibió.`), ...y.notificaciones] }));
+    },
+    confirmarEncargo(id: string) {
+      const x = t.encargos.find((y) => y.id === id)!;
+      setT((y) => conAvisos({ ...y, encargos: y.encargos.map((z) => (z.id === id ? { ...z, estado: "en_ruta", confirmadoTs: Date.now() } : z)) }, [aviso("aviso", `${nombreDe(x.responsableId)} confirmó el encargo y va en camino: ${x.descripcion}.`)]));
+    },
+    entregarEncargo(id: string) {
+      const x = t.encargos.find((y) => y.id === id)!;
+      setT((y) => conAvisos({ ...y, encargos: y.encargos.map((z) => (z.id === id ? { ...z, estado: "completado", confirmadoTs: z.confirmadoTs ?? Date.now(), completadoTs: Date.now() } : z)) }, [aviso("aviso", `${nombreDe(x.responsableId)} marcó como entregado: ${x.descripcion}. Falta validar.`)]));
+    },
+    validarEncargo: (id: string) => setT((y) => ({ ...y, encargos: y.encargos.map((z) => (z.id === id ? { ...z, validado: true } : z)) })),
+    insistirEncargo(id: string) {
+      const x = t.encargos.find((y) => y.id === id)!;
+      setT((y) => ({ ...y, notificaciones: [paraEmpleado(x.responsableId, `URGENTE: ${x.descripcion}. Confirme ahora y avise cuando llegue a ${x.destino}.`), ...y.notificaciones] }));
+    },
+    reasignarEncargo(id: string, nuevoId: string) {
+      const x = t.encargos.find((y) => y.id === id)!;
+      setT((y) => ({ ...y, encargos: y.encargos.map((z) => (z.id === id ? { ...z, responsableId: nuevoId, estado: "pendiente", confirmadoTs: undefined, limite: Math.max(z.limite, Date.now() + 30 * 60_000) } : z)), notificaciones: [paraEmpleado(nuevoId, `Encargo reasignado a usted: ${x.descripcion}, de ${x.origen} a ${x.destino}. Confirme que lo recibió.`), ...y.notificaciones] }));
+    },
+    exigirReporte(id: string) {
+      const x = t.encargos.find((y) => y.id === id)!;
+      setT((y) => conAvisos({ ...y, encargos: y.encargos.map((z) => (z.id === id ? { ...z, exigidoTs: Date.now() } : z)) }, [aviso("aviso", `El dueño exige reporte al supervisor: ${x.descripcion}, responsable ${nombreDe(x.responsableId)}.`)]));
+    },
+    crearSolicitud(empleadoId: string, tipo: TipoSolicitud, detalle: string, monto?: number) {
+      const s: Solicitud = { id: `so${Date.now()}`, empleadoId, tipo, detalle, monto, ts: Date.now(), estado: "Pendiente" };
+      setT((y) => conAvisos({ ...y, solicitudes: [s, ...y.solicitudes] }, [aviso("aviso", `${nombreDe(empleadoId)} solicitó: ${tipo.toLowerCase()}, ${detalle}.`)]));
+    },
+    resolverSolicitud(id: string, aprobar: boolean, quien: string) {
+      const s = t.solicitudes.find((y) => y.id === id)!;
+      const estado = aprobar ? "Aprobada" : "Rechazada";
+      setT((y) => ({ ...y, solicitudes: y.solicitudes.map((z) => (z.id === id ? { ...z, estado, resueltaPor: quien } : z)), notificaciones: [paraEmpleado(s.empleadoId, `Su solicitud de ${s.tipo.toLowerCase()} fue ${estado.toLowerCase()} por ${quien}.`), ...y.notificaciones] }));
+    },
+    enviarMensaje(empleadoId: string, de: "empleado" | "oficina", texto: string) {
+      const m: Mensaje = { id: `m${Date.now()}`, empleadoId, de, texto, ts: Date.now() };
+      setT((y) => {
+        const base = { ...y, mensajes: [...y.mensajes, m] };
+        return de === "oficina" ? { ...base, notificaciones: [paraEmpleado(empleadoId, `Mensaje de la oficina: ${texto}`), ...y.notificaciones] } : conAvisos(base, [aviso("aviso", `Mensaje de ${nombreDe(empleadoId)}: ${texto}`)]);
+      });
+    },
+    guardarCotizacion(cliente: string, lineas: LineaCotizacion[], margen: number) {
+      const calculo = calcularCotizacion(lineas, margen);
+      const estado: EstadoCotizacion = calculo.subtotal >= UMBRAL_FIRMA ? "Pendiente de firma" : "Emitida";
+      const c: Cotizacion = { id: `ct${Date.now()}`, numero: `COT-${String(148 + t.cotizaciones.length - 2).padStart(4, "0")}`, cliente, lineas, margen, ...calculo, ts: Date.now(), estado };
+      setT((y) => conAvisos({ ...y, cotizaciones: [c, ...y.cotizaciones] }, estado === "Pendiente de firma" ? [aviso("aviso", `${c.numero} de ${q(c.subtotal)} espera la firma del dueño.`)] : []));
+      return c;
+    },
+    resolverCotizacion: (id: string, aprobar: boolean) => setT((y) => ({ ...y, cotizaciones: y.cotizaciones.map((z) => (z.id === id ? { ...z, estado: aprobar ? "Aprobada" : "Rechazada" } : z)) })),
+    aprobarOrdenTaller(vehiculoId: string, motivo: string) {
+      const v = t.vehiculos.find((y) => y.id === vehiculoId)!;
+      const o: OrdenTaller = { id: `ot${Date.now()}`, vehiculoId, motivo, ts: Date.now() };
+      setT((y) => conAvisos({ ...y, ordenes: [o, ...y.ordenes] }, [aviso("flota", `Orden de taller aprobada para ${v.nombre} ${v.placa}: ${motivo}.`)]));
     },
     moverMaterial(materialId: string, desde: string, hacia: string, cantidad: number) {
       const m = t.inventario.find((y) => y.id === materialId)!;
@@ -483,8 +604,8 @@ export const ubicacionVehiculo = (a: { activos: Empleado[]; marcajeDe: (id: stri
   return { texto, lat: p.lat, lon: p.lon, piloto };
 };
 
-export const avanceObra = (tareas: TareaObra[], proyectoId: string) => {
-  const propias = tareas.filter((x) => x.proyectoId === proyectoId);
+export const avanceObra = (tareas: TareaObra[], proyectoId: string, tipo: TipoChecklist = "instalacion") => {
+  const propias = tareas.filter((x) => x.proyectoId === proyectoId && x.tipo === tipo);
   const hechas = propias.filter((x) => x.hechaTs).length;
   return { propias, hechas, total: propias.length, porcentaje: propias.length ? Math.round((hechas / propias.length) * 100) : 0 };
 };
