@@ -17,7 +17,10 @@ export function MiPago({ a, e }: { a: Almacen; e: Empleado }) {
     { rotulo: "Bono puntualidad GPS", valor: p.puntualidad },
     { rotulo: `Bonos por evidencias (${p.propias})`, valor: p.porEvidencia },
     { rotulo: "Bonos manuales y horas extra", valor: p.bonosManuales + p.extras },
+    { rotulo: "Viáticos por reembolsar", valor: p.reembolsos },
     { rotulo: `IGSS ${e.igssActivo ? `${e.igssPct}%` : "no aplicado"}`, valor: p.igss, resta: true },
+    { rotulo: e.isrActivo ? "Retención de ISR" : "ISR no aplicado", valor: p.isr, resta: true },
+    { rotulo: "Cuota de préstamo o anticipo", valor: p.cuotaPrestamo, resta: true },
     { rotulo: "Descuentos", valor: p.descuentos, resta: true },
   ];
   return (

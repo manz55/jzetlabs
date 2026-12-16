@@ -1,5 +1,5 @@
 export type Rol = "dueno" | "supervisor" | "colaborador";
-export type ClavePermiso = "personal" | "marcar" | "bonos" | "ubicaciones";
+export type ClavePermiso = "personal" | "marcar" | "bonos" | "ubicaciones" | "finanzas";
 export type OrigenMarcaje = "Llegada automática por geocerca" | "Entrada manual" | "Marcado desde oficina";
 export type TipoMovimiento = "bono" | "descuento" | "extra";
 export type TipoAlerta = "llegada" | "tardanza" | "evidencia" | "material" | "flota" | "aviso" | "fraude" | "gps";
@@ -38,6 +38,7 @@ export interface Empleado {
   igssAfiliacion: string;
   igssActivo: boolean;
   igssPct: number;
+  isrActivo: boolean;
   ubicacion: UbicacionVivo;
   gps: boolean;
   intentoBloqueado?: number;
@@ -198,7 +199,7 @@ export interface Encargo {
   exigidoTs?: number;
 }
 
-export type TipoSolicitud = "Material urgente" | "Falla de vehículo" | "Adelanto de sueldo" | "Permiso";
+export type TipoSolicitud = "Material urgente" | "Falla de vehículo" | "Adelanto de sueldo" | "Permiso" | "Viáticos";
 export type EstadoSolicitud = "Pendiente" | "Aprobada" | "Rechazada";
 
 export interface Solicitud {
@@ -239,6 +240,52 @@ export interface Cotizacion {
   estado: EstadoCotizacion;
 }
 
+export type ConceptoViatico = "Combustible" | "Alimentación" | "Hospedaje";
+
+export interface Viatico {
+  id: string;
+  empleadoId: string;
+  concepto: ConceptoViatico;
+  destino: string;
+  monto: number;
+  tipo: "Reembolsable" | "Anticipo";
+  estado: "Pendiente" | "Liquidado";
+  ts: number;
+}
+
+export interface Prestamo {
+  id: string;
+  empleadoId: string;
+  motivo: string;
+  monto: number;
+  saldo: number;
+  cuota: number;
+  ts: number;
+}
+
+export interface PagoPendiente {
+  id: string;
+  empleadoId: string;
+  concepto: string;
+  monto: number;
+  ts: number;
+  pagado: boolean;
+}
+
+export interface NotaBitacora {
+  id: string;
+  empleadoId: string;
+  texto: string;
+  autor: string;
+  ts: number;
+}
+
+export interface GestionAlerta {
+  estado: "resuelta" | "escalada";
+  autor: string;
+  ts: number;
+}
+
 export interface OrdenTaller {
   id: string;
   vehiculoId: string;
@@ -277,6 +324,9 @@ export interface NotificacionDirecta {
   leida: boolean;
 }
 
+export const IGSS_PATRONAL = 12.67;
+export const PROVISION_MENSUAL = 8.33;
+export const ISR_DEDUCCION_PERSONAL = 48000;
 export const UMBRAL_FIRMA = 25000;
 export const MONTO_ADELANTO_DUENO = 500;
 export const IVA = 12;

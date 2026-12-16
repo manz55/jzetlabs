@@ -186,3 +186,6 @@ button.cl-card.cl-card-boton { padding: 1rem; border-radius: 0.5rem; }
   .cl .cl-solo-movil { display: none; }
   .cl .cl-solo-escritorio { display: inline-flex; }
 }
+.cl .cl-vinculo { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.cl .cl-vinculo:hover { color: var(--tinta); text-decoration-style: solid; }
+.cl .cl-retorno { display: flex; }

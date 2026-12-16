@@ -110,3 +110,5 @@ export const LUGARES_ENCARGO = [
   "Almacén Digital, Zona 4",
   "Oficina Zona 9",
 ];
+
+export const COSTO_MATERIAL: Record<string, number> = { domo: 620, utp: 1350, rj45: 4, switch: 2800, canaleta: 18, emt: 24, fuente: 160, disco: 780 };

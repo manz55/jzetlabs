@@ -6,12 +6,11 @@ import { ROLES, useClimatec } from "./store";
 import Admin from "./Admin";
 import AppEmpleado, { EMPLEADO_DEL_DISPOSITIVO } from "./AppEmpleado";
 import Notificaciones from "./Notificaciones";
-import Tablero from "./Tablero";
+import { NavProvider } from "./Nav";
 import "./climatec.css";
 
 export default function ClimatecDemo() {
   const [rol, setRol] = useState<Rol>("dueno");
-  const [verOperacion, setVerOperacion] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const a = useClimatec(rol);
   const alertasAdmin = a.notificaciones.filter((n) => n.destino === "admin");
@@ -19,7 +18,6 @@ export default function ClimatecDemo() {
 
   const cambiarRol = (nuevo: Rol) => {
     setRol(nuevo);
-    setVerOperacion(false);
     setMenuAbierto(false);
   };
 
@@ -63,8 +61,7 @@ export default function ClimatecDemo() {
       </header>
       <main className="mx-auto min-h-[70vh] max-w-[90rem] px-3 py-4 sm:px-6 sm:py-6">
         {rol === "colaborador" && <AppEmpleado a={a} />}
-        {rol === "supervisor" && <Admin a={a} esDueno={false} />}
-        {rol === "dueno" && (verOperacion ? <Admin a={a} esDueno alVolver={() => setVerOperacion(false)} /> : <Tablero a={a} alVerOperacion={() => setVerOperacion(true)} />)}
+        {rol !== "colaborador" && <NavProvider key={rol} inicial="dashboard"><Admin a={a} esDueno={rol === "dueno"} /></NavProvider>}
       </main>
       <CierreJzet demo="sistema de control de personal y operaciones para empresas de CCTV y redes" />
     </div>
