@@ -27,7 +27,11 @@ import {
   stockTotal,
   type CargaCombustible,
   type Cotizacion,
+  type CierreObra,
+  type ConsultaCliente,
   type GestionAlerta,
+  type RegistroIndumentaria,
+  EQUIPO_OBLIGATORIO,
   type NotaBitacora,
   type PagoPendiente,
   type Prestamo,
@@ -116,6 +120,9 @@ type Datos = {
   mensajes: Mensaje[];
   cotizaciones: Cotizacion[];
   ordenes: OrdenTaller[];
+  indumentaria: RegistroIndumentaria[];
+  cierres: CierreObra[];
+  consultas: ConsultaCliente[];
   viaticos: Viatico[];
   prestamos: Prestamo[];
   pendientes: PagoPendiente[];
@@ -248,6 +255,12 @@ function semillas(): Datos {
       { id: "ct2", numero: "COT-0146", cliente: "Clínica Dental Sonrisa, Zona 15", lineas: [{ itemId: "cable", cantidad: 3 }, { itemId: "obra", cantidad: 4 }], margen: 25, ...calcularCotizacion([{ itemId: "cable", cantidad: 3 }, { itemId: "obra", cantidad: 4 }], 25), ts: dias(1), estado: "Emitida" },
     ],
     ordenes: [],
+    indumentaria: [2, 3, 4, 6, 7, 9].map((n) => ({ empleadoId: `e${n}`, items: ["Casco", "Chaleco reflectivo", "Botas de seguridad", "Guantes"], foto: FOTOS_MUESTRA[n % 3].foto, ts: evento(7, 10 + n) })).concat([{ empleadoId: "e5", items: ["Chaleco reflectivo", "Guantes"], foto: FOTOS_MUESTRA[0].foto, ts: evento(7, 25) }]),
+    cierres: [],
+    consultas: [
+      { id: "cl1", cliente: "Colegio San Ignacio, Zona 15", contacto: "Licda. Mónica Estrada, +502 5512-3344", detalle: "Cotizar 24 cámaras domo con NVR de 32 canales", estimado: 38500, ts: ahora - minutos(150), estado: "Sin atender" },
+      { id: "cl2", cliente: "Restaurante La Terraza, Zona 10", contacto: "Sr. Rodrigo Pérez, +502 4120-8891", detalle: "Red y 8 cámaras para 2 sucursales", estimado: 21800, ts: ahora - minutos(35), estado: "Sin atender" },
+    ],
     viaticos: [
       { id: "vi1", empleadoId: "e2", concepto: "Combustible", destino: "Antigua Guatemala, instalación de cámaras en sucursal", monto: 350, tipo: "Reembolsable", estado: "Pendiente", ts: dias(1) },
       { id: "vi2", empleadoId: "e8", concepto: "Hospedaje", destino: "Quetzaltenango, control de acceso en planta", monto: 900, tipo: "Anticipo", estado: "Pendiente", ts: dias(2) },
@@ -285,7 +298,7 @@ function semillas(): Datos {
   };
 }
 
-const LLAVE = "jzet-climatec-9";
+const LLAVE = "jzet-climatec-10";
 
 function leer(): Datos {
   try {
@@ -622,6 +635,20 @@ export function useClimatec(rol: Rol) {
       const o: OrdenTaller = { id: `ot${Date.now()}`, vehiculoId, motivo, ts: Date.now() };
       setT((y) => conAvisos({ ...y, ordenes: [o, ...y.ordenes] }, [aviso("flota", `Orden de taller aprobada para ${v.nombre} ${v.placa}: ${motivo}.`)]));
     },
+    registrarIndumentaria(empleadoId: string, items: string[], foto: string) {
+      const r: RegistroIndumentaria = { empleadoId, items, foto, ts: Date.now() };
+      const faltan = EQUIPO_OBLIGATORIO.filter((x) => !items.includes(x));
+      setT((y) => conAvisos({ ...y, indumentaria: [...y.indumentaria.filter((x) => x.empleadoId !== empleadoId), r] }, faltan.length ? [aviso("aviso", `${nombreDe(empleadoId)} registró su indumentaria incompleta, falta: ${faltan.join(", ").toLowerCase()}.`)] : []));
+    },
+    registrarCierre(proyectoId: string, empleadoId: string, firmante: string) {
+      const c: CierreObra = { id: `ci${Date.now()}`, proyectoId, empleadoId, firmante, ts: Date.now() };
+      setT((y) => conAvisos({ ...y, cierres: [...y.cierres.filter((x) => x.proyectoId !== proyectoId), c] }, [aviso("aviso", `${nombreDe(empleadoId)} cerró ${buscarProyecto(proyectoId).codigo} con chequeo de seguridad firmado por ${firmante}.`)]));
+    },
+    registrarConsulta(cliente: string, contacto: string, detalle: string, estimado: number) {
+      const c: ConsultaCliente = { id: `cl${Date.now()}`, cliente, contacto, detalle, estimado, ts: Date.now(), estado: "Sin atender" };
+      setT((y) => conAvisos({ ...y, consultas: [c, ...y.consultas] }, [aviso("aviso", `Cliente nuevo pide cotización: ${cliente}, ${detalle}.`)]));
+    },
+    atenderConsulta: (id: string) => setT((y) => ({ ...y, consultas: y.consultas.map((c) => (c.id === id ? { ...c, estado: "Atendida" } : c)) })),
     reasignarProyecto(empleadoId: string, proyectoId: string) {
       const p = buscarProyecto(proyectoId);
       setT((y) => conAvisos({

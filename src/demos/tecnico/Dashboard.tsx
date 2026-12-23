@@ -9,6 +9,7 @@ import { Encargos, Solicitudes } from "./Encargos";
 import { EnlaceEmpleado, EnlaceProyecto, EnlaceVehiculo } from "./Enlaces";
 import { useNav } from "./navegacion";
 import { Campo, Sello } from "./Comunes";
+import { ClientesEsperando, CumplimientoSeguridad } from "./Cumplimiento";
 
 const tonoPrioridad: Record<Prioridad, "rojo" | "ambar" | "cobalto"> = { Crítica: "rojo", Operativa: "ambar", Preventiva: "cobalto" };
 
@@ -142,9 +143,10 @@ export default function Dashboard({ a }: { a: Almacen }) {
       />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="grid min-w-0 content-start gap-6 xl:col-span-7"><Alertas a={a} /></div>
-        <div className="grid min-w-0 content-start gap-6 xl:col-span-5"><Solicitudes a={a} /></div>
+        <div className="grid min-w-0 content-start gap-6 xl:col-span-5"><Solicitudes a={a} /><ClientesEsperando a={a} /></div>
       </div>
       <Resumen a={a} />
+      <CumplimientoSeguridad a={a} />
       <Encargos a={a} />
     </div>
   );

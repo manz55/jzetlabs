@@ -3,29 +3,11 @@ import { BellRing, Camera, CheckCircle2, Circle, Clock, Crosshair, KeyRound, Lis
 import { BONO_EVIDENCIA, RADIO_PERIMETRO, duracion, hora, inicioDelDia, momentoDe, q } from "./modelos";
 import { FOTOS_MUESTRA, avanceObra, buscarProyecto, horasDe, type Almacen } from "./store";
 import { Barra, Campo, Sello } from "./Comunes";
+import { reducir } from "./imagen";
+import { CierreSeguridad, MiIndumentaria } from "./Seguridad";
 import { MiPago, MiUnidad, MisMateriales } from "./AppPago";
 import { ChatOficina, MisEncargos, MisSolicitudes } from "./AppCampo";
 import type { TipoChecklist } from "./modelos";
-
-const reducir = (archivo: File) =>
-  new Promise<string>((resolve, reject) => {
-    const lector = new FileReader();
-    lector.onerror = () => reject(lector.error);
-    lector.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("imagen"));
-      img.onload = () => {
-        const escala = Math.min(1, 800 / Math.max(img.width, img.height));
-        const lienzo = document.createElement("canvas");
-        lienzo.width = Math.round(img.width * escala);
-        lienzo.height = Math.round(img.height * escala);
-        lienzo.getContext("2d")?.drawImage(img, 0, 0, lienzo.width, lienzo.height);
-        resolve(lienzo.toDataURL("image/jpeg", 0.75));
-      };
-      img.src = String(lector.result);
-    };
-    lector.readAsDataURL(archivo);
-  });
 
 export const EMPLEADO_DEL_DISPOSITIVO = "e1";
 const COMPANERO_SUPLANTADO = "e2";
@@ -73,6 +55,7 @@ export default function AppEmpleado({ a }: { a: Almacen }) {
       {aviso && <p className="cl-aviso lg:col-span-12" role="status"><CheckCircle2 size={14} strokeWidth={1.5} className="mr-1 inline" aria-hidden />{aviso}</p>}
 
       <div className="grid min-w-0 content-start gap-6 lg:col-span-7">
+        <MiIndumentaria a={a} e={e} />
         <MisEncargos a={a} e={e} alAvisar={setAviso} />
         <section className="cl-tarjeta" aria-label="Jornada y acceso vinculado">
           <div className="cl-titulo">
@@ -155,6 +138,7 @@ export default function AppEmpleado({ a }: { a: Almacen }) {
           </div>
         </section>
 
+        <CierreSeguridad a={a} e={e} />
         <section className="cl-tarjeta" aria-label="Evidencia de trabajo">
           <div className="cl-titulo"><h2 className="cl-h2">Evidencia fotográfica de trabajo</h2><span className="cl-cifra text-xs">+{q(BONO_EVIDENCIA)} por entrega</span></div>
           <div className="cl-cuerpo grid gap-3">
