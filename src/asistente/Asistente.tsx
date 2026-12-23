@@ -36,13 +36,19 @@ export default function Asistente() {
 
   return (
     <div className="asistente">
-      <nav>
-        {vistas.map(({ id, nombre, Icono }) => (
-          <button key={id} type="button" aria-current={vista === id ? "page" : undefined} onClick={() => setVista(id)}>
-            <Icono size={18} /> {nombre}
-          </button>
-        ))}
-      </nav>
+      <header className="barra">
+        <div className="marca">
+          <img src="/favicon.svg" alt="" />
+          <span>Jzet Labs</span>
+        </div>
+        <nav>
+          {vistas.map(({ id, nombre, Icono }) => (
+            <button key={id} type="button" aria-current={vista === id ? "page" : undefined} onClick={() => setVista(id)}>
+              <Icono size={18} strokeWidth={1.75} /> <span>{nombre}</span>
+            </button>
+          ))}
+        </nav>
+      </header>
 
       {vista === "chat" &&
         (cuenta.clave ? (

@@ -55,7 +55,10 @@ export default function Cotizacion() {
       </select>
       <div className="papel-cotizacion">
         <header>
-          <h2>Cotización</h2>
+          <div className="membrete">
+            <img src="/favicon.svg" alt="" />
+            <h2>Cotización</h2>
+          </div>
           <span>{new Date().toLocaleDateString("es-GT")}</span>
         </header>
         <div className="campos">

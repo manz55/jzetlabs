@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { Copy, ImagePlus, Send, Trash2, X } from "lucide-react";
+import { Camera, Copy, FileText, ImagePlus, Lightbulb, MessageSquareReply, Send, Trash2, X } from "lucide-react";
 import { preguntar, prepararFoto, type Foto, type Mensaje } from "./gemini";
 import { useGuardado } from "./guardado";
 
 const fuenteDeFoto = (foto: Foto) => `data:${foto.tipo};base64,${foto.datos}`;
 
 const sugeridas = [
-  "Cotízame una página para una barbería",
-  "Ayúdame a responderle a un cliente que dice que está caro",
-  "Dame 3 ideas para conseguir clientes esta semana",
+  { titulo: "Cotizar", texto: "Cotízame una página para una barbería", Icono: FileText },
+  { titulo: "Responder a un cliente", texto: "Ayúdame a responderle a un cliente que dice que está caro", Icono: MessageSquareReply },
+  { titulo: "Conseguir clientes", texto: "Dame 3 ideas para conseguir clientes esta semana", Icono: Lightbulb },
+  { titulo: "Resolver con foto", texto: "Resuelve lo que aparece en esta foto", Icono: Camera },
 ];
+
+function saludo() {
+  const hora = new Date().getHours();
+  if (hora < 12) return "Buenos días";
+  return hora < 19 ? "Buenas tardes" : "Buenas noches";
+}
 
 const sinMarcas = (texto: string) => texto.replace(/^#{1,6}\s+(.*)$/gm, "**$1**").replace(/^(\s*)[*-]\s+/gm, "$1• ");
 
@@ -92,11 +99,17 @@ export default function Chat({ clave, modelos, propias }: Props) {
     <section className="chat">
       <div className="hilo">
         {mensajes.length === 0 && (
-          <div className="vacio">
+          <div className="bienvenida">
+            <img src="/favicon.svg" alt="" />
+            <h1>{saludo()}</h1>
             <p>Pregunta lo que quieras, o adjunta la foto de un problema, un producto o un documento.</p>
             <div className="sugeridas">
-              {sugeridas.map((s) => (
-                <button key={s} type="button" onClick={() => setBorrador(s)}>{s}</button>
+              {sugeridas.map(({ titulo, texto, Icono }) => (
+                <button key={titulo} type="button" onClick={() => setBorrador(texto)}>
+                  <Icono size={20} strokeWidth={1.75} />
+                  <strong>{titulo}</strong>
+                  <span>{texto}</span>
+                </button>
               ))}
             </div>
           </div>
@@ -131,7 +144,7 @@ export default function Chat({ clave, modelos, propias }: Props) {
               <Texto>{parcial}</Texto>
             </article>
           ) : (
-            <p className="vacio">Pensando…</p>
+            <p className="pensando" role="status" aria-label="Pensando"><i /><i /><i /></p>
           ))}
         <div ref={final} />
       </div>
@@ -150,25 +163,12 @@ export default function Chat({ clave, modelos, propias }: Props) {
             <button type="button" aria-label="Quitar foto" onClick={() => setFoto(undefined)}><X size={18} /></button>
           </div>
         )}
-        <div className="opciones">
-          <label>
-            <input type="checkbox" checked={buscar} onChange={(e) => setBuscar(e.target.checked)} />
-            Buscar en internet
-          </label>
-          <label>
-            <input type="checkbox" checked={aFondo} onChange={(e) => setAFondo(e.target.checked)} />
-            Pensar a fondo
-          </label>
-          <button type="button" onClick={() => confirm("¿Borrar toda la conversación?") && setMensajes([])} disabled={esperando || !mensajes.length}>
-            <Trash2 size={16} /> Borrar
-          </button>
-        </div>
-        <div className="entrada">
-          <label className="boton-foto" aria-label="Adjuntar foto">
-            <ImagePlus size={22} />
-            <input type="file" accept="image/*" hidden onChange={(e) => { void elegirFoto(e.target.files?.[0]); e.target.value = ""; }} />
-          </label>
-          <textarea rows={2} value={borrador} onChange={(e) => setBorrador(e.target.value)} placeholder="Escribe tu pregunta"
+        <div className="redaccion">
+          <textarea
+            rows={2}
+            value={borrador}
+            onChange={(e) => setBorrador(e.target.value)}
+            placeholder="Escribe tu pregunta"
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
@@ -176,9 +176,26 @@ export default function Chat({ clave, modelos, propias }: Props) {
               }
             }}
           />
-          <button type="submit" className="principal" aria-label="Enviar" disabled={esperando || (!borrador.trim() && !foto)}>
-            <Send size={20} />
-          </button>
+          <div className="opciones">
+            <label className="boton-foto" aria-label="Adjuntar foto">
+              <ImagePlus size={20} strokeWidth={1.75} />
+              <input type="file" accept="image/*" hidden onChange={(e) => { void elegirFoto(e.target.files?.[0]); e.target.value = ""; }} />
+            </label>
+            <label className="interruptor">
+              <input type="checkbox" checked={buscar} onChange={(e) => setBuscar(e.target.checked)} />
+              Buscar en internet
+            </label>
+            <label className="interruptor">
+              <input type="checkbox" checked={aFondo} onChange={(e) => setAFondo(e.target.checked)} />
+              Pensar a fondo
+            </label>
+            <button type="button" className="borrar" aria-label="Borrar conversación" onClick={() => confirm("¿Borrar toda la conversación?") && setMensajes([])} disabled={esperando || !mensajes.length}>
+              <Trash2 size={18} strokeWidth={1.75} />
+            </button>
+            <button type="submit" className="principal" aria-label="Enviar" disabled={esperando || (!borrador.trim() && !foto)}>
+              <Send size={20} strokeWidth={1.75} />
+            </button>
+          </div>
         </div>
       </form>
     </section>
