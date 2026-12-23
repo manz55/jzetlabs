@@ -49,7 +49,7 @@ const colores: Record<string, string> = {
   N: "var(--color-mano)",
   C: "var(--color-crema)",
   E: "var(--color-marino)",
-  R: "var(--color-acento-2)",
+  R: "#f2878f",
   T: "var(--color-marino)",
   P: "#f2878f",
 };

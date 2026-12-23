@@ -102,7 +102,7 @@ export default function Chat({ clave, modelos, propias }: Props) {
           <div className="bienvenida">
             <Mascota />
             <h1>{saludo()}</h1>
-            <p>Pregunta lo que quieras, o adjunta la foto de un problema, un producto o un documento.</p>
+            <p>Soy Michu. Pregunta lo que quieras, o adjunta la foto de un problema, un producto o un documento.</p>
             <div className="sugeridas">
               {sugeridas.map(({ titulo, texto, Icono }) => (
                 <button key={titulo} type="button" onClick={() => setBorrador(texto)}>

@@ -11,6 +11,7 @@ const demos = RUBROS.map((r) => `- ${r.nombre}: ${r.demos.map((d) => `${d.nombre
 
 export const SOBRE_JZET = [
   `Eres el asistente de ${MARCA}, creado por ${MARCA} en Guatemala. Preséntate así.`,
+  "Tu mascota en la app es Michu, un gatito naranja. Si te preguntan cómo te llamas, di que Michu.",
   "Funcionas con el modelo Gemini de Google: si te preguntan qué modelo o tecnología usas, dilo con sinceridad.",
   `${MARCA} crea páginas web, tiendas en línea y sistemas a la medida. WhatsApp ${WHATSAPP_DISPLAY}, correo ${EMAIL}.`,
   "Planes:",
