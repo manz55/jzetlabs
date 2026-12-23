@@ -34,8 +34,11 @@ class ErrorDeApi extends Error {
   }
 }
 
-const ESPERA_MAXIMA = 30_000;
+const ESPERA_RAPIDA = 12_000;
+const ESPERA_A_FONDO = 30_000;
+const PAUSA_POR_SATURACION = 5 * 60_000;
 const sinBusqueda = new Set<string>();
+const saturadoHasta = new Map<string, number>();
 
 async function pedir(ruta: string, clave: string, cuerpo?: unknown, senal?: AbortSignal) {
   const respuesta = await fetch(`${API}/${ruta}`, {
@@ -51,9 +54,9 @@ async function pedir(ruta: string, clave: string, cuerpo?: unknown, senal?: Abor
   return respuesta;
 }
 
-async function responderPorPartes(modelo: string, clave: string, cuerpo: unknown, alEscribir: (texto: string) => void) {
+async function responderPorPartes(modelo: string, clave: string, cuerpo: unknown, espera: number, alEscribir: (texto: string) => void) {
   const control = new AbortController();
-  let reloj = setTimeout(() => control.abort(), ESPERA_MAXIMA);
+  let reloj = setTimeout(() => control.abort(), espera);
   let texto = "";
   let meta: Metadatos | undefined;
   try {
@@ -64,7 +67,7 @@ async function responderPorPartes(modelo: string, clave: string, cuerpo: unknown
       const { value, done } = await lector.read();
       if (done) break;
       clearTimeout(reloj);
-      reloj = setTimeout(() => control.abort(), ESPERA_MAXIMA);
+      reloj = setTimeout(() => control.abort(), ESPERA_A_FONDO);
       const lineas = (pendiente + value).split("\n");
       pendiente = lineas.pop()!;
       for (const linea of lineas) {
@@ -131,16 +134,21 @@ type Consulta = {
   modelos: string[];
   historial: Mensaje[];
   buscar: boolean;
+  aFondo: boolean;
   propias: string;
   alEscribir: (texto: string) => void;
 };
 
-export async function preguntar({ clave, modelos, historial, buscar, propias, alEscribir }: Consulta): Promise<Mensaje> {
+export async function preguntar({ clave, modelos, historial, buscar, aFondo, propias, alEscribir }: Consulta): Promise<Mensaje> {
   // La búsqueda de Google no está en el plan gratis de todos los modelos: se prueban varios y al final se responde sin ella.
   const conBusqueda = [...modelos.slice(0, 2), ...modelos.filter((m) => version(m) < 3).slice(0, 2)];
+  const ligeros = modelos.filter((m) => m.includes("lite"));
+  const completos = modelos.filter((m) => !m.includes("lite"));
+  const enOrden = aFondo ? [...completos.slice(0, 3), ...ligeros.slice(0, 2)] : [...ligeros.slice(0, 2), ...completos.slice(0, 3)];
+  const libres = enOrden.filter((m) => (saturadoHasta.get(m) ?? 0) < Date.now());
   const intentos = [
     ...(buscar ? [...new Set(conBusqueda)].filter((m) => !sinBusqueda.has(m)).map((modelo) => ({ modelo, internet: true })) : []),
-    ...[...new Set([...modelos.slice(0, 3), ...modelos.filter((m) => m.includes("lite")).slice(0, 2), ...modelos.slice(3, 5)])].map((modelo) => ({ modelo, internet: false })),
+    ...(libres.length ? libres : enOrden).map((modelo) => ({ modelo, internet: false })),
   ];
   let ultimo: unknown = new Error("Tu clave no tiene modelos disponibles.");
 
@@ -154,6 +162,7 @@ export async function preguntar({ clave, modelos, historial, buscar, propias, al
           contents: contenidos(historial),
           ...(internet ? { tools: [{ google_search: {} }] } : {}),
         },
+        aFondo || internet ? ESPERA_A_FONDO : ESPERA_RAPIDA,
         alEscribir,
       );
       if (!texto) throw new Error("No llegó respuesta. Prueba a preguntarlo de otra forma.");
@@ -168,6 +177,7 @@ export async function preguntar({ clave, modelos, historial, buscar, propias, al
     } catch (error) {
       if (error instanceof ErrorDeApi && (error.estado === 401 || /api key/i.test(error.message))) throw error;
       if (internet && error instanceof ErrorDeApi && [400, 403, 429].includes(error.estado)) sinBusqueda.add(modelo);
+      if (!(error instanceof ErrorDeApi) || error.estado >= 500 || error.estado === 429) saturadoHasta.set(modelo, Date.now() + PAUSA_POR_SATURACION);
       ultimo = error;
     }
   }

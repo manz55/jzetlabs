@@ -44,7 +44,8 @@ export default function Chat({ clave, modelos, propias }: Props) {
   const [mensajes, setMensajes] = useGuardado<Mensaje[]>("asistente.chat.v1", []);
   const [borrador, setBorrador] = useState("");
   const [foto, setFoto] = useState<Foto>();
-  const [buscar, setBuscar] = useState(true);
+  const [buscar, setBuscar] = useGuardado("asistente.buscar.v1", false);
+  const [aFondo, setAFondo] = useGuardado("asistente.afondo.v1", false);
   const [esperando, setEsperando] = useState(false);
   const [error, setError] = useState("");
   const [parcial, setParcial] = useState("");
@@ -64,7 +65,7 @@ export default function Chat({ clave, modelos, propias }: Props) {
     setError("");
     setEsperando(true);
     try {
-      const respuesta = await preguntar({ clave, modelos, historial, buscar, propias, alEscribir: setParcial });
+      const respuesta = await preguntar({ clave, modelos, historial, buscar, aFondo, propias, alEscribir: setParcial });
       setMensajes([...historial, respuesta]);
     } catch (fallo) {
       setMensajes(mensajes);
@@ -153,6 +154,10 @@ export default function Chat({ clave, modelos, propias }: Props) {
           <label>
             <input type="checkbox" checked={buscar} onChange={(e) => setBuscar(e.target.checked)} />
             Buscar en internet
+          </label>
+          <label>
+            <input type="checkbox" checked={aFondo} onChange={(e) => setAFondo(e.target.checked)} />
+            Pensar a fondo
           </label>
           <button type="button" onClick={() => confirm("¿Borrar toda la conversación?") && setMensajes([])} disabled={esperando || !mensajes.length}>
             <Trash2 size={16} /> Borrar
