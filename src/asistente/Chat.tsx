@@ -22,11 +22,12 @@ export default function Chat({ clave, modelos, propias }: Props) {
   const [buscar, setBuscar] = useState(true);
   const [esperando, setEsperando] = useState(false);
   const [error, setError] = useState("");
+  const [parcial, setParcial] = useState("");
   const final = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     final.current?.scrollIntoView({ behavior: "smooth" });
-  }, [mensajes, esperando]);
+  }, [mensajes, esperando, parcial]);
 
   async function enviar() {
     const texto = borrador.trim() || (foto ? "¿Qué hay en esta foto?" : "");
@@ -38,7 +39,7 @@ export default function Chat({ clave, modelos, propias }: Props) {
     setError("");
     setEsperando(true);
     try {
-      const respuesta = await preguntar({ clave, modelos, historial, buscar, propias });
+      const respuesta = await preguntar({ clave, modelos, historial, buscar, propias, alEscribir: setParcial });
       setMensajes([...historial, respuesta]);
     } catch (fallo) {
       setMensajes(mensajes);
@@ -47,6 +48,7 @@ export default function Chat({ clave, modelos, propias }: Props) {
       setError(fallo instanceof Error ? fallo.message : "No se pudo enviar.");
     } finally {
       setEsperando(false);
+      setParcial("");
     }
   }
 
@@ -89,7 +91,14 @@ export default function Chat({ clave, modelos, propias }: Props) {
             )}
           </article>
         ))}
-        {esperando && <p className="vacio">Pensando…</p>}
+        {esperando &&
+          (parcial ? (
+            <article className="mensaje ia">
+              <Texto>{parcial}</Texto>
+            </article>
+          ) : (
+            <p className="vacio">Pensando…</p>
+          ))}
         <div ref={final} />
       </div>
 

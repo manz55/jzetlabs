@@ -13,13 +13,14 @@ export type Mensaje = {
 };
 
 type Modelo = { name: string; supportedGenerationMethods?: string[] };
+type Metadatos = {
+  groundingChunks?: { web?: { uri: string; title?: string } }[];
+  searchEntryPoint?: { renderedContent?: string };
+};
 type Respuesta = {
   candidates?: {
     content?: { parts?: { text?: string; thought?: boolean }[] };
-    groundingMetadata?: {
-      groundingChunks?: { web?: { uri: string; title?: string } }[];
-      searchEntryPoint?: { renderedContent?: string };
-    };
+    groundingMetadata?: Metadatos;
   }[];
 };
 
@@ -31,22 +32,65 @@ class ErrorDeApi extends Error {
   }
 }
 
-async function pedir<T>(ruta: string, clave: string, cuerpo?: unknown): Promise<T> {
+const ESPERA_MAXIMA = 30_000;
+const sinBusqueda = new Set<string>();
+
+async function pedir(ruta: string, clave: string, cuerpo?: unknown, senal?: AbortSignal) {
   const respuesta = await fetch(`${API}/${ruta}`, {
     method: cuerpo ? "POST" : "GET",
     headers: { "x-goog-api-key": clave, "Content-Type": "application/json" },
     body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+    signal: senal,
   });
-  const datos = await respuesta.json().catch(() => ({}));
-  if (!respuesta.ok) throw new ErrorDeApi(respuesta.status, datos?.error?.message ?? `Error ${respuesta.status}`);
-  return datos as T;
+  if (!respuesta.ok) {
+    const datos = await respuesta.json().catch(() => ({}));
+    throw new ErrorDeApi(respuesta.status, datos?.error?.message ?? `Error ${respuesta.status}`);
+  }
+  return respuesta;
+}
+
+async function responderPorPartes(modelo: string, clave: string, cuerpo: unknown, alEscribir: (texto: string) => void) {
+  const control = new AbortController();
+  let reloj = setTimeout(() => control.abort(), ESPERA_MAXIMA);
+  let texto = "";
+  let meta: Metadatos | undefined;
+  try {
+    const respuesta = await pedir(`models/${modelo}:streamGenerateContent?alt=sse`, clave, cuerpo, control.signal);
+    const lector = respuesta.body!.pipeThrough(new TextDecoderStream()).getReader();
+    let pendiente = "";
+    for (;;) {
+      const { value, done } = await lector.read();
+      if (done) break;
+      clearTimeout(reloj);
+      reloj = setTimeout(() => control.abort(), ESPERA_MAXIMA);
+      const lineas = (pendiente + value).split("\n");
+      pendiente = lineas.pop()!;
+      for (const linea of lineas) {
+        if (!linea.startsWith("data:")) continue;
+        const candidato = (JSON.parse(linea.slice(5)) as Respuesta).candidates?.[0];
+        meta = candidato?.groundingMetadata ?? meta;
+        const nuevo = candidato?.content?.parts?.filter((p) => !p.thought).map((p) => p.text ?? "").join("");
+        if (nuevo) {
+          texto += nuevo;
+          alEscribir(texto);
+        }
+      }
+    }
+  } catch (error) {
+    if (control.signal.aborted) throw new Error("Google tardó demasiado en responder. Vuelve a intentar.");
+    throw error;
+  } finally {
+    clearTimeout(reloj);
+  }
+  return { texto: texto.trim(), meta };
 }
 
 const version = (nombre: string) => Number(/gemini-(\d+(\.\d+)?)/.exec(nombre)?.[1] ?? 0);
 const penalizacion = (nombre: string) => (nombre.includes("preview") ? 2 : 0) + (nombre.includes("lite") ? 1 : 0);
 
 export async function listarModelos(clave: string) {
-  const { models = [] } = await pedir<{ models?: Modelo[] }>("models?pageSize=1000", clave);
+  const respuesta = await pedir("models?pageSize=1000", clave);
+  const { models = [] } = (await respuesta.json()) as { models?: Modelo[] };
   return models
     .filter((m) => m.supportedGenerationMethods?.includes("generateContent"))
     .map((m) => m.name.replace("models/", ""))
@@ -85,28 +129,31 @@ type Consulta = {
   historial: Mensaje[];
   buscar: boolean;
   propias: string;
+  alEscribir: (texto: string) => void;
 };
 
-export async function preguntar({ clave, modelos, historial, buscar, propias }: Consulta): Promise<Mensaje> {
+export async function preguntar({ clave, modelos, historial, buscar, propias, alEscribir }: Consulta): Promise<Mensaje> {
   // La búsqueda de Google no está en el plan gratis de todos los modelos: se prueban varios y al final se responde sin ella.
   const conBusqueda = [...modelos.slice(0, 2), ...modelos.filter((m) => version(m) < 3).slice(0, 2)];
   const intentos = [
-    ...(buscar ? [...new Set(conBusqueda)].map((modelo) => ({ modelo, internet: true })) : []),
+    ...(buscar ? [...new Set(conBusqueda)].filter((m) => !sinBusqueda.has(m)).map((modelo) => ({ modelo, internet: true })) : []),
     ...modelos.slice(0, 4).map((modelo) => ({ modelo, internet: false })),
   ];
   let ultimo: unknown = new Error("Tu clave no tiene modelos disponibles.");
 
   for (const { modelo, internet } of intentos) {
     try {
-      const datos = await pedir<Respuesta>(`models/${modelo}:generateContent`, clave, {
-        systemInstruction: { parts: [{ text: instrucciones(propias) }] },
-        contents: contenidos(historial),
-        ...(internet ? { tools: [{ google_search: {} }] } : {}),
-      });
-      const candidato = datos.candidates?.[0];
-      const texto = candidato?.content?.parts?.filter((p) => !p.thought).map((p) => p.text ?? "").join("").trim();
+      const { texto, meta } = await responderPorPartes(
+        modelo,
+        clave,
+        {
+          systemInstruction: { parts: [{ text: instrucciones(propias) }] },
+          contents: contenidos(historial),
+          ...(internet ? { tools: [{ google_search: {} }] } : {}),
+        },
+        alEscribir,
+      );
       if (!texto) throw new Error("No llegó respuesta. Prueba a preguntarlo de otra forma.");
-      const meta = candidato?.groundingMetadata;
       return {
         autor: "ia",
         texto,
@@ -117,6 +164,7 @@ export async function preguntar({ clave, modelos, historial, buscar, propias }: 
       };
     } catch (error) {
       if (error instanceof ErrorDeApi && (error.estado === 401 || /api key/i.test(error.message))) throw error;
+      if (internet && error instanceof ErrorDeApi && [400, 403, 429].includes(error.estado)) sinBusqueda.add(modelo);
       ultimo = error;
     }
   }
