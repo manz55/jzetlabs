@@ -4,6 +4,7 @@ import Ajustes, { type Cuenta, type Tema } from "./Ajustes";
 import Chat from "./Chat";
 import { useChats } from "./chats";
 import Cotizacion from "./Cotizacion";
+import Demos from "./Demos";
 import Datos, { nuevoDato, type Dato } from "./Datos";
 import Fotos from "./Fotos";
 import { useGuardado } from "./guardado";
@@ -92,6 +93,7 @@ export default function Asistente() {
           vista === "chat" && <p className="vacio">Conecta tu clave gratis en Ajustes para empezar a preguntar.</p>
         )}
         {vista === "cotizacion" && <Cotizacion />}
+        {vista === "demos" && <Demos />}
         {vista === "fotos" && <Fotos chats={chats.lista} alAbrir={abrirChat} />}
         {vista === "datos" && <Datos datos={datos} alCambiar={setDatos} />}
         {vista === "ajustes" && <Ajustes cuenta={cuenta} tema={tema} alGuardar={setCuenta} alElegirTema={setTema} alConectar={() => setVista("chat")} />}

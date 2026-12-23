@@ -1,9 +1,10 @@
-import { FileText, Images, MessageCircle, Moon, NotebookPen, Plus, Settings, Sun, Trash2 } from "lucide-react";
+import { FileText, Images, LayoutGrid, MessageCircle, Moon, NotebookPen, Plus, Settings, Sun, Trash2 } from "lucide-react";
 import { tituloDe, type Conversacion } from "./chats";
 
 export const VISTAS = [
   { id: "chat", nombre: "Chat", Icono: MessageCircle },
   { id: "cotizacion", nombre: "Cotización", Icono: FileText },
+  { id: "demos", nombre: "Demos", Icono: LayoutGrid },
   { id: "fotos", nombre: "Mis fotos", Icono: Images },
   { id: "datos", nombre: "Datos importantes", Icono: NotebookPen },
   { id: "ajustes", nombre: "Ajustes", Icono: Settings },

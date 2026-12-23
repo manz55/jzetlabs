@@ -106,6 +106,9 @@ form.tarjeta { align-items: flex-end; }
 .galeria figcaption { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; font-size: .85rem; }
 .galeria figcaption span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .acciones-mensaje { display: flex; gap: 1rem; }
+.demo + .demo { border-top: 1px solid var(--color-linea); padding-top: .85rem; }
+.demo > div { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.asistente .demo > div > * { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: 0 .9rem; border: 1px solid var(--color-linea); border-radius: 999px; font-size: .85rem; font-weight: 600; text-decoration: none; }
 
 .cotizacion { padding-bottom: 2rem; }
 .cotizacion > select { margin-bottom: .75rem; min-height: 3rem; font-weight: 600; }

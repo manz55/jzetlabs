@@ -40,10 +40,16 @@ function Copiar({ texto }: { texto: string }) {
   );
 }
 
+function conEnlaces(texto: string) {
+  return texto.split(/(https?:\/\/[^\s)*\]]*[^\s)*\].,;:])/g).map((parte, i) =>
+    i % 2 ? <a key={i} href={parte} target="_blank" rel="noreferrer">{parte}</a> : parte,
+  );
+}
+
 function Texto({ children }: { children: string }) {
   return (
     <p className="mensaje-texto">
-      {sinMarcas(children).split(/\*\*(.+?)\*\*/g).map((parte, i) => (i % 2 ? <strong key={i}>{parte}</strong> : parte))}
+      {sinMarcas(children).split(/\*\*(.+?)\*\*/g).map((parte, i) => (i % 2 ? <strong key={i}>{conEnlaces(parte)}</strong> : <span key={i}>{conEnlaces(parte)}</span>))}
     </p>
   );
 }
