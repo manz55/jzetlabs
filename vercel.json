@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/asistente",
+      "destination": "/asistente/index.html"
+    },
+    {
+      "source": "/asistente/",
+      "destination": "/asistente/index.html"
+    },
+    {
       "source": "/muestras/tierralinda",
       "destination": "/muestras/tierralinda/index.html"
     },

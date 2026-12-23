@@ -29,6 +29,7 @@ export default defineConfig({
         main: resolve(__dirname, 'index.html'),
         web: resolve(__dirname, 'web/index.html'),
         precios: resolve(__dirname, 'precios/index.html'),
+        asistente: resolve(__dirname, 'asistente/index.html'),
         demoTienda: resolve(__dirname, 'demos/tienda/index.html'),
         demoRopa: resolve(__dirname, 'demos/ropa/index.html'),
         demoCosmeticos: resolve(__dirname, 'demos/cosmeticos/index.html'),
