@@ -1,4 +1,5 @@
-import { Plus, Printer, Trash2 } from "lucide-react";
+import { MessageCircle, Plus, Printer, Trash2 } from "lucide-react";
+import { EXTRAS, PLANES } from "@/components/precios/catalogo";
 import { useGuardado } from "./guardado";
 
 type Linea = { id: string; detalle: string; cantidad: string; precio: string };
@@ -20,8 +21,38 @@ export default function Cotizacion() {
   const cambiarLinea = (id: string, campo: keyof Linea, valor: string) =>
     setDatos({ ...datos, lineas: datos.lineas.map((l) => (l.id === id ? { ...l, [campo]: valor } : l)) });
 
+  const catalogo = [...PLANES, ...EXTRAS];
+  const agregar = (detalle: string, precio: number) =>
+    setDatos({
+      ...datos,
+      lineas: [...datos.lineas.filter((l) => l.detalle || l.precio), { ...nuevaLinea(), detalle, precio: String(precio) }],
+    });
+
+  const mensaje = [
+    `Cotización para ${datos.cliente || "usted"}${datos.negocio ? `, de ${datos.negocio}` : ""}`,
+    ...datos.lineas.filter((l) => l.detalle).map((l) => `• ${l.detalle}: ${l.cantidad} x ${quetzales(Number(l.precio) || 0)} = ${quetzales(importe(l))}`),
+    `Total: ${quetzales(total)}`,
+    datos.vigencia && `Válida por ${datos.vigencia} días.`,
+    datos.notas,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
   return (
     <section className="cotizacion">
+      <select
+        aria-label="Agregar de mis planes"
+        value=""
+        onChange={(e) => {
+          const elegido = catalogo.find((c) => c.id === e.target.value);
+          if (elegido) agregar(elegido.nombre, elegido.unico);
+        }}
+      >
+        <option value="">Agregar de mis planes</option>
+        {catalogo.map((c) => (
+          <option key={c.id} value={c.id}>{c.nombre}, {quetzales(c.unico)}</option>
+        ))}
+      </select>
       <div className="papel-cotizacion">
         <header>
           <h2>Cotización</h2>
@@ -57,6 +88,9 @@ export default function Cotizacion() {
       <div className="acciones">
         <button type="button" onClick={() => setDatos({ ...datos, lineas: [...datos.lineas, nuevaLinea()] })}><Plus size={18} /> Agregar línea</button>
         <button type="button" onClick={() => confirm("¿Empezar una cotización nueva?") && setDatos({ ...datos, cliente: "", notas: "", lineas: [nuevaLinea()] })}>Nueva</button>
+        <button type="button" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, "_blank", "noopener")}>
+          <MessageCircle size={18} /> Enviar por WhatsApp
+        </button>
         <button type="button" className="principal" onClick={() => window.print()}><Printer size={18} /> Guardar PDF</button>
       </div>
     </section>

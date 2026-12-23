@@ -1,14 +1,39 @@
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus, Send, Trash2, X } from "lucide-react";
+import { Copy, ImagePlus, Send, Trash2, X } from "lucide-react";
 import { preguntar, prepararFoto, type Foto, type Mensaje } from "./gemini";
 import { useGuardado } from "./guardado";
 
 const fuenteDeFoto = (foto: Foto) => `data:${foto.tipo};base64,${foto.datos}`;
 
+const sugeridas = [
+  "Cotízame una página para una barbería",
+  "Ayúdame a responderle a un cliente que dice que está caro",
+  "Dame 3 ideas para conseguir clientes esta semana",
+];
+
+const sinMarcas = (texto: string) => texto.replace(/^#{1,6}\s+(.*)$/gm, "**$1**").replace(/^(\s*)[*-]\s+/gm, "$1• ");
+
+function Copiar({ texto }: { texto: string }) {
+  const [copiado, setCopiado] = useState(false);
+  return (
+    <button
+      type="button"
+      className="copiar"
+      onClick={async () => {
+        await navigator.clipboard.writeText(texto.replaceAll("**", ""));
+        setCopiado(true);
+        setTimeout(() => setCopiado(false), 2000);
+      }}
+    >
+      <Copy size={15} /> {copiado ? "Copiado" : "Copiar"}
+    </button>
+  );
+}
+
 function Texto({ children }: { children: string }) {
   return (
     <p className="mensaje-texto">
-      {children.split(/\*\*(.+?)\*\*/g).map((parte, i) => (i % 2 ? <strong key={i}>{parte}</strong> : parte))}
+      {sinMarcas(children).split(/\*\*(.+?)\*\*/g).map((parte, i) => (i % 2 ? <strong key={i}>{parte}</strong> : parte))}
     </p>
   );
 }
@@ -66,7 +91,14 @@ export default function Chat({ clave, modelos, propias }: Props) {
     <section className="chat">
       <div className="hilo">
         {mensajes.length === 0 && (
-          <p className="vacio">Pregunta lo que quieras, o adjunta la foto de un problema, un producto o un documento.</p>
+          <div className="vacio">
+            <p>Pregunta lo que quieras, o adjunta la foto de un problema, un producto o un documento.</p>
+            <div className="sugeridas">
+              {sugeridas.map((s) => (
+                <button key={s} type="button" onClick={() => setBorrador(s)}>{s}</button>
+              ))}
+            </div>
+          </div>
         )}
         {mensajes.map((m, i) => (
           <article key={i} className={`mensaje ${m.autor}`}>
@@ -89,6 +121,7 @@ export default function Chat({ clave, modelos, propias }: Props) {
                 {m.conInternet ? "Con búsqueda en internet" : "Sin búsqueda en internet, puede estar desactualizado"}, {m.modelo}
               </small>
             )}
+            {m.autor === "ia" && <Copiar texto={m.texto} />}
           </article>
         ))}
         {esperando &&
@@ -130,7 +163,14 @@ export default function Chat({ clave, modelos, propias }: Props) {
             <ImagePlus size={22} />
             <input type="file" accept="image/*" hidden onChange={(e) => { void elegirFoto(e.target.files?.[0]); e.target.value = ""; }} />
           </label>
-          <textarea rows={2} value={borrador} onChange={(e) => setBorrador(e.target.value)} placeholder="Escribe tu pregunta" />
+          <textarea rows={2} value={borrador} onChange={(e) => setBorrador(e.target.value)} placeholder="Escribe tu pregunta"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                void enviar();
+              }
+            }}
+          />
           <button type="submit" className="principal" aria-label="Enviar" disabled={esperando || (!borrador.trim() && !foto)}>
             <Send size={20} />
           </button>
