@@ -24,7 +24,11 @@ body { margin: 0; background: var(--color-papel); color: var(--color-tinta); }
 .hilo { flex: 1; display: flex; flex-direction: column; gap: 1rem; padding: .5rem 0 1rem; }
 
 .bienvenida { margin: auto; width: 100%; max-width: 36rem; text-align: center; animation: aparecer .4s ease-out; }
-.bienvenida img { width: 5rem; height: 5rem; margin: 0 auto 1rem; }
+.bienvenida .mascota { width: 7.5rem; height: 7.5rem; margin: 0 auto 1.25rem; }
+.mascota { display: block; flex: none; }
+.mascota .ojo { transform-box: fill-box; transform-origin: center; animation: parpadeo 4s infinite; }
+.mascota .punta-cola { animation: cola 1.6s steps(2, jump-none) infinite; }
+.mascota.pensativa { width: 3.5rem; height: 3.5rem; animation: brinco .7s steps(3, jump-none) infinite alternate; }
 .bienvenida h1 { font-size: 2.4rem; font-weight: 800; line-height: 1.1; }
 .bienvenida p { color: var(--color-suave); margin-top: .5rem; }
 .sugeridas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 2rem; }
@@ -42,7 +46,8 @@ body { margin: 0; background: var(--color-papel); color: var(--color-tinta); }
 .fuentes { margin-top: .5rem; font-size: .85rem; }
 .sugerencias { width: 100%; height: 3.5rem; border: 0; margin-top: .5rem; }
 
-.pensando { align-self: flex-start; display: flex; gap: .35rem; padding: 1rem 1.15rem; border-radius: 1.35rem; background: var(--color-blanco); border: 1px solid var(--color-linea); }
+.pensando { align-self: flex-start; display: flex; align-items: flex-end; gap: .6rem; }
+.pensando span { display: flex; gap: .35rem; padding: 1rem 1.15rem; border-radius: 1.35rem; background: var(--color-blanco); border: 1px solid var(--color-linea); }
 .pensando i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--color-acento); animation: latido 1s infinite ease-in-out; }
 .pensando i:nth-child(2) { animation-delay: .15s; }
 .pensando i:nth-child(3) { animation-delay: .3s; }
@@ -88,6 +93,9 @@ body { margin: 0; background: var(--color-papel); color: var(--color-tinta); }
 
 @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } }
 @keyframes latido { 50% { opacity: .3; transform: translateY(-3px); } }
+@keyframes parpadeo { 94% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes cola { to { transform: translateX(-1px); } }
+@keyframes brinco { to { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .asistente * { animation: none !important; transition: none !important; } }
 
 @media (max-width: 46rem) {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, Copy, FileText, ImagePlus, Lightbulb, MessageSquareReply, Send, Trash2, X } from "lucide-react";
 import { preguntar, prepararFoto, type Foto, type Mensaje } from "./gemini";
 import { useGuardado } from "./guardado";
+import Mascota from "./Mascota";
 
 const fuenteDeFoto = (foto: Foto) => `data:${foto.tipo};base64,${foto.datos}`;
 
@@ -100,7 +101,7 @@ export default function Chat({ clave, modelos, propias }: Props) {
       <div className="hilo">
         {mensajes.length === 0 && (
           <div className="bienvenida">
-            <img src="/favicon.svg" alt="" />
+            <Mascota />
             <h1>{saludo()}</h1>
             <p>Pregunta lo que quieras, o adjunta la foto de un problema, un producto o un documento.</p>
             <div className="sugeridas">
@@ -144,7 +145,10 @@ export default function Chat({ clave, modelos, propias }: Props) {
               <Texto>{parcial}</Texto>
             </article>
           ) : (
-            <p className="pensando" role="status" aria-label="Pensando"><i /><i /><i /></p>
+            <div className="pensando" role="status" aria-label="Pensando">
+              <Mascota pensando />
+              <span><i /><i /><i /></span>
+            </div>
           ))}
         <div ref={final} />
       </div>
