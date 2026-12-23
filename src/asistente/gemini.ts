@@ -1,3 +1,5 @@
+import { SOBRE_JZET } from "./conocimiento";
+
 const API = "https://generativelanguage.googleapis.com/v1beta";
 
 export type Foto = { tipo: string; datos: string };
@@ -100,7 +102,8 @@ export async function listarModelos(clave: string) {
 
 function instrucciones(propias: string) {
   return [
-    "Eres un asistente personal en español de Guatemala. Responde claro y directo.",
+    SOBRE_JZET,
+    "Ayudas con cualquier tema, no solo del negocio. Responde en español de Guatemala, claro y directo.",
     "Los precios van en quetzales (Q) salvo que se pida otra moneda.",
     "Escribe las matemáticas en texto plano con símbolos Unicode, sin LaTeX.",
     "Si no sabes algo o no puedes confirmarlo, dilo.",

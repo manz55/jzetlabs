@@ -14,7 +14,7 @@ const vistas = [
 type Vista = (typeof vistas)[number]["id"];
 
 export default function Asistente() {
-  const [cuenta, setCuenta] = useGuardado("asistente.cuenta.v1", { clave: "", modelos: [] as string[], propias: "" });
+  const [cuenta, setCuenta] = useGuardado("asistente.cuenta.v1", { clave: "", modelos: [] as string[], propias: "", sobre: "" });
   const [vista, setVista] = useState<Vista>(cuenta.clave ? "chat" : "ajustes");
   const [claveNueva, setClaveNueva] = useState("");
   const [estado, setEstado] = useState("");
@@ -46,7 +46,7 @@ export default function Asistente() {
 
       {vista === "chat" &&
         (cuenta.clave ? (
-          <Chat clave={cuenta.clave} modelos={cuenta.modelos} propias={cuenta.propias} />
+          <Chat clave={cuenta.clave} modelos={cuenta.modelos} propias={[cuenta.sobre && `Sobre nosotros:\n${cuenta.sobre}`, cuenta.propias].filter(Boolean).join("\n")} />
         ) : (
           <p className="vacio">Conecta tu clave gratis en Ajustes para empezar a preguntar.</p>
         ))}
@@ -74,6 +74,10 @@ export default function Asistente() {
           {cuenta.clave && (
             <button type="button" onClick={() => setCuenta({ ...cuenta, clave: "", modelos: [] })}>Quitar clave</button>
           )}
+          <label>
+            Sobre nosotros
+            <textarea rows={8} value={cuenta.sobre ?? ""} onChange={(e) => setCuenta({ ...cuenta, sobre: e.target.value })} placeholder="Quiénes somos, horarios, cómo cobramos, zonas donde trabajamos" />
+          </label>
           <label>
             Cómo quieres que te responda
             <textarea rows={4} value={cuenta.propias} onChange={(e) => setCuenta({ ...cuenta, propias: e.target.value })} />
