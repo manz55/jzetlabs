@@ -140,7 +140,7 @@ export async function preguntar({ clave, modelos, historial, buscar, propias, al
   const conBusqueda = [...modelos.slice(0, 2), ...modelos.filter((m) => version(m) < 3).slice(0, 2)];
   const intentos = [
     ...(buscar ? [...new Set(conBusqueda)].filter((m) => !sinBusqueda.has(m)).map((modelo) => ({ modelo, internet: true })) : []),
-    ...modelos.slice(0, 4).map((modelo) => ({ modelo, internet: false })),
+    ...[...new Set([...modelos.slice(0, 3), ...modelos.filter((m) => m.includes("lite")).slice(0, 2), ...modelos.slice(3, 5)])].map((modelo) => ({ modelo, internet: false })),
   ];
   let ultimo: unknown = new Error("Tu clave no tiene modelos disponibles.");
 
@@ -173,6 +173,9 @@ export async function preguntar({ clave, modelos, historial, buscar, propias, al
   }
   if (ultimo instanceof ErrorDeApi && ultimo.estado === 429) {
     throw new Error("Llegaste al límite gratis. Espera un minuto o vuelve a intentar mañana.");
+  }
+  if (ultimo instanceof ErrorDeApi && ultimo.estado >= 500) {
+    throw new Error("Google está saturado en este momento. Espera un minuto y vuelve a enviar.");
   }
   throw ultimo;
 }
