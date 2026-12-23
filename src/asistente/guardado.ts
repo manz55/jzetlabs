@@ -14,7 +14,8 @@ export function useGuardado<T>(clave: string, inicial: T) {
     try {
       localStorage.setItem(clave, JSON.stringify(valor));
     } catch {
-      localStorage.removeItem(clave);
+      // Si no caben en el almacenamiento del navegador, se guarda todo menos las fotos.
+      localStorage.setItem(clave, JSON.stringify(valor, (campo, dato) => (campo === "foto" ? undefined : dato)));
     }
   }, [clave, valor]);
 

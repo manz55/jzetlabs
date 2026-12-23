@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Copy, FileText, ImagePlus, Lightbulb, MessageSquareReply, Send, Trash2, X } from "lucide-react";
+import { Camera, Copy, FileText, ImagePlus, Lightbulb, MessageSquareReply, MessagesSquare, Plus, Send, Trash2, X } from "lucide-react";
 import { necesitaInternet, preguntar, prepararFoto, type Foto, type Mensaje } from "./gemini";
 import { useGuardado } from "./guardado";
+import { tituloDe, useChats } from "./chats";
 import Mascota from "./Mascota";
 
 const fuenteDeFoto = (foto: Foto) => `data:${foto.tipo};base64,${foto.datos}`;
@@ -49,7 +50,9 @@ function Texto({ children }: { children: string }) {
 type Props = { clave: string; modelos: string[]; propias: string };
 
 export default function Chat({ clave, modelos, propias }: Props) {
-  const [mensajes, setMensajes] = useGuardado<Mensaje[]>("asistente.chat.v1", []);
+  const { lista, actual, guardarMensajes, abrir, crear, borrar } = useChats();
+  const mensajes = actual.mensajes;
+  const historialDeChats = useRef<HTMLDialogElement>(null);
   const [borrador, setBorrador] = useState("");
   const [foto, setFoto] = useState<Foto>();
   const [aFondo, setAFondo] = useGuardado("asistente.afondo.v1", false);
@@ -66,16 +69,16 @@ export default function Chat({ clave, modelos, propias }: Props) {
     const texto = borrador.trim() || (foto ? "¿Qué hay en esta foto?" : "");
     if (!texto || esperando) return;
     const historial: Mensaje[] = [...mensajes, { autor: "yo", texto, foto }];
-    setMensajes(historial);
+    guardarMensajes(historial);
     setBorrador("");
     setFoto(undefined);
     setError("");
     setEsperando(true);
     try {
       const respuesta = await preguntar({ clave, modelos, historial, aFondo, propias, alEscribir: setParcial });
-      setMensajes([...historial, respuesta]);
+      guardarMensajes([...historial, respuesta]);
     } catch (fallo) {
-      setMensajes(mensajes);
+      guardarMensajes(mensajes);
       setBorrador(texto);
       setFoto(foto);
       setError(fallo instanceof Error ? fallo.message : "No se pudo enviar.");
@@ -97,6 +100,36 @@ export default function Chat({ clave, modelos, propias }: Props) {
 
   return (
     <section className="chat">
+      <div className="chats-barra">
+        <button type="button" onClick={() => historialDeChats.current?.showModal()} disabled={esperando}>
+          <MessagesSquare size={18} strokeWidth={1.75} /> Mis chats
+        </button>
+        <button type="button" onClick={() => { crear(); setError(""); }} disabled={esperando || !mensajes.length}>
+          <Plus size={18} strokeWidth={1.75} /> Chat nuevo
+        </button>
+      </div>
+
+      <dialog ref={historialDeChats} className="chats-lista" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
+        <div>
+          <header>
+            <h2>Mis chats</h2>
+            <button type="button" aria-label="Cerrar" onClick={() => historialDeChats.current?.close()}><X size={18} /></button>
+          </header>
+          <ul>
+            {lista.map((c) => (
+              <li key={c.id}>
+                <button type="button" aria-current={c.id === actual.id} onClick={() => { abrir(c.id); setError(""); historialDeChats.current?.close(); }}>
+                  {tituloDe(c)}
+                </button>
+                <button type="button" aria-label="Borrar chat" onClick={() => confirm("¿Borrar este chat?") && borrar(c.id)}>
+                  <Trash2 size={18} strokeWidth={1.75} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </dialog>
+
       <div className="hilo">
         {mensajes.length === 0 && (
           <div className="bienvenida">
@@ -194,9 +227,6 @@ export default function Chat({ clave, modelos, propias }: Props) {
               <input type="checkbox" checked={aFondo} onChange={(e) => setAFondo(e.target.checked)} />
               Pensar a fondo
             </label>
-            <button type="button" className="borrar" aria-label="Borrar conversación" onClick={() => confirm("¿Borrar toda la conversación?") && setMensajes([])} disabled={esperando || !mensajes.length}>
-              <Trash2 size={18} strokeWidth={1.75} />
-            </button>
             <button type="submit" className="principal" aria-label="Enviar" disabled={esperando || (!borrador.trim() && !foto)}>
               <Send size={20} strokeWidth={1.75} />
             </button>
