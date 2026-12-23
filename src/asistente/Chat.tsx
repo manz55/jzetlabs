@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, Copy, FileText, ImagePlus, Lightbulb, MessageSquareReply, Send, Trash2, X } from "lucide-react";
-import { preguntar, prepararFoto, type Foto, type Mensaje } from "./gemini";
+import { necesitaInternet, preguntar, prepararFoto, type Foto, type Mensaje } from "./gemini";
 import { useGuardado } from "./guardado";
 import Mascota from "./Mascota";
 
@@ -52,7 +52,6 @@ export default function Chat({ clave, modelos, propias }: Props) {
   const [mensajes, setMensajes] = useGuardado<Mensaje[]>("asistente.chat.v1", []);
   const [borrador, setBorrador] = useState("");
   const [foto, setFoto] = useState<Foto>();
-  const [buscar, setBuscar] = useGuardado("asistente.buscar.v1", false);
   const [aFondo, setAFondo] = useGuardado("asistente.afondo.v1", false);
   const [esperando, setEsperando] = useState(false);
   const [error, setError] = useState("");
@@ -73,7 +72,7 @@ export default function Chat({ clave, modelos, propias }: Props) {
     setError("");
     setEsperando(true);
     try {
-      const respuesta = await preguntar({ clave, modelos, historial, buscar, aFondo, propias, alEscribir: setParcial });
+      const respuesta = await preguntar({ clave, modelos, historial, aFondo, propias, alEscribir: setParcial });
       setMensajes([...historial, respuesta]);
     } catch (fallo) {
       setMensajes(mensajes);
@@ -133,7 +132,9 @@ export default function Chat({ clave, modelos, propias }: Props) {
             )}
             {m.autor === "ia" && (
               <small>
-                {m.conInternet ? "Con búsqueda en internet" : "Sin búsqueda en internet, puede estar desactualizado"}, {m.modelo}
+                {m.conInternet === true && "Con búsqueda en internet, "}
+                {m.conInternet === false && "No pude buscar en internet, puede estar desactualizado, "}
+                {m.modelo}
               </small>
             )}
             {m.autor === "ia" && <Copiar texto={m.texto} />}
@@ -141,15 +142,19 @@ export default function Chat({ clave, modelos, propias }: Props) {
         ))}
         {esperando &&
           (parcial ? (
-            <article className="mensaje ia">
+            <article className="mensaje ia escribiendo">
               <Texto>{parcial}</Texto>
             </article>
           ) : (
-            <div className="pensando" role="status" aria-label="Pensando">
+            <div className="pensando" role="status" aria-label="Preparando la respuesta">
               <Mascota pensando />
-              <span><i /><i /><i /></span>
+              <span>
+                {necesitaInternet(mensajes.at(-1)?.texto ?? "") ? "Buscando" : "Pensando"}
+                <i /><i /><i />
+              </span>
             </div>
           ))}
+        {!esperando && mensajes.at(-1)?.autor === "ia" && <Mascota key={mensajes.length} />}
         <div ref={final} />
       </div>
 
@@ -184,10 +189,6 @@ export default function Chat({ clave, modelos, propias }: Props) {
             <label className="boton-foto" aria-label="Adjuntar foto">
               <ImagePlus size={20} strokeWidth={1.75} />
               <input type="file" accept="image/*" hidden onChange={(e) => { void elegirFoto(e.target.files?.[0]); e.target.value = ""; }} />
-            </label>
-            <label className="interruptor">
-              <input type="checkbox" checked={buscar} onChange={(e) => setBuscar(e.target.checked)} />
-              Buscar en internet
             </label>
             <label className="interruptor">
               <input type="checkbox" checked={aFondo} onChange={(e) => setAFondo(e.target.checked)} />

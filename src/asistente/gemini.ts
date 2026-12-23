@@ -129,19 +129,25 @@ function contenidos(historial: Mensaje[]) {
   }));
 }
 
+// Palabras que delatan una pregunta sobre actualidad; los límites usan \p{L} porque \b falla con tildes.
+const PIDE_ACTUALIDAD =
+  /(?<!\p{L})(hoy|actual(es|mente|idad)?|noticias?|últim[oa]s?|reciente(s|mente)?|este (año|mes)|20(2[5-9]|3\d)|clima|tipo de cambio|dólar|gasolina|quién (ganó|gana|es el|es la)|busca(me)?|internet|investiga)(?!\p{L})/iu;
+
+export const necesitaInternet = (texto: string) => PIDE_ACTUALIDAD.test(texto);
+
 type Consulta = {
   clave: string;
   modelos: string[];
   historial: Mensaje[];
-  buscar: boolean;
   aFondo: boolean;
   propias: string;
   alEscribir: (texto: string) => void;
 };
 
-export async function preguntar({ clave, modelos, historial, buscar, aFondo, propias, alEscribir }: Consulta): Promise<Mensaje> {
+export async function preguntar({ clave, modelos, historial, aFondo, propias, alEscribir }: Consulta): Promise<Mensaje> {
   // La búsqueda de Google no está en el plan gratis de todos los modelos: se prueban varios y al final se responde sin ella.
   const conBusqueda = [...modelos.slice(0, 2), ...modelos.filter((m) => version(m) < 3).slice(0, 2)];
+  const buscar = necesitaInternet(historial.at(-1)?.texto ?? "");
   const ligeros = modelos.filter((m) => m.includes("lite"));
   const completos = modelos.filter((m) => !m.includes("lite"));
   const enOrden = aFondo ? [...completos.slice(0, 3), ...ligeros.slice(0, 2)] : [...ligeros.slice(0, 2), ...completos.slice(0, 3)];
@@ -170,7 +176,7 @@ export async function preguntar({ clave, modelos, historial, buscar, aFondo, pro
         autor: "ia",
         texto,
         modelo,
-        conInternet: internet,
+        conInternet: buscar ? internet : undefined,
         fuentes: meta?.groundingChunks?.flatMap((c) => (c.web ? [{ titulo: c.web.title ?? c.web.uri, url: c.web.uri }] : [])),
         sugerencias: meta?.searchEntryPoint?.renderedContent,
       };
