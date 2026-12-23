@@ -1,95 +1,101 @@
-import { useState } from "react";
-import { FileText, MessageCircle, Settings } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Menu } from "lucide-react";
+import Ajustes, { type Cuenta, type Tema } from "./Ajustes";
 import Chat from "./Chat";
+import { useChats } from "./chats";
 import Cotizacion from "./Cotizacion";
-import { listarModelos } from "./gemini";
+import Datos, { nuevoDato, type Dato } from "./Datos";
+import Fotos from "./Fotos";
 import { useGuardado } from "./guardado";
+import Lateral, { VISTAS, type Vista } from "./Lateral";
 
-const vistas = [
-  { id: "chat", nombre: "Chat", Icono: MessageCircle },
-  { id: "cotizacion", nombre: "Cotización", Icono: FileText },
-  { id: "ajustes", nombre: "Ajustes", Icono: Settings },
-] as const;
+const consultaOscuro = matchMedia("(prefers-color-scheme: dark)");
 
-type Vista = (typeof vistas)[number]["id"];
+function seguirSistema(avisar: () => void) {
+  consultaOscuro.addEventListener("change", avisar);
+  return () => consultaOscuro.removeEventListener("change", avisar);
+}
 
 export default function Asistente() {
-  const [cuenta, setCuenta] = useGuardado("asistente.cuenta.v1", { clave: "", modelos: [] as string[], propias: "", sobre: "" });
+  const [cuenta, setCuenta] = useGuardado<Cuenta>("asistente.cuenta.v1", { clave: "", modelos: [], propias: "" });
+  const [datos, setDatos] = useGuardado<Dato[]>("asistente.datos.v1", []);
+  const [tema, setTema] = useGuardado<Tema>("asistente.tema.v1", "auto");
   const [vista, setVista] = useState<Vista>(cuenta.clave ? "chat" : "ajustes");
-  const [claveNueva, setClaveNueva] = useState("");
-  const [estado, setEstado] = useState("");
+  const [menu, setMenu] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const chats = useChats();
+  const sistemaOscuro = useSyncExternalStore(seguirSistema, () => consultaOscuro.matches);
+  const oscuro = tema === "oscuro" || (tema === "auto" && sistemaOscuro);
 
-  async function conectar() {
-    setEstado("Probando la clave…");
-    try {
-      const clave = claveNueva.trim();
-      const modelos = await listarModelos(clave);
-      if (!modelos.length) throw new Error("La clave no tiene modelos disponibles.");
-      setCuenta({ ...cuenta, clave, modelos });
-      setClaveNueva("");
-      setEstado("");
-      setVista("chat");
-    } catch (fallo) {
-      setEstado(`No se pudo conectar: ${fallo instanceof Error ? fallo.message : "revisa tu internet"}`);
-    }
-  }
+  useEffect(() => {
+    document.documentElement.classList.toggle("oscuro", oscuro);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", oscuro ? "#1c1714" : "#fff8f1");
+  }, [oscuro]);
+
+  const ir = (destino: Vista) => {
+    setVista(destino);
+    setMenu(false);
+  };
+  const abrirChat = (id: string) => {
+    if (!ocupado) chats.abrir(id);
+    ir("chat");
+  };
+
+  const propias = [
+    cuenta.nombre && `La persona con la que hablas se llama ${cuenta.nombre}.`,
+    cuenta.sobre && `Sobre nosotros:\n${cuenta.sobre}`,
+    cuenta.propias,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   return (
     <div className="asistente">
-      <header className="barra">
-        <div className="marca">
-          <img src="/favicon.svg" alt="" />
-          <span>Jzet Labs</span>
-        </div>
-        <nav>
-          {vistas.map(({ id, nombre, Icono }) => (
-            <button key={id} type="button" aria-current={vista === id ? "page" : undefined} onClick={() => setVista(id)}>
-              <Icono size={18} strokeWidth={1.75} /> <span>{nombre}</span>
-            </button>
-          ))}
-        </nav>
-      </header>
+      <Lateral
+        abierta={menu}
+        vista={vista}
+        chats={chats.lista}
+        activo={chats.actual.id}
+        ocupado={ocupado}
+        oscuro={oscuro}
+        alCerrar={() => setMenu(false)}
+        alIr={ir}
+        alCrear={() => {
+          chats.crear();
+          ir("chat");
+        }}
+        alAbrir={abrirChat}
+        alBorrar={chats.borrar}
+        alCambiarTema={() => setTema(oscuro ? "claro" : "oscuro")}
+      />
 
-      {vista === "chat" &&
-        (cuenta.clave ? (
-          <Chat clave={cuenta.clave} modelos={cuenta.modelos} propias={[cuenta.sobre && `Sobre nosotros:\n${cuenta.sobre}`, cuenta.propias].filter(Boolean).join("\n")} />
+      <main>
+        <header className="barra">
+          <button type="button" aria-label="Abrir menú" onClick={() => setMenu(true)}><Menu size={22} /></button>
+          <strong>{VISTAS.find((v) => v.id === vista)?.nombre}</strong>
+        </header>
+
+        {cuenta.clave ? (
+          <Chat
+            key={chats.actual.id}
+            visible={vista === "chat"}
+            clave={cuenta.clave}
+            modelos={cuenta.modelos}
+            propias={propias}
+            nombre={cuenta.nombre}
+            chat={chats.actual}
+            alGuardar={chats.guardarMensajes}
+            alOcupar={setOcupado}
+            alAnotar={(texto) => setDatos((previos) => [nuevoDato(texto), ...previos])}
+          />
         ) : (
-          <p className="vacio">Conecta tu clave gratis en Ajustes para empezar a preguntar.</p>
-        ))}
-      {vista === "cotizacion" && <Cotizacion />}
-      {vista === "ajustes" && (
-        <section className="ajustes">
-          <h2>Clave gratis de Google</h2>
-          <ol>
-            <li>Abre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">aistudio.google.com/apikey</a> con tu cuenta de Google.</li>
-            <li>Crea una clave sin activar facturación y cópiala.</li>
-            <li>Pégala aquí. Se guarda solo en este dispositivo.</li>
-          </ol>
-          <p>En el plan gratis Google puede usar lo que envíes para mejorar sus productos: no mandes contraseñas, documentos de identidad ni datos de clientes.</p>
-          {cuenta.clave && <p className="conectada">Clave conectada</p>}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void conectar();
-            }}
-          >
-            <input type="password" autoComplete="off" value={claveNueva} onChange={(e) => setClaveNueva(e.target.value)} placeholder="Pega tu clave" />
-            <button type="submit" className="principal" disabled={!claveNueva.trim()}>Conectar</button>
-          </form>
-          {estado && <p role="status">{estado}</p>}
-          {cuenta.clave && (
-            <button type="button" onClick={() => setCuenta({ ...cuenta, clave: "", modelos: [] })}>Quitar clave</button>
-          )}
-          <label>
-            Sobre nosotros
-            <textarea rows={8} value={cuenta.sobre ?? ""} onChange={(e) => setCuenta({ ...cuenta, sobre: e.target.value })} placeholder="Quiénes somos, horarios, cómo cobramos, zonas donde trabajamos" />
-          </label>
-          <label>
-            Cómo quieres que te responda
-            <textarea rows={4} value={cuenta.propias} onChange={(e) => setCuenta({ ...cuenta, propias: e.target.value })} />
-          </label>
-        </section>
-      )}
+          vista === "chat" && <p className="vacio">Conecta tu clave gratis en Ajustes para empezar a preguntar.</p>
+        )}
+        {vista === "cotizacion" && <Cotizacion />}
+        {vista === "fotos" && <Fotos chats={chats.lista} alAbrir={abrirChat} />}
+        {vista === "datos" && <Datos datos={datos} alCambiar={setDatos} />}
+        {vista === "ajustes" && <Ajustes cuenta={cuenta} tema={tema} alGuardar={setCuenta} alElegirTema={setTema} alConectar={() => setVista("chat")} />}
+      </main>
     </div>
   );
 }

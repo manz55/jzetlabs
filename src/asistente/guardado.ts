@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 
-export function useGuardado<T>(clave: string, inicial: T) {
+type Reemplazo = (campo: string, dato: unknown) => unknown;
+
+export function useGuardado<T>(clave: string, inicial: T, reducir?: Reemplazo) {
   const [valor, setValor] = useState<T>(() => {
     try {
       const texto = localStorage.getItem(clave);
@@ -12,12 +14,12 @@ export function useGuardado<T>(clave: string, inicial: T) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(clave, JSON.stringify(valor));
+      localStorage.setItem(clave, JSON.stringify(valor, reducir));
     } catch {
       // Si no caben en el almacenamiento del navegador, se guarda todo menos las fotos.
       localStorage.setItem(clave, JSON.stringify(valor, (campo, dato) => (campo === "foto" ? undefined : dato)));
     }
-  }, [clave, valor]);
+  }, [clave, valor, reducir]);
 
   return [valor, setValor] as const;
 }

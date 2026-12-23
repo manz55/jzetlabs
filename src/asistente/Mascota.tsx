@@ -48,11 +48,11 @@ const colas = [
 ] as Record<number, string>[];
 
 const colores: Record<string, string> = {
-  O: "var(--color-marino)",
+  O: "var(--michu-linea, #2a201b)",
   N: "var(--color-mano)",
-  C: "var(--color-crema)",
-  E: "var(--color-marino)",
-  T: "var(--color-marino)",
+  C: "#fffaf5",
+  E: "#2a201b",
+  T: "var(--michu-linea, #2a201b)",
   R: "#f2878f",
   P: "#f2878f",
 };

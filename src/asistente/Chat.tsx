@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Copy, FileText, ImagePlus, Lightbulb, MessageSquareReply, MessagesSquare, Plus, Send, Trash2, X } from "lucide-react";
+import { Bookmark, Camera, Copy, FileText, ImagePlus, Lightbulb, MessageSquareReply, Send, X } from "lucide-react";
 import { necesitaInternet, preguntar, prepararFoto, type Foto, type Mensaje } from "./gemini";
 import { useGuardado } from "./guardado";
-import { tituloDe, useChats } from "./chats";
+import type { Conversacion } from "./chats";
+import { guardarFoto } from "./fotos";
 import Mascota from "./Mascota";
 
 const fuenteDeFoto = (foto: Foto) => `data:${foto.tipo};base64,${foto.datos}`;
@@ -47,12 +48,29 @@ function Texto({ children }: { children: string }) {
   );
 }
 
-type Props = { clave: string; modelos: string[]; propias: string };
+function Anotar({ alAnotar }: { alAnotar: () => void }) {
+  const [anotado, setAnotado] = useState(false);
+  return (
+    <button type="button" className="copiar" disabled={anotado} onClick={() => { alAnotar(); setAnotado(true); }}>
+      <Bookmark size={15} /> {anotado ? "Guardado" : "Guardar"}
+    </button>
+  );
+}
 
-export default function Chat({ clave, modelos, propias }: Props) {
-  const { lista, actual, guardarMensajes, abrir, crear, borrar } = useChats();
-  const mensajes = actual.mensajes;
-  const historialDeChats = useRef<HTMLDialogElement>(null);
+type Props = {
+  visible: boolean;
+  clave: string;
+  modelos: string[];
+  propias: string;
+  nombre?: string;
+  chat: Conversacion;
+  alGuardar: (id: string, mensajes: Mensaje[]) => void;
+  alOcupar: (ocupado: boolean) => void;
+  alAnotar: (texto: string) => void;
+};
+
+export default function Chat({ visible, clave, modelos, propias, nombre, chat, alGuardar, alOcupar, alAnotar }: Props) {
+  const mensajes = chat.mensajes;
   const [borrador, setBorrador] = useState("");
   const [foto, setFoto] = useState<Foto>();
   const [aFondo, setAFondo] = useGuardado("asistente.afondo.v1", false);
@@ -62,28 +80,30 @@ export default function Chat({ clave, modelos, propias }: Props) {
   const final = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    final.current?.scrollIntoView({ behavior: "smooth" });
-  }, [mensajes, esperando, parcial]);
+    if (visible) final.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [mensajes, esperando, parcial, visible]);
 
   async function enviar() {
     const texto = borrador.trim() || (foto ? "¿Qué hay en esta foto?" : "");
     if (!texto || esperando) return;
     const historial: Mensaje[] = [...mensajes, { autor: "yo", texto, foto }];
-    guardarMensajes(historial);
+    alGuardar(chat.id, historial);
     setBorrador("");
     setFoto(undefined);
     setError("");
     setEsperando(true);
+    alOcupar(true);
     try {
       const respuesta = await preguntar({ clave, modelos, historial, aFondo, propias, alEscribir: setParcial });
-      guardarMensajes([...historial, respuesta]);
+      alGuardar(chat.id, [...historial, respuesta]);
     } catch (fallo) {
-      guardarMensajes(mensajes);
+      alGuardar(chat.id, mensajes);
       setBorrador(texto);
       setFoto(foto);
       setError(fallo instanceof Error ? fallo.message : "No se pudo enviar.");
     } finally {
       setEsperando(false);
+      alOcupar(false);
       setParcial("");
     }
   }
@@ -92,49 +112,22 @@ export default function Chat({ clave, modelos, propias }: Props) {
     if (!archivo) return;
     setError("");
     try {
-      setFoto(await prepararFoto(archivo));
+      const preparada = await prepararFoto(archivo);
+      const id = crypto.randomUUID();
+      const guardada = await guardarFoto(id, preparada.datos).then(() => true, () => false);
+      setFoto(guardada ? { ...preparada, id } : preparada);
     } catch {
       setError("No pude abrir esa foto.");
     }
   }
 
   return (
-    <section className="chat">
-      <div className="chats-barra">
-        <button type="button" onClick={() => historialDeChats.current?.showModal()} disabled={esperando}>
-          <MessagesSquare size={18} strokeWidth={1.75} /> Mis chats
-        </button>
-        <button type="button" onClick={() => { crear(); setError(""); }} disabled={esperando || !mensajes.length}>
-          <Plus size={18} strokeWidth={1.75} /> Chat nuevo
-        </button>
-      </div>
-
-      <dialog ref={historialDeChats} className="chats-lista" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
-        <div>
-          <header>
-            <h2>Mis chats</h2>
-            <button type="button" aria-label="Cerrar" onClick={() => historialDeChats.current?.close()}><X size={18} /></button>
-          </header>
-          <ul>
-            {lista.map((c) => (
-              <li key={c.id}>
-                <button type="button" aria-current={c.id === actual.id} onClick={() => { abrir(c.id); setError(""); historialDeChats.current?.close(); }}>
-                  {tituloDe(c)}
-                </button>
-                <button type="button" aria-label="Borrar chat" onClick={() => confirm("¿Borrar este chat?") && borrar(c.id)}>
-                  <Trash2 size={18} strokeWidth={1.75} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </dialog>
-
+    <section className="chat" hidden={!visible}>
       <div className="hilo">
         {mensajes.length === 0 && (
           <div className="bienvenida">
             <Mascota />
-            <h1>{saludo()}</h1>
+            <h1>{nombre ? `${saludo()}, ${nombre}` : saludo()}</h1>
             <p>Soy Michu. Pregunta lo que quieras, o adjunta la foto de un problema, un producto o un documento.</p>
             <div className="sugeridas">
               {sugeridas.map(({ titulo, texto, Icono }) => (
@@ -149,7 +142,7 @@ export default function Chat({ clave, modelos, propias }: Props) {
         )}
         {mensajes.map((m, i) => (
           <article key={i} className={`mensaje ${m.autor}`}>
-            {m.foto && <img src={fuenteDeFoto(m.foto)} alt="Foto adjunta" />}
+            {!!m.foto?.datos && <img src={fuenteDeFoto(m.foto)} alt="Foto adjunta" />}
             <Texto>{m.texto}</Texto>
             {!!m.fuentes?.length && (
               <ul className="fuentes">
@@ -170,7 +163,12 @@ export default function Chat({ clave, modelos, propias }: Props) {
                 {m.modelo}
               </small>
             )}
-            {m.autor === "ia" && <Copiar texto={m.texto} />}
+            {m.autor === "ia" && (
+              <div className="acciones-mensaje">
+                <Copiar texto={m.texto} />
+                <Anotar alAnotar={() => alAnotar(m.texto.replaceAll("**", ""))} />
+              </div>
+            )}
           </article>
         ))}
         {esperando &&

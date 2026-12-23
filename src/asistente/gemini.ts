@@ -2,7 +2,7 @@ import { SOBRE_JZET } from "./conocimiento";
 
 const API = "https://generativelanguage.googleapis.com/v1beta";
 
-export type Foto = { tipo: string; datos: string };
+export type Foto = { id?: string; tipo: string; datos: string };
 export type Fuente = { titulo: string; url: string };
 export type Mensaje = {
   autor: "yo" | "ia";
@@ -123,7 +123,7 @@ function contenidos(historial: Mensaje[]) {
   return recientes.slice(desde).map((m) => ({
     role: m.autor === "yo" ? "user" : "model",
     parts: [
-      ...(m.foto ? [{ inlineData: { mimeType: m.foto.tipo, data: m.foto.datos } }] : []),
+      ...(m.foto?.datos ? [{ inlineData: { mimeType: m.foto.tipo, data: m.foto.datos } }] : []),
       { text: m.texto },
     ],
   }));
