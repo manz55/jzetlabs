@@ -14,8 +14,8 @@ const sentado = [
   "..ONCCCNO....NN",
   ".ONNCCCNNO..NN.",
   ".ONNCCCNNONNN..",
-  ".OCCONOCCONN...",
-  "..OO.O.OO......",
+  ".OCCO.OCCONN...",
+  "..OO...OO......",
 ];
 
 const conFilas = (cambios: Record<number, string>) => sentado.map((fila, i) => cambios[i] ?? fila);
