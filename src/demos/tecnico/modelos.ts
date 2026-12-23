@@ -360,3 +360,38 @@ export const momentoDe = (ms: number) => {
 export const coordenadas = (lat: number, lon: number) => `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
 export const duracion = (horas: number) => `${Math.floor(horas)} h ${dos(Math.round((horas % 1) * 60))} min`;
 export const iniciales = (nombre: string) => nombre.split(" ").filter((p) => !p.endsWith(".")).slice(0, 2).map((p) => p[0]).join("");
+
+export const EQUIPO_SEGURIDAD = ["Casco", "Chaleco reflectivo", "Botas de seguridad", "Guantes", "Arnés para alturas"];
+export const EQUIPO_OBLIGATORIO = EQUIPO_SEGURIDAD.slice(0, 4);
+export const PRUEBAS_CIERRE = [
+  "Pruebas de enlace y grabación aprobadas",
+  "Cableado etiquetado y canalizado",
+  "Tierra física y protecciones verificadas",
+  "Área limpia y sin herramienta olvidada",
+  "Fotos de entrega subidas",
+];
+
+export interface RegistroIndumentaria {
+  empleadoId: string;
+  items: string[];
+  foto?: string;
+  ts: number;
+}
+
+export interface CierreObra {
+  id: string;
+  proyectoId: string;
+  empleadoId: string;
+  firmante: string;
+  ts: number;
+}
+
+export interface ConsultaCliente {
+  id: string;
+  cliente: string;
+  contacto: string;
+  detalle: string;
+  estimado: number;
+  ts: number;
+  estado: "Sin atender" | "Atendida";
+}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BellRing, Images, Trash2, UserCheck } from "lucide-react";
 import { LUGARES_TRANSITO } from "./datos";
-import { coordenadas, hora, momentoDe, q, stockTotal, type Empleado, type MarcajeTiempo } from "./modelos";
+import { EQUIPO_OBLIGATORIO, coordenadas, hora, momentoDe, q, stockTotal, type Empleado, type MarcajeTiempo } from "./modelos";
 import { PROYECTOS, avanceObra, buscarProyecto, posicionEmpleado, telemetriaDe, type Almacen } from "./store";
 import { Campo, Sello } from "./Comunes";
 import { Hilo } from "./Chat";
@@ -56,6 +56,7 @@ export function ConsolaEmpleado({ a, e, m, alEvidencia }: { a: Almacen; e: Emple
         <dl className="grid gap-3">
           <div><dt className="text-xs">Proyecto</dt><dd className="font-semibold text-[var(--tinta)]"><EnlaceProyecto id={e.proyectoId}>{proyecto.codigo}</EnlaceProyecto>, {proyecto.cliente}</dd></div>
           <div><dt className="text-xs">Vehículo</dt><dd className="font-semibold text-[var(--tinta)]">{vehiculo ? <><EnlaceVehiculo id={vehiculo.id}>{vehiculo.placa}</EnlaceVehiculo>, {vehiculo.nombre}</> : "Sin vehículo asignado"}</dd></div>
+          <div><dt className="text-xs">Indumentaria de hoy</dt><dd className="font-semibold text-[var(--tinta)]">{EQUIPO_OBLIGATORIO.every((x) => a.indumentaria.find((r) => r.empleadoId === e.id)?.items.includes(x)) ? "Completa" : "Incompleta o sin registro"}</dd></div>
           <div><dt className="text-xs">Estado financiero</dt><dd className="font-semibold text-[var(--tinta)]">{a.puede.finanzas && pago ? <EnlaceFinanzas id={e.id}>Neto del período <span className="cl-cifra">{q(pago.total)}</span></EnlaceFinanzas> : "Restringido por permisos"}</dd></div>
           <div><dt className="text-xs">Ubicación exacta</dt><dd className="font-semibold text-[var(--tinta)]">{a.puede.ubicaciones ? pos.direccion : "Sin permiso para ver ubicaciones"}</dd>{a.puede.ubicaciones && <dd className="cl-cifra text-xs">{coordenadas(pos.lat, pos.lon)}</dd>}</div>
         </dl>
@@ -154,6 +155,7 @@ export function PanelProyecto({ a, id }: { a: Almacen; id: string }) {
             {!consumo.size && <li>Sin retiros registrados.</li>}
           </ul>
         </div>
+        <p className="text-sm">Cierre de seguridad: {a.cierres.find((c) => c.proyectoId === id) ? "firmado" : avance.porcentaje === 100 ? "falta la firma" : "se habilita al terminar la obra"}.</p>
         <p className="cl-cifra text-xs">{coordenadas(p.lat, p.lon)}, {momentoDe(a.ahora)}</p>
       </div>
     </aside>
