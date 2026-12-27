@@ -3,8 +3,8 @@ import { LayoutDashboard, Presentation, RotateCcw, ScanLine } from "lucide-react
 import { BandaDemos, CierreJzet } from "../comun";
 import { Bodega } from "./Bodega";
 import { useCompras } from "./estado";
-import { Panel } from "./Panel";
-import { Portada } from "./Portada";
+import { Inicio } from "./Inicio";
+import { Panel, type ModuloId } from "./Panel";
 import "./compras.css";
 
 type Vista = "inicio" | "bodega" | "panel";
@@ -15,6 +15,7 @@ const leerVista = (): Vista => (location.hash === "#bodega" ? "bodega" : locatio
 export default function ComprasDemo() {
   const compras = useCompras();
   const [vista, setVista] = useState<Vista>(leerVista);
+  const [modulo, setModulo] = useState<ModuloId>("ordenes");
 
   useEffect(() => {
     const alCambio = () => setVista(leerVista());
@@ -30,6 +31,11 @@ export default function ComprasDemo() {
     if (nueva !== vista) history.pushState(null, "", location.pathname + HASH[nueva]);
     setVista(nueva);
     scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function abrirModulo(id: ModuloId) {
+    setModulo(id);
+    irA("panel");
   }
 
   const vistas = [
@@ -49,7 +55,7 @@ export default function ComprasDemo() {
             <button type="button" onClick={() => irA("inicio")} className="cb-marca md:justify-self-start">Cuadra</button>
             <nav className="cb-pildora rounded-full p-1.5" aria-label="Vistas">
               {vistas.map(({ id, nombre, Icono, cuenta }) => (
-                <button key={id} type="button" aria-current={vista === id ? "page" : undefined} onClick={() => irA(id)}>
+                <button key={id} type="button" aria-current={vista === id ? "page" : undefined} onClick={() => (id === "panel" ? abrirModulo("ordenes") : irA(id))}>
                   <Icono size={16} strokeWidth={1.5} aria-hidden />
                   {nombre}
                   {cuenta > 0 && <span>{cuenta}</span>}
@@ -62,7 +68,7 @@ export default function ComprasDemo() {
           </div>
           {vista === "inicio" && (
             <div className="flex justify-center gap-6 pb-3 text-sm font-semibold">
-              {[["como-funciona", "Cómo funciona"], ["cuentas", "Las cuentas"]].map(([id, nombre]) => (
+              {[["avisos", "Avisos"], ["proyecciones", "Proyecciones"], ["cuentas", "Las cuentas"]].map(([id, nombre]) => (
                 <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })} className="hover:underline">
                   {nombre}
                 </button>
@@ -71,9 +77,9 @@ export default function ComprasDemo() {
           )}
         </header>
         <main>
-          {vista === "inicio" && <Portada alBodega={() => irA("bodega")} alPanel={() => irA("panel")} />}
+          {vista === "inicio" && <Inicio compras={compras} alBodega={() => irA("bodega")} alModulo={abrirModulo} />}
           {vista === "bodega" && <Bodega compras={compras} />}
-          {vista === "panel" && <Panel compras={compras} />}
+          {vista === "panel" && <Panel compras={compras} moduloInicial={modulo} />}
         </main>
         <div className="print:hidden">
           <CierreJzet demo="compras e inventario" />

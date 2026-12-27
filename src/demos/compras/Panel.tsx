@@ -2,20 +2,16 @@ import { useState, type ReactNode } from "react";
 import { Barcode, FilePlus2, Printer, ReceiptText, ShoppingCart } from "lucide-react";
 import { Atajos, Kpis, Modulos, mostrarModulos, type TemaPanel } from "../panel";
 import { Codigo } from "./Codigo";
-import { DESTINOS, METODOS, fecha, fechaHora, qz, totalLineas, type EstadoOrden, type Factura } from "./datos";
+import { DESTINOS, METODOS, fecha, fechaHora, haceMenosDe30Dias, qz, sumar, totalLineas, vencida, type EstadoOrden } from "./datos";
 import type { Compras } from "./estado";
 import { Formularios, type Formulario } from "./Formularios";
 
 const TEMA: TemaPanel = { tinta: "#14362d", linea: "#dddbd2" };
 
-type ModuloId = "ordenes" | "facturas" | "gastos" | "inventario" | "destinos" | "etiquetas";
+export type ModuloId = "ordenes" | "facturas" | "gastos" | "inventario" | "destinos" | "etiquetas";
 
-const haceMenosDe30Dias = (iso: string) => Date.now() - new Date(iso).getTime() < 30 * 86_400_000;
-const vencida = (f: Factura) => !f.pagada && new Date(f.vence).getTime() < Date.now();
-const sumar = <T,>(lista: T[], valor: (x: T) => number) => lista.reduce((s, x) => s + valor(x), 0);
-
-export function Panel({ compras }: { compras: Compras }) {
-  const [modulo, setModulo] = useState<ModuloId>("ordenes");
+export function Panel({ compras, moduloInicial }: { compras: Compras; moduloInicial: ModuloId }) {
+  const [modulo, setModulo] = useState(moduloInicial);
   const [formulario, setFormulario] = useState<Formulario | null>(null);
   const porPagar = compras.facturas.filter((f) => !f.pagada);
   const pendientes = compras.ordenes.filter((o) => o.estado === "pendiente");

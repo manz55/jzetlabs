@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { PROVEEDORES, enDias, sembrar, totalLineas, type Datos, type Factura, type Gasto, type Linea, type Orden, type Producto } from "./datos";
 
-const CLAVE = "jz-compras-bodega-v1";
+const CLAVE = "jz-compras-bodega-v2";
 
 const leer = (): Datos => {
   try {

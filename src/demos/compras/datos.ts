@@ -52,6 +52,10 @@ export const enDias = (dias: number, hora = 10, minuto = 0) => {
 
 export const totalLineas = (lineas: Linea[]) => lineas.reduce((s, l) => s + l.cantidad * l.costo, 0);
 
+export const haceMenosDe30Dias = (iso: string) => Date.now() - new Date(iso).getTime() < 30 * 86_400_000;
+export const vencida = (f: Factura) => !f.pagada && new Date(f.vence).getTime() < Date.now();
+export const sumar = <T,>(lista: T[], valor: (x: T) => number) => lista.reduce((s, x) => s + valor(x), 0);
+
 export function sembrar(): Datos {
   const productos: Producto[] = [
     { codigo: "7401001", nombre: "Cemento UGC 42.5 kg", unidad: "sacos", existencia: 64, minimo: 40, costo: 82.5 },
@@ -80,6 +84,8 @@ export function sembrar(): Datos {
     factura("F1", -8, 30, "Eléctricos Roosevelt", "A41C9", "20418", 1470, "Materiales", { ordenId: "OC-0145" }),
     factura("F2", -18, 15, "Distribuidora de Cemento del Sur", "B7F02", "88231", 9900, "Materiales"),
     factura("F3", -4, 30, "Ferretería La Económica", "C19AA", "5512", 2364.5, "Herramienta"),
+    factura("F6", -10, 15, "Eléctricos Roosevelt", "A41C9", "20377", 1285, "Repuestos"),
+    factura("F7", -4, 15, "Gasolinera Las Charcas", "D55E1", "104902", 2140, "Combustible"),
     factura("F4", -12, 8, "Gasolinera Las Charcas", "D55E1", "104377", 1850, "Combustible", { pagada: { fecha: enDias(-5), metodo: "Transferencia BI" } }),
     factura("F5", -22, 30, "Hierro y Acero Petapa", "E0B31", "7719", 6240, "Materiales", { pagada: { fecha: enDias(-2), metodo: "Cheque" } }),
   ];
