@@ -58,12 +58,14 @@ export function Panel({ compras, moduloInicial }: { compras: Compras; moduloInic
           { id: "etiquetas", nombre: "Etiquetas" },
         ]}
       />
-      {modulo === "ordenes" && <Ordenes compras={compras} />}
-      {modulo === "facturas" && <Facturas compras={compras} />}
-      {modulo === "gastos" && <Gastos compras={compras} />}
-      {modulo === "inventario" && <Inventario compras={compras} />}
-      {modulo === "destinos" && <Destinos compras={compras} />}
-      {modulo === "etiquetas" && <Etiquetas compras={compras} />}
+      <div data-foco="modulo" className="scroll-mt-40">
+        {modulo === "ordenes" && <Ordenes compras={compras} />}
+        {modulo === "facturas" && <Facturas compras={compras} />}
+        {modulo === "gastos" && <Gastos compras={compras} />}
+        {modulo === "inventario" && <Inventario compras={compras} />}
+        {modulo === "destinos" && <Destinos compras={compras} />}
+        {modulo === "etiquetas" && <Etiquetas compras={compras} />}
+      </div>
       <Formularios abierto={formulario} compras={compras} alCerrar={() => setFormulario(null)} />
     </div>
   );
@@ -104,7 +106,7 @@ function Ordenes({ compras }: { compras: Compras }) {
   return (
     <Tabla columnas={["Orden", "Proveedor", "Pedido", "Para", "Total", "Estado"]}>
       {compras.ordenes.map((o) => (
-        <tr key={o.id}>
+        <tr key={o.id} data-foco={o.id}>
           <td><b>{o.id}</b><small>{fechaHora(o.fecha)}</small></td>
           <td>{o.proveedor}<small>Solicita {o.solicita}</small></td>
           <td>
@@ -152,7 +154,7 @@ function Facturas({ compras }: { compras: Compras }) {
       </div>
       <Tabla columnas={["Proveedor", "Factura", "Categoría", "Vence", "Total", "Pago"]}>
         {lista.map((f) => (
-          <tr key={f.id}>
+          <tr key={f.id} data-foco={f.id}>
             <td><b>{f.proveedor}</b><small>NIT {f.nit}</small></td>
             <td>{f.serie}, {f.numero}<small>{f.ordenId ? `De la ${f.ordenId}` : "Sin orden"}</small></td>
             <td>{f.categoria}</td>
@@ -200,7 +202,7 @@ function Inventario({ compras }: { compras: Compras }) {
       <Filtros opciones={FILTROS_INVENTARIO} actual={filtro} alCambiar={setFiltro} />
       <Tabla columnas={["Código", "Producto", "Existencia", "Mínimo", "Costo", "Valor en bodega"]}>
         {lista.map((p) => (
-          <tr key={p.codigo}>
+          <tr key={p.codigo} data-foco={p.codigo}>
             <td className="cb-num">{p.codigo}</td>
             <td><b>{p.nombre}</b></td>
             <td className="cb-num">

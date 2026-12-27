@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
-import { LayoutDashboard, Presentation, RotateCcw, ScanLine } from "lucide-react";
+import { CircleHelp, LayoutDashboard, Presentation, RotateCcw, ScanLine } from "lucide-react";
 import { BandaDemos, CierreJzet } from "../comun";
+import { Ayuda, type Destino } from "./Ayuda";
 import { Bodega } from "./Bodega";
+import { destacar } from "./destacar";
 import { useCompras } from "./estado";
 import { Inicio } from "./Inicio";
 import { Panel, type ModuloId } from "./Panel";
 import "./compras.css";
 
-type Vista = "inicio" | "bodega" | "panel";
+type Vista = "inicio" | "bodega" | "panel" | "ayuda";
 
-const HASH: Record<Vista, string> = { inicio: "", bodega: "#bodega", panel: "#panel" };
-const leerVista = (): Vista => (location.hash === "#bodega" ? "bodega" : location.hash === "#panel" ? "panel" : "inicio");
+const HASH: Record<Vista, string> = { inicio: "", bodega: "#bodega", panel: "#panel", ayuda: "#ayuda" };
+const leerVista = (): Vista => (Object.keys(HASH) as Vista[]).find((v) => HASH[v] === location.hash) ?? "inicio";
 
 export default function ComprasDemo() {
   const compras = useCompras();
@@ -38,10 +40,17 @@ export default function ComprasDemo() {
     irA("panel");
   }
 
+  function irAlDetalle({ vista: nueva, modulo: id, foco }: Destino) {
+    if (id) abrirModulo(id);
+    else irA(nueva);
+    destacar(foco);
+  }
+
   const vistas = [
     { id: "inicio" as const, nombre: "Inicio", Icono: Presentation, cuenta: 0 },
     { id: "bodega" as const, nombre: "Bodega", Icono: ScanLine, cuenta: compras.ordenes.filter((o) => o.estado === "aprobada").length },
     { id: "panel" as const, nombre: "Panel", Icono: LayoutDashboard, cuenta: compras.ordenes.filter((o) => o.estado === "pendiente").length },
+    { id: "ayuda" as const, nombre: "Ayuda", Icono: CircleHelp, cuenta: 0 },
   ];
 
   return (
@@ -56,7 +65,7 @@ export default function ComprasDemo() {
             <nav className="cb-pildora rounded-full p-1.5" aria-label="Vistas">
               {vistas.map(({ id, nombre, Icono, cuenta }) => (
                 <button key={id} type="button" aria-current={vista === id ? "page" : undefined} onClick={() => (id === "panel" ? abrirModulo("ordenes") : irA(id))}>
-                  <Icono size={16} strokeWidth={1.5} aria-hidden />
+                  <Icono size={16} strokeWidth={1.5} aria-hidden className="max-sm:hidden" />
                   {nombre}
                   {cuenta > 0 && <span>{cuenta}</span>}
                 </button>
@@ -69,7 +78,7 @@ export default function ComprasDemo() {
           {vista === "inicio" && (
             <div className="flex justify-center gap-6 pb-3 text-sm font-semibold">
               {[["avisos", "Avisos"], ["proyecciones", "Proyecciones"], ["cuentas", "Las cuentas"]].map(([id, nombre]) => (
-                <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })} className="hover:underline">
+                <button key={id} type="button" onClick={() => destacar(id)} className="hover:underline">
                   {nombre}
                 </button>
               ))}
@@ -77,9 +86,10 @@ export default function ComprasDemo() {
           )}
         </header>
         <main>
-          {vista === "inicio" && <Inicio compras={compras} alBodega={() => irA("bodega")} alModulo={abrirModulo} />}
+          {vista === "inicio" && <Inicio compras={compras} alIr={irAlDetalle} />}
           {vista === "bodega" && <Bodega compras={compras} />}
           {vista === "panel" && <Panel compras={compras} moduloInicial={modulo} />}
+          {vista === "ayuda" && <Ayuda alIr={irAlDetalle} />}
         </main>
         <div className="print:hidden">
           <CierreJzet demo="compras e inventario" />

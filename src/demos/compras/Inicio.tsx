@@ -1,22 +1,22 @@
 import { useState } from "react";
 import { AlertTriangle, ClipboardCheck, PackageMinus, ReceiptText, Truck } from "lucide-react";
+import type { Destino } from "./Ayuda";
 import { Campo } from "./Campo";
 import { DESTINOS, fecha, haceMenosDe30Dias, qz, sumar, totalLineas, vencida } from "./datos";
 import type { Compras } from "./estado";
-import type { ModuloId } from "./Panel";
 
 const DIA = 86_400_000;
 const diasPara = (iso: string) => Math.ceil((new Date(iso).getTime() - Date.now()) / DIA);
 
-export function Inicio({ compras, alBodega, alModulo }: { compras: Compras; alBodega: () => void; alModulo: (id: ModuloId) => void }) {
+export function Inicio({ compras, alIr }: { compras: Compras; alIr: (destino: Destino) => void }) {
   const porPagar = compras.facturas.filter((f) => !f.pagada);
 
   const avisos = [
-    ...porPagar.filter(vencida).map((f) => ({ id: f.id, urgente: true, Icono: AlertTriangle, titulo: `Factura vencida de ${f.proveedor}`, detalle: `${qz(f.total)}, venció el ${fecha(f.vence)}`, abrir: () => alModulo("facturas") })),
-    ...porPagar.filter((f) => !vencida(f) && diasPara(f.vence) <= 14).map((f) => ({ id: f.id, urgente: false, Icono: ReceiptText, titulo: `Pago cercano a ${f.proveedor}`, detalle: `${qz(f.total)}, vence el ${fecha(f.vence)}`, abrir: () => alModulo("facturas") })),
-    ...compras.ordenes.filter((o) => o.estado === "pendiente").map((o) => ({ id: o.id, urgente: false, Icono: ClipboardCheck, titulo: `${o.id} espera aprobación`, detalle: `${o.proveedor}, ${qz(totalLineas(o.lineas))}`, abrir: () => alModulo("ordenes") })),
-    ...compras.ordenes.filter((o) => o.estado === "aprobada").map((o) => ({ id: o.id, urgente: false, Icono: Truck, titulo: `${o.id} viene en camino`, detalle: `${o.proveedor}, para ${o.destino}`, abrir: alBodega })),
-    ...compras.productos.filter((p) => p.existencia < p.minimo).map((p) => ({ id: p.codigo, urgente: false, Icono: PackageMinus, titulo: `Queda poco: ${p.nombre}`, detalle: `${p.existencia} ${p.unidad}, el mínimo es ${p.minimo}`, abrir: () => alModulo("inventario") })),
+    ...porPagar.filter(vencida).map((f) => ({ id: f.id, urgente: true, Icono: AlertTriangle, titulo: `Factura vencida de ${f.proveedor}`, detalle: `${qz(f.total)}, venció el ${fecha(f.vence)}`, destino: { vista: "panel", modulo: "facturas", foco: f.id } as Destino })),
+    ...porPagar.filter((f) => !vencida(f) && diasPara(f.vence) <= 14).map((f) => ({ id: f.id, urgente: false, Icono: ReceiptText, titulo: `Pago cercano a ${f.proveedor}`, detalle: `${qz(f.total)}, vence el ${fecha(f.vence)}`, destino: { vista: "panel", modulo: "facturas", foco: f.id } as Destino })),
+    ...compras.ordenes.filter((o) => o.estado === "pendiente").map((o) => ({ id: o.id, urgente: false, Icono: ClipboardCheck, titulo: `${o.id} espera aprobación`, detalle: `${o.proveedor}, ${qz(totalLineas(o.lineas))}`, destino: { vista: "panel", modulo: "ordenes", foco: o.id } as Destino })),
+    ...compras.ordenes.filter((o) => o.estado === "aprobada").map((o) => ({ id: o.id, urgente: false, Icono: Truck, titulo: `${o.id} viene en camino`, detalle: `${o.proveedor}, para ${o.destino}`, destino: { vista: "bodega", foco: o.id } as Destino })),
+    ...compras.productos.filter((p) => p.existencia < p.minimo).map((p) => ({ id: p.codigo, urgente: false, Icono: PackageMinus, titulo: `Queda poco: ${p.nombre}`, detalle: `${p.existencia} ${p.unidad}, el mínimo es ${p.minimo}`, destino: { vista: "panel", modulo: "inventario", foco: p.codigo } as Destino })),
   ];
 
   const pagos = [
@@ -50,13 +50,13 @@ export function Inicio({ compras, alBodega, alModulo }: { compras: Compras; alBo
       <p className="cb-suave mt-2">Compras, pagos y bodega a la vista de todo el equipo, al {fecha(new Date().toISOString())}.</p>
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <section id="avisos" className="cb-tarjeta min-w-0 scroll-mt-40 self-start xl:col-span-5">
+        <section data-foco="avisos" className="cb-tarjeta min-w-0 scroll-mt-40 self-start xl:col-span-5">
           <h2>Avisos</h2>
           {avisos.length === 0 && <p className="mt-4 font-semibold">Todo al día.</p>}
           <ul className="cb-avisos mt-2">
-            {avisos.map(({ id, urgente, Icono, titulo, detalle, abrir }) => (
+            {avisos.map(({ id, urgente, Icono, titulo, detalle, destino }) => (
               <li key={id} className={urgente ? "cb-urgente" : undefined}>
-                <button type="button" onClick={abrir}>
+                <button type="button" onClick={() => alIr(destino)}>
                   <Icono size={18} strokeWidth={1.5} aria-hidden />
                   <span className="min-w-0">
                     <b className="block">{titulo}</b>
@@ -68,7 +68,7 @@ export function Inicio({ compras, alBodega, alModulo }: { compras: Compras; alBo
           </ul>
         </section>
 
-        <div id="proyecciones" className="grid min-w-0 scroll-mt-40 content-start gap-6 xl:col-span-7">
+        <div data-foco="proyecciones" className="grid min-w-0 scroll-mt-40 content-start gap-6 xl:col-span-7">
           <Barras titulo="Pagos que vienen" nota="Facturas por pagar según su fecha de vencimiento." filas={pagos} />
 
           <section className="cb-tarjeta">
@@ -122,7 +122,7 @@ function Cuentas() {
   const mensual = Number(horas) * Number(valorHora) * 4;
 
   return (
-    <section id="cuentas" className="cb-tarjeta mt-6 scroll-mt-40">
+    <section data-foco="cuentas" className="cb-tarjeta mt-6 scroll-mt-40">
       <h2>Haga la cuenta con sus números</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <Campo etiqueta="Horas por semana cuadrando facturas e inventario">

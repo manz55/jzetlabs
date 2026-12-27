@@ -49,7 +49,7 @@ export function Bodega({ compras }: { compras: Compras }) {
 
   return (
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-8 xl:grid-cols-12">
-      <section className="cb-tarjeta min-w-0 xl:col-span-7">
+      <section data-foco="sacar" className="cb-tarjeta min-w-0 scroll-mt-40 xl:col-span-7">
         <h2>Sacar material de bodega</h2>
         <p className="cb-suave">Escanee con su lector de código de barras o escriba el código y presione Enter.</p>
 
@@ -109,7 +109,7 @@ export function Bodega({ compras }: { compras: Compras }) {
         )}
       </section>
 
-      <section className="cb-tarjeta min-w-0 self-start xl:col-span-5">
+      <section data-foco="recibir" className="cb-tarjeta min-w-0 scroll-mt-40 self-start xl:col-span-5">
         <h2>Recibir pedidos</h2>
         <p className="cb-suave">Órdenes aprobadas. Al recibirlas suben las existencias y la factura queda por pagar.</p>
         {porRecibir.length === 0 && <p className="mt-5 text-sm font-semibold">No hay pedidos en camino.</p>}
@@ -129,7 +129,7 @@ function Recepcion({ orden, compras }: { orden: Orden; compras: Compras }) {
   const repetida = compras.facturaRepetida({ proveedor: orden.proveedor, serie, numero });
 
   return (
-    <li className="rounded-2xl border border-[var(--cb-linea)] p-4">
+    <li data-foco={orden.id} className="rounded-2xl border border-[var(--cb-linea)] p-4">
       <p className="font-bold">{orden.id}, {orden.proveedor}</p>
       <ul className="cb-suave mt-1">
         {orden.lineas.map((l) => (

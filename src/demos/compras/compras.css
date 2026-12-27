@@ -63,6 +63,22 @@
 
 .cb-barra { height: 0.6rem; margin-top: 0.3rem; border-radius: 0 4px 4px 0; background: var(--cb-acento); }
 
+.cb-temas { display: grid; gap: 0.25rem; }
+.cb-temas button { padding: 0.7rem 0.9rem; border-radius: 0.7rem; font-size: 0.92rem; font-weight: 700; text-align: left; cursor: pointer; }
+.cb-temas button:hover { background: var(--cb-fondo); }
+.cb-temas button[aria-current] { background: var(--cb-tinta); color: #fff; }
+
+tr.cb-destello td, li.cb-destello { animation: cb-destello 2.5s ease-out; }
+.cb-destello h2 { animation: cb-destello 2.5s ease-out; border-radius: 0.4rem; }
+@keyframes cb-destello { 0%, 55% { background-color: #fbe29a; } 100% { background-color: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  tr.cb-destello td, li.cb-destello, .cb-destello h2 { animation: none; background-color: #fbe29a; }
+}
+
+@media (max-width: 639px) {
+  .cb-pildora button { padding-inline: 0.75rem; }
+}
+
 @media print {
   body * { visibility: hidden; }
   .cb-etiquetas, .cb-etiquetas * { visibility: visible; }
