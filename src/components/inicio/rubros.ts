@@ -67,6 +67,7 @@ export const RUBROS: { id: RubroId; nombre: string; demos: DemoDeRubro[] }[] = [
       { nombre: "Gestión de campo y flota", href: "/demos/controlop/", panel: "#", resuelve: "Marcaje con GPS, evidencias con foto y mantenimiento de vehículos por kilometraje." },
       { nombre: "Personal y operaciones de CCTV y redes", href: "/demos/tecnico/", panel: "#panel", resuelve: "Dónde está cada técnico, cuánto gana con bonos y descuentos, qué vehículo y material usó." },
       { nombre: "Taller mecánico", href: "/demos/taller-mecanico/", panel: "#panel", resuelve: "Aprobación de presupuestos y seguimiento del carro por placa." },
+      { nombre: "Compras y bodega", href: "/demos/compras-bodega/", panel: "#panel", resuelve: "Facturas de proveedores, gastos y salidas de inventario por código de barras." },
       { nombre: "Planilla y RR.HH.", href: "/demos/planilla/", panel: "#panel", resuelve: "Quincenas con IGSS, boletas, vacaciones y archivo para el banco." },
       { nombre: "Marca ejecutiva", href: "/demos/fundadora/", panel: "#oficina", resuelve: "Agenda con anticipo, tienda y oficina para quien dirige." },
       { nombre: "Diario digital", href: "/demos/medio-comunicacion/", panel: "#redaccion", resuelve: "Publicar noticias y ver la sala de redacción en vivo." },

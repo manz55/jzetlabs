@@ -35,6 +35,7 @@ export const GRUPOS_DEMOS: { grupo: string; categoria: CategoriaDemo; demos: Dem
       { nombre: "ControlOp, campo y flota", href: "/demos/controlop/", para: "Marcaje con GPS, evidencias con foto, flota por kilometraje y bonos", avisoSiempre: true },
       { nombre: "Climatec, personal y operaciones", href: "/demos/tecnico/", para: "CCTV y redes: monitoreo GPS, nómina, flota, materiales y app del empleado", avisoSiempre: true },
       { nombre: "Distribuidora", href: "/demos/distribuidora/", para: "Pedidos de tiendas, rutas y cobros" },
+      { nombre: "Compras y bodega", href: "/demos/compras-bodega/", para: "Órdenes, facturas, gastos e inventario con código de barras", avisoSiempre: true },
       { nombre: "Planilla y RR.HH.", href: "/demos/planilla/", para: "Quincenas con IGSS, boletas, vacaciones y archivo para el banco", avisoSiempre: true },
       { nombre: "Gimnasio", href: "/demos/gimnasio/", para: "Planes, reserva de clases, pase con QR y panel de recepción", avisoSiempre: true },
       { nombre: "Tiempo compartido", href: "/demos/tiempo-compartido/", para: "Reservas con puntos o tarjeta, carné QR y panel del resort" },

@@ -185,6 +185,14 @@
       "destination": "/muestras/studioprivee/index.html"
     },
     {
+      "source": "/demos/compras-bodega",
+      "destination": "/demos/compras-bodega/index.html"
+    },
+    {
+      "source": "/demos/compras-bodega/",
+      "destination": "/demos/compras-bodega/index.html"
+    },
+    {
       "source": "/demos/planilla",
       "destination": "/demos/planilla/index.html"
     },
